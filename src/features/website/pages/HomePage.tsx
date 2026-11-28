@@ -2,7 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { m } from 'motion/react';
-import { Activity, ArrowRight, Droplets, Footprints, Languages, Map, Moon, Salad, ShieldCheck, Sparkles } from 'lucide-react';
+import { Activity, ArrowRight, Droplets, Footprints, Languages, Map, Moon, Salad, ShieldCheck, Bot } from 'lucide-react';
 import { WebsiteLayout } from '../WebsiteLayout';
 import { Container, Counter, CtaGroup, GlassMetric, PhoneFrame, Reveal, SHOTS, SectionHeading, softSpring } from '../ui';
 import { Stories } from '../Stories';
@@ -12,7 +12,7 @@ const BENTO = [
   { id: 'food', icon: Salad, tone: 'text-protein', span: 'md:col-span-2 md:row-span-2', shot: 'food' as const },
   { id: 'activity', icon: Footprints, tone: 'text-steps', span: '' },
   { id: 'workouts', icon: Map, tone: 'text-water', span: '' },
-  { id: 'coach', icon: Sparkles, tone: 'text-brand', span: 'md:col-span-2' },
+  { id: 'coach', icon: Bot, tone: 'text-brand', span: 'md:col-span-2' },
   { id: 'wellness', icon: Moon, tone: 'text-sleep', span: 'md:col-span-2' },
   { id: 'languages', icon: Languages, tone: 'text-calories', span: 'md:col-span-2' },
 ] as const;

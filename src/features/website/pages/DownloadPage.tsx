@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import qrcode from 'qrcode-generator';
-import { Apple, Download, Globe, Loader2, QrCode, Smartphone, Sparkles } from 'lucide-react';
+import { Apple, Download, Globe, Loader2, QrCode, Smartphone, CircleCheck } from 'lucide-react';
 import { WebsiteLayout } from '../WebsiteLayout';
 import { Container, Reveal, SiteButton } from '../ui';
 import { list } from '../i18n';
@@ -33,7 +33,7 @@ function OptionCard({ id, recommended, icon, title, children }: { id: string; re
       <div id={id} className="absolute -top-28" aria-hidden />
       {recommended && (
         <p className="absolute -top-3 left-6 inline-flex items-center gap-1 rounded-full bg-primary px-3 py-1 text-caption font-semibold text-on-primary" data-recommended={id}>
-          <Sparkles className="h-3.5 w-3.5" strokeWidth={2} aria-hidden />
+          <CircleCheck className="h-3.5 w-3.5" strokeWidth={2} aria-hidden />
           {t('site.download.recommended')}
         </p>
       )}

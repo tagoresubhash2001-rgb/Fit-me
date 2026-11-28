@@ -17,6 +17,8 @@ Full product spec: `docs/PRD.md` (read the relevant section before starting any 
 8. Secrets (Gemini key, RevenueCat, Cashfree, AdMob) only in Secret Manager / env config. Never in the client or git.
 9. Work phase by phase (see "Roadmap"). Finish and verify the current phase before starting the next.
 10. When something in the PRD is unclear, ask instead of guessing.
+11. Never use sparkle or star icons or characters anywhere (app, website, admin, docs, store assets). AI features use the
+    lucide `Bot` icon; ratings are numbers. Enforced by ESLint (`no-restricted-imports`) and `src/test/no-sparkles.test.ts`.
 
 ## Tech stack
 

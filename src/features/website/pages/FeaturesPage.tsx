@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Check, Droplets, Dumbbell, Footprints, Salad, Sparkles } from 'lucide-react';
+import { Check, Droplets, Dumbbell, Footprints, Salad, Bot } from 'lucide-react';
 import { WebsiteLayout } from '../WebsiteLayout';
 import { Container, PhoneFrame, Reveal, type Shot } from '../ui';
 import { list } from '../i18n';
@@ -11,7 +11,7 @@ const SECTIONS: { id: string; icon: typeof Salad; tone: string; shot: Shot }[] =
   { id: 'food', icon: Salad, tone: 'text-protein', shot: 'food' },
   { id: 'activity', icon: Footprints, tone: 'text-steps', shot: 'activity' },
   { id: 'workouts', icon: Dumbbell, tone: 'text-water', shot: 'workouts' },
-  { id: 'coach', icon: Sparkles, tone: 'text-brand', shot: 'coach' },
+  { id: 'coach', icon: Bot, tone: 'text-brand', shot: 'coach' },
   { id: 'wellness', icon: Droplets, tone: 'text-sleep', shot: 'insights' },
 ];
 

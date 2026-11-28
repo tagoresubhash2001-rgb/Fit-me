@@ -27,6 +27,19 @@ export default tseslint.config(
           message: 'Use a block body for effects; return only a cleanup function.',
         },
       ],
+      // Owner rule: never sparkle or star icons (app, website, admin). AI features use Bot.
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'lucide-react',
+              importNames: ['Sparkles', 'Sparkle', 'WandSparkles', 'Wand2', 'Star', 'StarHalf', 'StarOff', 'Stars', 'SparklesIcon', 'StarIcon', 'BadgeStar', 'MessageSquareStar'],
+              message: 'Sparkle and star icons are not allowed in FitMe. Use Bot for AI features; show ratings as numbers.',
+            },
+          ],
+        },
+      ],
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_', destructuredArrayIgnorePattern: '^_' }],
     },
   },
