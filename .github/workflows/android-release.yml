@@ -74,8 +74,6 @@ jobs:
           VITE_FIREBASE_MEASUREMENT_ID: ${{ vars.VITE_FIREBASE_MEASUREMENT_ID }}
         run: node deploy/write-web-env.mjs dev
       - name: Build the web app for Android (Firebase config check runs first)
-        env:
-          VITE_DISTRIBUTION: direct
         run: npm run build:android
 
       - name: Upload key from Secret Manager

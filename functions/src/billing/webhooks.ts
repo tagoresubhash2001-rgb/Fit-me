@@ -3,10 +3,11 @@ import { logger } from 'firebase-functions';
 import { MAX_INSTANCES, LIGHT_CPU } from '../lib/callable';
 import { FieldValue } from 'firebase-admin/firestore';
 import { db } from '../lib/admin';
-import { cashfreeSignatureValid, cashfreeUid, fromCashfree, fromRevenueCat, paymentFromCashfree, paymentFromRevenueCat, revenueCatAuthorized, type CashfreeWebhook, type PaymentRecord, type RevenueCatEvent } from './mappers';
+import { cashfreeOrderId, cashfreeSignatureValid, cashfreeUid, fromCashfree, fromRevenueCat, paymentFromCashfree, paymentFromRevenueCat, revenueCatAuthorized, type CashfreeWebhook, type PaymentRecord, type RevenueCatEvent } from './mappers';
 import { applyBillingEvent, loadPricing } from './store';
 
 import { webhookSecret } from './secrets';
+import { fulfilCashfreeOrder } from './subscription';
 
 /** Webhook log (admin: Finance) and the payment record. A payment is created once; a refund only changes status. */
 async function record(provider: string, type: string, eventId: string, applied: boolean, payment: PaymentRecord | null, uid: string | null) {
@@ -37,14 +38,25 @@ export const revenuecatWebhook = onRequest(opts, async (req, res) => {
   res.status(200).send('ok');
 });
 
-/** Cashfree web subscriptions -> entitlements/{uid}. Signature checked against the raw body. */
+/**
+ * Cashfree webhooks. Signature checked against the raw body with the test or the live secret (fail closed: no
+ * secret, no grant). Website orders (PAYMENT_SUCCESS_WEBHOOK and friends) are confirmed with Cashfree and granted by
+ * the same idempotent step as the return page, so a webhook that arrives first, late or twice is safe. Subscription
+ * events (mandate-based plans, not used at launch) map to entitlement events as before.
+ */
 export const cashfreeWebhook = onRequest(opts, async (req, res) => {
   if (req.method !== 'POST') return void res.status(405).send('method_not_allowed');
   const raw = req.rawBody?.toString('utf8') ?? '';
-  const secret = await webhookSecret('CASHFREE_CLIENT_SECRET');
-  if (!secret) return void res.status(503).send('not_configured');
-  if (!cashfreeSignatureValid(raw, req.get('x-webhook-timestamp'), req.get('x-webhook-signature'), secret)) return void res.status(401).send('unauthorized');
+  const secrets = (await Promise.all([webhookSecret('CASHFREE_CLIENT_SECRET'), webhookSecret('CASHFREE_LIVE_CLIENT_SECRET')])).filter(Boolean);
+  if (!secrets.length) return void res.status(503).send('not_configured');
+  if (!secrets.some((s) => cashfreeSignatureValid(raw, req.get('x-webhook-timestamp'), req.get('x-webhook-signature'), s))) return void res.status(401).send('unauthorized');
   const w = JSON.parse(raw) as CashfreeWebhook;
+  const orderId = cashfreeOrderId(w);
+  if (orderId) {
+    const r = await fulfilCashfreeOrder(orderId);
+    logger.info('cashfree order event', { type: w.type, orderId, paid: r.paid, status: r.status });
+    return void res.status(200).send('ok');
+  }
   const uid = cashfreeUid(w);
   if (!uid) return void res.status(200).send('ignored');
   const event = fromCashfree(w, (await loadPricing()).trialDays);

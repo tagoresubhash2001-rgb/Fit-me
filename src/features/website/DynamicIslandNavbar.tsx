@@ -12,7 +12,7 @@ const LINKS: LinkDef[] = [
   { to: '/features', key: 'features' },
   { to: '/how-it-works', key: 'howItWorks' },
   { to: '/download', key: 'download' },
-  { to: '/about', key: 'about' },
+  { to: '/pricing', key: 'pricing' },
   { to: '/faq', key: 'faq' },
 ];
 const FEATURE_ITEMS = [
@@ -330,7 +330,7 @@ export function DynamicIslandNavbar() {
               >
                 <div className="max-h-[calc(100dvh-6rem)] overflow-y-auto overscroll-contain px-3 pb-4">
                   <ul className="flex flex-col gap-0.5 pt-1">
-                    {[...LINKS, { to: '/contact', key: 'contact' }].map((l) => (
+                    {[...LINKS, { to: '/about', key: 'about' }, { to: '/contact', key: 'contact' }].map((l) => (
                       <li key={l.key}>
                         <NavLink
                           to={l.to}

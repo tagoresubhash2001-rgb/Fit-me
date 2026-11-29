@@ -65,8 +65,6 @@ jobs:
           VITE_RECAPTCHA_ENTERPRISE_SITE_KEY: ${{ vars.VITE_RECAPTCHA_ENTERPRISE_SITE_KEY }}
         run: node deploy/write-web-env.mjs dev
       - name: Build the web app for the App Store build
-        env:
-          VITE_DISTRIBUTION: appstore
         run: npm run build
       - run: npx cap sync ios
 

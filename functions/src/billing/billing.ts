@@ -169,7 +169,7 @@ export interface Entitlement {
 
 export type BillingEvent =
   | { type: 'trial_started'; plan: PaidPlan; period: Period; at: number; trialDays: number; source: Entitlement['source'] }
-  | { type: 'purchased'; plan: PaidPlan; period: Period; at: number; periodEndsAt: number; source: Entitlement['source'] }
+  | { type: 'purchased'; plan: PaidPlan; period: Period; at: number; periodEndsAt: number; source: Entitlement['source']; /** false for prepaid website periods (no automatic charge). */ willRenew?: boolean }
   | { type: 'renewed'; at: number; periodEndsAt: number }
   | { type: 'billing_issue'; at: number; graceEndsAt: number }
   | { type: 'cancelled'; at: number }
@@ -192,7 +192,7 @@ export function applyEvent(current: Entitlement | null, e: BillingEvent): Entitl
       return { plan: e.plan, period: e.period, status: 'trialing', source: e.source, expiresAt: end, trialEndsAt: end, willRenew: true };
     }
     case 'purchased':
-      return { plan: e.plan, period: e.period, status: 'active', source: e.source, expiresAt: e.periodEndsAt, trialEndsAt: current?.trialEndsAt ?? null, willRenew: true };
+      return { plan: e.plan, period: e.period, status: 'active', source: e.source, expiresAt: e.periodEndsAt, trialEndsAt: current?.trialEndsAt ?? null, willRenew: e.willRenew ?? true };
     case 'renewed':
       return current ? { ...current, status: 'active', expiresAt: e.periodEndsAt, willRenew: true } : null;
     case 'billing_issue':

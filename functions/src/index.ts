@@ -7,6 +7,7 @@ export { exportData } from './account/exportData';
 export { searchFoods } from './foods/searchFunction';
 export { onUserCreated, getAccess } from './account/access';
 export { startTrial, manageSubscription, createCashfreeCheckout, verifyCashfreePayment } from './billing/subscription';
+export { createWebLink, redeemWebLink } from './account/webLink';
 export { revenuecatWebhook, cashfreeWebhook } from './billing/webhooks';
 import { trialReminders } from './billing/reminders';
 

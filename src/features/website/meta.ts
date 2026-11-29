@@ -8,6 +8,7 @@ export const SITE_PAGES = [
   { path: '/features', key: 'features' },
   { path: '/how-it-works', key: 'howItWorks' },
   { path: '/download', key: 'download' },
+  { path: '/pricing', key: 'pricing' },
   { path: '/about', key: 'about' },
   { path: '/faq', key: 'faq' },
   { path: '/contact', key: 'contact' },

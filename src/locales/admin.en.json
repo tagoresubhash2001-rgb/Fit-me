@@ -357,7 +357,19 @@
       "maintenanceMessage": "Message",
       "maintenanceHint": "Staff can still open the admin dashboard.",
       "minAppVersion": "Minimum app version",
-      "minAppVersionHint": "Phone apps older than this must update first (for example 1.2.0). Empty means no minimum."
+      "minAppVersionHint": "Phone apps older than this must update first (for example 1.2.0). Empty means no minimum.",
+      "business": {
+        "title": "Business details",
+        "hint": "Shown on the website Contact Us page and on receipts. The payment gateway review checks them.",
+        "warning": "Business details are incomplete: fill in the registered address, phone number and support email before applying for the payment gateway.",
+        "legalName": "Legal business name",
+        "address": "Registered address",
+        "phone": "Phone number",
+        "email": "Support email",
+        "hours": "Support hours (for example Monday to Saturday, 10:00 to 18:00 IST)",
+        "responseTime": "Response time (for example within 1 to 2 working days)",
+        "gstin": "GSTIN (15 characters, optional)"
+      }
     },
     "admins": {
       "myAccount": "Your account",
@@ -511,7 +523,23 @@
       "noWebhooks": "No webhook calls yet",
       "event": "Event",
       "applied": "Changed a plan",
-      "storeNote": "Web prices apply immediately. App Store and Google Play prices must also be set in the store consoles (see docs/store/pricing.md)."
+      "storeNote": "Web prices apply immediately. App Store and Google Play prices must also be set in the store consoles (see docs/store/pricing.md).",
+      "tabCheckout": "Website checkout",
+      "checkout": {
+        "title": "Website checkout (Cashfree)",
+        "body": "Plans are sold only on the website. Choose which Cashfree keys the checkout uses. Keys are saved in Integrations.",
+        "testReady": "Test keys saved",
+        "testMissing": "Test keys missing: add them in Integrations",
+        "liveReady": "Live keys saved",
+        "liveMissing": "Live keys not saved yet",
+        "mode": "Cashfree mode",
+        "test": "Test (sandbox): no real money",
+        "live": "Live: real payments (available once the live keys are saved)",
+        "origins": "Extra website addresses",
+        "originsHint": "Only for a future custom domain, for example https://fitme.example.com. fit-me1.web.app and fit-me1.firebaseapp.com always work.",
+        "notify": "Webhook address (optional)",
+        "notifyHint": "Leave empty to use the webhook set in the Cashfree dashboard: https://asia-south1-fit-me1.cloudfunctions.net/cashfreeWebhook"
+      }
     },
     "integrations": {
       "subtitle": "Keys are stored in Google Secret Manager. They are never shown again after saving.",
@@ -525,19 +553,23 @@
       "failed": "Not connected",
       "names": {
         "GEMINI_API_KEY": "AI provider (Gemini)",
-        "CASHFREE_CLIENT_ID": "Cashfree client ID",
-        "CASHFREE_CLIENT_SECRET": "Cashfree client secret",
+        "CASHFREE_CLIENT_SECRET": "Cashfree test secret key (sandbox)",
         "REVENUECAT_WEBHOOK_AUTH": "RevenueCat webhook password",
         "REVENUECAT_SECRET_KEY": "RevenueCat secret API key",
-        "OPEN_WEARABLES_API_KEY": "Open Wearables (cloud watches)"
+        "OPEN_WEARABLES_API_KEY": "Open Wearables (cloud watches)",
+        "CASHFREE_APP_ID": "Cashfree test App ID (sandbox)",
+        "CASHFREE_LIVE_APP_ID": "Cashfree live App ID",
+        "CASHFREE_LIVE_CLIENT_SECRET": "Cashfree live secret key"
       },
       "hints": {
         "GEMINI_API_KEY": "Used for food photo scan, AI estimates and the coaches.",
-        "CASHFREE_CLIENT_ID": "From the Cashfree dashboard, Developers, API keys.",
-        "CASHFREE_CLIENT_SECRET": "Also used to check Cashfree webhook signatures.",
+        "CASHFREE_CLIENT_SECRET": "Cashfree dashboard (Test mode), Developers, API keys: Secret key.",
         "REVENUECAT_WEBHOOK_AUTH": "The authorization header you set on the RevenueCat webhook.",
         "REVENUECAT_SECRET_KEY": "RevenueCat project settings, API keys, secret key.",
-        "OPEN_WEARABLES_API_KEY": "Only needed once the Open Wearables backend is deployed."
+        "OPEN_WEARABLES_API_KEY": "Only needed once the Open Wearables backend is deployed.",
+        "CASHFREE_APP_ID": "Cashfree dashboard (Test mode), Developers, API keys: App ID.",
+        "CASHFREE_LIVE_APP_ID": "After approval: Cashfree dashboard (Live mode), Developers, API keys: App ID. Then switch Finance, Cashfree mode to Live.",
+        "CASHFREE_LIVE_CLIENT_SECRET": "After approval: Cashfree dashboard (Live mode), Developers, API keys: Secret key."
       }
     },
     "media": {

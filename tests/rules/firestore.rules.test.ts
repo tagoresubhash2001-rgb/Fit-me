@@ -428,3 +428,15 @@ describe('planner items (schedule)', () => {
     await assertFails(getDoc(doc(bob(), 'users/alice/schedule/s1')));
   });
 });
+
+describe('website purchases are server-only', () => {
+  it('users can never write their own entitlement, orders, payments or sign-in links', async () => {
+    await assertFails(setDoc(doc(alice(), 'entitlements/alice'), { plan: 'pro', status: 'active' }));
+    await assertFails(setDoc(doc(alice(), 'billingOrders/fm_pm_alice_1'), { uid: 'alice', status: 'paid' }));
+    await assertFails(setDoc(doc(alice(), 'payments/cf_fm_pm_alice_1'), { uid: 'alice', status: 'paid' }));
+    await assertFails(getDoc(doc(alice(), 'billingOrders/fm_pm_alice_1')));
+    await assertFails(getDoc(doc(alice(), 'webLinks/abcdefghijklmnopqrstuvwxyz')));
+    await assertFails(setDoc(doc(alice(), 'webLinks/abcdefghijklmnopqrstuvwxyz'), { uid: 'alice' }));
+    await assertFails(setDoc(doc(alice(), 'appConfig/billing'), { cashfreeMode: 'live' }));
+  });
+});

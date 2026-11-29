@@ -1,10 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertCircle, CheckCircle2, Loader2, Mail, Send } from 'lucide-react';
+import { AlertCircle, Building2, CheckCircle2, Clock, Loader2, Mail, MapPin, Phone, Receipt, Send } from 'lucide-react';
 import { siteDb } from '../data';
 import { WebsiteLayout } from '../WebsiteLayout';
 import { Container, Reveal } from '../ui';
 import { Field, emailValid, fieldCls } from '../form';
+import { AppSettings, DEFAULT_APP_SETTINGS } from '../../../domain/appConfig';
 
 const LIMIT_KEY = 'fitme_contact_sent';
 const MAX_PER_HOUR = 3;
@@ -22,17 +23,18 @@ function recentSends(): number[] {
 /** Website contact form -> contact_messages (public create-only, read in Admin -> Support). */
 export function ContactPage() {
   const { t, i18n } = useTranslation();
-  const [supportEmail, setSupportEmail] = useState<string | null>(null);
-  // Support email from Admin -> Settings (appConfig/app, public); shown only when set.
+  // Business details from Admin -> Settings -> Business details (appConfig/app, public read).
+  const [biz, setBiz] = useState<AppSettings['business']>(DEFAULT_APP_SETTINGS.business);
   useEffect(() => {
     void siteDb()
       .then(({ db, fs }) => fs.getDoc(fs.doc(db, 'appConfig', 'app')))
       .then((s) => {
-        const e = s.get('supportEmail');
-        if (typeof e === 'string' && e.includes('@')) setSupportEmail(e);
+        const parsed = AppSettings.safeParse(s.data() ?? {});
+        if (parsed.success) setBiz(parsed.data.business);
       })
       .catch(() => undefined);
   }, []);
+  const supportEmail = biz.email;
   const openedAt = useRef(Date.now());
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '', website: '' });
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle');
@@ -88,8 +90,40 @@ export function ContactPage() {
           <p className="max-w-xl text-lg text-muted">{t('site.contact.subtitle')}</p>
         </Container>
       </section>
-      <Container className="max-w-2xl py-10">
+      <Container className="grid max-w-5xl items-start gap-8 py-10 lg:grid-cols-[1fr_1.3fr]">
+        <Reveal as="section" className="glass-card flex flex-col gap-4 rounded-[2rem] p-6 sm:p-8">
+          <span id="business-details" className="sr-only" />
+          <h2 id="business-title" className="text-2xl font-bold text-ink">
+            {t('site.contact.businessTitle')}
+          </h2>
+          <dl className="flex flex-col gap-3 text-body">
+            {(
+              [
+                ['legalName', biz.legalName, Building2],
+                ['address', biz.address, MapPin],
+                ['phone', biz.phone, Phone],
+                ['emailLabel', biz.email, Mail],
+                ['hours', biz.hours || t('site.contact.defaultHours'), Clock],
+                ['responseTime', biz.responseTime || t('site.contact.defaultResponse'), Clock],
+                ['gstin', biz.gstin, Receipt],
+              ] as const
+            )
+              .filter(([, v]) => !!v)
+              .map(([k, v, Icon]) => (
+                <div key={k} className="flex items-start gap-3">
+                  <Icon className="mt-1 h-5 w-5 shrink-0 text-brand" strokeWidth={1.9} aria-hidden />
+                  <div className="min-w-0">
+                    <dt className="text-small text-muted">{t(`site.contact.${k}`)}</dt>
+                    <dd className="whitespace-pre-line break-words text-ink">
+                      {k === 'phone' ? <a href={`tel:${String(v).replace(/[^+\d]/g, '')}`} className="underline">{v}</a> : k === 'emailLabel' ? <a href={`mailto:${v}`} className="underline">{v}</a> : v}
+                    </dd>
+                  </div>
+                </div>
+              ))}
+          </dl>
+        </Reveal>
         <Reveal className="rounded-[2rem] border border-line bg-surface p-6 shadow-soft sm:p-8">
+          <h2 className="mb-4 text-xl font-bold text-ink">{t('site.contact.formTitle')}</h2>
           {status === 'sent' ? (
             <div role="status" id="contact-success" className="flex flex-col items-center gap-3 py-6 text-center">
               <CheckCircle2 className="h-12 w-12 text-brand" strokeWidth={1.75} aria-hidden />

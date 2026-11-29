@@ -129,6 +129,12 @@ function MemberGate() {
 
   useEffect(() => watchSession(), []);
   useAppChrome(true);
+  // Website flows that needed a sign-in (checkout on /pricing) come back here with ?next=<website path>.
+  useEffect(() => {
+    if (!user || !profile || isNative()) return;
+    const next = new URLSearchParams(window.location.search).get('next');
+    if (next && /^\/pricing(\?[A-Za-z0-9=&_%-]*)?$/.test(next)) window.location.replace(next);
+  }, [user, profile]);
 
   if (!authReady) return <FullScreenLoader />;
 

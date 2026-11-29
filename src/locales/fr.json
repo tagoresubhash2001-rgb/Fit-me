@@ -1,8 +1,4 @@
 {
-  "_meta": {
-    "status": "Machine-assisted translation. Needs native review before launch.",
-    "coverage": "navigation, common, sign-in"
-  },
   "common": {
     "continue": "Continuer",
     "back": "Retour",
@@ -186,20 +182,9 @@
     "upgrade": "Passer à un plan supérieur",
     "seePlans": "Voir les offres",
     "title": "Choisissez votre offre",
-    "subtitle": "Commencez avec {{days}} jours gratuits. Résiliez quand vous voulez.",
-    "billedMonthly": "Prix mensuels",
-    "freePrice": "Gratuit",
-    "localPrice": "Prix local dans votre store",
-    "perMonth": "{{price}} / mois",
     "current": "Actuelle",
-    "mostPopular": "La plus choisie",
     "yourPlan": "Votre offre",
     "included": "Inclus",
-    "onList": "Vous êtes sur la liste",
-    "choose": "Choisir {{plan}}",
-    "launchingSoon": "Les paiements arrivent bientôt. Nous avons enregistré votre intérêt pour {{plan}}.",
-    "paymentsNote": "Les paiements arrivent bientôt. Choisissez une offre pour être prévenu en premier.",
-    "interestSaved": "Nous vous préviendrons dès que {{plan}} sera disponible.",
     "tagline": {
       "free": "Suivez repas, eau, poids, sommeil, pas et séances.",
       "premium": "Tout Free, plus les micronutriments, l'analyse photo des repas par IA et sans publicité.",
@@ -219,100 +204,20 @@
       "reports": "Rapports avancés",
       "noAds": "Sans publicité"
     },
-    "compare": "Comparer les offres",
     "feature": "Fonction",
     "notIncluded": "Non inclus",
     "period": {
-      "label": "Période de facturation",
       "monthly": "Mensuel",
       "quarterly": "3 mois",
-      "yearly": "Annuel",
-      "save": "économisez {{pct}} %"
-    },
-    "perMonthShort": "par mois",
-    "billed": {
-      "monthly": "{{total}} facturé chaque mois",
-      "quarterly": "{{total}} tous les 3 mois, environ {{perMonth}} par mois",
-      "yearly": "{{total}} par an, environ {{perMonth}} par mois"
-    },
-    "every": {
-      "monthly": "chaque mois",
-      "quarterly": "tous les 3 mois",
-      "yearly": "chaque année"
-    },
-    "trialBadge": "{{days}} jours gratuits",
-    "launchOffer": "Offre de lancement, jusqu'au {{date}}",
-    "regularPrice": "Prix normal {{price}}",
-    "lowest30d": "Prix le plus bas des 30 derniers jours : {{price}}",
-    "startTrial": "Démarrer l'essai gratuit de {{days}} jours",
-    "switchTo": "Passer à {{plan}}",
-    "useChange": "Utilisez Changer d'offre ci-dessus",
-    "useResume": "Pour changer, gardez d'abord votre forfait",
-    "useStore": "Changez de forfait dans votre magasin d'applications",
-    "seeAll": "Voir toutes les fonctions",
-    "seeLess": "Voir moins de fonctions",
-    "continueFree": "Continuer avec Free",
-    "freeLine": "Free comprend repas, eau, poids, sommeil, pas et séances de base, avec publicités.",
-    "trust": {
-      "label": "Bon à savoir",
-      "cancel": "Résiliez quand vous voulez",
-      "reminder": "Rappel 3 jours avant la fin de l'essai",
-      "secure": "Paiement sécurisé via l'App Store, Google Play ou Cashfree"
-    },
-    "summary": {
-      "title": "Votre essai gratuit",
-      "titleNoTrial": "Votre offre",
-      "plan": "Offre",
-      "period": "Facturation",
-      "trial": "Essai gratuit",
-      "trialValue": "{{days}} jours, dès aujourd'hui",
-      "noTrial": "Déjà utilisé",
-      "after": "Prix après l'essai",
-      "firstCharge": "Premier prélèvement",
-      "today": "Aujourd'hui",
-      "cancelHow": "Résiliez avant le {{date}} et vous ne payez rien. Réglages, Offre, Résilier, ou via votre store.",
-      "confirm": "Démarrer l'essai gratuit",
-      "freeUntil": "Gratuit jusqu'au {{date}}",
-      "titleFree": "Gardez vos jours gratuits",
-      "confirmFree": "Choisir l'offre, payer à partir de cette date",
-      "cancelPaid": "Vous êtes débité aujourd'hui. Résiliez à tout moment dans Réglages, Offre, ou dans votre boutique d'applis ; l'accès reste actif jusqu'à la fin de la période."
-    },
-    "trialStarted": "Votre essai {{plan}} a commencé. Gratuit jusqu'au {{date}}.",
-    "error": {
-      "trialUsed": "Vous avez déjà utilisé votre essai gratuit.",
-      "alreadySubscribed": "Vous avez déjà une offre. Utilisez Changer d'offre."
-    },
-    "yourPlanTitle": "Votre offre",
-    "status": {
-      "trialing": "Essai gratuit jusqu'au {{date}}",
-      "active": "Renouvellement le {{date}}",
-      "cancelled": "Résiliée. Accès jusqu'au {{date}}",
-      "grace": "Problème de paiement. Mettez à jour votre moyen de paiement avant le {{date}}",
-      "expired": "Terminée le {{date}}",
-      "noEnd": "Sans date de fin"
+      "yearly": "Annuel"
     },
     "manage": "Gérer",
-    "changePlan": "Changer d'offre",
-    "cancel": "Résilier l'abonnement",
-    "resume": "Garder mon offre",
-    "cancelSheet": {
-      "title": "Résilier {{plan}} ?",
-      "body": "Vous gardez {{plan}} jusqu'au {{date}}. Ensuite vous passez à Free et rien n'est prélevé.",
-      "confirm": "Résilier l'abonnement",
-      "keep": "Garder {{plan}}"
-    },
-    "cancelled": "Résilié. Vous gardez {{plan}} jusqu'au {{date}}.",
     "resumed": "Votre offre continue.",
-    "changed": "Offre changée pour {{plan}}.",
     "trialEnding": "Votre essai gratuit se termine le {{date}}. Vous pouvez résilier à tout moment.",
     "nudgeTitle": "Essayez Pro gratuitement 30 jours",
     "nudgeBody": "Coaching de Jai et Jaya, planificateur et rapports. Résiliez quand vous voulez.",
     "nudgeCta": "Voir les offres",
-    "nudgeDismiss": "Plus tard",
-    "subtitleFreeUntil": "Gratuit jusqu'au {{date}}. Choisissez une offre maintenant ou plus tard ; le premier paiement aurait lieu le {{date}}.",
-    "subtitlePaid": "Choisissez l'offre qui vous convient. Résiliable à tout moment.",
-    "freeUntilBadge": "Gratuit jusqu'au {{date}}",
-    "subscribed": "Vous avez maintenant {{plan}}."
+    "nudgeDismiss": "Plus tard"
   },
   "food": {
     "allergyWarning": "Contient {{items}}, que vous avez indiqué comme allergie ou restriction.",
@@ -769,24 +674,6 @@
     },
     "noticeTitle": "FitMe enregistre votre parcours",
     "noticeBody": "Touchez pour revenir à votre entraînement."
-  },
-  "coupon": {
-    "label": "Code de réduction",
-    "apply": "Appliquer",
-    "newPrice": "{{price}} au lieu de {{before}}",
-    "note": "La réduction s'applique à l'ouverture des paiements. Les codes sont vérifiés selon votre pays, offre et période.",
-    "reasons": {
-      "not_found": "Ce code n'est pas valide.",
-      "inactive": "Ce code n'est plus actif.",
-      "not_started": "Ce code n'est pas encore actif.",
-      "expired": "Ce code a expiré.",
-      "not_for_market": "Ce code n'est pas valable dans votre pays.",
-      "not_for_plan": "Ce code n'est pas valable pour cette offre.",
-      "not_for_period": "Ce code n'est pas valable pour cette période de facturation.",
-      "used_up": "Ce code a atteint sa limite d'utilisation.",
-      "already_used": "Vous avez déjà utilisé ce code.",
-      "failed": "Impossible de vérifier le code. Réessayez."
-    }
   },
   "diagnostics": {
     "title": "Envoyer un diagnostic",

@@ -102,9 +102,9 @@ describe('Cashfree orders (server-verified)', () => {
   });
   it('only returns to this site or the app', () => {
     expect(safeReturnUrl('https://fit-me1.web.app/app/plans?x=1')).toBe('https://fit-me1.web.app/app/plans?x=1');
-    expect(safeReturnUrl('https://evil.example/steal')).toBe('https://fit-me1.web.app/app/plans');
-    expect(safeReturnUrl(null)).toBe('https://fit-me1.web.app/app/plans');
-    expect(safeReturnUrl('not a url')).toBe('https://fit-me1.web.app/app/plans');
+    expect(safeReturnUrl('https://evil.example/steal')).toBe('https://fit-me1.web.app/pricing');
+    expect(safeReturnUrl(null)).toBe('https://fit-me1.web.app/pricing');
+    expect(safeReturnUrl('not a url')).toBe('https://fit-me1.web.app/pricing');
   });
 });
 
@@ -115,5 +115,31 @@ describe('Android download redirect', () => {
     expect(allowedApkUrl('https://evil.example/x.apk')).toBeNull();
     expect(allowedApkUrl(undefined)).toBeNull();
     expect(storageMediaUrl('b', 'releases/FitMe-v3.apk')).toBe('https://firebasestorage.googleapis.com/v0/b/b/o/releases%2FFitMe-v3.apk?alt=media');
+  });
+});
+
+describe('website checkout (Cashfree orders)', () => {
+  it('reads our order id only from payment events', async () => {
+    const { cashfreeOrderId } = await import('../src/billing/mappers');
+    expect(cashfreeOrderId({ type: 'PAYMENT_SUCCESS_WEBHOOK', data: { order: { order_id: 'fm_pm_abc_123' } } })).toBe('fm_pm_abc_123');
+    expect(cashfreeOrderId({ type: 'PAYMENT_FAILED_WEBHOOK', data: { order: { order_id: 'fm_pm_abc_123' } } })).toBe('fm_pm_abc_123');
+    expect(cashfreeOrderId({ type: 'PAYMENT_SUCCESS_WEBHOOK', data: { order: { order_id: 'other_123' } } })).toBeNull();
+    expect(cashfreeOrderId({ type: 'SUBSCRIPTION_PAYMENT_SUCCESS', data: { order: { order_id: 'fm_pm_abc_123' } } })).toBeNull();
+  });
+  it('a renewal before the end adds the new period after the current one', async () => {
+    const { periodStart } = await import('../src/billing/subscription');
+    const now = Date.UTC(2026, 10, 29);
+    const later = now + 10 * 86400000;
+    expect(periodStart(null, 'pro', now)).toBe(now);
+    expect(periodStart({ plan: 'pro', status: 'active', expiresAt: later }, 'pro', now)).toBe(later);
+    expect(periodStart({ plan: 'pro', status: 'cancelled', expiresAt: later }, 'pro', now)).toBe(later);
+    expect(periodStart({ plan: 'premium', status: 'active', expiresAt: later }, 'pro', now)).toBe(now); // upgrade starts now
+    expect(periodStart({ plan: 'pro', status: 'expired', expiresAt: later }, 'pro', now)).toBe(now);
+    expect(periodStart({ plan: 'pro', status: 'active', expiresAt: now - 1 }, 'pro', now)).toBe(now);
+  });
+  it('return URLs: our domains, plus origins the admin adds', () => {
+    expect(safeReturnUrl('https://fit-me1.firebaseapp.com/pricing')).toBe('https://fit-me1.firebaseapp.com/pricing');
+    expect(safeReturnUrl('https://fitme.example.com/pricing')).toBe('https://fit-me1.web.app/pricing');
+    expect(safeReturnUrl('https://fitme.example.com/pricing', ['https://fitme.example.com'])).toBe('https://fitme.example.com/pricing');
   });
 });

@@ -4,8 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { Container } from './ui';
 
 const COLS = [
-  { title: 'product', links: [['/features', 'site.nav.features'], ['/how-it-works', 'site.nav.howItWorks'], ['/download', 'site.nav.download'], ['/app/', 'site.footer.webApp']] },
-  { title: 'company', links: [['/about', 'site.nav.about'], ['/faq', 'site.nav.faq'], ['/contact', 'site.nav.contact']] },
+  { title: 'product', links: [['/features', 'site.nav.features'], ['/pricing', 'site.footer.pricing'], ['/how-it-works', 'site.nav.howItWorks'], ['/download', 'site.nav.download'], ['/app/', 'site.footer.webApp']] },
+  { title: 'company', links: [['/about', 'site.nav.about'], ['/faq', 'site.nav.faq'], ['/contact', 'site.footer.contact']] },
   { title: 'legal', links: [['/privacy', 'site.footer.privacy'], ['/terms', 'site.footer.terms'], ['/refund', 'site.footer.refund'], ['/delete-account', 'site.footer.deleteAccount']] },
 ] as const;
 

@@ -7,7 +7,7 @@
 const { chromium } = require('playwright');
 
 const BASE = (process.argv[2] || 'http://localhost:4173').replace(/\/$/, '');
-const PAGES = ['/', '/features', '/how-it-works', '/download', '/about', '/faq', '/contact', '/privacy', '/terms', '/refund', '/delete-account'];
+const PAGES = ['/', '/features', '/how-it-works', '/download', '/pricing', '/about', '/faq', '/contact', '/privacy', '/terms', '/refund', '/delete-account'];
 const WIDTHS = [360, 390, 768, 1024, 1440];
 const problems = [];
 const fail = (m) => problems.push(m);
@@ -80,7 +80,7 @@ async function go(page, url) {
     await go(page, BASE + '/');
     await page.waitForTimeout(800);
     if (w >= 1024) {
-      for (const label of ['How it works', 'Download', 'About', 'FAQ', 'Home']) {
+      for (const label of ['How it works', 'Download', 'Pricing', 'FAQ', 'Home']) {
         await page.locator('#island').getByRole('link', { name: label, exact: true }).click();
         await page.waitForTimeout(500);
         const active = await page.locator('#island [aria-current="page"]').first().textContent();

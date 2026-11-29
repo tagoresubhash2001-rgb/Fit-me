@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/check-firebase-env.mjs production && tsc --noEmit && vite build && node scripts/prerender-site.mjs",
+    "build": "node scripts/check-firebase-env.mjs production && tsc --noEmit && vite build && tsx scripts/prerender-site.mjs",
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit && eslint src",
     "format": "prettier --write \"src/**/*.{ts,tsx}\"",
@@ -25,6 +25,7 @@
     "@capacitor-firebase/authentication": "^8.6.0",
     "@capacitor-firebase/messaging": "8.6.0",
     "@capacitor/app": "^8.1.2",
+    "@capacitor/browser": "8.0.3",
     "@capacitor/camera": "8.2.5",
     "@capacitor/core": "^8.6.2",
     "@capacitor/device": "8.0.3",

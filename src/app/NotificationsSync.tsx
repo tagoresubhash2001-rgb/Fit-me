@@ -102,6 +102,15 @@ export function NotificationsSync() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- set up once per signed-in shell
   }, []);
 
+  // Plan bought on the website: entitlements/{uid} is live, so the app unlocks by itself. Say so once.
+  const plan = useSession((s) => s.plan);
+  const lastPlan = useRef<string | null>(null);
+  useEffect(() => {
+    const rank = (p: string | null) => (p === 'pro' ? 2 : p === 'premium' ? 1 : 0);
+    if (lastPlan.current !== null && rank(plan) > rank(lastPlan.current)) toast(t('plans.nowActive', { plan: t(`plans.${plan}`) }), 'success');
+    lastPlan.current = plan;
+  }, [plan, t]);
+
   // 3. Strength workout -> live activity (a GPS route, while it runs, takes the Nova Bar instead).
   const active = useWorkoutSession((s) => s.active);
   const togglePause = useWorkoutSession((s) => s.togglePause);

@@ -7,8 +7,8 @@ Last pushed release: 2.0.2 (`ebba0ca`).
 |---|---|---|---|
 | 0 Resume | Done | Work from the stopped session reviewed and committed as "WIP 2.1" | |
 | 1 Audit | Done | `docs/AUDIT-LAUNCH.md` (After 2.1 column is "Pending" until each fix is tested); needs P/Q/R rows | Add website payments and update-notification rows |
-| P Cashfree-ready website | Not started | | Contact business details (admin setting), Terms and Conditions, Refunds and Cancellations, /pricing, privacy payments text, footer, sitemap, prerender |
-| Q Website-only purchases | Not started | | Checkout on /pricing, test/live switch, account page, APK without prices, one-time sign-in link, auto unlock, price scan test |
+| P Cashfree-ready website | Done (needs live check after deploy) | Business details admin setting with warning (`appConfig/app.business`, default email sinfoxmedia@gmail.com because sindulis.com has no mail server); Contact Us business block; Terms and Conditions, Refunds and Cancellations Policy, Privacy (Cashfree) rewritten; /pricing from live config with comparison table and tax; navbar + footer links; prerendered full legal text, prices and business details (no JavaScript needed); sitemap | Live check, other website languages (website is English only) |
+| Q Website-only purchases | Mostly done | Checkout dialog on /pricing (sign-in via /app?next=, summary, coupon, Cashfree, return verification); server: INR order from price list, coupon, prepaid periods that stack, one idempotent fulfilment for return page + webhook (order events), plan-active inbox + push; admin Finance > Website checkout (Test/Live, Live disabled until live keys); Integrations key names fixed (was CASHFREE_CLIENT_ID) + live key slots + create-if-missing; app Plans screen without prices, Upgrade opens website with one-time link (createWebLink/redeemWebLink) in Chrome Custom Tab; account panel in browser (history, receipts, cancel); auto unlock toast; Refresh my plan; no-prices scan test; rules tests | Sandbox payment run (needs test keys in Secret Manager), emulator unlock test, integration tests |
 | R Update notifications | Not started | | Web popup with Later, APK checks every 6 h, release push + inbox, versions in admin |
 | A Sign-in | Not started | | Debug key fingerprint, account linking, tests |
 | B Logging | Partial | Planner item model (`ScheduleItem` in `src/domain/models.ts`), rules test | Planner add/edit/skip/repeat/reschedule UI, barcode |
@@ -22,4 +22,4 @@ Last pushed release: 2.0.2 (`ebba0ca`).
 | Test plan / results | Not started | | |
 | Release 2.1.0 | Not started | | |
 
-Checks at the last commit: app lint clean, 210 unit tests, 60 rules tests, functions lint clean, Android Java compiles.
+Checks at the last commit: app lint clean, 208 unit tests, 61 rules tests, functions lint clean + 82 tests, web build with prerender OK.

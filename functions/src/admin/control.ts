@@ -143,10 +143,39 @@ action('finance.receipt', 'finance', z.object({ id: z.string().min(3).max(200) }
   const settings = (await db().doc('appConfig/app').get()).data() ?? {};
   return {
     payment: p,
-    seller: { name: 'Sindulis Innovative Solutions', product: 'FitMe', supportEmail: settings.supportEmail ?? null, gstin: settings.gstin ?? null },
+    seller: { name: settings.business?.legalName ?? 'Sindulis Innovative Solutions', product: 'FitMe', address: settings.business?.address ?? null, supportEmail: settings.business?.email ?? settings.supportEmail ?? null, gstin: settings.business?.gstin ?? settings.gstin ?? null },
     tax: { ...tax, ...taxBreakdown(Number(p.amount ?? 0), tax, market?.priceStep ?? 0.01) },
   };
 });
+
+/** Website checkout settings: Cashfree test / live keys in use, and extra domains Cashfree may return to. */
+action('finance.billingSettings', 'finance', z.object({}), async () => {
+  const d = (await db().doc('appConfig/billing').get()).data() ?? {};
+  const [tid, tsec, lid, lsec] = await Promise.all((['CASHFREE_APP_ID', 'CASHFREE_CLIENT_SECRET', 'CASHFREE_LIVE_APP_ID', 'CASHFREE_LIVE_CLIENT_SECRET'] as const).map((n) => secretStatus(n)));
+  return {
+    cashfreeMode: d.cashfreeMode === 'live' ? 'live' : 'test',
+    returnOrigins: Array.isArray(d.returnOrigins) ? d.returnOrigins : [],
+    notifyUrl: typeof d.notifyUrl === 'string' ? d.notifyUrl : null,
+    testReady: tid.set && tsec.set,
+    liveReady: lid.set && lsec.set,
+  };
+});
+action(
+  'finance.saveBillingSettings',
+  'finance',
+  z.object({ cashfreeMode: z.enum(['test', 'live']), returnOrigins: z.array(z.string().regex(/^https:\/\/[a-z0-9.-]+$/)).max(10), notifyUrl: z.string().url().startsWith('https://').nullable() }),
+  async (actor, input) => {
+    if (input.cashfreeMode === 'live') {
+      const [lid, lsec] = await Promise.all([secretStatus('CASHFREE_LIVE_APP_ID'), secretStatus('CASHFREE_LIVE_CLIENT_SECRET')]);
+      if (!lid.set || !lsec.set) throw new HttpsError('failed-precondition', 'live_keys_missing');
+    }
+    const ref = db().doc('appConfig/billing');
+    const before = (await ref.get()).data() ?? null;
+    await ref.set({ ...input, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+    await logAdmin(actor, 'billing.settings', { type: 'config', id: 'billing' }, before ? { cashfreeMode: before.cashfreeMode ?? 'test' } : null, input);
+    return { ok: true };
+  },
+);
 
 /** Country table: one market per country or currency group, with prices, tax, payment methods and on/off. */
 action('finance.savePricing', 'finance', z.object({ pricing: PricingConfig.omit({ version: true }), note: z.string().max(300).nullish() }), async (actor, { pricing, note }) => {

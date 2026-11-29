@@ -8,6 +8,9 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { PERIODS, PricingConfig, quote } from '../src/domain/billing.ts';
+import { PLAN_FEATURES, formatPrice } from '../src/domain/pricing.ts';
+import { AppSettings } from '../src/domain/appConfig.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist');
@@ -16,6 +19,29 @@ const site = JSON.parse(readFileSync(join(root, 'src/locales/site.en.json'), 'ut
 const metaSrc = readFileSync(join(root, 'src/features/website/meta.ts'), 'utf8');
 const pages = [...metaSrc.matchAll(/\{\s*path:\s*'([^']+)',\s*key:\s*'([^']+)'\s*\}/g)].map((m) => ({ path: m[1], key: m[2] }));
 if (pages.length < 10) throw new Error(`prerender: expected the website pages in meta.ts, found ${pages.length}`);
+
+/** Public config documents (appConfig/pricing, appConfig/app) through the Firestore REST API; null when unreachable. */
+const fromValue = (v) =>
+  'mapValue' in v ? Object.fromEntries(Object.entries(v.mapValue.fields ?? {}).map(([k, x]) => [k, fromValue(x)]))
+  : 'arrayValue' in v ? (v.arrayValue.values ?? []).map(fromValue)
+  : 'integerValue' in v ? Number(v.integerValue)
+  : 'doubleValue' in v ? v.doubleValue
+  : 'nullValue' in v ? null
+  : (v.stringValue ?? v.booleanValue ?? v.timestampValue ?? null);
+async function configDoc(id) {
+  try {
+    const r = await fetch(`https://firestore.googleapis.com/v1/projects/fit-me1/databases/(default)/documents/appConfig/${id}`, { signal: AbortSignal.timeout(10000) });
+    if (r.status === 404) return {};
+    if (!r.ok) return null;
+    return fromValue({ mapValue: await r.json() });
+  } catch {
+    return null;
+  }
+}
+const pricingParsed = PricingConfig.safeParse(await configDoc('pricing'));
+const pricing = pricingParsed.success ? pricingParsed.data : null;
+if (!pricing) console.warn('prerender: appConfig/pricing not available; /pricing is prerendered without prices (they load with JavaScript)');
+const business = AppSettings.parse((await configDoc('app')) ?? {}).business;
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const template = readFileSync(join(dist, 'index.html'), 'utf8');
@@ -27,6 +53,47 @@ const template = readFileSync(join(dist, 'index.html'), 'utf8');
 const C = 'mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8';
 const head = (h1, p, narrow = false) =>
   `<section class="site-mesh -mt-20 pt-32 pb-12 sm:-mt-24 sm:pt-40"><div class="${C} flex ${narrow ? 'max-w-3xl flex-col gap-3' : 'flex-col items-center gap-4 text-center'}"><h1 class="${narrow ? '' : 'max-w-3xl text-balance '}text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">${esc(h1)}</h1><p class="${narrow ? '' : 'max-w-2xl '}text-lg text-muted">${esc(p)}</p></div></section>`;
+const sections = (doc) =>
+  `<div class="mx-auto w-full max-w-3xl px-4 sm:px-6 lg:px-8 flex flex-col gap-4 py-8">${site.legal[doc].sections.map((x) => `<section class="rounded-3xl border border-line bg-surface p-6 shadow-soft sm:p-8"><h2 class="mb-3 text-xl font-bold tracking-tight text-ink">${esc(x.h)}</h2><div class="flex flex-col gap-3 text-body text-muted">${x.p.map((p) => `<p>${esc(p)}</p>`).join('')}</div></section>`).join('')}</div>`;
+const plain = (doc) => head(site.legal[doc].title, site.legal[doc].intro, true) + sections(doc);
+
+function contactBody() {
+  const c = site.contact;
+  const rows = [
+    ['legalName', business.legalName],
+    ['address', business.address],
+    ['phone', business.phone],
+    ['emailLabel', business.email],
+    ['hours', business.hours || c.defaultHours],
+    ['responseTime', business.responseTime || c.defaultResponse],
+    ['gstin', business.gstin],
+  ].filter(([, v]) => v);
+  return `${head(c.title, c.subtitle)}<div class="${C} max-w-3xl py-8"><section class="glass-card flex flex-col gap-4 rounded-[2rem] p-6 sm:p-8" id="business-details"><h2 class="text-2xl font-bold text-ink">${esc(c.businessTitle)}</h2><dl class="flex flex-col gap-3 text-body">${rows.map(([k, v]) => `<div><dt class="text-small text-muted">${esc(c[k])}</dt><dd class="whitespace-pre-line text-ink">${esc(String(v))}</dd></div>`).join('')}</dl></section></div>`;
+}
+
+function pricingBody() {
+  const p = site.pricing;
+  const plans = ['free', 'premium', 'pro'];
+  const loc = 'en-IN';
+  const priceRows = pricing && pricing.markets.IN
+    ? `<table class="w-full border-collapse text-start" id="pricing-table"><thead><tr><th class="p-3 text-start">${esc(p.feature)}</th>${PERIODS.map((x) => `<th class="p-3 text-center">${esc(p.period[x])}</th>`).join('')}</tr></thead><tbody>${['premium', 'pro']
+        .map((plan) => `<tr><th class="p-3 text-start">${esc(p[plan])}</th>${PERIODS.map((x) => {
+          const q = quote(pricing, 'IN', plan, x, Date.now());
+          return `<td class="p-3 text-center tabular-nums">${q ? `${esc(formatPrice(q.total, 'INR', loc))} ${esc(p.perPeriod[x])}${q.regularMonthly !== null ? ` <s>${esc(formatPrice(q.regularMonthly, 'INR', loc))}</s>` : ''}` : ''}</td>`;
+        }).join('')}</tr>`)
+        .join('')}</tbody></table><p class="mt-3 text-small text-muted">${esc(pricing.markets.IN.tax.percent > 0 ? (pricing.markets.IN.tax.inclusive ? p.tax.inclusive : p.tax.exclusive).replace('{{name}}', pricing.markets.IN.tax.name).replace('{{percent}}', String(pricing.markets.IN.tax.percent)) : p.tax.none)} ${esc(p.paymentsBy)}</p>`
+    : `<p class="text-body text-muted">${esc(p.loading)}</p>`;
+  const features = `<table class="w-full border-collapse text-start" id="pricing-compare"><thead><tr><th class="p-3 text-start">${esc(p.feature)}</th>${plans.map((x) => `<th class="p-3 text-center">${esc(p[x])}</th>`).join('')}</tr></thead><tbody>${PLAN_FEATURES.map((f) => `<tr><th class="p-3 text-start font-normal">${esc(p.features[f.id])}</th>${plans.map((x) => `<td class="p-3 text-center">${f.plans.includes(x) ? esc(p.included) : esc(p.notIncluded)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  return `${head(p.title, p.subtitle)}<div class="${C} flex flex-col gap-8 py-8"><section class="overflow-x-auto rounded-3xl border border-line bg-surface p-4"><h2 class="mb-3 text-xl font-bold text-ink">${esc(p.free)}: ${esc(p.freePrice)}</h2>${priceRows}</section><section class="rounded-3xl border border-line bg-surface p-6"><h2 class="mb-2 text-xl font-bold text-ink">${esc(p.renewTitle)}</h2><p class="text-body text-muted">${esc(p.renewBody)}</p></section><section class="overflow-x-auto rounded-3xl border border-line bg-surface p-4"><h2 class="mb-3 text-xl font-bold text-ink">${esc(p.compareTitle)}</h2>${features}</section></div>`;
+}
+
+/** Footer links every prerendered page carries (payment gateway reviewers read pages without JavaScript). */
+const staticFooter = () => {
+  const f = site.footer;
+  const links = [['/pricing', f.pricing], ['/contact', f.contact], ['/terms', f.terms], ['/refund', f.refund], ['/privacy', f.privacy], ['/delete-account', f.deleteAccount]];
+  return `<footer class="mt-24 border-t border-line bg-surface"><nav class="${C} flex flex-wrap gap-x-6 gap-y-2 py-8 text-small" aria-label="${esc(f.legal)}">${links.map(([h, l]) => `<a href="${h}" class="text-muted">${esc(l)}</a>`).join('')}</nav><p class="${C} pb-6 text-caption text-muted">${esc(f.rights.replace('{{year}}', String(new Date().getFullYear())))}</p></footer>`;
+};
+
 function staticBody(key) {
   const s = site;
   const cta = (id, label, cls) => `<a id="${id}" href="${id.endsWith('browser') ? '/app/' : `/download#${id.endsWith('android') ? 'android' : 'ios'}`}" class="site-press inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 text-body font-semibold ${cls}">${esc(label)}</a>`;
@@ -37,14 +104,15 @@ function staticBody(key) {
     download: head(s.download.title, s.download.subtitle),
     about: head(s.about.title, s.about.lead),
     faq: head(s.faq.title, s.faq.subtitle),
-    contact: head(s.contact.title, s.contact.subtitle),
-    privacy: head(s.legal.privacy.title, s.legal.privacy.intro, true),
-    terms: head(s.legal.terms.title, s.legal.terms.intro, true),
-    refund: head(s.legal.refund.title, s.legal.refund.intro, true),
+    pricing: pricingBody(),
+    contact: contactBody(),
+    privacy: plain('privacy'),
+    terms: plain('terms'),
+    refund: plain('refund'),
     deleteAccount: head(s.legal.delete.title, s.legal.delete.intro, true),
   }[key];
   if (!body) return null;
-  return `<div class="flex min-h-dvh flex-col overflow-x-clip bg-canvas text-ink antialiased"><main id="main" class="flex-1 pt-20 outline-none sm:pt-24">${body}</main></div>`;
+  return `<div class="flex min-h-dvh flex-col overflow-x-clip bg-canvas text-ink antialiased"><main id="main" class="flex-1 pt-20 outline-none sm:pt-24">${body}</main>${staticFooter()}</div>`;
 }
 
 function render({ title, description, path, noindex, key }) {
@@ -89,7 +157,7 @@ writeFileSync(join(dist, '404.html'), render({ title: site.meta.notFound.title, 
 const today = new Date().toISOString().slice(0, 10);
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${pages.map((p) => `  <url><loc>${ORIGIN}${p.path === '/' ? '/' : p.path}</loc><lastmod>${today}</lastmod><priority>${p.path === '/' ? '1.0' : p.key === 'download' || p.key === 'features' ? '0.9' : '0.6'}</priority></url>`).join('\n')}
+${pages.map((p) => `  <url><loc>${ORIGIN}${p.path === '/' ? '/' : p.path}</loc><lastmod>${today}</lastmod><priority>${p.path === '/' ? '1.0' : p.key === 'download' || p.key === 'features' || p.key === 'pricing' ? '0.9' : '0.6'}</priority></url>`).join('\n')}
 </urlset>
 `;
 writeFileSync(join(dist, 'sitemap.xml'), sitemap);

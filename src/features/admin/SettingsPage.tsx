@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { doc, getDoc } from 'firebase/firestore';
 import { Button, Card, PageHeader, Skeleton, toast } from '../../components/ui';
 import { db } from '../../lib/firebase';
-import { AppSettings, DEFAULT_APP_SETTINGS } from '../../domain/appConfig';
+import { AppSettings, DEFAULT_APP_SETTINGS, businessComplete } from '../../domain/appConfig';
 import { call, errorCode } from './api';
 import { Field, inputCls } from './ui';
 
@@ -24,7 +24,31 @@ export default function SettingsPage() {
   return (
     <div className="flex flex-col gap-4" id="admin-settings">
       <PageHeader title={t('admin.nav.settings')} />
+      {!businessComplete(cfg.business) && (
+        <p role="alert" id="business-warning" className="rounded-input border border-accent bg-accent-subtle px-4 py-3 text-small font-medium text-ink">
+          {t('admin.settings.business.warning')}
+        </p>
+      )}
       <Card className="flex flex-col gap-3">
+        <fieldset className="flex flex-col gap-3 rounded-input border border-line p-3" id="business-details">
+          <legend className="px-1 text-small font-semibold text-ink">{t('admin.settings.business.title')}</legend>
+          <p className="text-caption text-muted">{t('admin.settings.business.hint')}</p>
+          {(['legalName', 'address', 'phone', 'email', 'hours', 'responseTime', 'gstin'] as const).map((k) => (
+            <Field key={k} label={t(`admin.settings.business.${k}`)}>
+              {k === 'address' ? (
+                <textarea id={`business-${k}`} className={`${inputCls} min-h-20 py-2`} maxLength={400} value={cfg.business[k] ?? ''} onChange={(e) => setCfg({ ...cfg, business: { ...cfg.business, [k]: e.target.value || null } })} />
+              ) : (
+                <input
+                  id={`business-${k}`}
+                  className={inputCls}
+                  type={k === 'email' ? 'email' : k === 'phone' ? 'tel' : 'text'}
+                  value={cfg.business[k] ?? ''}
+                  onChange={(e) => setCfg({ ...cfg, business: { ...cfg.business, [k]: k === 'gstin' ? e.target.value.toUpperCase().trim() || null : k === 'legalName' ? e.target.value : e.target.value || null } })}
+                />
+              )}
+            </Field>
+          ))}
+        </fieldset>
         {KEYS.map((k) => (
           <Field key={k} label={t(`admin.settings.${k}`)} hint={t(`admin.settings.${k}Hint`)}>
             <input id={`setting-${k}`} className={inputCls} type={k === 'supportEmail' ? 'email' : 'url'} value={cfg[k] ?? ''} onChange={(e) => setCfg({ ...cfg, [k]: e.target.value.trim() || null })} />

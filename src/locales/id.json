@@ -1,8 +1,4 @@
 {
-  "_meta": {
-    "status": "Machine-assisted translation. Needs native review before launch.",
-    "coverage": "navigation, common, sign-in"
-  },
   "common": {
     "continue": "Lanjutkan",
     "back": "Kembali",
@@ -186,20 +182,9 @@
     "upgrade": "Tingkatkan",
     "seePlans": "Lihat paket",
     "title": "Pilih paketmu",
-    "subtitle": "Mulai dengan {{days}} hari gratis. Batalkan kapan saja.",
-    "billedMonthly": "Harga bulanan",
-    "freePrice": "Gratis",
-    "localPrice": "Harga lokal di toko aplikasimu",
-    "perMonth": "{{price}} / bulan",
     "current": "Saat ini",
-    "mostPopular": "Paling populer",
     "yourPlan": "Paketmu",
     "included": "Termasuk",
-    "onList": "Kamu sudah masuk daftar",
-    "choose": "Pilih {{plan}}",
-    "launchingSoon": "Pembayaran segera hadir. Minatmu pada {{plan}} sudah kami simpan.",
-    "paymentsNote": "Pembayaran segera hadir. Pilih paket agar kamu tahu lebih dulu.",
-    "interestSaved": "Kami akan memberitahumu saat {{plan}} tersedia.",
     "tagline": {
       "free": "Catat makanan, air, berat, tidur, langkah, dan latihan.",
       "premium": "Semua di Free, plus mikronutrien, pindai foto makanan dengan AI, dan tanpa iklan.",
@@ -219,100 +204,20 @@
       "reports": "Laporan lanjutan",
       "noAds": "Tanpa iklan"
     },
-    "compare": "Bandingkan paket",
     "feature": "Fitur",
     "notIncluded": "Tidak termasuk",
     "period": {
-      "label": "Periode tagihan",
       "monthly": "Bulanan",
       "quarterly": "3 bulan",
-      "yearly": "Tahunan",
-      "save": "hemat {{pct}}%"
-    },
-    "perMonthShort": "per bulan",
-    "billed": {
-      "monthly": "{{total}} ditagih bulanan",
-      "quarterly": "{{total}} setiap 3 bulan, sekitar {{perMonth}} per bulan",
-      "yearly": "{{total}} per tahun, sekitar {{perMonth}} per bulan"
-    },
-    "every": {
-      "monthly": "setiap bulan",
-      "quarterly": "setiap 3 bulan",
-      "yearly": "setiap tahun"
-    },
-    "trialBadge": "{{days}} hari gratis",
-    "launchOffer": "Promo peluncuran, berakhir {{date}}",
-    "regularPrice": "Harga normal {{price}}",
-    "lowest30d": "Harga terendah 30 hari terakhir: {{price}}",
-    "startTrial": "Mulai uji coba gratis {{days}} hari",
-    "switchTo": "Pindah ke {{plan}}",
-    "useChange": "Gunakan Ganti paket di atas",
-    "useResume": "Untuk beralih, pertahankan paket Anda dulu",
-    "useStore": "Ganti paket di toko aplikasi Anda",
-    "seeAll": "Lihat semua fitur",
-    "seeLess": "Lihat lebih sedikit",
-    "continueFree": "Lanjut dengan Free",
-    "freeLine": "Free mencakup makanan, air, berat, tidur, langkah, dan latihan dasar, dengan iklan.",
-    "trust": {
-      "label": "Perlu diketahui",
-      "cancel": "Batalkan kapan saja",
-      "reminder": "Kami ingatkan 3 hari sebelum uji coba berakhir",
-      "secure": "Pembayaran aman lewat App Store, Google Play, atau Cashfree"
-    },
-    "summary": {
-      "title": "Uji coba gratismu",
-      "titleNoTrial": "Paketmu",
-      "plan": "Paket",
-      "period": "Tagihan",
-      "trial": "Uji coba gratis",
-      "trialValue": "{{days}} hari, mulai hari ini",
-      "noTrial": "Sudah dipakai",
-      "after": "Harga setelah uji coba",
-      "firstCharge": "Tagihan pertama",
-      "today": "Hari ini",
-      "cancelHow": "Batalkan sebelum {{date}} dan kamu tidak ditagih. Buka Setelan, Paket, Batalkan, atau lewat toko aplikasi.",
-      "confirm": "Mulai uji coba gratis",
-      "freeUntil": "Gratis sampai {{date}}",
-      "titleFree": "Pertahankan hari gratismu",
-      "confirmFree": "Pilih paket, bayar mulai tanggal itu",
-      "cancelPaid": "Tagihan dikenakan hari ini. Batalkan kapan saja di Pengaturan, Paket, atau di toko aplikasimu; akses tetap ada sampai akhir periode."
-    },
-    "trialStarted": "Uji coba {{plan}} dimulai. Gratis sampai {{date}}.",
-    "error": {
-      "trialUsed": "Kamu sudah memakai uji coba gratis.",
-      "alreadySubscribed": "Kamu sudah punya paket. Gunakan Ganti paket."
-    },
-    "yourPlanTitle": "Paketmu",
-    "status": {
-      "trialing": "Uji coba gratis sampai {{date}}",
-      "active": "Diperpanjang {{date}}",
-      "cancelled": "Dibatalkan. Akses sampai {{date}}",
-      "grace": "Masalah pembayaran. Perbarui metode pembayaran sebelum {{date}}",
-      "expired": "Berakhir {{date}}",
-      "noEnd": "Tanpa tanggal akhir"
+      "yearly": "Tahunan"
     },
     "manage": "Kelola",
-    "changePlan": "Ganti paket",
-    "cancel": "Batalkan langganan",
-    "resume": "Tetap pakai paket",
-    "cancelSheet": {
-      "title": "Batalkan {{plan}}?",
-      "body": "Kamu tetap punya {{plan}} sampai {{date}}. Setelah itu kamu pindah ke Free dan tidak ada tagihan lagi.",
-      "confirm": "Batalkan langganan",
-      "keep": "Tetap pakai {{plan}}"
-    },
-    "cancelled": "Dibatalkan. Kamu tetap punya {{plan}} sampai {{date}}.",
     "resumed": "Paketmu akan berlanjut.",
-    "changed": "Paket diganti ke {{plan}}.",
     "trialEnding": "Uji coba gratismu berakhir {{date}}. Kamu bisa membatalkan kapan saja.",
     "nudgeTitle": "Coba Pro gratis 30 hari",
     "nudgeBody": "Pelatihan Jai dan Jaya, perencana, dan laporan. Batalkan kapan saja.",
     "nudgeCta": "Lihat paket",
-    "nudgeDismiss": "Nanti saja",
-    "subtitleFreeUntil": "Gratis sampai {{date}}. Pilih paket sekarang atau nanti; pembayaran pertama pada {{date}}.",
-    "subtitlePaid": "Pilih paket yang cocok untukmu. Batalkan kapan saja.",
-    "freeUntilBadge": "Gratis sampai {{date}}",
-    "subscribed": "Kamu sekarang memakai {{plan}}."
+    "nudgeDismiss": "Nanti saja"
   },
   "food": {
     "allergyWarning": "Mengandung {{items}}, yang kamu catat sebagai alergi atau pantangan.",
@@ -769,24 +674,6 @@
     },
     "noticeTitle": "FitMe sedang merekam rutemu",
     "noticeBody": "Ketuk untuk kembali ke latihanmu."
-  },
-  "coupon": {
-    "label": "Kode diskon",
-    "apply": "Terapkan",
-    "newPrice": "{{price}} bukan {{before}}",
-    "note": "Diskon berlaku saat pembayaran dibuka. Kode diperiksa untuk negara, paket, dan periodemu.",
-    "reasons": {
-      "not_found": "Kode ini tidak valid.",
-      "inactive": "Kode ini sudah tidak aktif.",
-      "not_started": "Kode ini belum aktif.",
-      "expired": "Kode ini sudah kedaluwarsa.",
-      "not_for_market": "Kode ini tidak berlaku di negaramu.",
-      "not_for_plan": "Kode ini tidak berlaku untuk paket ini.",
-      "not_for_period": "Kode ini tidak berlaku untuk periode tagihan ini.",
-      "used_up": "Kode ini sudah habis dipakai.",
-      "already_used": "Kamu sudah memakai kode ini.",
-      "failed": "Kode tidak bisa diperiksa. Coba lagi."
-    }
   },
   "diagnostics": {
     "title": "Kirim diagnostik",

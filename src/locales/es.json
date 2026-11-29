@@ -1,8 +1,4 @@
 {
-  "_meta": {
-    "status": "Machine-assisted translation. Needs native review before launch.",
-    "coverage": "navigation, common, sign-in"
-  },
   "common": {
     "continue": "Continuar",
     "back": "Atrás",
@@ -186,20 +182,9 @@
     "upgrade": "Mejorar",
     "seePlans": "Ver planes",
     "title": "Elige tu plan",
-    "subtitle": "Empieza con {{days}} días gratis. Cancela cuando quieras.",
-    "billedMonthly": "Precios mensuales",
-    "freePrice": "Gratis",
-    "localPrice": "Precio local en tu tienda",
-    "perMonth": "{{price}} / mes",
     "current": "Actual",
-    "mostPopular": "Más popular",
     "yourPlan": "Tu plan",
     "included": "Incluido",
-    "onList": "Estás en la lista",
-    "choose": "Elegir {{plan}}",
-    "launchingSoon": "Los pagos llegan pronto. Guardamos tu interés en {{plan}}.",
-    "paymentsNote": "Los pagos llegan pronto. Elige un plan para enterarte primero.",
-    "interestSaved": "Te avisaremos cuando {{plan}} esté disponible.",
     "tagline": {
       "free": "Registra comida, agua, peso, sueño, pasos y entrenamientos.",
       "premium": "Todo lo de Free, más micronutrientes, escaneo de fotos de comida con IA y sin anuncios.",
@@ -219,100 +204,20 @@
       "reports": "Informes avanzados",
       "noAds": "Sin anuncios"
     },
-    "compare": "Comparar planes",
     "feature": "Función",
     "notIncluded": "No incluido",
     "period": {
-      "label": "Periodo de facturación",
       "monthly": "Mensual",
       "quarterly": "3 meses",
-      "yearly": "Anual",
-      "save": "ahorra {{pct}}%"
-    },
-    "perMonthShort": "al mes",
-    "billed": {
-      "monthly": "{{total}} al mes",
-      "quarterly": "{{total}} cada 3 meses, unos {{perMonth}} al mes",
-      "yearly": "{{total}} al año, unos {{perMonth}} al mes"
-    },
-    "every": {
-      "monthly": "cada mes",
-      "quarterly": "cada 3 meses",
-      "yearly": "cada año"
-    },
-    "trialBadge": "{{days}} días gratis",
-    "launchOffer": "Oferta de lanzamiento, termina el {{date}}",
-    "regularPrice": "Precio normal {{price}}",
-    "lowest30d": "Precio más bajo de los últimos 30 días: {{price}}",
-    "startTrial": "Empezar prueba gratis de {{days}} días",
-    "switchTo": "Cambiar a {{plan}}",
-    "useChange": "Usa Cambiar plan arriba",
-    "useResume": "Para cambiar, primero conserva tu plan",
-    "useStore": "Cambia de plan en tu tienda de apps",
-    "seeAll": "Ver todas las funciones",
-    "seeLess": "Ver menos funciones",
-    "continueFree": "Seguir con Free",
-    "freeLine": "Free incluye comida, agua, peso, sueño, pasos y entrenamientos básicos, con anuncios.",
-    "trust": {
-      "label": "Bueno saberlo",
-      "cancel": "Cancela cuando quieras",
-      "reminder": "Te avisamos 3 días antes de que termine la prueba",
-      "secure": "Pago seguro con App Store, Google Play o Cashfree"
-    },
-    "summary": {
-      "title": "Tu prueba gratis",
-      "titleNoTrial": "Tu plan",
-      "plan": "Plan",
-      "period": "Facturación",
-      "trial": "Prueba gratis",
-      "trialValue": "{{days}} días, desde hoy",
-      "noTrial": "Ya usada",
-      "after": "Precio tras la prueba",
-      "firstCharge": "Primer cobro",
-      "today": "Hoy",
-      "cancelHow": "Cancela antes del {{date}} y no se te cobrará nada. Ve a Ajustes, Plan, Cancelar, o usa tu tienda de apps.",
-      "confirm": "Empezar prueba gratis",
-      "freeUntil": "Gratis hasta el {{date}}",
-      "titleFree": "Conserva tus días gratis",
-      "confirmFree": "Elegir plan, pagar desde esa fecha",
-      "cancelPaid": "Se cobra hoy. Cancela cuando quieras en Ajustes, Plan, o en tu tienda de apps; mantienes el acceso hasta el final del periodo."
-    },
-    "trialStarted": "Tu prueba de {{plan}} ha empezado. Es gratis hasta el {{date}}.",
-    "error": {
-      "trialUsed": "Ya has usado tu prueba gratis.",
-      "alreadySubscribed": "Ya tienes un plan. Usa Cambiar plan."
-    },
-    "yourPlanTitle": "Tu plan",
-    "status": {
-      "trialing": "Prueba gratis hasta el {{date}}",
-      "active": "Se renueva el {{date}}",
-      "cancelled": "Cancelado. Acceso hasta el {{date}}",
-      "grace": "Problema con el pago. Actualiza tu método de pago antes del {{date}}",
-      "expired": "Terminó el {{date}}",
-      "noEnd": "Sin fecha de fin"
+      "yearly": "Anual"
     },
     "manage": "Gestionar",
-    "changePlan": "Cambiar plan",
-    "cancel": "Cancelar suscripción",
-    "resume": "Mantener mi plan",
-    "cancelSheet": {
-      "title": "¿Cancelar {{plan}}?",
-      "body": "Mantienes {{plan}} hasta el {{date}}. Después pasas a Free y no se cobra nada más.",
-      "confirm": "Cancelar suscripción",
-      "keep": "Mantener {{plan}}"
-    },
-    "cancelled": "Cancelado. Mantienes {{plan}} hasta el {{date}}.",
     "resumed": "Tu plan continuará.",
-    "changed": "Plan cambiado a {{plan}}.",
     "trialEnding": "Tu prueba gratis termina el {{date}}. Puedes cancelar cuando quieras.",
     "nudgeTitle": "Prueba Pro gratis 30 días",
     "nudgeBody": "Coaching de Jai y Jaya, planificador e informes. Cancela cuando quieras.",
     "nudgeCta": "Ver planes",
-    "nudgeDismiss": "Ahora no",
-    "subtitleFreeUntil": "Gratis hasta el {{date}}. Elige un plan ahora o más tarde; el primer pago sería el {{date}}.",
-    "subtitlePaid": "Elige el plan que mejor te encaje. Cancela cuando quieras.",
-    "freeUntilBadge": "Gratis hasta el {{date}}",
-    "subscribed": "Ya tienes {{plan}}."
+    "nudgeDismiss": "Ahora no"
   },
   "food": {
     "allergyWarning": "Contiene {{items}}, que indicaste como alergia o restricción.",
@@ -769,24 +674,6 @@
     },
     "noticeTitle": "FitMe está registrando tu ruta",
     "noticeBody": "Toca para volver a tu entrenamiento."
-  },
-  "coupon": {
-    "label": "Código de descuento",
-    "apply": "Aplicar",
-    "newPrice": "{{price}} en vez de {{before}}",
-    "note": "El descuento se aplica cuando se abran los pagos. Los códigos se comprueban según tu país, plan y periodo.",
-    "reasons": {
-      "not_found": "Este código no es válido.",
-      "inactive": "Este código ya no está activo.",
-      "not_started": "Este código aún no está activo.",
-      "expired": "Este código ha caducado.",
-      "not_for_market": "Este código no es válido en tu país.",
-      "not_for_plan": "Este código no es válido para este plan.",
-      "not_for_period": "Este código no es válido para este periodo de facturación.",
-      "used_up": "Este código ya se ha agotado.",
-      "already_used": "Ya has usado este código.",
-      "failed": "No se pudo comprobar el código. Inténtalo de nuevo."
-    }
   },
   "diagnostics": {
     "title": "Enviar diagnóstico",
