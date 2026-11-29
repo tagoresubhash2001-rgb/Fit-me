@@ -229,3 +229,48 @@ export function ReminderSettingsCard() {
     </Card>
   );
 }
+
+/**
+ * The moment to ask for notifications: once, on Home, after onboarding. Explains what reminders do, then the system
+ * prompt (through the shared explanation sheet). "Not now" is remembered on the account, and Settings always has it.
+ */
+export function ReminderPrimerCard() {
+  const { t } = useTranslation();
+  const uid = useSession((s) => s.user?.uid);
+  const allowed = useCanUse('reminders');
+  const ask = useAskPermission();
+  const [perm, setPerm] = useState<PermissionState | null>(null);
+  const [dismissed, setDismissed] = useState<boolean | null>(null);
+  useEffect(() => {
+    void import('../../data/permissions').then((m) => m.permissionState('notifications')).then(setPerm);
+    if (!uid) return;
+    void import('firebase/firestore').then(async ({ doc, getDoc }) => {
+      const { db } = await import('../../lib/firebase');
+      const s = await getDoc(doc(db(), `users/${uid}/settings/notifications`)).catch(() => null);
+      setDismissed(!!s?.get('primerDismissed'));
+    });
+  }, [uid]);
+  if (!allowed || perm !== 'prompt' || dismissed !== false) return null;
+  const remember = async () => {
+    setDismissed(true);
+    const [{ doc, setDoc }, { db }] = await Promise.all([import('firebase/firestore'), import('../../lib/firebase')]);
+    await setDoc(doc(db(), `users/${uid}/settings/notifications`), { primerDismissed: true }, { merge: true }).catch(() => undefined);
+  };
+  return (
+    <Card className="flex items-start gap-3 md:col-span-12" id="reminder-primer">
+      <Bell className="mt-0.5 h-5 w-5 shrink-0 text-primary-text" strokeWidth={1.75} />
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <p className="text-body font-semibold text-ink">{t('reminders.primerTitle')}</p>
+        <p className="text-small text-muted">{t('reminders.primerBody')}</p>
+        <div className="flex flex-wrap gap-2">
+          <Button size="sm" id="primer-allow" onClick={() => void ask('notifications').then((r) => (setPerm(r), void remember()))}>
+            {t('reminders.allow')}
+          </Button>
+          <Button size="sm" variant="ghost" onClick={() => void remember()}>
+            {t('permissions.notNow')}
+          </Button>
+        </div>
+      </div>
+    </Card>
+  );
+}

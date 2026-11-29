@@ -5,6 +5,9 @@ import {
   getRedirectResult,
   browserPopupRedirectResolver,
   GoogleAuthProvider,
+  linkWithCredential,
+  type AuthCredential,
+  type User,
   OAuthProvider,
   signInWithCredential,
   signInWithEmailAndPassword,
@@ -192,14 +195,41 @@ async function nativeAuth() {
   return FirebaseAuthentication;
 }
 
+/**
+ * Account linking: when an email already has an account with another sign-in method, Firebase refuses the new method
+ * (auth/account-exists-with-different-credential). The new credential is kept for this visit; once the user signs in
+ * the first way, it is linked to the same account, so both methods open the same data from then on.
+ */
+let pendingLink: AuthCredential | null = null;
+function keepPendingLink(e: unknown, from: 'google' | 'apple') {
+  if ((e as { code?: string })?.code !== 'auth/account-exists-with-different-credential') return;
+  pendingLink = from === 'google' ? GoogleAuthProvider.credentialFromError(e as never) : OAuthProvider.credentialFromError(e as never);
+}
+async function withLinking<T extends { user?: User } | null>(p: Promise<T>, from: 'google' | 'apple' | null): Promise<T> {
+  try {
+    const r = await p;
+    const pending = pendingLink;
+    if (r?.user && pending) {
+      pendingLink = null;
+      await linkWithCredential(r.user, pending).catch(() => undefined);
+    }
+    return r;
+  } catch (e) {
+    if (from) keepPendingLink(e, from);
+    throw e;
+  }
+}
+/** True while a second sign-in method is waiting to be linked (the sign-in screen explains what to do). */
+export const hasPendingLink = () => pendingLink !== null;
+
 export async function signInWithGoogle() {
   if (isNative()) {
     const FA = await nativeAuth();
     const r = await FA.signInWithGoogle({ skipNativeAuth: true });
     if (!r.credential?.idToken) throw new Error('auth/cancelled');
-    return signInWithCredential(auth(), GoogleAuthProvider.credential(r.credential.idToken, r.credential.accessToken));
+    return withLinking(signInWithCredential(auth(), GoogleAuthProvider.credential(r.credential.idToken, r.credential.accessToken)), 'google');
   }
-  return popupOrRedirect(new GoogleAuthProvider());
+  return withLinking(popupOrRedirect(new GoogleAuthProvider()), 'google');
 }
 
 /** Popup first; when the browser blocks popups (mobile Safari, some in-app browsers) use a full-page redirect. */
@@ -232,15 +262,15 @@ export async function signInWithApple() {
     const r = await FA.signInWithApple({ skipNativeAuth: true });
     if (!r.credential?.idToken) throw new Error('auth/cancelled');
     const cred = new OAuthProvider('apple.com').credential({ idToken: r.credential.idToken, rawNonce: r.credential.nonce });
-    return signInWithCredential(auth(), cred);
+    return withLinking(signInWithCredential(auth(), cred), 'apple');
   }
   const provider = new OAuthProvider('apple.com');
   provider.addScope('email');
   provider.addScope('name');
-  return popupOrRedirect(provider);
+  return withLinking(popupOrRedirect(provider), 'apple');
 }
 
-export const signInWithEmail = (email: string, password: string) => signInWithEmailAndPassword(auth(), email.trim(), password);
+export const signInWithEmail = (email: string, password: string) => withLinking(signInWithEmailAndPassword(auth(), email.trim(), password), null);
 
 export async function signUpWithEmail(email: string, password: string, name?: string) {
   const cred = await createUserWithEmailAndPassword(auth(), email.trim(), password);

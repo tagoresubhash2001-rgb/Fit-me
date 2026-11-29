@@ -101,7 +101,7 @@
       "generic": "We could not sign you in. Please try again.",
       "googleSetup": "Google sign-in is not available in this version of the app yet. Please sign in with email or phone, or update the app.",
       "popupBlocked": "Your browser blocked the sign-in window. Allow pop-ups for this site and try again.",
-      "otherMethod": "This email already uses another sign-in method. Sign in that way first.",
+      "otherMethod": "This email already has a FitMe account with another sign-in method. Sign in that way once (for example with your email and password), and both ways will open the same account from then on.",
       "disabled": "This account has been turned off. Contact us for help.",
       "codeExpired": "That code has expired. Ask for a new one."
     }
@@ -1421,7 +1421,9 @@
       "plannerTitle": "Planned now",
       "summaryTitle": "Your day",
       "summaryBody": "Tap to see how today went."
-    }
+    },
+    "primerTitle": "Gentle reminders for your day",
+    "primerBody": "FitMe can remind you to drink water, log meals, move and wind down for bed, at times that fit your routine. You choose which ones in Settings."
   },
   "live": {
     "pause": "Pause",
