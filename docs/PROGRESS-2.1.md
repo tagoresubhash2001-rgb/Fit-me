@@ -1,7 +1,7 @@
 # FitMe 2.1 progress
 
 Kept up to date after every section, so a new session can continue from here. Task brief: owner messages of 29 Nov 2026 ("FitMe 2.1: Resume, Cashfree-Ready Website, ...").
-Last pushed release: 2.0.2 (`ebba0ca`).
+Last published release: 2.1.0 (`4140ce5`).
 
 | Section | Status | Done | Left |
 |---|---|---|---|
@@ -20,6 +20,6 @@ Last pushed release: 2.0.2 (`ebba0ca`).
 | H Performance | Done | Cold start on API 34 1552 ms (2.0.2) to 861 ms (2.1.0); /pricing Lighthouse 80 to 98 (prices on the first frame, layout shift 0.327 to 0.018); old Android WebView now gets an update screen instead of a broken page | |
 | I Rest of PRD | Partial | AI hub /ai (`src/features/ai/AiHubScreen.tsx`) + `aiGenerate` function (meal plan, workout, week plan / auto-planner; server Pro check; draft, preview, Add to my plan as planner items; no AI calorie numbers); entry points from Planner and Workouts | Live AI test (needs deploy), languages, accessibility pass |
 | Test plan / results | Done | `docs/TEST-PLAN-2.1.md`, `docs/TEST-RESULTS-2.1.md` | Manual phone cases listed there |
-| Release 2.1.0 | In progress | versionName 2.1.0 / code 203; release workflow: emulator tests on API 34 and 29 (smoke, upgrade over 2.0.2, cold start before/after, `e2e/android/features21.sh`: email sign-in, primer + permission, reminders scheduled, a real water reminder and its Add 250 ml button, live workout notification Pause, reboot keeps reminders), publish with release notification | Watch the run, fix failures, live checks |
+| Release 2.1.0 | Done | Published 29 Nov 2026 by release run 46276298684 (commit `4140ce5`): versionName 2.1.0 / code 203, APK at releases/FitMe-v2.1.0.apk, app_config/android updated, update notice sent (20 topics + inbox); emulator tests API 34 (22 checks) and API 29 (WebView update screen) green | Manual phone checks in TEST-RESULTS |
 
 Checks at the last commit (`90fc92f`): app lint clean, 215 unit tests, 61 rules tests, functions lint clean + 88 tests, 2.1 e2e 9 of 9, live crawl 12 pages x 5 widths, web build with prerender OK.
