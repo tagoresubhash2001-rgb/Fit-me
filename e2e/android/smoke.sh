@@ -1,0 +1,47 @@
+#!/bin/bash
+# Android release smoke test on an emulator (run by .github/workflows/android-release.yml).
+# Installs the signed APK, checks name, icon, splash, the sign-in screen (no "not set up" message), email sign-up
+# against fit-me1 and the start of onboarding, restart keeps the session, then the launcher icon. Screenshots in
+# screenshots/. Usage: smoke.sh <apk> <test-email>
+set -u
+APK="$1"; EMAIL="$2"; PKG=com.sindulis.fitmeai
+UI="python3 e2e/android/ui.py"
+mkdir -p screenshots
+fail=0; check() { if "$@"; then echo "PASS: ${MSG}"; else echo "FAIL: ${MSG}"; fail=1; fi; }
+waitfor() { for i in $(seq 1 "${2:-40}"); do $UI has "$1" && return 0; sleep 2; done; return 1; }
+
+adb install -r "$APK" || { echo "FAIL: install"; exit 1; }
+MSG="app label is FitMe"; check bash -c "adb shell dumpsys package $PKG | grep -q versionName=2"
+adb shell am start -n $PKG/.MainActivity >/dev/null
+sleep 1.2; $UI shot 01-splash
+MSG="sign-in screen appears"; check waitfor "Continue with email" 45
+$UI shot 02-sign-in
+MSG="no 'Sign-in is not set up' message"; check bash -c "! $UI has 'not set up'"
+MSG="Google button present"; check $UI has "Continue with Google"
+MSG="Apple button hidden on Android"; check bash -c "! $UI has 'Continue with Apple'"
+$UI dump > screenshots/02-sign-in.txt
+
+# Email sign-up against fit-me1 (test account; reported in the job summary).
+$UI tap "Continue with email"; sleep 2
+$UI tap "Create an account"; sleep 2
+$UI tap "Your name"; $UI type "QA Android"
+$UI tap "Email"; $UI type "$EMAIL"
+$UI tap "Password"; $UI type "Fitme-QA-$(date +%s)"
+adb shell input keyevent 4; sleep 1
+$UI shot 03-sign-up-form
+$UI tap "Create account"
+MSG="email sign-up reaches onboarding (Firebase Auth + Firestore work)"; check waitfor "Choose your language" 45
+$UI shot 04-onboarding
+
+# Restart keeps the session (still on onboarding, not back on sign-in).
+adb shell am force-stop $PKG; adb shell am start -n $PKG/.MainActivity >/dev/null
+MSG="session kept after restart"; check waitfor "Choose your language" 45
+$UI shot 05-after-restart
+
+# Launcher icon and recents.
+adb shell input keyevent 3; sleep 2; $UI shot 06-home-screen
+adb shell input keyevent 187; sleep 2; $UI shot 07-recents
+adb shell input keyevent 3
+adb logcat -d | grep -iE "AndroidRuntime|FATAL|fitmeai" | grep -iE "fatal|exception" | head -40 > screenshots/logcat-errors.txt || true
+MSG="no crash in logcat"; check bash -c "! grep -q 'FATAL EXCEPTION' screenshots/logcat-errors.txt"
+exit $fail

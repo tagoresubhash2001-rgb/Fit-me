@@ -8,8 +8,8 @@ def ksFile = rootProject.file('keystore.properties')
 if (ksFile.exists()) ksFile.withInputStream { ksProps.load(it) }
 def ksPath = ksProps.getProperty('storeFile') ?: System.getenv('FITME_KEYSTORE_PATH')
 def ksPassword = ksProps.getProperty('password') ?: System.getenv('FITME_KEYSTORE_PASSWORD') ?: ksProps.getProperty('storePassword')
-def ksAlias = ksProps.getProperty('keyAlias') ?: 'fitme'
-def ksKeyPassword = ksProps.getProperty('keyPassword') ?: ksPassword
+def ksAlias = ksProps.getProperty('keyAlias') ?: System.getenv('FITME_KEY_ALIAS') ?: 'fitme'
+def ksKeyPassword = ksProps.getProperty('keyPassword') ?: System.getenv('FITME_KEY_PASSWORD') ?: ksPassword
 
 android {
     namespace = "com.sindulis.fitmeai"
@@ -18,8 +18,8 @@ android {
         applicationId "com.sindulis.fitmeai"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 201
-        versionName "2.0.1"
+        versionCode 202
+        versionName "2.0.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
