@@ -867,7 +867,10 @@
   },
   "pwa": {
     "updateAvailable": "A new version of FitMe is available.",
-    "refresh": "Refresh"
+    "updateNow": "Update now",
+    "later": "Later",
+    "unsaved": "You have text that is not saved yet. Updating reloads the page and it will be lost.",
+    "updateAnyway": "Update anyway"
   },
   "scan": {
     "title": "Scan food",

@@ -7,6 +7,8 @@ import { consume } from '../lib/rateLimit';
 import { requireEnabled } from '../lib/features';
 import { applyCoupon, Coupon, marketFor, PAID_PLANS, PERIODS, quote } from '../billing/billing';
 import { loadPricing } from '../billing/store';
+import { getMessaging } from 'firebase-admin/messaging';
+import { LANGS, topicFor } from '../releases/announce';
 
 /**
  * Small member actions in one callable: diagnostics report, contact message, coupon check, push registration.
@@ -31,7 +33,7 @@ const Diagnostics = z.object({
 
 const Contact = z.object({ topic: z.enum(['help', 'bug', 'billing', 'feedback', 'other']), message: z.string().trim().min(5).max(3000), email: z.string().email().optional() });
 const CouponCheck = z.object({ code: z.string().trim().toUpperCase().pipe(z.string().regex(/^[A-Z0-9_-]{3,24}$/)), plan: z.enum(PAID_PLANS), period: z.enum(PERIODS), country: z.string().regex(/^[A-Z]{2}$/) });
-const Push = z.object({ token: z.string().min(20).max(400), platform: z.enum(['android', 'ios', 'web']), remove: z.boolean().default(false) });
+const Push = z.object({ token: z.string().min(20).max(400), platform: z.enum(['android', 'ios', 'web']), remove: z.boolean().default(false), appVersion: z.string().max(20).nullish(), appBuild: z.number().int().min(0).max(1e7).nullish() });
 
 export const memberAction = onCall(opts, async (req: CallableRequest<{ action?: string; data?: unknown }>) => {
   const uid = await requireAuth(req);
@@ -103,7 +105,16 @@ export const memberAction = onCall(opts, async (req: CallableRequest<{ action?: 
       if (!p.success) throw new HttpsError('invalid-argument', 'bad_request');
       await db()
         .doc(`users/${uid}/settings/push`)
-        .set({ tokens: p.data.remove ? FieldValue.arrayRemove(p.data.token) : FieldValue.arrayUnion(p.data.token), platform: p.data.platform, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+        .set(
+          { tokens: p.data.remove ? FieldValue.arrayRemove(p.data.token) : FieldValue.arrayUnion(p.data.token), platform: p.data.platform, ...(p.data.appBuild ? { appBuild: p.data.appBuild, appVersion: p.data.appVersion ?? null } : {}), updatedAt: FieldValue.serverTimestamp() },
+          { merge: true },
+        );
+      // "New version" messages go to a topic per platform and language (src/releases/announce.ts).
+      const lang = String((await db().doc(`users/${uid}`).get()).get('language') ?? 'en');
+      const msg = getMessaging();
+      for (const l of LANGS) if (topicFor(p.data.platform, l) !== topicFor(p.data.platform, lang)) await msg.unsubscribeFromTopic([p.data.token], topicFor(p.data.platform, l)).catch(() => undefined);
+      if (!p.data.remove && (await msg.subscribeToTopic([p.data.token], topicFor(p.data.platform, lang)).then((r) => r.successCount > 0).catch(() => false)))
+        await db().doc(`users/${uid}/settings/push`).set({ topics: true }, { merge: true });
       return { ok: true };
     }
     default:

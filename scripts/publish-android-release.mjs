@@ -4,7 +4,7 @@
  * Firestore app_config/android (version, code, size, date, apkUrl, notes, minSupportedVersionCode). Other fields in
  * the document are kept. Used by .github/workflows/android-release.yml with the deploy identity.
  *
- *   node scripts/publish-android-release.mjs <apk> --version 2.0.2 --code 202 --min 202 --notes "..." [--project fit-me1]
+ *   node scripts/publish-android-release.mjs <apk> --version 2.0.2 --code 202 --min 202 --notes "..." [--project fit-me1] [--notify]
  */
 import { createRequire } from 'node:module';
 import { statSync } from 'node:fs';
@@ -55,3 +55,14 @@ await doc.set(
   { merge: true },
 );
 console.log(JSON.stringify({ uploaded: `releases/${name}`, apkUrl, sizeMB, releaseDate, previous: before && { version: before.latestVersionName, code: before.latestVersionCode, apkUrl: before.apkUrl } }, null, 2));
+
+// --notify: "FitMe <version> is ready" push + inbox, once per version (functions/src/releases/announce.ts; needs
+// `npm --prefix functions run build` first).
+if (process.argv.includes('--notify')) {
+  const { getMessaging } = req('firebase-admin/messaging');
+  const { announceRelease } = req('./lib/releases/announce.js');
+  const { deliverNotification } = req('./lib/admin/notify.js');
+  const r = await announceRelease(getFirestore(), getMessaging(), { versionName: version, versionCode: code });
+  if (r.sent) await deliverNotification(`release-android-${code}`);
+  console.log(JSON.stringify({ notified: r }));
+}

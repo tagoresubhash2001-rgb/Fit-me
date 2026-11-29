@@ -362,8 +362,7 @@
     "moved": "{{name}} déplacé au {{day}}"
   },
   "pwa": {
-    "updateAvailable": "Une nouvelle version de FitMe est prête.",
-    "refresh": "Actualiser"
+    "updateAvailable": "Une nouvelle version de FitMe est prête."
   },
   "app": {
     "splash": "Repas, eau, sommeil, pas et séances, avec Jai et Jaya, vos coachs IA.",

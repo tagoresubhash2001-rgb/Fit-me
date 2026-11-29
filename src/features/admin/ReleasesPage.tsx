@@ -5,7 +5,7 @@ import { Timestamp, collection, doc, getDoc, getDocs, limit, orderBy, query, set
 import { getDownloadURL, ref, uploadBytesResumable } from 'firebase/storage';
 import { db, storage } from '../../lib/firebase';
 import { Button, Card, CardHeader, Skeleton, toast } from '../../components/ui';
-import { downloadCsv, fmtDate } from './api';
+import { act, downloadCsv, fmtDate, useAction } from './api';
 import { Field, Table, Td, inputCls } from './ui';
 import { iosMode, parseIos } from '../website/release';
 
@@ -42,6 +42,8 @@ export default function ReleasesPage() {
   const [waitlist, setWaitlist] = useState<Waiter[]>([]);
   const [busy, setBusy] = useState<'android' | 'ios' | null>(null);
   const [upload, setUpload] = useState<number | null>(null);
+  const [notify, setNotify] = useState(true);
+  const versions = useAction<{ rows: Array<{ version: string | null; build: number; users: number }> }>('releases.versions', {});
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -89,6 +91,10 @@ export default function ReleasesPage() {
         releaseNotes: android.releaseNotes.trim() || null,
       });
       toast(t('admin.releases.saved'));
+      if (notify) {
+        const r = await act<{ sent: boolean }>('releases.notify', {}).catch(() => null);
+        toast(r?.sent ? t('admin.releases.notified') : r ? t('admin.releases.alreadyNotified') : t('admin.releases.notifyFailed'), r ? 'success' : 'error');
+      }
     } catch {
       toast(t('admin.releases.saveFailed'));
     } finally {
@@ -215,10 +221,32 @@ export default function ReleasesPage() {
                 <textarea id="rel-notes" className={`${inputCls} min-h-24`} value={android.releaseNotes} onChange={setA('releaseNotes')} />
               </Field>
             </div>
+            <label className="flex min-h-11 items-center gap-3 text-small text-ink md:col-span-2">
+              <input id="rel-notify" type="checkbox" checked={notify} onChange={(e) => setNotify(e.target.checked)} className="h-5 w-5" />
+              {t('admin.releases.notify')}
+            </label>
             <Button type="submit" loading={busy === 'android'} icon={<Smartphone className="h-4 w-4" />} className="md:col-span-2 md:justify-self-start">
               {t('admin.releases.save')}
             </Button>
           </form>
+        </Card>
+
+        <Card id="release-versions">
+          <CardHeader title={t('admin.releases.versions')} subtitle={t('admin.releases.versionsBody')} />
+          {versions.loading ? (
+            <Skeleton className="h-16" />
+          ) : !versions.data?.rows.length ? (
+            <p className="text-small text-muted">{t('admin.releases.noVersions')}</p>
+          ) : (
+            <ul className="flex flex-col divide-y divide-line">
+              {versions.data.rows.map((v) => (
+                <li key={v.build} className="flex justify-between py-2 text-small">
+                  <span className="text-ink">{v.version ? `${v.version} (${v.build})` : t('admin.releases.unknownVersion')}</span>
+                  <span className="font-semibold text-ink tabular-nums">{v.users}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </Card>
 
         <Card>

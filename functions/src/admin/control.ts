@@ -14,6 +14,8 @@ import { FoodInput, saveConfig } from './admin';
 import { searchTokens } from '../foods/tokens';
 import { SECRET_NAMES, secretStatus, setSecret, testSecret, type SecretName } from './secrets';
 import { deliverNotification, NotificationInput } from './notify';
+import { announceRelease } from '../releases/announce';
+import { getMessaging } from 'firebase-admin/messaging';
 
 /**
  * Every newer admin control goes through this one callable (one Cloud Run service instead of thirty, which keeps
@@ -146,6 +148,34 @@ action('finance.receipt', 'finance', z.object({ id: z.string().min(3).max(200) }
     seller: { name: settings.business?.legalName ?? 'Sindulis Innovative Solutions', product: 'FitMe', address: settings.business?.address ?? null, supportEmail: settings.business?.email ?? settings.supportEmail ?? null, gstin: settings.business?.gstin ?? settings.gstin ?? null },
     tax: { ...tax, ...taxBreakdown(Number(p.amount ?? 0), tax, market?.priceStep ?? 0.01) },
   };
+});
+
+/** Release published in Admin -> Releases with "Notify users": push + inbox, once per version. */
+action('releases.notify', 'releases', z.object({}), async (actor) => {
+  const cfg = (await db().doc('app_config/android').get()).data() ?? {};
+  const versionCode = Number(cfg.latestVersionCode ?? 0);
+  const versionName = String(cfg.latestVersionName ?? '');
+  if (!versionCode || !versionName) throw new HttpsError('failed-precondition', 'no_release');
+  const r = await announceRelease(db(), getMessaging(), { versionName, versionCode });
+  if (r.sent) {
+    await deliverNotification(`release-android-${versionCode}`);
+    await logAdmin(actor, 'release.notify', { type: 'release', id: String(versionCode) }, null, { versionName, topics: r.topics });
+  }
+  return r;
+});
+
+/** How many members use each Android app version (reported when the app registers for notifications). */
+action('releases.versions', 'releases', z.object({}), async () => {
+  const snap = await db().collectionGroup('settings').select('appBuild', 'appVersion', 'platform').get();
+  const counts: Record<string, { version: string | null; build: number; users: number }> = {};
+  for (const d of snap.docs) {
+    if (d.id !== 'push' || d.get('platform') !== 'android') continue;
+    const build = Number(d.get('appBuild') ?? 0);
+    const k = String(build);
+    counts[k] ??= { version: (d.get('appVersion') as string | null) ?? null, build, users: 0 };
+    counts[k].users++;
+  }
+  return { rows: Object.values(counts).sort((a, b) => b.build - a.build) };
 });
 
 /** Website checkout settings: Cashfree test / live keys in use, and extra domains Cashfree may return to. */

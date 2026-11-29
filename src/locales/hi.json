@@ -501,8 +501,7 @@
     "moved": "{{name}} को {{day}} पर ले जाया गया"
   },
   "pwa": {
-    "updateAvailable": "FitMe का नया संस्करण तैयार है।",
-    "refresh": "रीफ़्रेश करें"
+    "updateAvailable": "FitMe का नया संस्करण तैयार है।"
   },
   "app": {
     "splash": "खाना, पानी, नींद, कदम और वर्कआउट, आपके AI कोच Jai और Jaya के साथ।",

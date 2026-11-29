@@ -765,7 +765,15 @@
       "email": "Email",
       "date": "Date",
       "source": "Source",
-      "notSet": "Not set"
+      "notSet": "Not set",
+      "notify": "Notify users (push to Android and web users who allowed notifications, plus an inbox message; sent once per version)",
+      "notified": "Users are being notified about this version.",
+      "alreadyNotified": "Users were already notified about this version.",
+      "notifyFailed": "Saved, but the notification could not be sent. Try saving again.",
+      "versions": "App versions in use",
+      "versionsBody": "Members with notifications on, by Android app version.",
+      "noVersions": "No data yet. Versions are reported when the app registers for notifications.",
+      "unknownVersion": "Older version (not reported)"
     }
   }
 }

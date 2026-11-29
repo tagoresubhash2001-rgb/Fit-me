@@ -499,8 +499,7 @@
     "moved": "تم نقل {{name}} إلى {{day}}"
   },
   "pwa": {
-    "updateAvailable": "إصدار جديد من FitMe جاهز.",
-    "refresh": "تحديث"
+    "updateAvailable": "إصدار جديد من FitMe جاهز."
   },
   "app": {
     "splash": "الطعام والماء والنوم والخطوات والتمارين، مع Jai وJaya، مدربيك بالذكاء الاصطناعي.",

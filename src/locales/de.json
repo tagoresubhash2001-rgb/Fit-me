@@ -362,8 +362,7 @@
     "moved": "{{name}} auf {{day}} verschoben"
   },
   "pwa": {
-    "updateAvailable": "Eine neue Version von FitMe ist bereit.",
-    "refresh": "Aktualisieren"
+    "updateAvailable": "Eine neue Version von FitMe ist bereit."
   },
   "app": {
     "splash": "Essen, Wasser, Schlaf, Schritte und Workouts, mit Jai und Jaya, deinen KI-Coaches.",

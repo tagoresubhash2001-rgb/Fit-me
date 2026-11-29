@@ -6,7 +6,16 @@ import { noteError } from '../lib/diagnostics';
 
 let initialized = false;
 
-const register = (token: string, kind: 'android' | 'ios' | 'web') => httpsCallable(functions(), 'memberAction')({ action: 'push.register', data: { token, platform: kind } });
+/** Registers the device token; phones also report their app version (Admin -> Releases shows how many use each). */
+async function register(token: string, kind: 'android' | 'ios' | 'web') {
+  let app: { appVersion?: string; appBuild?: number } = {};
+  if (kind !== 'web') {
+    const { App } = await import('@capacitor/app');
+    const i = await App.getInfo().catch(() => null);
+    if (i) app = { appVersion: i.version, appBuild: Number(i.build) || undefined };
+  }
+  return httpsCallable(functions(), 'memberAction')({ action: 'push.register', data: { token, platform: kind, ...app } });
+}
 
 /**
  * Server messages (admin broadcasts, coach messages, trial and stage notices, support replies) through Firebase

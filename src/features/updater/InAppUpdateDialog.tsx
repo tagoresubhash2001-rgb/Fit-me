@@ -31,14 +31,28 @@ export function InAppUpdateDialog() {
   const [needsPermission, setNeedsPermission] = useState(false);
   const [error, setError] = useState(false);
 
+  // Checked when the app starts, each time it comes back to the foreground, and every 6 hours while open.
+  // "Later" hides the offer until the next check (a forced update can never be dismissed).
   useEffect(() => {
     if (!isNative() || platform() !== 'android') return;
-    void App.getInfo()
-      .then((i) => setInstalled(Number(i.build) || null))
-      .catch(() => setInstalled(null));
-    void getDoc(doc(db(), 'app_config/android'))
-      .then((s) => setRelease(parseAndroid(s.exists() ? s.data() : undefined)))
-      .catch(() => undefined);
+    const check = () => {
+      void App.getInfo()
+        .then((i) => setInstalled(Number(i.build) || null))
+        .catch(() => setInstalled(null));
+      void getDoc(doc(db(), 'app_config/android'))
+        .then((s) => {
+          setRelease(parseAndroid(s.exists() ? s.data() : undefined));
+          setDismissed(false);
+        })
+        .catch(() => undefined);
+    };
+    check();
+    const timer = setInterval(check, 6 * 60 * 60 * 1000);
+    const sub = App.addListener('appStateChange', ({ isActive }) => isActive && check());
+    return () => {
+      clearInterval(timer);
+      void sub.then((h) => h.remove());
+    };
   }, []);
 
   const state = updateState(installed, release?.versionCode ?? null, release?.minSupportedVersionCode ?? null);

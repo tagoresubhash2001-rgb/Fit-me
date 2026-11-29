@@ -362,8 +362,7 @@
     "moved": "{{name}} dipindahkan ke {{day}}"
   },
   "pwa": {
-    "updateAvailable": "Versi baru FitMe sudah siap.",
-    "refresh": "Muat ulang"
+    "updateAvailable": "Versi baru FitMe sudah siap."
   },
   "app": {
     "splash": "Makanan, air, tidur, langkah, dan latihan, bersama Jai dan Jaya, pelatih AI kamu.",
