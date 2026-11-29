@@ -1,15 +1,23 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Search, Plus, Trash2, Lock, AlertTriangle, Calculator, Camera } from 'lucide-react';
+import { Search, Plus, Trash2, Lock, AlertTriangle, Calculator, Camera, ScanBarcode } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ScanFood } from './ScanFood';
+import { BarcodeScan } from './BarcodeScan';
 import { httpsCallable } from 'firebase/functions';
 import { functions } from '../../lib/firebase';
 import { useFeatures } from '../../data/appConfig';
 import { Button, Card, EmptyState, Input, Sheet, Skeleton, Tabs, Badge, SwipeRow, toast } from '../../components/ui';
 import { AllergyWarning, QuantityEditor, quantityResult, useUnitOptions, type QuantityState } from './QuantityEditor';
 import { matchAllergens, matchRestrictions } from '../../domain/allergens';
-import { searchFoods, searchFoodsPage, customToFoodItem, estimateFoodWithAi, type AiFoodEstimate, type FoodSearchPage } from '../../data/foods';
+import {
+  searchFoods,
+  searchFoodsPage,
+  customToFoodItem,
+  estimateFoodWithAi,
+  type AiFoodEstimate,
+  type FoodSearchPage,
+} from '../../data/foods';
 import { createRecord, softDelete, restore, updateRecord } from '../../data/records';
 import { useAllRecords } from '../../data/useRecords';
 import { useCanUse, useSession } from '../../data/session';
@@ -17,7 +25,7 @@ import { displayName, isLikelyDuplicate, scaleNutrients, sumNutrients, type Food
 import type { FoodLog, MealSlot, Nutrients } from '../../domain/models';
 import { useFormat } from '../../lib/hooks';
 
-type Mode = 'search' | 'saved' | 'recipes' | 'manual' | 'scan';
+type Mode = 'search' | 'saved' | 'recipes' | 'manual' | 'scan' | 'barcode';
 interface SavedMeal {
   id: string;
   name: string;
@@ -232,9 +240,16 @@ export function AddFoodSheet({
   };
 
   return (
-    <Sheet inline={inline} open={open} onClose={onClose} closeLabel={t('common.close')} title={t('food.addTo', { slot: t(`slots.${slot}`) })} className={inline ? 'max-h-[calc(100dvh-8rem)]' : undefined}>
+    <Sheet
+      inline={inline}
+      open={open}
+      onClose={onClose}
+      closeLabel={t('common.close')}
+      title={t('food.addTo', { slot: t(`slots.${slot}`) })}
+      className={inline ? 'max-h-[calc(100dvh-8rem)]' : undefined}
+    >
       <div className="flex flex-col gap-4">
-        {!picked && mode !== 'scan' && (
+        {!picked && mode !== 'scan' && mode !== 'barcode' && (
           <Tabs
             value={mode}
             onChange={setMode}
@@ -288,11 +303,26 @@ export function AddFoodSheet({
                 className="h-12 w-full rounded-input border border-line bg-surface ps-11 pe-3 text-body text-ink placeholder:text-muted focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
               />
             </div>
-            {features.photoScan && (
-            <Button id="open-scan" variant="secondary" icon={<Camera className="h-[18px] w-[18px]" strokeWidth={1.75} />} onClick={() => setMode('scan')}>
-              {t('scan.title')}
-            </Button>
-            )}
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {features.photoScan && (
+                <Button
+                  id="open-scan"
+                  variant="secondary"
+                  icon={<Camera className="h-[18px] w-[18px]" strokeWidth={1.75} />}
+                  onClick={() => setMode('scan')}
+                >
+                  {t('scan.title')}
+                </Button>
+              )}
+              <Button
+                id="open-barcode"
+                variant="secondary"
+                icon={<ScanBarcode className="h-[18px] w-[18px]" strokeWidth={1.75} />}
+                onClick={() => setMode('barcode')}
+              >
+                {t('barcode.title')}
+              </Button>
+            </div>
             {searching && (
               <div className="flex flex-col gap-2">
                 <Skeleton className="h-14" />
@@ -333,7 +363,9 @@ export function AddFoodSheet({
                             {f.brand ? ` · ${f.brand}` : ''}
                           </span>
                         </span>
-                        {hasAllergen(f) && <AlertTriangle aria-label={t('food.containsAllergen')} className="h-4 w-4 shrink-0 text-accent" strokeWidth={2} />}
+                        {hasAllergen(f) && (
+                          <AlertTriangle aria-label={t('food.containsAllergen')} className="h-4 w-4 shrink-0 text-accent" strokeWidth={2} />
+                        )}
                         {f.source === 'curated' && f.countries?.[0] && <Badge tone="primary">{f.countries[0]}</Badge>}
                         <Plus className="h-5 w-5 shrink-0 text-primary-text" strokeWidth={1.75} />
                       </button>
@@ -349,7 +381,11 @@ export function AddFoodSheet({
                 onClick={() => {
                   setLoadingMore(true);
                   searchFoodsPage(q, [], page.items.length - localFoods.filter((f) => page.items.includes(f)).length)
-                    .then((r) => setPage((p) => (p ? { ...p, items: [...p.items, ...r.items.filter((x) => !p.items.some((y) => y.id === x.id))] } : r)))
+                    .then((r) =>
+                      setPage((p) =>
+                        p ? { ...p, items: [...p.items, ...r.items.filter((x) => !p.items.some((y) => y.id === x.id))] } : r,
+                      ),
+                    )
                     .catch(() => toast(t('errors.loadFailed'), 'error'))
                     .finally(() => setLoadingMore(false));
                 }}
@@ -397,6 +433,15 @@ export function AddFoodSheet({
           </>
         )}
 
+        {mode === 'barcode' && !picked && (
+          <>
+            <BarcodeScan onFound={setPicked} onManual={() => setMode('manual')} />
+            <Button variant="ghost" onClick={() => setMode('search')}>
+              {t('common.back')}
+            </Button>
+          </>
+        )}
+
         {mode === 'saved' && !picked && (
           <SavedMealsList
             meals={saved.rows}
@@ -434,7 +479,8 @@ export function AddFoodSheet({
             onSave={async (c) => {
               const id = await createRecord('customFoods', c, c.origin === 'ai' ? { source: 'ai' } : undefined);
               // AI-estimated foods go to the review queue (admin, Food database) once the write has synced.
-              if (c.origin === 'ai') setTimeout(() => void httpsCallable(functions(), 'reportAiFood')({ customFoodId: id }).catch(() => undefined), 3000);
+              if (c.origin === 'ai')
+                setTimeout(() => void httpsCallable(functions(), 'reportAiFood')({ customFoodId: id }).catch(() => undefined), 3000);
               doAdd({
                 foodId: id,
                 name: c.name,
@@ -527,7 +573,13 @@ export interface ManualInitial {
 
 const str = (n: number | undefined) => (n === undefined ? '' : String(Math.round(n * 10) / 10));
 
-function ManualFood({ onSave, initial }: { onSave: (c: Omit<CustomFood, 'id'> & { origin?: 'ai' }) => void; initial?: ManualInitial | null }) {
+function ManualFood({
+  onSave,
+  initial,
+}: {
+  onSave: (c: Omit<CustomFood, 'id'> & { origin?: 'ai' }) => void;
+  initial?: ManualInitial | null;
+}) {
   const { t } = useTranslation();
   const [v, setV] = useState({
     name: initial?.name ?? '',
@@ -661,7 +713,12 @@ function NoResults({ q, onManual }: { q: string; onManual: (initial: ManualIniti
       {state === 'empty' && <p className="text-small text-muted">{t('food.aiEstimateEmpty')}</p>}
       <div className="flex flex-wrap gap-2">
         {aiOn && !estimate?.items.length && (
-          <Button id="estimate-ai" loading={state === 'loading'} icon={<Calculator className="h-[18px] w-[18px]" strokeWidth={1.75} />} onClick={run}>
+          <Button
+            id="estimate-ai"
+            loading={state === 'loading'}
+            icon={<Calculator className="h-[18px] w-[18px]" strokeWidth={1.75} />}
+            onClick={run}
+          >
             {t('food.estimateWithAi')}
           </Button>
         )}
@@ -715,7 +772,11 @@ function RecipeBuilder({ recipes, onPickRecipe, premium }: { recipes: Recipe[]; 
                 deleteLabel={t('common.delete')}
                 menuLabel={t('common.moreActions')}
               >
-                <button type="button" onClick={() => onPickRecipe(r)} className="flex w-full items-center justify-between gap-2 py-3 text-start">
+                <button
+                  type="button"
+                  onClick={() => onPickRecipe(r)}
+                  className="flex w-full items-center justify-between gap-2 py-3 text-start"
+                >
                   <span className="truncate text-body text-ink">{r.name}</span>
                   <span className="shrink-0 text-caption text-muted">
                     {r.perServing.calories} {t('common.kcal')} {t('food.perServing')}

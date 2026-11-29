@@ -391,7 +391,10 @@
     "coachAsk": "Tanya {{name}}",
     "coachInsight": "Saran pelatih",
     "weightChange": "{{change}} selama periode ini",
-    "weightTrend": "Tren berat badan"
+    "weightTrend": "Tren berat badan",
+    "scheduleNone": "Belum ada rencana hari ini. Buka perencana untuk menambahkan sesuatu.",
+    "scheduleDone": "{{done}} dari {{total}} selesai",
+    "scheduleMore": "{{count}} lagi direncanakan"
   },
   "health": {
     "rangeLabel": "Rentang waktu",
@@ -1081,5 +1084,24 @@
     "title": "Perbarui Android System WebView",
     "body": "FitMe berjalan di Android System WebView, dan versi di ponsel ini terlalu lama untuk membuka aplikasi. Perbarui gratis di Google Play, lalu buka FitMe lagi.",
     "button": "Perbarui di Google Play"
+  },
+  "barcode": {
+    "title": "Pindai barcode",
+    "scan": "Pindai dengan kamera",
+    "preview": "Pratinjau kamera",
+    "aim": "Arahkan barcode ke dalam bingkai. Barcode dibaca otomatis.",
+    "number": "Nomor barcode",
+    "find": "Cari makanan",
+    "source": "Makanan kemasan berasal dari Open Food Facts. Periksa nilai gizi di kemasan.",
+    "addYourself": "Tambahkan sendiri",
+    "errors": {
+      "not_found": "Tidak ditemukan makanan dengan nilai gizi lengkap untuk barcode ini.",
+      "locked": "Pindai barcode termasuk dalam Premium.",
+      "offline": "Tidak ada koneksi. Periksa internet lalu coba lagi.",
+      "failed": "Terjadi kesalahan. Silakan coba lagi.",
+      "permission_denied": "Akses kamera nonaktif. Izinkan di pengaturan ponsel, atau ketik nomornya.",
+      "no_camera": "Kamera tidak ditemukan. Ketik nomor barcode.",
+      "invalid": "Barcode terdiri dari 8 sampai 14 angka."
+    }
   }
 }

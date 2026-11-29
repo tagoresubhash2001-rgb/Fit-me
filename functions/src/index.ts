@@ -6,6 +6,7 @@ export { analyzeFoodPhoto } from './ai/foodPhoto';
 export { deleteAccount } from './account/deleteAccount';
 export { exportData } from './account/exportData';
 export { searchFoods } from './foods/searchFunction';
+export { lookupBarcode } from './foods/barcode';
 export { onUserCreated, getAccess } from './account/access';
 export { startTrial, manageSubscription, createCashfreeCheckout, verifyCashfreePayment } from './billing/subscription';
 export { createWebLink, redeemWebLink } from './account/webLink';

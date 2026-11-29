@@ -110,6 +110,38 @@ const shot = (page, name) => page.screenshot({ path: path.join(OUT, `web-${name}
     await shot(page, 'planner');
   });
 
+  await step('Home shows today\'s plan from the planner', async () => {
+    await page.goto(`${BASE}/app`);
+    const card = page.locator('#home-today-plan');
+    await card.getByText('1 of 1 done').waitFor({ timeout: 15000 });
+    await card.scrollIntoViewIfNeeded();
+    await shot(page, 'home-today-plan');
+  });
+
+  await step('barcode: typed number finds the packaged food and logs it', async () => {
+    // A packaged food as the food database stores it (server-written data, seeded with the emulator owner token).
+    const code = '8901063010031';
+    const f = (v) => (typeof v === 'number' ? { doubleValue: v } : typeof v === 'string' ? { stringValue: v } : Array.isArray(v) ? { arrayValue: { values: v.map(f) } } : { mapValue: { fields: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, f(x)])) } });
+    const doc = { name: 'Marie biscuits (Britannia)', source: 'off', dataset: 'Open Food Facts', sourceId: code, countries: ['IN'], category: 'biscuits', per100g: { calories: 441, proteinG: 7.5, carbsG: 76, fatG: 12, fiberG: 2 }, servings: [{ label: '3 biscuits (20 g)', grams: 20 }] };
+    const res = await fetch(`http://127.0.0.1:8080/v1/projects/demo-fitmeai/databases/(default)/documents/foods/off-${code}`, { method: 'PATCH', headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: Object.fromEntries(Object.entries(doc).map(([k, v]) => [k, f(v)])) }) });
+    assert(res.ok, `seed food ${res.status}`);
+    await page.goto(`${BASE}/app/food`);
+    await page.locator('#slot-evening_snack').getByRole('button', { name: 'Add' }).click();
+    await page.locator('#open-barcode').click();
+    await page.locator('#barcode-number').fill(code);
+    await shot(page, 'barcode');
+    await page.locator('#barcode-find').click();
+    const dialog = page.getByRole('dialog');
+    await tap(page, dialog.getByRole('button', { name: 'Add food' }));
+    await page.locator('#slot-evening_snack').getByText('Marie biscuits').first().waitFor({ timeout: 15000 });
+    // Unknown barcode: clear message and a way to add the food by hand (no invented values).
+    await page.locator('#slot-evening_snack').getByRole('button', { name: 'Add' }).click();
+    await page.locator('#open-barcode').click();
+    await page.locator('#barcode-number').fill('00000000');
+    await page.locator('#barcode-find').click();
+    await page.locator('#barcode-error').getByText('No food with full nutrition values').waitFor({ timeout: 20000 });
+  });
+
   await step('Plans screen shows no prices; Upgrade goes to /pricing', async () => {
     await page.goto(`${BASE}/app/plans`);
     await page.locator('#plans').waitFor();

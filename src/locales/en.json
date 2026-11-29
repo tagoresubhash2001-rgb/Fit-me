@@ -274,7 +274,10 @@
     "coachAsk": "Ask {{name}}",
     "coachInsight": "Coach insight",
     "weightChange": "{{change}} over this period",
-    "weightTrend": "Weight trend"
+    "weightTrend": "Weight trend",
+    "scheduleNone": "Nothing planned for today. Open the planner to add something.",
+    "scheduleDone": "{{done}} of {{total}} done",
+    "scheduleMore": "{{count}} more planned"
   },
   "food": {
     "title": "Food log",
@@ -1559,5 +1562,24 @@
     "title": "Please update Android System WebView",
     "body": "FitMe runs on Android System WebView, and the version on this phone is too old to open the app. Update it for free on Google Play, then open FitMe again.",
     "button": "Update on Google Play"
+  },
+  "barcode": {
+    "title": "Scan barcode",
+    "scan": "Scan with camera",
+    "preview": "Camera preview",
+    "aim": "Hold the barcode inside the frame. It is read automatically.",
+    "number": "Barcode number",
+    "find": "Find food",
+    "source": "Packaged foods come from Open Food Facts. Check the values on the pack.",
+    "addYourself": "Add it yourself",
+    "errors": {
+      "not_found": "No food with full nutrition values was found for this barcode.",
+      "locked": "Barcode scan is part of Premium.",
+      "offline": "No connection. Check your internet and try again.",
+      "failed": "Something went wrong. Please try again.",
+      "permission_denied": "Camera access is off. Allow it in your phone settings, or type the number.",
+      "no_camera": "No camera found. Type the barcode number instead.",
+      "invalid": "A barcode has 8 to 14 digits."
+    }
   }
 }

@@ -391,7 +391,10 @@
     "coachAsk": "Pregunta a {{name}}",
     "coachInsight": "Consejo del coach",
     "weightChange": "{{change}} en este periodo",
-    "weightTrend": "Tendencia de peso"
+    "weightTrend": "Tendencia de peso",
+    "scheduleNone": "No hay nada planeado para hoy. Abre el planificador para añadir algo.",
+    "scheduleDone": "{{done}} de {{total}} hechos",
+    "scheduleMore": "{{count}} más planeados"
   },
   "health": {
     "rangeLabel": "Periodo",
@@ -1081,5 +1084,24 @@
     "title": "Actualiza Android System WebView",
     "body": "FitMe funciona con Android System WebView y la versión de este teléfono es demasiado antigua para abrir la app. Actualízala gratis en Google Play y vuelve a abrir FitMe.",
     "button": "Actualizar en Google Play"
+  },
+  "barcode": {
+    "title": "Escanear código de barras",
+    "scan": "Escanear con la cámara",
+    "preview": "Vista de la cámara",
+    "aim": "Mantén el código dentro del marco. Se lee solo.",
+    "number": "Número del código de barras",
+    "find": "Buscar alimento",
+    "source": "Los alimentos envasados vienen de Open Food Facts. Revisa los valores del envase.",
+    "addYourself": "Añádelo tú",
+    "errors": {
+      "not_found": "No se encontró un alimento con valores nutricionales completos para este código.",
+      "locked": "El escaneo de códigos de barras es parte de Premium.",
+      "offline": "Sin conexión. Revisa internet e inténtalo de nuevo.",
+      "failed": "Algo salió mal. Inténtalo de nuevo.",
+      "permission_denied": "El acceso a la cámara está desactivado. Permítelo en los ajustes del teléfono o escribe el número.",
+      "no_camera": "No se encontró una cámara. Escribe el número del código.",
+      "invalid": "Un código de barras tiene de 8 a 14 dígitos."
+    }
   }
 }

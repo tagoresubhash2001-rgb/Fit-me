@@ -391,7 +391,10 @@
     "coachAsk": "Demander à {{name}}",
     "coachInsight": "Conseil du coach",
     "weightChange": "{{change}} sur cette période",
-    "weightTrend": "Évolution du poids"
+    "weightTrend": "Évolution du poids",
+    "scheduleNone": "Rien de prévu aujourd'hui. Ouvrez le planning pour ajouter quelque chose.",
+    "scheduleDone": "{{done}} sur {{total}} faits",
+    "scheduleMore": "{{count}} autres prévus"
   },
   "health": {
     "rangeLabel": "Période",
@@ -1081,5 +1084,24 @@
     "title": "Mettez à jour Android System WebView",
     "body": "FitMe fonctionne avec Android System WebView, et la version de ce téléphone est trop ancienne pour ouvrir l'application. Mettez-la à jour gratuitement sur Google Play, puis rouvrez FitMe.",
     "button": "Mettre à jour sur Google Play"
+  },
+  "barcode": {
+    "title": "Scanner un code-barres",
+    "scan": "Scanner avec la caméra",
+    "preview": "Aperçu de la caméra",
+    "aim": "Placez le code-barres dans le cadre. Il est lu automatiquement.",
+    "number": "Numéro du code-barres",
+    "find": "Trouver l'aliment",
+    "source": "Les produits emballés viennent d'Open Food Facts. Vérifiez les valeurs sur l'emballage.",
+    "addYourself": "L'ajouter vous-même",
+    "errors": {
+      "not_found": "Aucun aliment avec des valeurs nutritionnelles complètes n'a été trouvé pour ce code-barres.",
+      "locked": "Le scan de code-barres fait partie de Premium.",
+      "offline": "Pas de connexion. Vérifiez Internet et réessayez.",
+      "failed": "Un problème est survenu. Veuillez réessayer.",
+      "permission_denied": "L'accès à la caméra est désactivé. Autorisez-le dans les réglages du téléphone ou saisissez le numéro.",
+      "no_camera": "Aucune caméra trouvée. Saisissez le numéro du code-barres.",
+      "invalid": "Un code-barres compte de 8 à 14 chiffres."
+    }
   }
 }

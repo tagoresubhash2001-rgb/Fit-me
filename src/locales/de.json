@@ -391,7 +391,10 @@
     "coachAsk": "{{name}} fragen",
     "coachInsight": "Coach-Tipp",
     "weightChange": "{{change}} in diesem Zeitraum",
-    "weightTrend": "Gewichtsverlauf"
+    "weightTrend": "Gewichtsverlauf",
+    "scheduleNone": "Für heute ist nichts geplant. Öffne den Planer, um etwas hinzuzufügen.",
+    "scheduleDone": "{{done}} von {{total}} erledigt",
+    "scheduleMore": "{{count}} weitere geplant"
   },
   "health": {
     "rangeLabel": "Zeitraum",
@@ -1081,5 +1084,24 @@
     "title": "Bitte Android System WebView aktualisieren",
     "body": "FitMe läuft mit Android System WebView, und die Version auf diesem Telefon ist zu alt, um die App zu öffnen. Aktualisiere sie kostenlos bei Google Play und öffne FitMe dann erneut.",
     "button": "Bei Google Play aktualisieren"
+  },
+  "barcode": {
+    "title": "Barcode scannen",
+    "scan": "Mit der Kamera scannen",
+    "preview": "Kameravorschau",
+    "aim": "Halte den Barcode in den Rahmen. Er wird automatisch gelesen.",
+    "number": "Barcode-Nummer",
+    "find": "Lebensmittel finden",
+    "source": "Verpackte Lebensmittel stammen von Open Food Facts. Prüfe die Werte auf der Packung.",
+    "addYourself": "Selbst hinzufügen",
+    "errors": {
+      "not_found": "Für diesen Barcode wurde kein Lebensmittel mit vollständigen Nährwerten gefunden.",
+      "locked": "Der Barcode-Scan ist Teil von Premium.",
+      "offline": "Keine Verbindung. Prüfe das Internet und versuche es erneut.",
+      "failed": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
+      "permission_denied": "Der Kamerazugriff ist aus. Erlaube ihn in den Telefoneinstellungen oder gib die Nummer ein.",
+      "no_camera": "Keine Kamera gefunden. Gib die Barcode-Nummer ein.",
+      "invalid": "Ein Barcode hat 8 bis 14 Ziffern."
+    }
   }
 }
