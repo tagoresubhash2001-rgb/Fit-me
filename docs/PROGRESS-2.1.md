@@ -16,7 +16,7 @@ Last pushed release: 2.0.2 (`ebba0ca`).
 | D Live notification | Mostly done | Native ongoing notification with system timer and Pause / Resume / Stop (`LiveNotification.java`), replaces the GPS service notification; shared live store (`src/data/notify.ts`); Nova Bar pill with pause/resume; daily steps + calories option | Emulator test |
 | E Progress photos | Done (needs device test) | Data layer, rules + tests, export links, FLAG_SECURE; screen in Health > Weight (`src/features/health/ProgressPhotos.tsx`): add front/side/back from camera or gallery, timeline with date and weight, compare before/after, blur until tapped (default on, synced), delete with undo | Emulator and browser test |
 | F PDF reports | Done (web proved; phone share needs device test) | `src/domain/report.ts` (+ tests), canvas renderer in every script + jsPDF (`src/features/reports/reportPdf.ts`), Health > Progress card with week/month/year, preview, download, share (Capacitor Share on phones); `e2e/features-21.cjs` downloads a real PDF | Emulator share test |
-| G Voice | Not started | | |
+| G Voice | Done (Chrome + Android compile; needs device test) | `src/features/coach/voice.ts`: speech to text (Android recogniser / Web Speech), spoken replies with distinct Jai / Jaya voices; microphone primer (new permission kind); mic + Stop + live transcript in the box (user checks and sends), Read replies aloud + Stop speaking; coach prompt: no prices, plain sentences | Emulator test |
 | H Performance | Not started | | |
 | I Rest of PRD | Not started | | AI hub + generators, planner, languages, accessibility |
 | Test plan / results | Not started | | |

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Bell, Camera, Footprints, HeartPulse, ImageIcon, MapPin } from 'lucide-react';
+import { Bell, Camera, Footprints, HeartPulse, ImageIcon, MapPin, Mic } from 'lucide-react';
 import { Button } from '../../components/ui/Button';
 import { Sheet } from '../../components/ui/Sheet';
 import { openSystemSettings, requestPermission, type PermissionKind, type PermissionState } from '../../data/permissions';
@@ -9,6 +9,7 @@ export const PERMISSION_ICONS: Record<PermissionKind, React.ComponentType<{ clas
   motion: Footprints,
   location: MapPin,
   camera: Camera,
+  microphone: Mic,
   photos: ImageIcon,
   health: HeartPulse,
   notifications: Bell,

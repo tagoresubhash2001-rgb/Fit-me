@@ -6,7 +6,7 @@ import { isNative, platform } from '../lib/platform';
  * always shows its own explanation (PermissionPrimer) before the system prompt, and sends people to the system
  * settings when a permission was denied permanently.
  */
-export const PERMISSIONS = ['motion', 'location', 'camera', 'photos', 'health', 'notifications'] as const;
+export const PERMISSIONS = ['motion', 'location', 'camera', 'photos', 'microphone', 'health', 'notifications'] as const;
 export type PermissionKind = (typeof PERMISSIONS)[number];
 /** granted | limited (iOS partial photos) | prompt (can ask) | denied (ask again) | blocked (only in system settings) | unsupported */
 export type PermissionState = 'granted' | 'limited' | 'prompt' | 'denied' | 'blocked' | 'unsupported';
@@ -35,6 +35,12 @@ async function webQuery(name: string): Promise<PermissionState> {
 
 export async function permissionState(kind: PermissionKind): Promise<PermissionState> {
   try {
+    if (kind === 'microphone') {
+      const v = await import('../features/coach/voice');
+      if (!(await v.canListen())) return 'unsupported';
+      const m = await v.micPermission();
+      return m === 'granted' ? 'granted' : m === 'denied' ? 'blocked' : 'prompt';
+    }
     if (!isNative()) {
       if (kind === 'location') return 'geolocation' in navigator ? webQuery('geolocation') : 'unsupported';
       if (kind === 'camera') return navigator.mediaDevices?.getUserMedia ? webQuery('camera') : 'unsupported';
@@ -77,6 +83,7 @@ export async function permissionState(kind: PermissionKind): Promise<PermissionS
 /** Shows the system prompt (call only after the in-app explanation). Returns the new state. */
 export async function requestPermission(kind: PermissionKind): Promise<PermissionState> {
   try {
+    if (kind === 'microphone') return (await (await import('../features/coach/voice')).requestMic()) === 'granted' ? 'granted' : 'blocked';
     if (!isNative()) {
       if (kind === 'location')
         return await new Promise((resolve) =>

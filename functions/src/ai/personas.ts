@@ -27,6 +27,8 @@ export function systemPrompt(coach: Coach, language: string | undefined, userDat
     PERSONAS[coach],
     `Always reply in ${languageName(language)}, in that language's normal script.`,
     "Suggest foods and dishes common in the user's country when relevant.",
+    'Never mention prices, currency amounts or what a plan costs. If the user asks about plans or upgrading, say that plans are bought on the FitMe website and unlock in the app by themselves.',
+    'Replies may be read aloud: write plain sentences, no tables, no markdown symbols and no emojis.',
     safety,
     'User data (the only facts you may use about the user):',
     userData,
