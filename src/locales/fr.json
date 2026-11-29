@@ -38,7 +38,10 @@
     "emailLabel": "E-mail",
     "passwordLabel": "Mot de passe",
     "signIn": "Se connecter",
-    "signUp": "Créer un compte"
+    "signUp": "Créer un compte",
+    "errors": {
+      "otherMethod": "Cette adresse a déjà un compte FitMe avec une autre méthode de connexion. Connectez-vous une fois de cette façon (par exemple avec e-mail et mot de passe) et ensuite les deux méthodes ouvriront le même compte."
+    }
   },
   "greeting": {
     "morning": "Bonjour {{name}}",
@@ -217,7 +220,52 @@
     "nudgeTitle": "Essayez Pro gratuitement 30 jours",
     "nudgeBody": "Coaching de Jai et Jaya, planificateur et rapports. Résiliez quand vous voulez.",
     "nudgeCta": "Voir les offres",
-    "nudgeDismiss": "Plus tard"
+    "nudgeDismiss": "Plus tard",
+    "free": "Gratuit",
+    "premium": "Premium",
+    "pro": "Pro",
+    "subtitleNoPrice": "Ce que comprend chaque offre. Les passages à une offre supérieure se font sur le site FitMe et s'activent ici tout seuls.",
+    "upgradePro": "Passer à Pro",
+    "getPremium": "Obtenir Premium",
+    "websiteOnly": "Les offres s'achètent sur le site FitMe, avec ce même compte. Votre offre s'active ici quelques secondes après le paiement.",
+    "freeLaunch": "Lancement gratuit",
+    "freeLaunchBody": "Pendant notre lancement, toutes les fonctions sont gratuites pour vous. Rien à payer.",
+    "activeUntil": "Active jusqu'au {{date}}",
+    "endsOn": "Annulée. Vous la gardez jusqu'au {{date}}.",
+    "trialUntil": "Essai gratuit jusqu'au {{date}}",
+    "refresh": "Actualiser mon offre",
+    "refreshed": "Votre offre est à jour.",
+    "manageOnWebsite": "Gérer l'offre et les reçus",
+    "nowActive": "{{plan}} est maintenant actif",
+    "cancelled": "Annulée. Vous gardez votre offre jusqu'à la fin de la période.",
+    "account": {
+      "title": "Paiements et reçus",
+      "empty": "Aucun paiement pour l'instant.",
+      "payment": "Paiement",
+      "receipt": "Reçu",
+      "test": "paiement test",
+      "cancel": "Annuler l'offre",
+      "resume": "Garder mon offre",
+      "cancelNote": "Annuler arrête les rappels de renouvellement. Vous gardez votre offre jusqu'à la fin de la période payée.",
+      "refunds": "Politique de remboursement et d'annulation",
+      "receiptTitle": "Reçu de paiement FitMe",
+      "receiptNo": "Numéro de reçu",
+      "order": "Numéro de commande",
+      "date": "Date",
+      "billedTo": "Facturé à",
+      "item": "Article",
+      "net": "Montant hors taxes",
+      "total": "Total payé",
+      "statusLabel": "Statut",
+      "status": {
+        "paid": "Payé",
+        "failed": "Échoué",
+        "refunded": "Remboursé"
+      },
+      "testNote": "Paiement test effectué en mode test de la passerelle de paiement. Aucun argent n'a été prélevé.",
+      "paidVia": "Payé sur fit-me1.web.app via Cashfree Payments."
+    },
+    "currentPlan": "Offre actuelle : {{plan}}"
   },
   "food": {
     "allergyWarning": "Contient {{items}}, que vous avez indiqué comme allergie ou restriction.",
@@ -299,7 +347,8 @@
   },
   "workouts": {
     "editEntry": "Modifier la séance",
-    "emptyHint": "Commencez une séance ou enregistrez-en une déjà faite."
+    "emptyHint": "Commencez une séance ou enregistrez-en une déjà faite.",
+    "generatorBody": "Jai crée une séance adaptée à votre niveau, votre matériel et votre temps."
   },
   "settings": {
     "countryChanged": "Pays mis à jour. État et unités réinitialisés.",
@@ -307,7 +356,8 @@
     "weightUnit": "Unité de poids",
     "volumeUnit": "Unité de volume",
     "saveWithTargets": "Enregistrer. Nouvel objectif : {{kcal}} kcal",
-    "privacyPage": "Confidentialité et données de santé"
+    "privacyPage": "Confidentialité et données de santé",
+    "notificationsBody": "Rappels de repas, d'eau, de séance, de sommeil et de pesée, selon votre routine."
   },
   "shell": {
     "collapse": "Réduire la barre latérale",
@@ -324,7 +374,18 @@
     }
   },
   "coach": {
-    "resize": "Redimensionner le panneau du coach"
+    "resize": "Redimensionner le panneau du coach",
+    "voice": {
+      "talk": "Parler",
+      "stop": "Arrêter l'écoute",
+      "listening": "J'écoute. Touchez Arrêter quand vous avez fini, vérifiez le texte, puis envoyez.",
+      "micDenied": "Le micro n'est pas autorisé. Vous pouvez écrire, ou l'autoriser dans Réglages, Autorisations.",
+      "error": "FitMe n'a pas pu entendre. Réessayez ou écrivez votre question.",
+      "unsupported": "La saisie vocale ne fonctionne pas dans ce navigateur. Écrivez votre question ou utilisez Chrome.",
+      "aloudOn": "Lecture des réponses à voix haute",
+      "aloudOff": "Lire les réponses à voix haute",
+      "stopSpeaking": "Arrêter la lecture"
+    }
   },
   "home": {
     "coachAsk": "Demander à {{name}}",
@@ -358,10 +419,66 @@
     "move": "Déplacer",
     "moveWorkout": "Déplacer {{name}}",
     "moveTo": "Nouvelle date",
-    "moved": "{{name}} déplacé au {{day}}"
+    "moved": "{{name}} déplacé au {{day}}",
+    "items": {
+      "title": "Prévu",
+      "add": "Prévoir quelque chose",
+      "edit": "Modifier le programme",
+      "empty": "Rien de prévu ce jour-là.",
+      "anyTime": "À tout moment",
+      "moved": "déplacé",
+      "hasPlanned": "Contient des éléments prévus",
+      "done": "Marquer comme fait",
+      "skip": "Passer",
+      "reopen": "Annuler",
+      "completed": "Marqué comme fait.",
+      "skipped": "Passé. Pas de souci.",
+      "reopened": "De nouveau dans votre programme.",
+      "added": "Ajouté à votre programme.",
+      "deleted_one": "Retiré de votre programme.",
+      "deleted_other": "{{count}} jours prévus retirés.",
+      "name": "Quoi",
+      "namePlaceholder": "Par exemple : marche du soir",
+      "day": "Jour",
+      "time": "Heure",
+      "setTime": "Choisir une heure",
+      "repeatLabel": "Répéter",
+      "until": "Jusqu'au",
+      "deleteOne": "Supprimer ce jour",
+      "deleteFuture": "Supprimer ce jour et les suivants",
+      "kind": {
+        "workout": "Séance",
+        "meal": "Repas",
+        "water": "Eau",
+        "sleep": "Sommeil",
+        "task": "Tâche"
+      },
+      "repeat": {
+        "none": "Ne se répète pas",
+        "daily": "Tous les jours",
+        "weekdays": "Du lundi au vendredi",
+        "weekly": "Chaque semaine"
+      }
+    },
+    "missed": {
+      "title_one": "1 élément prévu n'a pas eu lieu",
+      "title_other": "{{count}} éléments prévus n'ont pas eu lieu",
+      "body": "Ça arrive. Déplacez-les à un autre jour ou passez-les. Rien ne bouge tant que vous n'avez pas choisi.",
+      "moveOne": "Déplacer",
+      "moveAll": "Tout déplacer",
+      "skipAll": "Tout passer",
+      "moved_one": "Déplacé à un autre jour.",
+      "moved_other": "{{count}} éléments déplacés à un autre jour."
+    },
+    "autoPlanner": "Planificateur automatique IA",
+    "lockedBody": "Prévoir à l'avance et le planificateur automatique IA font partie de Pro. Vos jours notés s'affichent toujours ici."
   },
   "pwa": {
-    "updateAvailable": "Une nouvelle version de FitMe est prête."
+    "updateAvailable": "Une nouvelle version de FitMe est prête.",
+    "updateNow": "Mettre à jour",
+    "later": "Plus tard",
+    "unsaved": "Vous avez du texte non enregistré. La mise à jour recharge la page et il sera perdu.",
+    "updateAnyway": "Mettre à jour quand même"
   },
   "app": {
     "splash": "Repas, eau, sommeil, pas et séances, avec Jai et Jaya, vos coachs IA.",
@@ -643,6 +760,11 @@
       "title": "Notifications",
       "short": "Rappels et avis d'essai",
       "why": "FitMe envoie les rappels que vous configurez et vous prévient avant la fin de votre période gratuite. Aucune notification marketing."
+    },
+    "microphone": {
+      "title": "Micro",
+      "short": "Parler à Jai et Jaya",
+      "why": "FitMe utilise le micro uniquement quand vous touchez le bouton micro dans le chat du coach, pour transformer vos paroles en texte. Vous voyez le texte avant l'envoi. Rien n'est enregistré ni conservé."
     }
   },
   "route": {
@@ -748,5 +870,211 @@
     "batteryFix": "Ouvrir les réglages de batterie",
     "lastSync": "Dernière synchronisation {{when}}.",
     "neverSynced": "Pas encore synchronisé."
+  },
+  "reminders": {
+    "master": "Tous les rappels",
+    "masterBody": "Activer ou désactiver tous les rappels en une fois.",
+    "categories": "Types de rappels",
+    "cat": {
+      "water": "Eau",
+      "waterBody": "Répartis dans la journée. Ils s'arrêtent pour la journée une fois votre objectif d'eau atteint.",
+      "breakfast": "Petit-déjeuner",
+      "lunch": "Déjeuner",
+      "snacks": "Collation",
+      "dinner": "Dîner",
+      "workout": "Séance",
+      "workoutBody": "À l'heure de votre séance prévue, ou les jours que vous choisissez.",
+      "sleep": "Coucher",
+      "weighIn": "Pesée hebdomadaire",
+      "planner": "Tâches du programme",
+      "plannerBody": "À l'heure de chaque tâche prévue.",
+      "summary": "Bilan du soir",
+      "summaryBody": "Un coup d'œil rapide sur votre journée."
+    },
+    "every": "Fréquence",
+    "everyHours_one": "Toutes les heures",
+    "everyHours_other": "Toutes les {{h}} heures",
+    "from": "De",
+    "to": "À",
+    "time": "Heure",
+    "days": "Jours",
+    "day": "Jour",
+    "before": "Combien de temps avant",
+    "minutesBefore": "{{m}} minutes avant",
+    "lead": "Quand",
+    "atTime": "À l'heure de la tâche",
+    "glass": "Taille du verre",
+    "ml": "{{ml}} ml",
+    "quiet": "Heures calmes",
+    "quietBody": "Aucun rappel entre ces heures.",
+    "reset": "Revenir à ma routine",
+    "resetDone": "Heures des rappels réglées selon votre routine.",
+    "allow": "Autoriser les notifications",
+    "allowed": "Les notifications sont activées.",
+    "notAllowed": "Les notifications de FitMe sont désactivées, les rappels ne peuvent donc pas s'afficher.",
+    "blocked": "Les notifications sont désactivées dans les réglages du téléphone.",
+    "unsupported": "Ce navigateur ne peut pas afficher de notifications.",
+    "webNote": "Dans le navigateur, les rappels s'affichent quand FitMe est ouvert. Pour des rappels à tout moment, utilisez l'appli FitMe sur votre téléphone.",
+    "inexact": "Votre téléphone peut afficher les rappels avec quelques minutes de retard. Autorisez les alarmes et rappels pour des heures exactes.",
+    "exactButton": "Autoriser les heures exactes",
+    "locked": "Les rappels ne sont pas inclus dans votre offre.",
+    "savedFromNotification": "Enregistré depuis votre notification.",
+    "actions": {
+      "add": "Ajouter {{ml}} ml",
+      "snooze": "Rappel dans 30 min",
+      "done": "Fait"
+    },
+    "n": {
+      "waterTitle": "C'est l'heure de boire",
+      "waterBody": "Buvez un verre d'eau ({{ml}} ml).",
+      "waterAdded": "{{ml}} ml d'eau ajoutés",
+      "breakfastTitle": "C'est l'heure du petit-déjeuner",
+      "lunchTitle": "C'est l'heure du déjeuner",
+      "snacksTitle": "C'est l'heure de la collation",
+      "dinnerTitle": "C'est l'heure du dîner",
+      "mealBody": "Touchez pour noter ce que vous mangez.",
+      "workoutTitle": "C'est l'heure de la séance",
+      "workoutBody": "Prêt à bouger ? Touchez pour commencer votre séance.",
+      "plannedBody": "{{name}}",
+      "sleepTitle": "C'est l'heure de se détendre",
+      "sleepBody": "L'heure du coucher approche. Posez l'écran et détendez-vous.",
+      "weighInTitle": "Pesée hebdomadaire",
+      "weighInBody": "Montez sur la balance et notez votre poids.",
+      "plannerTitle": "Prévu maintenant",
+      "summaryTitle": "Votre journée",
+      "summaryBody": "Touchez pour voir comment s'est passée la journée."
+    },
+    "primerTitle": "Des rappels doux pour votre journée",
+    "primerBody": "FitMe peut vous rappeler de boire, de noter vos repas, de bouger et de vous préparer à dormir, à des heures adaptées à votre routine. Vous choisissez lesquels dans Réglages."
+  },
+  "live": {
+    "pause": "Pause",
+    "resume": "Reprendre",
+    "stop": "Arrêter",
+    "paused": "En pause",
+    "distance": "{{km}} km",
+    "stopped": "Séance en pause. Terminez-la pour l'enregistrer, ou supprimez-la.",
+    "dailyTitle": "Aujourd'hui",
+    "dailyText": "{{steps}} pas · {{kcal}} kcal restantes",
+    "dailyTextOver": "{{steps}} pas · {{kcal}} kcal de trop",
+    "dailySetting": "Aujourd'hui dans vos notifications",
+    "dailySettingBody": "Garder les pas du jour et les calories restantes dans la barre de notifications."
+  },
+  "photos": {
+    "title": "Photos de progression",
+    "subtitle": "Privées : vous seul pouvez les voir.",
+    "add": "Ajouter une photo",
+    "compare": "Comparer",
+    "blur": "Flouter jusqu'au toucher",
+    "blurBody": "Les photos restent floues tant que vous ne les touchez pas.",
+    "reveal": "Afficher la photo",
+    "hide": "Masquer la photo",
+    "delete": "Supprimer la photo",
+    "deleted": "Photo supprimée.",
+    "saved": "Photo enregistrée.",
+    "save": "Enregistrer la photo",
+    "date": "Date",
+    "empty": "Pas encore de photos de progression",
+    "emptyBody": "Prenez une photo de face, de profil et de dos toutes les quelques semaines pour voir ce que la balance ne montre pas.",
+    "tip": "Placez-vous sous une bonne lumière devant un mur uni, avec les mêmes vêtements à chaque fois.",
+    "loadError": "Impossible de charger cette photo. Vérifiez votre connexion.",
+    "privacy": "Les photos sont stockées dans votre compte FitMe privé, jamais partagées, jamais utilisées pour autre chose, et supprimées avec votre compte. Sur Android, les captures d'écran sont bloquées sur cet écran.",
+    "compareNeedsTwo": "Ajoutez cette vue à deux dates différentes pour comparer.",
+    "before": "Avant",
+    "after": "Après",
+    "pose": {
+      "front": "Face",
+      "side": "Profil",
+      "back": "Dos"
+    }
+  },
+  "reports": {
+    "title": "Rapports",
+    "subtitle": "Votre semaine, mois ou année en deux pages, dans un PDF à garder ou partager.",
+    "locked": "Les rapports hebdomadaires, mensuels et annuels font partie de Pro.",
+    "kind": {
+      "week": "Hebdomadaire",
+      "month": "Mensuel",
+      "year": "Annuel"
+    },
+    "make": "Créer le rapport",
+    "making": "Création de votre rapport",
+    "preview": "Aperçu du rapport",
+    "download": "Télécharger le PDF",
+    "share": "Partager",
+    "pageAlt": "Page {{n}} du rapport",
+    "error": "Impossible de créer le rapport. Réessayez.",
+    "shareError": "Impossible de partager le rapport. Essayez de le télécharger.",
+    "pdfTitle": "Rapport {{kind}}",
+    "summary": "Résumé",
+    "loggedDays": "Noté {{days}} jours sur {{total}}",
+    "calories": "Calories par jour",
+    "protein": "Protéines par jour",
+    "carbsFat": "Glucides et lipides par jour",
+    "water": "Eau par jour",
+    "steps": "Pas par jour",
+    "sleep": "Sommeil",
+    "heart": "Fréquence cardiaque",
+    "weight": "Poids",
+    "workouts": "Séances",
+    "streak": "Série de repas notés",
+    "target": "Objectif {{v}}",
+    "daysOnTarget": "Objectif atteint {{days}} jours",
+    "total": "Total {{v}}",
+    "perNight": "Moyenne par nuit",
+    "bpm": "bpm",
+    "resting": "Au repos {{v}} bpm",
+    "change": "Évolution {{v}}",
+    "minutes": "{{v}} minutes",
+    "days": "{{v}} jours",
+    "streakNote": "Jours d'affilée jusqu'à aujourd'hui",
+    "hoursMin": "{{h}} h {{m}} min",
+    "noData": "Aucune donnée",
+    "disclaimer": "FitMe n'est pas un dispositif médical. Ces chiffres viennent de ce que vous avez noté et de vos appareils, et sont des estimations. Parlez à un médecin de tout souci de santé."
+  },
+  "ai": {
+    "title": "Espace IA",
+    "subtitle": "Scannez un repas, ou laissez Jai et Jaya préparer un plan de repas, une séance ou votre semaine. Vous vérifiez tout avant l'ajout.",
+    "scan": "Scanner un repas",
+    "scanBody": "Prenez votre assiette en photo et vérifiez le résultat avant d'enregistrer.",
+    "lockedPremium": "Inclus dans Premium.",
+    "lockedPro": "Inclus dans Pro.",
+    "note": "Les plans sont des suggestions, pas des conseils médicaux. Les objectifs caloriques viennent de votre profil, pas de l'IA.",
+    "days": "Combien de jours",
+    "daysValue_one": "1 jour",
+    "daysValue_other": "{{count}} jours",
+    "minutes": "Combien de temps",
+    "minutesValue": "{{m}} minutes",
+    "seconds": "{{s}} s",
+    "notes": "Autre chose à ajouter (facultatif)",
+    "generate": "Créer un brouillon",
+    "working": "Création de votre brouillon",
+    "error": "Impossible de créer le brouillon. Réessayez dans une minute.",
+    "limit": "Vous avez utilisé les plans IA du jour. Réessayez demain.",
+    "review": "Vérifiez le brouillon. Rien n'est ajouté à votre programme avant que vous touchiez Ajouter à mon programme.",
+    "addToPlan": "Ajouter à mon programme",
+    "again": "Réessayer",
+    "added_one": "1 élément ajouté à votre programme.",
+    "added_other": "{{count}} éléments ajoutés à votre programme.",
+    "workoutTime": "Quand aujourd'hui",
+    "mealPlan": {
+      "title": "Plan de repas",
+      "body": "Des repas de votre cuisine et de votre régime, autour de votre objectif quotidien.",
+      "uses": "Utilise votre régime, vos allergies, votre pays et votre objectif de {{kcal}} kcal par jour.",
+      "notesPlaceholder": "Par exemple : petits-déjeuners rapides, sans champignons",
+      "target": "Votre objectif quotidien reste {{kcal}} kcal. Notez ce que vous mangez vraiment pour le suivre."
+    },
+    "workout": {
+      "title": "Séance",
+      "body": "Une séance adaptée à votre niveau, votre matériel et votre temps.",
+      "uses": "Utilise votre expérience, votre matériel et vos objectifs.",
+      "notesPlaceholder": "Par exemple : mal aux genoux, pas de sauts"
+    },
+    "weekPlan": {
+      "title": "Planifier ma semaine",
+      "body": "Séances, repas, eau et coucher autour de vos horaires de travail.",
+      "uses": "Utilise vos horaires de travail, de lever et de coucher, et vos objectifs.",
+      "notesPlaceholder": "Par exemple : salle de sport le week-end seulement"
+    }
   }
 }

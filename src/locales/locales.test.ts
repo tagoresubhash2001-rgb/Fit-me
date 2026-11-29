@@ -19,8 +19,13 @@ describe('translations', () => {
     it(`${l}: only known keys, same placeholders, no emojis`, () => {
       const t = flat(files[`./${l}.json`]);
       for (const [k, v] of Object.entries(t)) {
-        expect(en[k], `${l}: unknown key ${k}`).toBeDefined();
-        expect(vars(v), `${l}: ${k}`).toEqual(vars(en[k]));
+        // Plural forms a language has and English does not (Arabic zero, two, few, many) match English "_other".
+        const plural = /_(zero|one|two|few|many|other)$/.exec(k);
+        const ref = en[k] ?? (plural ? en[`${k.slice(0, -plural[0].length)}_other`] : undefined);
+        expect(ref, `${l}: unknown key ${k}`).toBeDefined();
+        // "zero", "one" and "two" forms may spell the number out: they use no placeholder English lacks.
+        if (plural && !en[k] && ['zero', 'one', 'two'].includes(plural[1])) expect(vars(v).every((x) => vars(ref!).includes(x)), `${l}: ${k}`).toBe(true);
+        else expect(vars(v), `${l}: ${k}`).toEqual(vars(ref!));
         expect(/\p{Extended_Pictographic}/u.test(v), `${l}: emoji in ${k}`).toBe(false);
       }
     });
