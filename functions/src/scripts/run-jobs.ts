@@ -8,12 +8,12 @@
  */
 import { getApps, initializeApp } from 'firebase-admin/app';
 import { FieldValue, Timestamp, getFirestore } from 'firebase-admin/firestore';
-import { getMessaging } from 'firebase-admin/messaging';
 import { stageAt, stageReminderDue } from '../lib/access';
 import { toRecord, type AccessDoc } from '../account/access';
 import { deliverDue } from '../admin/notify';
 import { storeTrialReminders } from '../billing/reminders';
 import { freeLaunchFor } from '../lib/policy';
+import { sendPush } from '../lib/push';
 import { AccessPolicy } from '../lib/policySchema';
 
 const arg = (n: string) => {
@@ -51,7 +51,7 @@ export async function stageReminders(nowMs = Date.now()): Promise<number> {
     const body = TEXT[stage][due.daysLeft];
     await db.doc(`users/${doc.id}/inbox/stage-${due.key}`).set({ kind: 'stage', title: { en: 'FitMe' }, body: { en: body }, createdAt: FieldValue.serverTimestamp(), readAt: null });
     const tokens = ((await db.doc(`users/${doc.id}/settings/push`).get()).get('tokens') as string[] | undefined) ?? [];
-    if (tokens.length) await getMessaging().sendEachForMulticast({ tokens, notification: { title: 'FitMe', body }, data: { type: 'stage_ending' } }).catch(() => null);
+    if (tokens.length) await sendPush(tokens, { title: 'FitMe', body, channel: 'updates', data: { type: 'stage_ending' }, route: '/plans' }).catch(() => null);
     await doc.ref.update({ [`remindersSent.${due.key}`]: true });
     sent++;
   }

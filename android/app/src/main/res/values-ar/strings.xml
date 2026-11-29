@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="channel_reminders">التذكيرات</string>
+    <string name="channel_reminders_desc">تذكيرات الماء والوجبات والتمارين والنوم والوزن والمخطط</string>
+    <string name="channel_coach">المدرب</string>
+    <string name="channel_coach_desc">رسائل من جاي وجايا</string>
+    <string name="channel_updates">الحساب والتحديثات</string>
+    <string name="channel_updates_desc">إشعارات الحساب وردود الدعم والإصدارات الجديدة</string>
+    <string name="channel_live">النشاط المباشر</string>
+    <string name="channel_live_desc">مؤقت التمرين وتقدم اليوم أثناء نشاطك</string>
+</resources>

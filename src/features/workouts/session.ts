@@ -20,7 +20,8 @@ interface WorkoutSessionState {
   addSet: (i: number) => void;
   updateSet: (i: number, j: number, patch: Partial<SessionSet>) => void;
   removeExercise: (i: number) => void;
-  togglePause: () => void;
+  /** Pause or resume; `at` is when it happened (a tap on the live notification may be handled later). */
+  togglePause: (at?: number) => void;
   startRest: (seconds: number) => void;
   clearRest: () => void;
   end: () => void;
@@ -63,12 +64,12 @@ export const useWorkoutSession = create<WorkoutSessionState>((set, get) => {
     addSet: (i) => mut((a) => a.exercises[i].sets.push({ ...a.exercises[i].sets.at(-1), done: false })),
     updateSet: (i, j, patch) => mut((a) => Object.assign(a.exercises[i].sets[j], patch)),
     removeExercise: (i) => mut((a) => a.exercises.splice(i, 1)),
-    togglePause: () =>
+    togglePause: (at = Date.now()) =>
       mut((a) => {
         if (a.pausedAt) {
-          a.pausedMs += Date.now() - a.pausedAt;
+          a.pausedMs += Math.max(0, at - a.pausedAt);
           a.pausedAt = null;
-        } else a.pausedAt = Date.now();
+        } else a.pausedAt = Math.max(a.startedAt, at);
       }),
     startRest: (seconds) => set({ restEndsAt: Date.now() + seconds * 1000 }),
     clearRest: () => set({ restEndsAt: null }),

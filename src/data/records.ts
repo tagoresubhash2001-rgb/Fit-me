@@ -18,7 +18,7 @@ import { localDate, localMinutes } from '../domain/dates';
 import type { LogCollection } from '../domain/models';
 import { currentUid, useSession } from './session';
 
-export type RecordCollection = LogCollection | 'plans' | 'schedule' | 'habits' | 'savedMeals' | 'recipes' | 'customFoods' | 'healthDaily';
+export type RecordCollection = LogCollection | 'plans' | 'schedule' | 'habits' | 'savedMeals' | 'recipes' | 'customFoods' | 'healthDaily' | 'progressPhotos';
 type Source = 'manual' | 'ai' | 'device' | 'import';
 
 export const userTz = () => useSession.getState().profile?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';

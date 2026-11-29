@@ -1,7 +1,7 @@
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
-import { getMessaging } from 'firebase-admin/messaging';
 import { logger } from 'firebase-functions/v2';
 import { z } from 'zod';
+import { sendPush } from '../lib/push';
 import { db } from '../lib/admin';
 import { localized } from '../lib/appConfig';
 
@@ -58,7 +58,7 @@ export async function deliverNotification(id: string): Promise<{ recipients: num
       if (!tokens.length) continue;
       const lang = String(langs[j].get('language') ?? 'en');
       try {
-        const r = await getMessaging().sendEachForMulticast({ tokens, notification: { title: localized(n.title, lang) ?? 'FitMe', body: localized(n.body, lang) ?? '' }, data: { type: 'admin', id } });
+        const r = await sendPush(tokens, { title: localized(n.title, lang) ?? 'FitMe', body: localized(n.body, lang) ?? '', channel: 'updates', data: { type: 'admin', id } });
         pushed += r.successCount;
         pushFailed += r.failureCount;
       } catch (e) {

@@ -73,9 +73,9 @@ Keep features modular. Business logic in `src/domain/` and Functions, not in com
 ## Key product decisions (PRD sections 2–4; PRD wins on any conflict)
 
 - **Tiers** (PRD §2): **Free** = food logging with macros (calories, protein, carbs, fat, fiber), steps and
-  watch / health-app connection, water, weight, sleep, basic workouts and history, ads shown.
+  watch / health-app connection, water, weight, sleep, basic workouts and history, smart reminders (owner decision Nov 2026, tier editable in Admin), ads shown.
   **Premium** = Free + micronutrients (vitamins, minerals, sodium, sugar), AI food photo scan, no ads.
-  **Pro** = Premium + Jai & Jaya AI coaches (chat and voice), smart reminders, weekly/monthly planner and
+  **Pro** = Premium + Jai & Jaya AI coaches (chat and voice), weekly/monthly planner and
   AI auto-planner, AI meal plans and workout generator, advanced analytics and reports.
 - **Prices** (PRD §2): config in `appConfig/pricing`, logic in `src/domain/billing.ts` (mirrored to
   `functions/src/billing/billing.ts`). India Premium ₹299 regular / ₹199 offer, Pro ₹599 / ₹399; US $9 / $29;

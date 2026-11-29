@@ -2,7 +2,7 @@ import { SITE_ORIGIN } from '../website/meta';
 import { isNative } from '../../lib/platform';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Download, LogOut, Trash2, User, Bell, ShieldCheck } from 'lucide-react';
+import { Download, LogOut, Trash2, User, ShieldCheck } from 'lucide-react';
 import { ConnectedDevices } from './ConnectedDevices';
 import { SupportCards } from './SupportCards';
 import { ProfilePhoto } from './ProfilePhoto';
@@ -11,6 +11,7 @@ import { AccessStageCard } from '../plans/PlanPrompts';
 import { useFeatures } from '../../data/appConfig';
 import { Badge, Button, Card, CardHeader, Choice, Input, Select, Sheet, Tabs, cn, toast } from '../../components/ui';
 import { useSession } from '../../data/session';
+import { ReminderSettingsCard } from './ReminderSettings';
 import { deleteAccount, exportData, signOut, updateProfileFields, authErrorKey, isServerUnavailable } from '../../data/auth';
 import { useThemeStore, type VisualTheme } from '../../stores/theme.store';
 import { LanguagePicker } from './LanguagePicker';
@@ -229,15 +230,7 @@ export default function SettingsScreen() {
           <StepTargetField profile={profile} />
         </Card>
 
-        {features.reminders && (
-          <Card id="reminders" className="flex scroll-mt-24 items-start gap-3">
-            <Bell className="mt-0.5 h-5 w-5 shrink-0 text-primary-text" strokeWidth={1.75} />
-            <div>
-              <p className="text-body font-medium text-ink">{t('settings.notifications')}</p>
-              <p className="text-small text-muted">{t('settings.notificationsBody')}</p>
-            </div>
-          </Card>
-        )}
+        {features.reminders && <ReminderSettingsCard />}
 
         <Card id="privacy" className="flex scroll-mt-24 flex-col gap-3">
           <CardHeader title={t('settings.privacy')} icon={<ShieldCheck className="h-5 w-5" strokeWidth={1.75} />} />

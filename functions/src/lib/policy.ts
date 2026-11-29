@@ -26,7 +26,7 @@ export const FEATURE_TIERS = {
   aiPlanner: 'pro',
   mealPlanGenerator: 'pro',
   workoutGenerator: 'pro',
-  reminders: 'pro',
+  reminders: 'free',
   advancedReports: 'pro',
 } as const satisfies Record<string, Tier>;
 export type GatedFeature = keyof typeof FEATURE_TIERS;

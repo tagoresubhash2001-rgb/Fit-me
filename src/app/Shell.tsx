@@ -39,6 +39,7 @@ import { useShortcuts, SHORTCUTS } from './shortcuts';
 import { useFeatures } from '../data/appConfig';
 import { isNative } from '../lib/platform';
 import { autoSyncDevices } from '../data/autoSync';
+import { NotificationsSync } from './NotificationsSync';
 
 const TABS = [
   { to: '/', key: 'home', icon: Home, end: true },
@@ -103,6 +104,7 @@ export function Shell() {
         <TrialEndingBanner />
         <StageEndingBanner />
         <NovaBar />
+        <NotificationsSync />
         <main id="main" tabIndex={-1} className="mx-auto w-full max-w-2xl flex-1 px-4 pt-4 pb-36 outline-none md:max-w-3xl md:px-6 land:max-w-5xl land:pb-10 xl:max-w-[1360px] xl:px-8 xl:pb-12 2xl:max-w-[1440px]">
           <div key={location.pathname.split('/')[1]} className={transition}>
             <RouteErrorBoundary resetKey={location.pathname}>

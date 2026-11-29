@@ -1,0 +1,170 @@
+import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
+import { toast } from '../components/ui';
+import { useCanUse, useSession } from '../data/session';
+import { useRecords } from '../data/useRecords';
+import { applyReminders, drainNativeActions, handleReminderAction, useReminderSettings } from '../data/reminders';
+import { NativeNotify, hasNativeNotify, liveElapsed, useLive, type PendingAction } from '../data/notify';
+import { useFormat, useToday } from '../lib/hooks';
+import { isNative } from '../lib/platform';
+import { noteError } from '../lib/diagnostics';
+import { addDays } from '../domain/dates';
+import { sumNutrients } from '../domain/nutrition';
+import type { FoodLog, ScheduleItem, StepLog, WaterLog } from '../domain/models';
+import { elapsedMs, useWorkoutSession } from '../features/workouts/session';
+
+/**
+ * Keeps notifications in step with the user's data, from one place in the signed-in shell:
+ *  - schedules reminders again whenever settings, targets, today's water, planned items, the language or the time
+ *    zone change (the scheduler skips the work when nothing changed);
+ *  - saves notification button taps (Add water, Done, live workout buttons) and opens a reminder's screen on tap;
+ *  - mirrors the running workout to the Android live notification and the in-app Nova Bar.
+ * Renders nothing.
+ */
+export function NotificationsSync() {
+  const { t, i18n } = useTranslation();
+  const { n } = useFormat();
+  const navigate = useNavigate();
+  const profile = useSession((s) => s.profile)!;
+  const allowed = useCanUse('reminders');
+  const { settings } = useReminderSettings();
+  const today = useToday();
+  const water = useRecords<WaterLog>('waterLogs', today, today);
+  const planned = useRecords<ScheduleItem>('schedule', today, addDays(today, 7));
+  const food = useRecords<FoodLog>('foodLogs', today, today);
+  const steps = useRecords<StepLog>('stepLogs', today, today);
+  const waterTarget = profile.waterTargetMl ?? profile.targets.waterMl;
+  const waterToday = water.rows.reduce((s, r) => s + r.ml, 0);
+
+  // 1. Schedule (debounced: a burst of edits schedules once).
+  // Bumped when the app comes back to the foreground: past reminders drop out and the day may have changed.
+  const [resumed, setResumed] = useState(0);
+  useEffect(() => {
+    if (!settings || water.loading || planned.loading) return;
+    const id = setTimeout(() => {
+      void applyReminders({
+        settings,
+        allowed,
+        waterTodayMl: waterToday,
+        waterTargetMl: waterTarget,
+        sleepStartMinutes: profile.sleepStartMinutes,
+        planned: planned.rows.map((p) => ({ id: p.id, date: p.date, timeMinutes: p.timeMinutes, title: p.title, kind: p.kind, status: p.status })),
+        t,
+      });
+    }, 1200);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- t changes with the language (listed)
+  }, [settings, allowed, waterToday, waterTarget, profile.sleepStartMinutes, profile.timezone, planned.rows, planned.loading, water.loading, i18n.language, resumed]);
+
+  // 2. Notification taps and buttons.
+  useEffect(() => {
+    let alive = true;
+    const cleanups: Array<() => void> = [];
+    const drain = () =>
+      void drainNativeActions()
+        .then((count) => count && toast(t('reminders.savedFromNotification'), 'success'))
+        .catch((e) => noteError('reminders.drain', e));
+    if (hasNativeNotify()) {
+      drain();
+      void NativeNotify.addListener('pending', drain).then((h) => (alive ? cleanups.push(() => void h.remove()) : void h.remove()));
+      const onVisible = () => {
+        if (document.visibilityState !== 'visible') return;
+        drain();
+        setResumed((x) => x + 1);
+      };
+      document.addEventListener('visibilitychange', onVisible);
+      cleanups.push(() => document.removeEventListener('visibilitychange', onVisible));
+    }
+    if (isNative()) {
+      void import('@capacitor/local-notifications').then(({ LocalNotifications }) =>
+        LocalNotifications.addListener('localNotificationActionPerformed', (e) => {
+          const extra = (e.notification.extra ?? {}) as { route?: string };
+          if (e.actionId === 'tap' && extra.route?.startsWith('/')) navigate(extra.route);
+        }).then((h) => (alive ? cleanups.push(() => void h.remove()) : void h.remove())),
+      );
+    } else if ('serviceWorker' in navigator) {
+      const onMessage = (e: MessageEvent) => {
+        const d = e.data as { type?: string; action?: string; extra?: Record<string, string>; at?: number; route?: string } | null;
+        if (d?.type === 'FITME_NAVIGATE' && d.route) navigate(d.route.replace(/^\/app/, '') || '/');
+        if (d?.type === 'FITME_NOTIFICATION_ACTION') {
+          const type = d.action as PendingAction['type'];
+          void handleReminderAction({ type, at: d.at ?? Date.now(), ml: Number(d.extra?.ml) || undefined, scheduleId: d.extra?.scheduleId }).then(() => toast(t('reminders.savedFromNotification'), 'success'));
+        }
+      };
+      navigator.serviceWorker.addEventListener('message', onMessage);
+      cleanups.push(() => navigator.serviceWorker.removeEventListener('message', onMessage));
+    }
+    return () => {
+      alive = false;
+      cleanups.forEach((c) => c());
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- set up once per signed-in shell
+  }, []);
+
+  // 3. Strength workout -> live activity (a GPS route, while it runs, takes the Nova Bar instead).
+  const active = useWorkoutSession((s) => s.active);
+  const togglePause = useWorkoutSession((s) => s.togglePause);
+  useEffect(() => {
+    const live = useLive.getState();
+    if (!active) {
+      live.clear('workout');
+      return;
+    }
+    if (live.live?.kind === 'route') return;
+    live.publish(
+      { kind: 'workout', title: active.name || t('workouts.title'), elapsedMs: elapsedMs(active), at: Date.now(), paused: !!active.pausedAt },
+      {
+        pause: (at) => !useWorkoutSession.getState().active?.pausedAt && togglePause(at),
+        resume: (at) => useWorkoutSession.getState().active?.pausedAt && togglePause(at),
+        stop: (at) => {
+          if (!useWorkoutSession.getState().active?.pausedAt) togglePause(at);
+          navigate('/workouts');
+          toast(t('live.stopped'), 'info');
+        },
+      },
+    );
+  }, [active, t, togglePause, navigate]);
+
+  // 4. Live activity -> Android live notification (only when what it shows changes).
+  const live = useLive((s) => s.live);
+  const sent = useRef('');
+  useEffect(() => {
+    if (!hasNativeNotify()) return;
+    if (!live) {
+      if (sent.current) void NativeNotify.liveStop();
+      sent.current = '';
+      return;
+    }
+    const detail = live.distanceKm !== undefined ? t('live.distance', { km: n(live.distanceKm, 2) }) : '';
+    const key = `${live.title}|${live.paused}|${detail}|${live.kind}`;
+    if (key === sent.current) return;
+    sent.current = key;
+    void NativeNotify.live({
+      title: live.title,
+      detail,
+      gps: live.kind === 'route' && !live.paused,
+      paused: live.paused,
+      elapsedMs: liveElapsed(live),
+      labels: { pause: t('live.pause'), resume: t('live.resume'), stop: t('live.stop'), paused: t('live.paused') },
+    }).catch((e) => noteError('live.notify', e));
+  }, [live, t, n]);
+
+  // 5. Optional daily live notification: today's steps and calories left, outside workouts.
+  const stepsToday = steps.rows.reduce((m, r) => Math.max(m, r.steps), 0);
+  const kcalLeft = Math.round(profile.targets.calories - sumNutrients(food.rows.map((r) => r.nutrients)).calories);
+  const daily = !!settings?.liveDaily && !live;
+  useEffect(() => {
+    if (!hasNativeNotify() || !settings) return;
+    if (!daily) {
+      void NativeNotify.dailyStop();
+      return;
+    }
+    void NativeNotify.daily({
+      title: t('live.dailyTitle'),
+      text: t(kcalLeft >= 0 ? 'live.dailyText' : 'live.dailyTextOver', { steps: n(stepsToday), kcal: n(Math.abs(kcalLeft)) }),
+    });
+  }, [daily, settings, stepsToday, kcalLeft, t, n]);
+
+  return null;
+}

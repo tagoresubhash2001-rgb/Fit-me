@@ -78,6 +78,8 @@ await browser.close();
     // Android 12+ splash icon (288 dp canvas, icon inside the 192 dp circle): the full logo.
     await png(layer(full, 288 * k, 0.5), `${RES}/drawable-${d}/splash_icon.png`);
   }
+  // Web notification badge (Android Chrome status bar): the same white silhouette.
+  await png(layer(mark('#FFFFFF'), 96, 1.25), 'public/icons/badge-96.png');
   // Pre-Android 12 splash: the logo centred on the app canvas colour, every size the project ships.
   const splashes = { 'drawable/splash.png': [480, 320] };
   for (const [d, k] of Object.entries(D)) {

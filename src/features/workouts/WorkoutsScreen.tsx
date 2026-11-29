@@ -366,7 +366,7 @@ function SessionPanel() {
                 <Pause className="h-[18px] w-[18px]" strokeWidth={1.75} />
               )
             }
-            onClick={s.togglePause}
+            onClick={() => s.togglePause()}
           >
             {a.pausedAt ? t('common.resume') : t('common.pause')}
           </Button>

@@ -29,7 +29,7 @@ import {
 const DAY = 86400000;
 const KEY_FEATURES: Record<PaidPlan, string[]> = {
   premium: ['micros', 'photoScan', 'noAds', 'macros'],
-  pro: ['coach', 'planner', 'generators', 'reminders', 'reports'],
+  pro: ['coach', 'planner', 'generators', 'reports'],
 };
 
 /**

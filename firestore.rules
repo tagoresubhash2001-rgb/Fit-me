@@ -75,6 +75,13 @@ service cloud.firestore {
         && noServerFields();
     }
 
+    // Progress photo records point only at the owner's own file for that record.
+    function validPhotoRecord(uid, collection, docId) {
+      return collection != 'progressPhotos'
+        || (request.resource.data.path == 'users/' + uid + '/progressPhotos/' + docId + '.jpg'
+            && request.resource.data.pose in ['front', 'side', 'back']);
+    }
+
     // createdAt and uid cannot change after creation.
     function immutableOnUpdate() {
       return request.resource.data.uid == resource.data.uid
@@ -90,21 +97,23 @@ service cloud.firestore {
       match /{collection}/{docId} {
         allow read, delete: if isOwner(uid)
           && collection in ['foodLogs', 'waterLogs', 'workoutLogs', 'weightLogs', 'sleepLogs', 'stepLogs',
-                            'plans', 'schedule', 'habits', 'reports', 'savedMeals', 'recipes', 'customFoods', 'healthDaily'];
+                            'plans', 'schedule', 'habits', 'reports', 'savedMeals', 'recipes', 'customFoods', 'healthDaily', 'progressPhotos'];
         allow create: if isOwner(uid)
           && collection in ['foodLogs', 'waterLogs', 'workoutLogs', 'weightLogs', 'sleepLogs', 'stepLogs',
-                            'plans', 'schedule', 'habits', 'reports', 'savedMeals', 'recipes', 'customFoods', 'healthDaily']
-          && validRecord(uid, docId);
+                            'plans', 'schedule', 'habits', 'reports', 'savedMeals', 'recipes', 'customFoods', 'healthDaily', 'progressPhotos']
+          && validRecord(uid, docId)
+          && validPhotoRecord(uid, collection, docId);
         allow update: if isOwner(uid)
           && collection in ['foodLogs', 'waterLogs', 'workoutLogs', 'weightLogs', 'sleepLogs', 'stepLogs',
-                            'plans', 'schedule', 'habits', 'reports', 'savedMeals', 'recipes', 'customFoods', 'healthDaily']
+                            'plans', 'schedule', 'habits', 'reports', 'savedMeals', 'recipes', 'customFoods', 'healthDaily', 'progressPhotos']
           && validRecord(uid, docId)
+          && validPhotoRecord(uid, collection, docId)
           && immutableOnUpdate();
       }
 
-      // Settings documents (consents, notification preferences, device connections).
+      // Settings documents (consents, notification and reminder settings, device connections, photo privacy).
       match /settings/{docId} {
-        allow read, write: if isOwner(uid) && docId in ['consents', 'notifications', 'devices'];
+        allow read, write: if isOwner(uid) && docId in ['consents', 'notifications', 'devices', 'privacy'];
       }
 
       // AI chat threads: the user reads and can delete; messages are written only by the server

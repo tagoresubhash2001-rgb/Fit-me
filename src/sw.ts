@@ -100,3 +100,41 @@ self.addEventListener('message', (event) => {
   if (event.data?.type === 'SKIP_WAITING') void self.skipWaiting();
   if (event.data?.type === 'FITME_ACK' && event.source && 'id' in event.source) acked.add((event.source as Client).id);
 });
+
+// Server messages through Firebase Cloud Messaging (src/data/push.ts registers this worker). FCM's web payload
+// carries { notification: { title, body }, data }; shown with the FitMe icon, opening data.route when tapped.
+self.addEventListener('push', (event) => {
+  let msg: { notification?: { title?: string; body?: string }; data?: Record<string, string> } = {};
+  try {
+    msg = event.data?.json() ?? {};
+  } catch {
+    return;
+  }
+  const n = msg.notification ?? {};
+  if (!n.title && !n.body) return;
+  event.waitUntil(self.registration.showNotification(n.title || 'FitMe', { body: n.body ?? '', icon: '/icons/icon-192.png', badge: '/icons/badge-96.png', data: { route: msg.data?.route ?? '/app/' } }));
+});
+
+// Taps on notifications (server messages and reminders the open app shows, src/data/reminders.ts). Buttons
+// (Add water, Done) are handed to an open FitMe tab, which saves them; otherwise the route opens.
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const data = (event.notification.data ?? {}) as { route?: string; extra?: Record<string, string> };
+  const route = data.route?.startsWith('/') ? data.route : '/app/';
+  event.waitUntil(
+    (async () => {
+      const tabs = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) as WindowClient[];
+      const tab = tabs.find((c) => new URL(c.url).pathname.startsWith('/app'));
+      if (event.action && tab) {
+        tab.postMessage({ type: 'FITME_NOTIFICATION_ACTION', action: event.action, extra: data.extra ?? {}, at: Date.now() });
+        return;
+      }
+      if (tab) {
+        await tab.focus();
+        tab.postMessage({ type: 'FITME_NAVIGATE', route });
+        return;
+      }
+      await self.clients.openWindow(route.startsWith('/app') ? route : `/app${route}`);
+    })(),
+  );
+});

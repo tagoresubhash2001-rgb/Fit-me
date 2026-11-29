@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="channel_reminders">Pengingat</string>
+    <string name="channel_reminders_desc">Pengingat air, makan, olahraga, tidur, timbang badan, dan perencana</string>
+    <string name="channel_coach">Pelatih</string>
+    <string name="channel_coach_desc">Pesan dari Jai dan Jaya</string>
+    <string name="channel_updates">Akun dan pembaruan</string>
+    <string name="channel_updates_desc">Pemberitahuan akun, balasan dukungan, dan versi baru</string>
+    <string name="channel_live">Aktivitas langsung</string>
+    <string name="channel_live_desc">Timer latihan dan kemajuan hari ini saat Anda aktif</string>
+</resources>

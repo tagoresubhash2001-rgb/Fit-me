@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="channel_reminders">रिमाइंडर</string>
+    <string name="channel_reminders_desc">पानी, भोजन, वर्कआउट, नींद, वज़न और प्लानर के रिमाइंडर</string>
+    <string name="channel_coach">कोच</string>
+    <string name="channel_coach_desc">जय और जया के संदेश</string>
+    <string name="channel_updates">खाता और अपडेट</string>
+    <string name="channel_updates_desc">खाते की सूचनाएँ, सहायता के जवाब और नए वर्शन</string>
+    <string name="channel_live">लाइव गतिविधि</string>
+    <string name="channel_live_desc">सक्रिय रहते समय वर्कआउट टाइमर और आज की प्रगति</string>
+</resources>

@@ -162,3 +162,26 @@ export type UserProfile = z.infer<typeof UserProfile>;
 
 export const LOG_COLLECTIONS = ['foodLogs', 'waterLogs', 'workoutLogs', 'weightLogs', 'sleepLogs', 'stepLogs'] as const;
 export type LogCollection = (typeof LOG_COLLECTIONS)[number];
+
+/**
+ * Planner item (PRD module 8): users/{uid}/schedule/{id}. `date` is the day it is planned for; status planned ->
+ * completed | skipped (| deleted). Repeating items are stored as one record per day with a shared seriesId, so each
+ * day can be completed, skipped or moved on its own. `movedFrom` records a reschedule the user approved.
+ */
+export const ScheduleKind = z.enum(['meal', 'workout', 'water', 'sleep', 'task']);
+export type ScheduleKind = z.infer<typeof ScheduleKind>;
+export const ScheduleRepeat = z.enum(['none', 'daily', 'weekdays', 'weekly']);
+export type ScheduleRepeat = z.infer<typeof ScheduleRepeat>;
+export const ScheduleItem = BaseRecord.extend({
+  title: z.string().trim().min(1).max(120),
+  kind: ScheduleKind,
+  timeMinutes: z.number().int().min(0).max(1439).nullable(),
+  durationMin: z.number().int().min(0).max(1440).nullable().optional(),
+  notes: z.string().max(500).optional(),
+  repeat: ScheduleRepeat,
+  seriesId: z.string().max(40).nullable().optional(),
+  movedFrom: IsoDate.nullable().optional(),
+  /** Meal slot or routine id the item opens. */
+  ref: z.string().max(80).nullable().optional(),
+});
+export type ScheduleItem = z.infer<typeof ScheduleItem>;

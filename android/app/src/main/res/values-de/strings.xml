@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="channel_reminders">Erinnerungen</string>
+    <string name="channel_reminders_desc">Erinnerungen für Wasser, Mahlzeiten, Training, Schlaf, Wiegen und Planer</string>
+    <string name="channel_coach">Coach</string>
+    <string name="channel_coach_desc">Nachrichten von Jai und Jaya</string>
+    <string name="channel_updates">Konto und Neuigkeiten</string>
+    <string name="channel_updates_desc">Kontohinweise, Antworten vom Support und neue Versionen</string>
+    <string name="channel_live">Live-Aktivität</string>
+    <string name="channel_live_desc">Trainings-Timer und heutiger Fortschritt, während du aktiv bist</string>
+</resources>

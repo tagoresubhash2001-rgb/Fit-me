@@ -15,6 +15,7 @@ export { Choice } from './Choice';
 export { BarChart, LineChart } from './Chart';
 export type { ChartPoint } from './Chart';
 export { Stepper } from './Stepper';
+export { Switch } from './Switch';
 export { Combobox } from './Combobox';
 export type { ComboOption } from './Combobox';
 export { ChipInput } from './ChipInput';

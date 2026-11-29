@@ -1,6 +1,6 @@
 import { onCall } from 'firebase-functions/v2/https';
 import { Timestamp } from 'firebase-admin/firestore';
-import { db } from '../lib/admin';
+import { bucket, db } from '../lib/admin';
 import { callableOptions, requireAuth } from '../lib/callable';
 
 /** Converts Firestore values into plain JSON (timestamps → ISO strings). */
@@ -27,6 +27,16 @@ export const exportData = onCall(callableOptions({ timeoutSeconds: 120 }), async
         const msgs = await t.ref.collection('messages').orderBy('createdAt').get();
         out[`aiThreads/${t.id}/messages`] = msgs.docs.map((m) => toPlain(m.data()));
       }
+    }
+  }
+  // Progress photos: a private link to each file, valid for 7 days (the files stay owner-only in Storage).
+  const photos = out.progressPhotos as Array<{ path?: string; status?: string; fileUrl?: string | null }> | undefined;
+  for (const p of photos ?? []) {
+    if (!p.path?.startsWith(`users/${uid}/progressPhotos/`) || p.status === 'deleted') continue;
+    try {
+      [p.fileUrl] = await bucket().file(p.path).getSignedUrl({ action: 'read', expires: Date.now() + 7 * 24 * 3600 * 1000 });
+    } catch {
+      p.fileUrl = null; // signing not available: the photos can be saved one by one in the app
     }
   }
   const ent = await db().doc(`entitlements/${uid}`).get();

@@ -16,9 +16,15 @@ service firebase.storage {
     match /users/{uid}/{folder}/{fileName} {
       allow read, delete: if isOwner(uid) && folder in ['foodPhotos', 'progressPhotos'];
       allow create, update: if isOwner(uid)
-        && folder in ['foodPhotos', 'progressPhotos']
+        && folder == 'foodPhotos'
         && request.resource.size < 10 * 1024 * 1024
         && request.resource.contentType.matches('image/(jpeg|png|webp|heic)');
+      // Progress photos: one compressed JPEG per record (the app resizes to 1600 px), never readable by anyone else.
+      allow create: if isOwner(uid)
+        && folder == 'progressPhotos'
+        && fileName.matches('[A-Za-z0-9]{10,40}[.]jpg')
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType == 'image/jpeg';
     }
 
     // Profile photo: one square JPEG per user (the app crops and compresses it). Max 5 MB.

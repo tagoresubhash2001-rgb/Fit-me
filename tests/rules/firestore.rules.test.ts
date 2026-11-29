@@ -394,3 +394,37 @@ describe('public website collections', () => {
     await assertFails(addDoc(collection(anon(), 'app_downloads'), { at: 1 }));
   });
 });
+
+describe('progress photos (records)', () => {
+  it('owner creates a record that points at their own file; others cannot read it', async () => {
+    const ref = doc(alice(), 'users/alice/progressPhotos/abcdefghij12');
+    await assertSucceeds(setDoc(ref, record('alice', 'abcdefghij12', { pose: 'front', path: 'users/alice/progressPhotos/abcdefghij12.jpg', width: 900, height: 1600, bytes: 200000, weightKg: 70 })));
+    await assertFails(getDoc(doc(bob(), 'users/alice/progressPhotos/abcdefghij12')));
+    await assertSucceeds(updateDoc(ref, { status: 'deleted', updatedAt: Timestamp.now() }));
+    await assertSucceeds(deleteDoc(ref));
+  });
+  it('a record cannot point at another file or user, or use an unknown pose', async () => {
+    await assertFails(setDoc(doc(alice(), 'users/alice/progressPhotos/abcdefghij12'), record('alice', 'abcdefghij12', { pose: 'front', path: 'users/bob/progressPhotos/abcdefghij12.jpg' })));
+    await assertFails(setDoc(doc(alice(), 'users/alice/progressPhotos/abcdefghij12'), record('alice', 'abcdefghij12', { pose: 'front', path: 'users/alice/progressPhotos/other.jpg' })));
+    await assertFails(setDoc(doc(alice(), 'users/alice/progressPhotos/abcdefghij12'), record('alice', 'abcdefghij12', { pose: 'top', path: 'users/alice/progressPhotos/abcdefghij12.jpg' })));
+  });
+});
+
+describe('reminder and privacy settings', () => {
+  it('owner reads and writes notifications and privacy settings; others cannot', async () => {
+    await assertSucceeds(setDoc(doc(alice(), 'users/alice/settings/notifications'), { reminders: { enabled: true } }));
+    await assertSucceeds(setDoc(doc(alice(), 'users/alice/settings/privacy'), { blurProgressPhotos: true }));
+    await assertFails(getDoc(doc(bob(), 'users/alice/settings/notifications')));
+    await assertFails(setDoc(doc(alice(), 'users/alice/settings/other'), { x: 1 }));
+  });
+});
+
+describe('planner items (schedule)', () => {
+  it('owner plans, completes and skips items', async () => {
+    const ref = doc(alice(), 'users/alice/schedule/s1');
+    await assertSucceeds(setDoc(ref, record('alice', 's1', { status: 'planned', title: 'Run', kind: 'workout', timeMinutes: 420, repeat: 'none' })));
+    await assertSucceeds(updateDoc(ref, { status: 'completed', updatedAt: Timestamp.now() }));
+    await assertSucceeds(updateDoc(ref, { status: 'skipped', updatedAt: Timestamp.now() }));
+    await assertFails(getDoc(doc(bob(), 'users/alice/schedule/s1')));
+  });
+});
