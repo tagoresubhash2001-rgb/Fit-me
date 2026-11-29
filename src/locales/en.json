@@ -531,7 +531,7 @@
   "planner": {
     "title": "Planner",
     "lockedTitle": "Plan your days with Pro",
-    "lockedBody": "Daily, weekly and monthly plans, an AI auto-planner and smart rescheduling are part of FitMe Pro.",
+    "lockedBody": "Planning ahead and the AI auto-planner are part of Pro. Your logged days always show here.",
     "daily": "Day",
     "weekly": "Week",
     "monthly": "Month",
@@ -551,7 +551,57 @@
     "move": "Move",
     "moveWorkout": "Move {{name}}",
     "moveTo": "New date",
-    "moved": "{{name}} moved to {{day}}"
+    "moved": "{{name}} moved to {{day}}",
+    "items": {
+      "title": "Planned",
+      "add": "Plan something",
+      "edit": "Edit plan",
+      "empty": "Nothing planned for this day.",
+      "anyTime": "Any time",
+      "moved": "moved",
+      "hasPlanned": "Has planned items",
+      "done": "Mark done",
+      "skip": "Skip",
+      "reopen": "Undo",
+      "completed": "Marked done.",
+      "skipped": "Skipped. No problem.",
+      "reopened": "Back on your plan.",
+      "added": "Added to your plan.",
+      "deleted_one": "Removed from your plan.",
+      "deleted_other": "{{count}} planned days removed.",
+      "name": "What",
+      "namePlaceholder": "For example: Evening walk",
+      "day": "Day",
+      "time": "Time",
+      "setTime": "Set a time",
+      "repeatLabel": "Repeat",
+      "until": "Until",
+      "deleteOne": "Delete this day",
+      "deleteFuture": "Delete this and later days",
+      "kind": {
+        "workout": "Workout",
+        "meal": "Meal",
+        "water": "Water",
+        "sleep": "Sleep",
+        "task": "Task"
+      },
+      "repeat": {
+        "none": "Does not repeat",
+        "daily": "Every day",
+        "weekdays": "Monday to Friday",
+        "weekly": "Every week"
+      }
+    },
+    "missed": {
+      "title_one": "1 planned item did not happen",
+      "title_other": "{{count}} planned items did not happen",
+      "body": "Life happens. Move them to a new day, or skip them. Nothing moves until you choose.",
+      "moveOne": "Move",
+      "moveAll": "Move all",
+      "skipAll": "Skip all",
+      "moved_one": "Moved to a new day.",
+      "moved_other": "{{count}} items moved to a new day."
+    }
   },
   "store": {
     "title": "Store",

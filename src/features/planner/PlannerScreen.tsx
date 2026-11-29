@@ -9,7 +9,11 @@ import { updateRecord } from '../../data/records';
 import { useFormat, useToday } from '../../lib/hooks';
 import { useMediaQuery } from '../../lib/breakpoints';
 import { addDays, dateRange, startOfWeek } from '../../domain/dates';
-import type { FoodLog, SleepLog, WaterLog, WorkoutLog } from '../../domain/models';
+import type { FoodLog, ScheduleItem, SleepLog, WaterLog, WorkoutLog } from '../../domain/models';
+import { localMinutes } from '../../domain/dates';
+import { missedItems, suggestDay } from '../../domain/planner';
+import { userTz } from '../../data/records';
+import { DayPlan, MissedReview, PlanItemSheet } from './PlanItems';
 import { useUnits } from '../common/useUnits';
 
 type View = 'week' | 'month';
@@ -68,6 +72,13 @@ export default function PlannerScreen() {
   const workouts = useRecords<WorkoutLog>('workoutLogs', from, to);
   const sleep = useRecords<SleepLog>('sleepLogs', from, to);
   const loading = food.loading || water.loading || workouts.loading;
+  // Planned items (Pro): the visible days plus the last two weeks, so missed items can be offered for a new day.
+  const planFrom = addDays(today, -14) < days[0] ? addDays(today, -14) : days[0];
+  const plannedLive = useRecords<ScheduleItem>('schedule', planFrom, days[days.length - 1] > today ? days[days.length - 1] : today);
+  const planned = canPlan ? plannedLive.rows : [];
+  const nowMin = localMinutes(Date.now(), userTz());
+  const missed = missedItems(planned, today, nowMin);
+  const [editing, setEditing] = useState<{ item: ScheduleItem | null } | null>(null);
 
   const byDay = useMemo(() => {
     const m = new Map<string, DaySummary>();
@@ -103,7 +114,8 @@ export default function PlannerScreen() {
     view === 'week'
       ? `${date(days[0], { day: 'numeric', month: 'short' })} – ${date(days[6], { day: 'numeric', month: 'short', year: 'numeric' })}`
       : date(monthStart(anchor), { month: 'long', year: 'numeric' });
-  const canNext = (view === 'week' ? addDays(days[0], 7) : addMonths(anchor, 1)) <= today;
+  // Planning ahead (Pro) needs future weeks and months; without it the calendar ends today.
+  const canNext = canPlan || (view === 'week' ? addDays(days[0], 7) : addMonths(anchor, 1)) <= today;
   const weekdays = days.slice(0, 7).map((d) => date(d, { weekday: 'short' }));
 
   const calendar = (
@@ -161,12 +173,12 @@ export default function PlannerScreen() {
                     'flex min-w-0 flex-col rounded-input border p-1 transition-colors md:p-2',
                     view === 'week' ? 'min-h-28 md:min-h-44' : 'min-h-14 md:min-h-24',
                     selected === d ? 'border-primary bg-primary-subtle/60' : 'border-line hover:bg-raised',
-                    (out || future) && 'opacity-50',
+                    (out || (future && !canPlan)) && 'opacity-50',
                   )}
                 >
                   <button
                     type="button"
-                    disabled={future}
+                    disabled={future && !canPlan}
                     onClick={() => setSelected(d)}
                     aria-label={date(d, { weekday: 'long', day: 'numeric', month: 'long' })}
                     className={cn(
@@ -176,6 +188,9 @@ export default function PlannerScreen() {
                   >
                     {date(d, { day: 'numeric' })}
                   </button>
+                  {canPlan && planned.some((p) => p.date === d && p.status === 'planned') && (
+                    <span className="mt-1 h-1.5 w-1.5 rounded-full bg-accent" aria-label={t('planner.items.hasPlanned')} />
+                  )}
                   {!future && !loading && (
                     <div className="mt-1 flex min-w-0 flex-col gap-1">
                       {view === 'week' ? (
@@ -245,7 +260,11 @@ export default function PlannerScreen() {
     </Card>
   );
 
-  const dayPanel = <DayPanel day={selected} summary={byDay.get(selected)} loading={loading} onMove={setMoving} />;
+  const dayPanel = (
+    <DayPanel day={selected} summary={byDay.get(selected)} loading={loading} onMove={setMoving}>
+      {canPlan && <DayPlan day={selected} items={planned} onEdit={(item) => setEditing({ item })} />}
+    </DayPanel>
+  );
 
   return (
     <div className="stagger flex flex-col gap-4">
@@ -266,8 +285,10 @@ export default function PlannerScreen() {
         detailLabel={t('planner.dayTitle')}
         list={
           <div className="flex flex-col gap-4">
+            {canPlan && <MissedReview missed={missed} suggest={(i) => suggestDay(i, today, nowMin)} />}
             {calendar}
             {!split && dayPanel}
+            {!canPlan && (
             <Card className="flex items-center gap-3">
               {canPlan ? (
                 <CalendarDays className="h-5 w-5 shrink-0 text-primary-text" strokeWidth={1.75} />
@@ -286,10 +307,12 @@ export default function PlannerScreen() {
                 <PlanBadge plan="pro" label={t('plans.pro')} ariaLabel={t('plans.pro')} />
               )}
             </Card>
+            )}
           </div>
         }
         detail={split ? dayPanel : undefined}
       />
+      {editing && <PlanItemSheet key={editing.item?.id ?? `new-${selected}`} open day={selected} item={editing.item} items={planned} onClose={() => setEditing(null)} />}
       <MoveSheet workout={moving} onClose={() => setMoving(null)} onMove={(w, d) => void move(w, d).then(() => setMoving(null))} />
     </div>
   );
@@ -300,11 +323,13 @@ function DayPanel({
   summary,
   loading,
   onMove,
+  children,
 }: {
   day: string;
   summary?: DaySummary;
   loading: boolean;
   onMove: (w: WorkoutLog) => void;
+  children?: React.ReactNode;
 }) {
   const { t } = useTranslation();
   const { date, n } = useFormat();
@@ -314,6 +339,7 @@ function DayPanel({
   return (
     <Card id="planner-day" className="flex flex-col gap-3" static>
       <h2 className="text-title text-ink">{date(day, { weekday: 'long', day: 'numeric', month: 'long' })}</h2>
+      {children}
       {loading || !summary ? (
         <Skeleton className="h-24" />
       ) : empty ? (

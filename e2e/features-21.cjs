@@ -98,6 +98,18 @@ const shot = (page, name) => page.screenshot({ path: path.join(OUT, `web-${name}
     await page.getByRole('button', { name: 'Discard' }).click();
   });
 
+  await step('planner: plan an item that repeats weekly and mark it done', async () => {
+    await page.goto(`${BASE}/app/planner`);
+    await page.locator('#plan-add').click();
+    await page.locator('#plan-title').fill('Evening walk');
+    await page.locator('#plan-repeat').selectOption('weekly');
+    await page.locator('#plan-save').click();
+    await page.locator('#day-plan').getByText('Evening walk').waitFor({ timeout: 15000 });
+    await page.locator('#day-plan').getByRole('button', { name: 'Mark done' }).first().click();
+    await page.locator('#day-plan li[data-status=completed]').waitFor();
+    await shot(page, 'planner');
+  });
+
   await step('Plans screen shows no prices; Upgrade goes to /pricing', async () => {
     await page.goto(`${BASE}/app/plans`);
     await page.locator('#plans').waitFor();
