@@ -1554,5 +1554,10 @@
       "uses": "Uses your work hours, wake and sleep times and goals.",
       "notesPlaceholder": "For example: gym only on weekends"
     }
+  },
+  "webview": {
+    "title": "Please update Android System WebView",
+    "body": "FitMe runs on Android System WebView, and the version on this phone is too old to open the app. Update it for free on Google Play, then open FitMe again.",
+    "button": "Update on Google Play"
   }
 }

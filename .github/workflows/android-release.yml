@@ -169,7 +169,7 @@ jobs:
             if [ -s previous.apk ]; then adb install previous.apk >/dev/null && echo "- Upgrade test: the previous release is installed; the next step installs the new APK over it" | tee screenshots/upgrade-${{ matrix.api }}.txt; fi
             bash e2e/android/smoke.sh FitMe-v${{ needs.build.outputs.version }}.apk qa-android-${{ github.run_id }}-${{ matrix.api }}@example.com
             bash e2e/android/coldstart.sh FitMe-v${{ needs.build.outputs.version }}.apk after-${{ matrix.api }}
-            bash e2e/android/features21.sh qa-android-f21-${{ github.run_id }}-${{ matrix.api }}@example.com
+            bash e2e/android/features21.sh FitMe-v${{ needs.build.outputs.version }}.apk qa-android-f21-${{ github.run_id }}-${{ matrix.api }}@example.com
       - name: Cold start numbers
         if: always()
         run: cat screenshots/coldstart-*.txt screenshots/upgrade-*.txt >> "$GITHUB_STEP_SUMMARY" || true

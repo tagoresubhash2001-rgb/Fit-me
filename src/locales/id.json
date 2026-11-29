@@ -1076,5 +1076,10 @@
       "uses": "Memakai jam kerja, jam bangun dan tidur, serta tujuan Anda.",
       "notesPlaceholder": "Misalnya: gym hanya akhir pekan"
     }
+  },
+  "webview": {
+    "title": "Perbarui Android System WebView",
+    "body": "FitMe berjalan di Android System WebView, dan versi di ponsel ini terlalu lama untuk membuka aplikasi. Perbarui gratis di Google Play, lalu buka FitMe lagi.",
+    "button": "Perbarui di Google Play"
   }
 }

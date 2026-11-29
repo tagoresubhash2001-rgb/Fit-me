@@ -49,7 +49,7 @@ def state():
 cmd = sys.argv[1]
 if cmd == 'signup':
     r = call(f'https://identitytoolkit.googleapis.com/v1/accounts:signUp?key={KEY}', {'email': sys.argv[2], 'password': sys.argv[3], 'returnSecureToken': True})
-    json.dump({'uid': r['localId'], 'token': r['idToken']}, open(STATE, 'w'))
+    json.dump({'uid': r['localId'], 'token': r['idToken'], 'refresh': r['refreshToken']}, open(STATE, 'w'))
     print(r['localId'])
 elif cmd == 'profile':
     s = state()
@@ -77,6 +77,8 @@ elif cmd == 'count':
     docs = [d for d in r.get('documents', []) if d['fields'].get('status', {}).get('stringValue') != 'deleted']
     print(len(docs))
 elif cmd == 'delete':
+    # The test can outlast the first token: get a fresh one, then delete the account.
     s = state()
-    call(f'https://identitytoolkit.googleapis.com/v1/accounts:delete?key={KEY}', {'idToken': s['token']})
+    t = call(f'https://securetoken.googleapis.com/v1/token?key={KEY}', {'grant_type': 'refresh_token', 'refresh_token': s['refresh']})
+    call(f'https://identitytoolkit.googleapis.com/v1/accounts:delete?key={KEY}', {'idToken': t['id_token']})
     print('deleted')

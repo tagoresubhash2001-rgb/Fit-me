@@ -1237,5 +1237,10 @@
       "uses": "يستخدم ساعات عملك وأوقات الاستيقاظ والنوم وأهدافك.",
       "notesPlaceholder": "مثلًا: النادي في عطلة نهاية الأسبوع فقط"
     }
+  },
+  "webview": {
+    "title": "يُرجى تحديث Android System WebView",
+    "body": "يعمل FitMe باستخدام Android System WebView، والإصدار الموجود على هذا الهاتف قديم جدًا لفتح التطبيق. حدّثه مجانًا من Google Play، ثم افتح FitMe مرة أخرى.",
+    "button": "التحديث من Google Play"
   }
 }

@@ -1215,5 +1215,10 @@
       "uses": "आपके काम के घंटे, जागने और सोने का समय और लक्ष्यों का इस्तेमाल करता है।",
       "notesPlaceholder": "जैसे: जिम सिर्फ़ वीकेंड पर"
     }
+  },
+  "webview": {
+    "title": "कृपया Android System WebView अपडेट करें",
+    "body": "FitMe, Android System WebView पर चलता है, और इस फ़ोन का वर्शन ऐप खोलने के लिए बहुत पुराना है। इसे Google Play पर मुफ़्त में अपडेट करें, फिर FitMe दोबारा खोलें।",
+    "button": "Google Play पर अपडेट करें"
   }
 }

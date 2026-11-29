@@ -14,6 +14,18 @@ adb install -r "$APK" || { echo "FAIL: install"; exit 1; }
 MSG="app label is FitMe"; check bash -c "adb shell dumpsys package $PKG | grep -q versionName=2"
 adb shell am start -n $PKG/.MainActivity >/dev/null
 sleep 1.2; $UI shot 01-splash
+# A WebView older than 111 cannot run the app: FitMe must explain how to update it (scripts/webview-check.js).
+. e2e/android/webview.sh
+if old_webview; then
+  echo "Android System WebView $(webview_version) on this emulator is older than 111"
+  MSG="old WebView: update screen with a Google Play button"; check waitfor "Please update Android System WebView" 30
+  $UI has "Update on Google Play" || { echo "FAIL: Google Play button"; fail=1; }
+  $UI shot 02-old-webview
+  adb logcat -d | grep -iE "AndroidRuntime|FATAL" | grep -iE "fatal|exception" | head -40 > screenshots/logcat-errors.txt || true
+  MSG="no crash in logcat"; check bash -c "! grep -q 'FATAL EXCEPTION' screenshots/logcat-errors.txt"
+  echo "SKIP: sign-in and onboarding need WebView 111+"
+  exit $fail
+fi
 MSG="sign-in screen appears"; check waitfor "Continue with email" 45
 $UI shot 02-sign-in
 MSG="no 'Sign-in is not set up' message"; check bash -c "! $UI has 'not set up'"

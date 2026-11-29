@@ -1,5 +1,6 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import fs from 'fs';
 import path from 'path';
 import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -13,8 +14,41 @@ function preloadMainFont(): Plugin {
       order: 'post',
       handler(html, ctx) {
         const font = Object.keys(ctx.bundle ?? {}).find((f) => /inter-latin-wght-normal.*\.woff2$/.test(f));
-        return font ? [{ tag: 'link', attrs: { rel: 'preload', as: 'font', type: 'font/woff2', href: `/${font}`, crossorigin: '' }, injectTo: 'head' }] : html;
+        return font
+          ? [
+              {
+                tag: 'link',
+                attrs: { rel: 'preload', as: 'font', type: 'font/woff2', href: `/${font}`, crossorigin: '' },
+                injectTo: 'head',
+              },
+            ]
+          : html;
       },
+    },
+  };
+}
+
+/**
+ * Android WebView check (scripts/webview-check.js): emitted as /webview-check.js with the "webview" strings of every
+ * language, and loaded before the app bundle, so a phone with an old Android System WebView sees how to update it.
+ */
+function webviewCheck(): Plugin {
+  return {
+    name: 'webview-check',
+    apply: 'build',
+    generateBundle() {
+      const dir = path.resolve(__dirname, 'src/locales');
+      const strings: Record<string, unknown> = {};
+      for (const f of fs.readdirSync(dir)) {
+        const m = /^([a-z]{2})\.json$/.exec(f);
+        if (m) strings[m[1]] = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')).webview;
+      }
+      const src = fs.readFileSync(path.resolve(__dirname, 'scripts/webview-check.js'), 'utf8');
+      this.emitFile({ type: 'asset', fileName: 'webview-check.js', source: src.replace('__STRINGS__', JSON.stringify(strings)) });
+    },
+    transformIndexHtml: {
+      order: 'post',
+      handler: () => [{ tag: 'script', attrs: { src: '/webview-check.js', defer: true }, injectTo: 'head-prepend' }],
     },
   };
 }
@@ -25,6 +59,7 @@ export default defineConfig(() => {
       react(),
       tailwindcss(),
       preloadMainFont(),
+      webviewCheck(),
       VitePWA({
         strategies: 'injectManifest',
         srcDir: 'src',
@@ -39,7 +74,9 @@ export default defineConfig(() => {
           // Hosting serves clean URLs (/index.html -> /, /offline.html -> /offline); precache those, not redirects.
           manifestTransforms: [
             async (entries) => ({
-              manifest: entries.map((e) => (e.url === 'index.html' ? { ...e, url: '/' } : e.url === 'offline.html' ? { ...e, url: '/offline' } : e)),
+              manifest: entries.map((e) =>
+                e.url === 'index.html' ? { ...e, url: '/' } : e.url === 'offline.html' ? { ...e, url: '/offline' } : e,
+              ),
               warnings: [],
             }),
           ],
@@ -66,8 +103,20 @@ export default defineConfig(() => {
             { src: '/favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
           ],
           screenshots: [
-            { src: '/screenshots/desktop-home.png', sizes: '1280x720', type: 'image/png', form_factor: 'wide', label: 'Home dashboard on desktop' },
-            { src: '/screenshots/phone-home.png', sizes: '780x1688', type: 'image/png', form_factor: 'narrow', label: 'Home dashboard on a phone' },
+            {
+              src: '/screenshots/desktop-home.png',
+              sizes: '1280x720',
+              type: 'image/png',
+              form_factor: 'wide',
+              label: 'Home dashboard on desktop',
+            },
+            {
+              src: '/screenshots/phone-home.png',
+              sizes: '780x1688',
+              type: 'image/png',
+              form_factor: 'narrow',
+              label: 'Home dashboard on a phone',
+            },
           ],
           shortcuts: [
             { name: 'Log food', url: '/app/food?add=auto', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },

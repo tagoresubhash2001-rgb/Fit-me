@@ -33,12 +33,14 @@ const root = website
       return m.default;
     });
 
-void Promise.all([initI18n(), root]).then(([, App]) => {
-  createRoot(document.getElementById('root')!).render(
-    <StrictMode>
-      <App />
-      <ToastViewport />
-      <UpdatePrompt />
-    </StrictMode>,
-  );
-});
+// An Android System WebView that is too old shows how to update it instead (scripts/webview-check.js).
+if (!(window as Window & { __FITME_OLD_WEBVIEW__?: boolean }).__FITME_OLD_WEBVIEW__)
+  void Promise.all([initI18n(), root]).then(([, App]) => {
+    createRoot(document.getElementById('root')!).render(
+      <StrictMode>
+        <App />
+        <ToastViewport />
+        <UpdatePrompt />
+      </StrictMode>,
+    );
+  });

@@ -1076,5 +1076,10 @@
       "uses": "Usa tu horario de trabajo, horas de despertar y dormir, y objetivos.",
       "notesPlaceholder": "Por ejemplo: gimnasio solo los fines de semana"
     }
+  },
+  "webview": {
+    "title": "Actualiza Android System WebView",
+    "body": "FitMe funciona con Android System WebView y la versión de este teléfono es demasiado antigua para abrir la app. Actualízala gratis en Google Play y vuelve a abrir FitMe.",
+    "button": "Actualizar en Google Play"
   }
 }

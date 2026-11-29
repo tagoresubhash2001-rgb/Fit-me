@@ -4,17 +4,20 @@
 # the app signs in through its own UI. Checks: Home, notification primer and permission, reminders scheduled on the
 # device, a real water reminder firing and its "Add 250 ml" button saving water without opening the app, the live
 # workout notification with Pause, reminders still scheduled after a reboot, no crash. Screenshots in screenshots/.
-# Usage: features21.sh <test-email>
+# Usage: features21.sh <apk> <test-email>
 set -u
-EMAIL="$1"; PASS="Fitme-QA-$(date +%s)"; PKG=com.sindulis.fitmeai
+APK="$1"; EMAIL="$2"; PASS="Fitme-QA-$(date +%s)"; PKG=com.sindulis.fitmeai
 UI="python3 e2e/android/ui.py"; FB="python3 e2e/android/fb.py"
 API=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
 mkdir -p screenshots
+. e2e/android/webview.sh
+if old_webview; then echo "SKIP: 2.1 feature checks need Android System WebView 111+ (this emulator has $(webview_version)); smoke.sh checked the update screen"; exit 0; fi
 fail=0; check() { if "$@"; then echo "PASS: ${MSG}"; else echo "FAIL: ${MSG}"; fail=1; fi; }
 waitfor() { for i in $(seq 1 "${2:-40}"); do $UI has "$1" && return 0; sleep 2; done; return 1; }
 alarms() { adb shell dumpsys alarm | grep -c "$PKG" || true; }
 shotp() { $UI shot "api${API}-$1"; }
 
+adb install -r "$APK" >/dev/null || { echo "FAIL: install"; exit 1; }
 $FB signup "$EMAIL" "$PASS" >/dev/null && $FB profile >/dev/null || { echo "FAIL: test account"; exit 1; }
 adb shell pm clear $PKG >/dev/null
 adb shell am start -n $PKG/.MainActivity >/dev/null
