@@ -1,4 +1,5 @@
 import { HeartRateCard } from './HeartRateCard';
+import { ProgressPhotos } from './ProgressPhotos';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Smartphone, RefreshCw } from 'lucide-react';
@@ -210,6 +211,7 @@ export function WeightPanel() {
           </ul>
         </Card>
       )}
+      <ProgressPhotos />
       <EditWeightSheet key={editing?.id ?? 'none'} entry={editing} onClose={() => setEditing(null)} />
     </>
   );

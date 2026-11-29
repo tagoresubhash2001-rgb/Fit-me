@@ -14,7 +14,7 @@ Last pushed release: 2.0.2 (`ebba0ca`).
 | B Logging | Partial | Planner item model (`ScheduleItem` in `src/domain/models.ts`), rules test | Planner add/edit/skip/repeat/reschedule UI, barcode |
 | C Reminders | Mostly done | Domain logic + 15 tests (`src/domain/reminders.ts`); device scheduling, web while open (`src/data/reminders.ts`); Settings card (`src/features/settings/ReminderSettings.tsx`); native buttons Add water / Snooze / Done without opening the app (`android/.../notify/`); channels in 10 languages; server push names a channel (`functions/src/lib/push.ts`); web push via FCM (`src/data/push.ts`, `src/sw.ts`); tier default free (policy, PRD, CLAUDE.md, Plans) | Notification primer at the right moment, emulator tests, other languages |
 | D Live notification | Mostly done | Native ongoing notification with system timer and Pause / Resume / Stop (`LiveNotification.java`), replaces the GPS service notification; shared live store (`src/data/notify.ts`); Nova Bar pill with pause/resume; daily steps + calories option | Emulator test |
-| E Progress photos | Partial | Data layer (`src/data/progressPhotos.ts`), Firestore + Storage rules with tests, export links, screenshot block (FLAG_SECURE) | Screen (timeline, compare, blur), strings |
+| E Progress photos | Done (needs device test) | Data layer, rules + tests, export links, FLAG_SECURE; screen in Health > Weight (`src/features/health/ProgressPhotos.tsx`): add front/side/back from camera or gallery, timeline with date and weight, compare before/after, blur until tapped (default on, synced), delete with undo | Emulator and browser test |
 | F PDF reports | Not started | | |
 | G Voice | Not started | | |
 | H Performance | Not started | | |

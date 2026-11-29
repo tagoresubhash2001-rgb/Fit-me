@@ -1368,5 +1368,33 @@
     "dailyTextOver": "{{steps}} steps · {{kcal}} kcal over",
     "dailySetting": "Today in your notifications",
     "dailySettingBody": "Keep today's steps and calories left in your notification bar."
+  },
+  "photos": {
+    "title": "Progress photos",
+    "subtitle": "Private: only you can see them.",
+    "add": "Add photo",
+    "compare": "Compare",
+    "blur": "Blur until tapped",
+    "blurBody": "Photos stay blurred until you tap them.",
+    "reveal": "Show photo",
+    "hide": "Hide photo",
+    "delete": "Delete photo",
+    "deleted": "Photo deleted.",
+    "saved": "Photo saved.",
+    "save": "Save photo",
+    "date": "Date",
+    "empty": "No progress photos yet",
+    "emptyBody": "Take a front, side and back photo every few weeks to see changes the scale does not show.",
+    "tip": "Stand in good light against a plain wall, in the same clothes each time.",
+    "loadError": "This photo could not be loaded. Check your connection.",
+    "privacy": "Photos are stored in your private FitMe account, never shared, never used for anything else, and deleted with your account. On Android, screenshots are blocked on this screen.",
+    "compareNeedsTwo": "Add this view on two different days to compare.",
+    "before": "Before",
+    "after": "After",
+    "pose": {
+      "front": "Front",
+      "side": "Side",
+      "back": "Back"
+    }
   }
 }
