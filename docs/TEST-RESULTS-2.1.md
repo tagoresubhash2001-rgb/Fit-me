@@ -1,7 +1,7 @@
 # FitMe 2.1 test results
 
-Date: 29 November 2026. Cases from `docs/TEST-PLAN-2.1.md`. Builds: web from `90fc92f` (live on https://fit-me1.web.app), Android 2.1.0 (versionCode 203) from the release workflow.
-Screenshots: `docs/screenshots/release-2.1/` (web) and the release run's artifacts `emulator-screenshots-api34` and `emulator-screenshots-api29` (Android).
+Date: 29 November 2026. Cases from `docs/TEST-PLAN-2.1.md`. Builds: web and Android 2.1.0 (versionCode 203) from `4140ce5`, release run https://github.com/tagoresubhash2001-rgb/Fit-me/actions/runs/46276298684 (all jobs green, published).
+Screenshots: `docs/screenshots/release-2.1/` (web) and `docs/screenshots/release-2.1/android/` (emulator, from the release run's artifacts).
 
 **Pass** = ran and worked. **Fail** = ran and did not work. **Blocked** = needs something only the owner can do (named). **Manual** = needs a real phone or a person, not run here.
 
@@ -18,8 +18,8 @@ Screenshots: `docs/screenshots/release-2.1/` (web) and the release run's artifac
 | Web e2e `e2e/web-app.cjs` in Chromium, Firefox, WebKit at 5 widths (CI) | Pass (CI runs 84 and 85) |
 | 2.1 features e2e `e2e/features-21.cjs` on the Emulator Suite, 9 steps (also in CI, 3 browsers) | Pass, 9 of 9 |
 | Website crawl `e2e/site-crawl.cjs` on the live site: 12 pages x 5 widths, 29 links | Pass |
-| Android emulator: smoke, upgrade over 2.0.2, cold start, 2.1 features (API 34) | See "Android" below |
-| Android emulator API 29 (WebView 74) | See "Android" below |
+| Android emulator API 34: smoke, upgrade over 2.0.2, cold start, 2.1 features | Pass, 22 of 22 checks |
+| Android emulator API 29 (WebView 74) | Pass: shows the WebView update screen; app checks skipped (need WebView 111+) |
 
 ## P. Cashfree-ready website
 
@@ -61,7 +61,7 @@ Screenshots: `docs/screenshots/release-2.1/` (web) and the release run's artifac
 | R2 | Pass (code) | "Later" hides it for one hour in this visit (sessionStorage) |
 | R3 | Pass (code) | Unsaved text: warning, then "Update anyway" |
 | R4 | Manual | Needs 2.0.2 on a real phone; checks on start, resume and every 6 hours |
-| R5 | See Android | Release workflow `--notify`: one push per device, inbox message, sent once (id `release-android-203`) |
+| R5 | Pass | Release run: `{"notified":{"sent":true,"topics":20}}`, inbox id `release-android-203`; arrival on a 2.0.2 phone is a manual check |
 | R6 | Pass (code) | Admin > Releases lists users per app version (`releases.versions`) |
 
 ## A. Sign-in
@@ -95,9 +95,9 @@ Screenshots: `docs/screenshots/release-2.1/` (web) and the release run's artifac
 |---|---|---|
 | C1, C6, C7 | Pass | `src/domain/reminders.ts` tests (defaults from the profile, water target reached, quiet hours, zones) |
 | C2 | Pass | e2e "reminder settings save and follow the account", `web-reminders.png` |
-| C3, C4, C5 | See Android | features21 on API 34 |
+| C3, C4, C5 | Pass (API 34) | Explanation then system prompt, permission granted; reminders scheduled (AlarmManager); a real water reminder fired and "Add 250 ml" saved water without opening FitMe; still scheduled after a reboot |
 | C8, C9, C10 | Manual | Real phone and browser |
-| D1 | See Android; web Pass | e2e "Nova Bar shows a running workout with pause", `web-nova-bar.png` |
+| D1 | Pass | API 34: live notification with timer, Pause from the notification pauses the workout in the app (`api34-13-live-notification.png`, `api34-14-nova-bar-paused.png`); web e2e Nova Bar |
 | D2 | Manual | Outdoor GPS walk |
 | E1 | Pass | e2e "progress photos: upload, timeline, blur, compare", `web-progress-photos.png`; rules tests |
 | E2 | Manual | FLAG_SECURE is set on the photos screen |
@@ -109,12 +109,31 @@ Screenshots: `docs/screenshots/release-2.1/` (web) and the release run's artifac
 
 | Measure | 2.0.2 | 2.1.0 |
 |---|---|---|
-| Android cold start, API 34 emulator, median of 5 (first frame) | 1552 ms | 861 ms |
-| Android cold start, API 29 emulator (WebView 74) | 898 ms | not comparable (2.1.0 shows the WebView update screen) |
+| Android cold start, API 34 emulator, median of 5 (first frame), four release runs | 1552 / 1904 / 2120 / 2171 ms | 861 / 1059 / 1051 / 930 ms |
+| Android cold start, API 29 emulator (WebView 74) | 835 ms | 906 ms (2.1.0 shows the WebView update screen there) |
 | Lighthouse mobile, live `/` (perf / a11y / best practices / SEO) | not measured at 2.0.2 | 99 / 99 / 100 / 100 |
 | Lighthouse mobile, live `/pricing` | 80 / 100 / 96 / 100, layout shift 0.327 | 98 / 100 / 96 / 100, layout shift 0.018 |
 | Lighthouse mobile, live `/app` | 90 / 100 / 96 / 66 | 88 / 100 / 96 / 66 (SEO 66 on purpose: the app area is `noindex`) |
 
-## Android (release workflow)
+## Android (release workflow, run 46276298684)
 
-Filled in from the release run below.
+API 34 (Google APIs emulator, 1080 x 2400), 2.0.2 installed first, then 2.1.0 installed over it (upgrade without uninstalling):
+
+| Check | Result |
+|---|---|
+| App label, sign-in screen, no "not set up" message, Google button, no Apple button, battery guide once | Pass |
+| Email sign-up reaches onboarding; session kept after restart | Pass |
+| Email sign-in with a prepared profile opens Home | Pass |
+| Reminder primer on Home; FitMe's explanation, then the Android 13+ prompt; permission granted | Pass |
+| Reminders scheduled on the device right after "Allow" | Pass |
+| A real water reminder fires; "Add 250 ml" saves water without opening FitMe | Pass |
+| Live workout notification; Pause from it pauses the workout in the app | Pass (the Pause tap uses its position: the screen reader tool cannot read the shade while the timer ticks) |
+| Reminders still scheduled after a reboot | Pass |
+| No crash in logcat | Pass |
+
+API 29 (Android 10 emulator, Android System WebView 74): FitMe needs WebView 111 or newer. It shows "Please update Android System WebView" with a Google Play button (`api29-02-old-webview.png`), no crash. Real Android 10 phones update WebView through Google Play.
+
+Bugs found by these runs and fixed before publishing:
+1. Old WebView: the app could not start and showed bare website text; now a clear update screen (`scripts/webview-check.js`).
+2. Reminders were not scheduled after "Allow" (a reminder list was remembered as scheduled while the permission was missing).
+3. Asking for exact alarms without Android's permission made the plugin open the "Alarms & reminders" page with no explanation; reminders now use exact alarms only when allowed (Settings > Notifications explains the option).
