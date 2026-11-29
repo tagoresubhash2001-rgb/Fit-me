@@ -12,20 +12,33 @@ import { Checkout } from '../Checkout';
 
 const PLANS = ['free', 'premium', 'pro'] as const;
 
+/** The price list the build embedded in the prerendered page (same appConfig/pricing), so prices show on the first frame. */
+function embedded(): PricingConfig | null {
+  try {
+    // The prerendered markup is kept in window.__FITME_STATIC__ at start-up (src/main.tsx), before React replaces it.
+    const html = (window as Window & { __FITME_STATIC__?: string }).__FITME_STATIC__ ?? '';
+    const raw = /<script type="application\/json" id="pricing-data">([\s\S]*?)<\/script>/.exec(html)?.[1];
+    const parsed = raw ? PricingConfig.safeParse(JSON.parse(raw)) : null;
+    return parsed?.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Live price list (appConfig/pricing, public read). No price is written in code. */
 function usePriceList() {
-  const [s, setS] = useState<{ config: PricingConfig | null; error: boolean }>({ config: null, error: false });
+  const [s, setS] = useState<{ config: PricingConfig | null; error: boolean }>(() => ({ config: embedded(), error: false }));
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let alive = true;
-    setS({ config: null, error: false });
+    setS((prev) => (prev.config ? prev : { config: null, error: false }));
     siteDb()
       .then(({ db, fs }) => fs.getDoc(fs.doc(db, 'appConfig', 'pricing')))
       .then((snap) => {
         const parsed = PricingConfig.safeParse(snap.data());
-        if (alive) setS(parsed.success ? { config: parsed.data, error: false } : { config: null, error: true });
+        if (alive) setS((prev) => (parsed.success ? { config: parsed.data, error: false } : prev.config ? prev : { config: null, error: true }));
       })
-      .catch(() => alive && setS({ config: null, error: true }));
+      .catch(() => alive && setS((prev) => (prev.config ? prev : { config: null, error: true })));
     return () => {
       alive = false;
     };
