@@ -299,8 +299,7 @@
   },
   "workouts": {
     "editEntry": "Editar entrenamiento",
-    "emptyHint": "Empieza un entrenamiento o registra uno que ya hiciste.",
-    "generatorSoon": "El generador de entrenamientos con IA llega con Pro."
+    "emptyHint": "Empieza un entrenamiento o registra uno que ya hiciste."
   },
   "settings": {
     "countryChanged": "País actualizado. Se restablecieron el estado y las unidades.",

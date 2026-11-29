@@ -3,7 +3,7 @@ import { RouteTracker } from './RouteTracker';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { collection, getDocs, limit, query } from 'firebase/firestore';
-import { Play, Pause, Plus, Trash2, Timer, Search, Lock, Dumbbell, MapPin, Check } from 'lucide-react';
+import { Play, Pause, Plus, Trash2, Timer, Search, Lock, Dumbbell, MapPin, Check, Bot } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import {
   Button,
@@ -25,7 +25,7 @@ import {
 } from '../../components/ui';
 import { db } from '../../lib/firebase';
 import { useMediaQuery } from '../../lib/breakpoints';
-import { useSession } from '../../data/session';
+import { useCanUse, useSession } from '../../data/session';
 import { useAllRecords } from '../../data/useRecords';
 import { createRecord, softDelete, restore, updateRecord } from '../../data/records';
 import { useFormat, useToday } from '../../lib/hooks';
@@ -276,6 +276,7 @@ function SessionPanel() {
   const { n } = useFormat();
   const profile = useSession((s) => s.profile)!;
   const plan = useSession((s) => s.plan);
+  const canGenerate = useCanUse('workoutGenerator');
   const s = useWorkoutSession();
   const navigate = useNavigate();
   const [picker, setPicker] = useState(false);
@@ -304,11 +305,11 @@ function SessionPanel() {
             {t('workouts.start')}
           </Button>
         </Card>
-        <Card data-plan-ui onPress={() => navigate('/plans?highlight=pro')} pressLabel={t('workouts.generator')} className="flex items-center gap-3">
-          <Lock className="h-5 w-5 shrink-0 text-muted" strokeWidth={1.75} />
+        <Card data-plan-ui onPress={() => navigate(canGenerate ? '/ai' : '/plans?highlight=pro')} pressLabel={t('workouts.generator')} className="flex items-center gap-3" id="workout-generator">
+          {canGenerate ? <Bot className="h-5 w-5 shrink-0 text-primary-text" strokeWidth={1.75} /> : <Lock className="h-5 w-5 shrink-0 text-muted" strokeWidth={1.75} />}
           <div className="min-w-0 flex-1">
             <p className="text-body font-medium text-ink">{t('workouts.generator')}</p>
-            <p className="text-small text-muted">{plan === 'pro' ? t('workouts.generatorSoon') : t('workouts.generatorLocked')}</p>
+            <p className="text-small text-muted">{canGenerate ? t('workouts.generatorBody') : t('workouts.generatorLocked')}</p>
           </div>
           {plan !== 'pro' && <PlanBadge plan="pro" label={t('plans.pro')} ariaLabel={t('plans.seePlans')} />}
         </Card>

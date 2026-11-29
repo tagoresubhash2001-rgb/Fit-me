@@ -1,5 +1,6 @@
 export { healthCheck } from './health';
 export { coachChat } from './ai/coach';
+export { aiGenerate } from './ai/generate';
 export { analyzeFoodText } from './ai/foodText';
 export { analyzeFoodPhoto } from './ai/foodPhoto';
 export { deleteAccount } from './account/deleteAccount';

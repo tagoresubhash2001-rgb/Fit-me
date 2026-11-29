@@ -526,7 +526,7 @@
     "trainers": "Trainers are coming after launch.",
     "editEntry": "Edit workout",
     "emptyHint": "Start a workout or log one you already did.",
-    "generatorSoon": "The AI workout generator arrives with Pro."
+    "generatorBody": "Jai builds a workout for your level, equipment and time."
   },
   "planner": {
     "title": "Planner",
@@ -601,7 +601,8 @@
       "skipAll": "Skip all",
       "moved_one": "Moved to a new day.",
       "moved_other": "{{count}} items moved to a new day."
-    }
+    },
+    "autoPlanner": "AI auto-planner"
   },
   "store": {
     "title": "Store",
@@ -1506,5 +1507,50 @@
     "hoursMin": "{{h}} h {{m}} min",
     "noData": "No data",
     "disclaimer": "FitMe is not a medical device. These numbers come from what you logged and your devices, and are estimates. Talk to a doctor about any health concern."
+  },
+  "ai": {
+    "title": "AI hub",
+    "subtitle": "Scan a meal, or let Jai and Jaya draft a meal plan, a workout or your week. You check everything before it is added.",
+    "scan": "Scan a meal",
+    "scanBody": "Take a photo of your plate and check the result before saving.",
+    "lockedPremium": "Part of Premium.",
+    "lockedPro": "Part of Pro.",
+    "note": "Plans are suggestions, not medical advice. Calorie targets come from your profile, not from the AI.",
+    "days": "How many days",
+    "daysValue_one": "1 day",
+    "daysValue_other": "{{count}} days",
+    "minutes": "How long",
+    "minutesValue": "{{m}} minutes",
+    "seconds": "{{s}} s",
+    "notes": "Anything to add (optional)",
+    "generate": "Create draft",
+    "working": "Creating your draft",
+    "error": "The draft could not be created. Try again in a minute.",
+    "limit": "You have used today's AI plans. Try again tomorrow.",
+    "review": "Check the draft. Nothing is added to your plan until you tap Add to my plan.",
+    "addToPlan": "Add to my plan",
+    "again": "Try again",
+    "added_one": "1 item added to your plan.",
+    "added_other": "{{count}} items added to your plan.",
+    "workoutTime": "When today",
+    "mealPlan": {
+      "title": "Meal plan",
+      "body": "Meals from your cuisine and diet, around your daily target.",
+      "uses": "Uses your diet, allergies, country and your target of {{kcal}} kcal a day.",
+      "notesPlaceholder": "For example: quick breakfasts, no mushrooms",
+      "target": "Your daily target stays {{kcal}} kcal. Log what you actually eat to track it."
+    },
+    "workout": {
+      "title": "Workout",
+      "body": "A session for your level, equipment and time.",
+      "uses": "Uses your experience, equipment and goals.",
+      "notesPlaceholder": "For example: knees hurt, no jumping"
+    },
+    "weekPlan": {
+      "title": "Plan my week",
+      "body": "Workouts, meals, water and bedtime around your work hours.",
+      "uses": "Uses your work hours, wake and sleep times and goals.",
+      "notesPlaceholder": "For example: gym only on weekends"
+    }
   }
 }

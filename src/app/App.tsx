@@ -25,6 +25,7 @@ import { PermissionProvider } from '../features/permissions/PermissionPrimer';
 const AdminApp = lazy(() => import('../features/admin/AdminApp'));
 const PageView = lazy(() => import('../features/pages/PageView'));
 const HelpScreen = lazy(() => import('../features/pages/HelpScreen'));
+const AiHubScreen = lazy(() => import('../features/ai/AiHubScreen'));
 const LateGates = lazy(() => import('./Gates'));
 
 // Landing Page & Multi-Page Website
@@ -179,6 +180,7 @@ function MemberGate() {
           <Route path="plans" element={<PlansScreen />} />
           <Route path="stories" element={<TestimonialsScreen />} />
           <Route path="help" element={<HelpScreen />} />
+          <Route path="ai" element={<AiHubScreen />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

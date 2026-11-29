@@ -18,7 +18,7 @@ Last pushed release: 2.0.2 (`ebba0ca`).
 | F PDF reports | Done (web proved; phone share needs device test) | `src/domain/report.ts` (+ tests), canvas renderer in every script + jsPDF (`src/features/reports/reportPdf.ts`), Health > Progress card with week/month/year, preview, download, share (Capacitor Share on phones); `e2e/features-21.cjs` downloads a real PDF | Emulator share test |
 | G Voice | Done (Chrome + Android compile; needs device test) | `src/features/coach/voice.ts`: speech to text (Android recogniser / Web Speech), spoken replies with distinct Jai / Jaya voices; microphone primer (new permission kind); mic + Stop + live transcript in the box (user checks and sends), Read replies aloud + Stop speaking; coach prompt: no prices, plain sentences | Emulator test |
 | H Performance | Not started | | |
-| I Rest of PRD | Not started | | AI hub + generators, planner, languages, accessibility |
+| I Rest of PRD | Partial | AI hub /ai (`src/features/ai/AiHubScreen.tsx`) + `aiGenerate` function (meal plan, workout, week plan / auto-planner; server Pro check; draft, preview, Add to my plan as planner items; no AI calorie numbers); entry points from Planner and Workouts | Live AI test (needs deploy), languages, accessibility pass |
 | Test plan / results | Not started | | |
 | Release 2.1.0 | Not started | | |
 

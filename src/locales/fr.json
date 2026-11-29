@@ -299,8 +299,7 @@
   },
   "workouts": {
     "editEntry": "Modifier la séance",
-    "emptyHint": "Commencez une séance ou enregistrez-en une déjà faite.",
-    "generatorSoon": "Le générateur de séances par IA arrive avec Pro."
+    "emptyHint": "Commencez une séance ou enregistrez-en une déjà faite."
   },
   "settings": {
     "countryChanged": "Pays mis à jour. État et unités réinitialisés.",

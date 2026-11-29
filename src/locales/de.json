@@ -299,8 +299,7 @@
   },
   "workouts": {
     "editEntry": "Workout bearbeiten",
-    "emptyHint": "Starte ein Workout oder erfasse eines, das du schon gemacht hast.",
-    "generatorSoon": "Der KI-Workout-Generator kommt mit Pro."
+    "emptyHint": "Starte ein Workout oder erfasse eines, das du schon gemacht hast."
   },
   "settings": {
     "countryChanged": "Land aktualisiert. Bundesland und Einheiten wurden zurückgesetzt.",

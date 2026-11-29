@@ -299,8 +299,7 @@
   },
   "workouts": {
     "editEntry": "Ubah latihan",
-    "emptyHint": "Mulai latihan atau catat latihan yang sudah dilakukan.",
-    "generatorSoon": "Pembuat latihan AI hadir bersama Pro."
+    "emptyHint": "Mulai latihan atau catat latihan yang sudah dilakukan."
   },
   "settings": {
     "countryChanged": "Negara diperbarui. Provinsi dan satuan diatur ulang.",
