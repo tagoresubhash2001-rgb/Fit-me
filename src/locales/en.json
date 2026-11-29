@@ -98,7 +98,12 @@
       "tooMany": "Too many attempts. Please wait a few minutes.",
       "network": "No connection. Check your internet and try again.",
       "recentLogin": "For your security, please sign in again first.",
-      "generic": "We could not sign you in. Please try again."
+      "generic": "We could not sign you in. Please try again.",
+      "googleSetup": "Google sign-in is not available in this version of the app yet. Please sign in with email or phone, or update the app.",
+      "popupBlocked": "Your browser blocked the sign-in window. Allow pop-ups for this site and try again.",
+      "otherMethod": "This email already uses another sign-in method. Sign in that way first.",
+      "disabled": "This account has been turned off. Contact us for help.",
+      "codeExpired": "That code has expired. Ask for a new one."
     }
   },
   "onboarding": {

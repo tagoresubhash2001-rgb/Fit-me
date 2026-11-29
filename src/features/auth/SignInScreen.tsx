@@ -7,6 +7,7 @@ import { BrandLogo, Button, Card, Input, IconButton } from '../../components/ui'
 import {
   signInWithGoogle,
   signInWithApple,
+  appleSignInAvailable,
   signInWithEmail,
   signUpWithEmail,
   resetPassword,
@@ -15,6 +16,7 @@ import {
   type PhoneVerification,
 } from '../../data/auth';
 import { isConfigured } from '../../lib/env';
+import { reportError } from '../../lib/errors';
 import { LanguagePicker } from '../settings/LanguagePicker';
 
 type Mode = 'choose' | 'email' | 'phone';
@@ -60,7 +62,10 @@ export default function SignInScreen() {
     try {
       await fn();
     } catch (e) {
-      setError(t(authErrorKey(e)));
+      const keyName = authErrorKey(e);
+      // Never show raw Firebase codes; record what happened (no personal data) for the team.
+      if (keyName !== 'auth.errors.cancelled') reportError(e, `auth.${key}`);
+      setError(t(keyName));
     } finally {
       setBusy(null);
     }
@@ -99,16 +104,18 @@ export default function SignInScreen() {
               >
                 {t('auth.google')}
               </Button>
-              <Button
-                variant="secondary"
-                fullWidth
-                icon={<AppleMark />}
-                loading={busy === 'apple'}
-                disabled={!configured || !!busy}
-                onClick={() => run('apple', signInWithApple)}
-              >
-                {t('auth.apple')}
-              </Button>
+              {appleSignInAvailable() && (
+                <Button
+                  variant="secondary"
+                  fullWidth
+                  icon={<AppleMark />}
+                  loading={busy === 'apple'}
+                  disabled={!configured || !!busy}
+                  onClick={() => run('apple', signInWithApple)}
+                >
+                  {t('auth.apple')}
+                </Button>
+              )}
               <div className="flex items-center gap-3 py-1 text-caption text-muted">
                 <span className="h-px flex-1 bg-line" />
                 {t('auth.or')}

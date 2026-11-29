@@ -1,6 +1,8 @@
 import {
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   browserPopupRedirectResolver,
   GoogleAuthProvider,
   OAuthProvider,
@@ -19,6 +21,7 @@ import { doc, onSnapshot, setDoc, serverTimestamp } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import { auth, db, functions } from '../lib/firebase';
 import { isNative, platform } from '../lib/platform';
+import { reportError } from '../lib/errors';
 import { useSession } from './session';
 import { closeSharedListeners } from './useRecords';
 import { effectivePlan } from '../domain/plans';
@@ -54,8 +57,20 @@ const tsMs = (v: unknown) =>
   v && typeof (v as { toMillis?: unknown }).toMillis === 'function' ? (v as { toMillis(): number }).toMillis() : 0;
 
 /** Starts listening to auth, the user's profile document and their entitlement. Call once at startup. */
+/** Web: finish a redirect sign-in (used when the browser blocked the popup). */
+let redirectChecked = false;
+export function completeRedirectSignIn(): Promise<void> {
+  if (isNative() || redirectChecked) return Promise.resolve();
+  redirectChecked = true;
+  return getRedirectResult(auth(), browserPopupRedirectResolver).then(
+    () => undefined,
+    (e) => reportError(e, 'auth.redirect'),
+  );
+}
+
 export function watchSession() {
   const set = useSession.getState().set;
+  void completeRedirectSignIn();
 
   return onAuthStateChanged(auth(), (user) => {
     profileUnsub?.();
@@ -184,8 +199,32 @@ export async function signInWithGoogle() {
     if (!r.credential?.idToken) throw new Error('auth/cancelled');
     return signInWithCredential(auth(), GoogleAuthProvider.credential(r.credential.idToken, r.credential.accessToken));
   }
-  return signInWithPopup(auth(), new GoogleAuthProvider(), browserPopupRedirectResolver);
+  return popupOrRedirect(new GoogleAuthProvider());
 }
+
+/** Popup first; when the browser blocks popups (mobile Safari, some in-app browsers) use a full-page redirect. */
+async function popupOrRedirect(provider: GoogleAuthProvider | OAuthProvider) {
+  try {
+    return await signInWithPopup(auth(), provider, browserPopupRedirectResolver);
+  } catch (e) {
+    const code = (e as { code?: string })?.code ?? '';
+    if (
+      code === 'auth/popup-blocked' ||
+      code === 'auth/operation-not-supported-in-this-environment' ||
+      code === 'auth/web-storage-unsupported'
+    ) {
+      await signInWithRedirect(auth(), provider, browserPopupRedirectResolver);
+      return null;
+    }
+    throw e;
+  }
+}
+
+/**
+ * Sign in with Apple: always on the iPhone app; on Android and the web only when the Apple Services ID is set up
+ * for fit-me1 (VITE_APPLE_SIGN_IN=true). A button that cannot work is never shown (CLAUDE.md rule 1).
+ */
+export const appleSignInAvailable = () => (isNative() ? platform() === 'ios' : import.meta.env.VITE_APPLE_SIGN_IN === 'true');
 
 export async function signInWithApple() {
   if (isNative() && platform() === 'ios') {
@@ -198,7 +237,7 @@ export async function signInWithApple() {
   const provider = new OAuthProvider('apple.com');
   provider.addScope('email');
   provider.addScope('name');
-  return signInWithPopup(auth(), provider, browserPopupRedirectResolver);
+  return popupOrRedirect(provider);
 }
 
 export const signInWithEmail = (email: string, password: string) => signInWithEmailAndPassword(auth(), email.trim(), password);
@@ -283,7 +322,12 @@ export function isServerUnavailable(e: unknown): boolean {
 
 export function authErrorKey(e: unknown): string {
   if (isServerUnavailable(e)) return 'common.serverUnavailable';
-  const code = (e as { code?: string; message?: string })?.code ?? (e as Error)?.message ?? '';
+  const raw = (e as { code?: string; message?: string })?.code ?? (e as Error)?.message ?? '';
+  // Native plugin messages (Android Google Sign-In): cancelled, and status 10 = app fingerprint not registered.
+  const msg = String((e as Error)?.message ?? '');
+  if (/cancel/i.test(msg) && !/^auth\//.test(raw)) return 'auth.errors.cancelled';
+  if (/(^|\D)10:|DEVELOPER_ERROR|No credentials available/i.test(msg)) return 'auth.errors.googleSetup';
+  const code = raw;
   const map: Record<string, string> = {
     'auth/invalid-email': 'auth.errors.invalidEmail',
     'auth/invalid-credential': 'auth.errors.wrongCredentials',
@@ -300,6 +344,19 @@ export function authErrorKey(e: unknown): string {
     'auth/requires-recent-login': 'auth.errors.recentLogin',
     'auth/configuration-not-found': 'auth.notConfigured',
     'auth/operation-not-allowed': 'auth.notConfigured',
+    'auth/unauthorized-domain': 'auth.notConfigured',
+    'auth/invalid-api-key': 'auth.notConfigured',
+    'auth/app-not-authorized': 'auth.errors.googleSetup',
+    'auth/popup-blocked': 'auth.errors.popupBlocked',
+    'auth/cancelled-popup-request': 'auth.errors.cancelled',
+    'auth/user-cancelled': 'auth.errors.cancelled',
+    'auth/account-exists-with-different-credential': 'auth.errors.otherMethod',
+    'auth/user-disabled': 'auth.errors.disabled',
+    'auth/missing-phone-number': 'auth.errors.invalidPhone',
+    'auth/code-expired': 'auth.errors.codeExpired',
+    'auth/quota-exceeded': 'auth.errors.tooMany',
+    'auth/captcha-check-failed': 'auth.errors.generic',
+    'auth/internal-error': 'auth.errors.generic',
   };
   return map[code] ?? 'auth.errors.generic';
 }
