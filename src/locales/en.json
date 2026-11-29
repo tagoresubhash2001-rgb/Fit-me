@@ -465,7 +465,7 @@
       "90": "90 days",
       "365": "1 year"
     },
-    "webNotice": "Automatic steps and heart rate need the FitMe app on your phone. You can still add them by hand here.",
+    "webNotice": "Automatic steps and heart rate come from the FitMe mobile app. Your phone data shows here once it syncs, and you can still add entries by hand.",
     "webNoticeLink": "Get the app"
   },
   "progress": {

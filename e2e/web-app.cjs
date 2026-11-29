@@ -5,19 +5,22 @@
  * Prereqs: emulators + foods seeded (functions/lib/scripts/seed-foods.js), `vite --mode emulators` on :5173.
  * Usage: node e2e/web-app.cjs [http://127.0.0.1:5173]
  */
-const { chromium } = require('playwright');
+const playwright = require('playwright');
+const ENGINE = process.env.BROWSER || 'chromium';
 const assert = require('assert');
+require('fs').mkdirSync('docs/screenshots/site-raw', { recursive: true });
 const { signUp, onboard, tap } = require('./helpers.cjs');
 
 const BASE = (process.argv[2] || 'http://127.0.0.1:5173').replace(/\/$/, '');
-const VIEWPORTS = [
-  ['desktop', { width: 1440, height: 900 }, {}],
-  ['tablet', { width: 820, height: 1180 }, { isMobile: true, hasTouch: true }],
-  ['phone', { width: 390, height: 844 }, { isMobile: true, hasTouch: true }],
-];
+// Firefox has no isMobile emulation; touch is enough there.
+const touch = ENGINE === 'firefox' ? { hasTouch: true } : { isMobile: true, hasTouch: true };
+const VIEWPORTS = (process.env.WIDTHS || '1440,1024,768,390,360').split(',').map((w) => {
+  const width = Number(w);
+  return [`${width}px`, { width, height: width < 768 ? 844 : 900 }, width < 1024 ? touch : {}];
+});
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await playwright[ENGINE].launch();
   for (const [name, viewport, extra] of VIEWPORTS) {
     const ctx = await browser.newContext({ viewport, ...extra, locale: 'en-IN', timezoneId: 'Asia/Kolkata' });
     const page = await ctx.newPage();
@@ -62,6 +65,14 @@ const VIEWPORTS = [
     const home = (await page.locator('#card-calories').textContent()).replace(/,/g, '');
     assert(/Eaten\s*[1-9]\d*/.test(home), `${name}: home should show eaten calories, got ${home}`);
 
+    // Planner and workouts open (desktop and phone layouts)
+    for (const route of ['/app/planner', '/app/workouts']) {
+      await page.goto(`${BASE}${route}`);
+      await page.locator('main h1').first().waitFor({ timeout: 20000 });
+      const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      assert(over <= 1, `${name}: horizontal scroll on ${route} (${over}px)`);
+    }
+
     // Settings and sign out
     await page.goto(`${BASE}/app/settings`);
     await page.getByRole('button', { name: 'Sign out' }).first().click();
@@ -74,7 +85,7 @@ const VIEWPORTS = [
     const sw = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     assert(sw <= 1, `${name}: horizontal scroll ${sw}`);
     assert.deepStrictEqual(errors, [], `${name}: page errors ${errors.join(' | ')}`);
-    console.log(`web app OK on ${name}`);
+    console.log(`web app OK: ${ENGINE} ${name}`);
     await ctx.close();
   }
   await browser.close();

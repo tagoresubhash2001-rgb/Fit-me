@@ -51,3 +51,38 @@ jobs:
         run: |
           printf 'GEMINI_API_KEY=not-used-in-tests\n' > functions/.secret.local
           npm run test:integration
+
+  # Continue in Browser, end to end on the member app at /app (Emulator Suite): sign-up, onboarding, food, water,
+  # health, planner, workouts, settings, sign-out at 1440, 1024, 768, 390 and 360 px in each browser engine.
+  web-e2e:
+    runs-on: ubuntu-latest
+    needs: [functions]
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - run: npm ci --prefix functions
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npm run build --prefix functions
+      - name: Web app end to end (${{ matrix.browser }})
+        env:
+          BROWSER: ${{ matrix.browser }}
+          FIRESTORE_EMULATOR_HOST: 127.0.0.1:8080
+          FIREBASE_STORAGE_EMULATOR_HOST: 127.0.0.1:9199
+          GCLOUD_PROJECT: demo-fitmeai
+        run: |
+          printf 'GEMINI_API_KEY=not-used-in-tests\n' > functions/.secret.local
+          npx firebase emulators:exec --only auth,firestore,functions,storage --project demo-fitmeai \
+            'npx vite --mode emulators --port 5173 --host 127.0.0.1 & for i in $(seq 1 60); do curl -sf http://127.0.0.1:5173/app/ >/dev/null && break; sleep 1; done; (cd functions && node lib/scripts/seed.js --project demo-fitmeai) && node e2e/web-app.cjs http://127.0.0.1:5173'
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: web-e2e-${{ matrix.browser }}
+          path: docs/screenshots/site-raw/
