@@ -20,6 +20,6 @@ Last pushed release: 2.0.2 (`ebba0ca`).
 | H Performance | Not started | | |
 | I Rest of PRD | Partial | AI hub /ai (`src/features/ai/AiHubScreen.tsx`) + `aiGenerate` function (meal plan, workout, week plan / auto-planner; server Pro check; draft, preview, Add to my plan as planner items; no AI calorie numbers); entry points from Planner and Workouts | Live AI test (needs deploy), languages, accessibility pass |
 | Test plan / results | Not started | | |
-| Release 2.1.0 | Not started | | |
+| Release 2.1.0 | In progress | versionName 2.1.0 / code 203; release workflow: emulator tests on API 34 and 29 (smoke, upgrade over 2.0.2, cold start before/after, `e2e/android/features21.sh`: email sign-in, primer + permission, reminders scheduled, a real water reminder and its Add 250 ml button, live workout notification Pause, reboot keeps reminders), publish with release notification | Watch the run, fix failures, live checks |
 
 Checks at the last commit: app lint clean, 208 unit tests, 61 rules tests, functions lint clean + 82 tests, web build with prerender OK.
