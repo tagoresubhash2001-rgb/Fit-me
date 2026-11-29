@@ -50,7 +50,7 @@ echo "alarms for FitMe: $(alarms)"
 # A real reminder: water in 3 minutes (settings changed on the account; the app reschedules by itself).
 $FB remind-soon
 sleep 200
-for i in $(seq 1 30); do adb shell dumpsys notification --noredact | grep -q "Time for water" && break; sleep 5; done
+for i in $(seq 1 60); do adb shell dumpsys notification --noredact | grep -q "Time for water" && break; sleep 5; done
 MSG="water reminder fired"; check bash -c "adb shell dumpsys notification --noredact | grep -q 'Time for water'"
 adb shell input keyevent 3; sleep 1
 adb shell cmd statusbar expand-notifications; sleep 2
@@ -64,7 +64,7 @@ after=$($FB count waterLogs)
 MSG="water saved from the notification (before $before, after $after)"; check bash -c "[ $after -gt $before ]"
 
 # Live workout notification with Pause.
-$UI tapx "Workouts" -1; sleep 3
+$UI tap "Workouts"; sleep 3
 # The tab and the button are both called "Start workout": the button is the last one.
 $UI tapx "Start workout" -1; sleep 4
 shotp 12b-workout-running

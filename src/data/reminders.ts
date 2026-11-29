@@ -58,25 +58,30 @@ export async function applyReminders(input: ApplyInput): Promise<PlannedReminder
   const list = input.allowed ? planReminders(input.settings, { nowMs: Date.now(), tz: userTz(), waterTodayMl: input.waterTodayMl, waterTargetMl: input.waterTargetMl, sleepStartMinutes: input.sleepStartMinutes, planned: input.planned }) : [];
   const t = input.t;
   const signature = `${t('reminders.n.waterTitle')}|${input.settings.glassMl}|${list.map((r) => `${r.id}@${r.at}:${r.params.name ?? ''}`).join(',')}`;
-  if (signature === lastSignature) return list;
+  // Native also re-checks the exact-alarm setting (it can change in system settings), inside scheduleNative.
+  if (signature === lastSignature && !isNative()) return list;
   try {
-    if (isNative()) await scheduleNative(list, input);
-    else scheduleWeb(list, t);
-    lastSignature = signature;
+    // Remembered only when the reminders really were scheduled (not while the permission is missing).
+    const done = isNative() ? await scheduleNative(list, input, signature) : (scheduleWeb(list, t), true);
+    if (done) lastSignature = signature;
   } catch (e) {
     noteError('reminders.schedule', e);
   }
   return list;
 }
 
-async function scheduleNative(list: PlannedReminder[], input: ApplyInput) {
+let lastExact: boolean | null = null;
+
+async function scheduleNative(list: PlannedReminder[], input: ApplyInput, signature: string): Promise<boolean> {
   const { LocalNotifications } = await import('@capacitor/local-notifications');
   const t = input.t;
   // Never trigger the system prompt from here: the Settings screen asks with FitMe's explanation first.
-  if ((await LocalNotifications.checkPermissions()).display !== 'granted') {
-    lastSignature = '';
-    return;
-  }
+  if ((await LocalNotifications.checkPermissions()).display !== 'granted') return false;
+  // Exact only when Android allows it: asking for an exact alarm without the permission makes the plugin open the
+  // system settings page with no explanation. Without it the reminders are scheduled as inexact alarms.
+  const exact = hasNativeNotify() ? await NativeNotify.exactAlarms().then((r) => r.exact).catch(() => false) : false;
+  if (signature === lastSignature && exact === lastExact) return true;
+  lastExact = exact;
   const add = t('reminders.actions.add', { ml: input.settings.glassMl });
   const snooze = t('reminders.actions.snooze');
   const done = t('reminders.actions.done');
@@ -89,7 +94,7 @@ async function scheduleNative(list: PlannedReminder[], input: ApplyInput) {
   const pending = await LocalNotifications.getPending();
   const ours = pending.notifications.filter((n) => (n.extra as { kind?: string } | undefined)?.kind === 'reminder');
   if (ours.length) await LocalNotifications.cancel({ notifications: ours.map((n) => ({ id: n.id })) });
-  if (!list.length) return;
+  if (!list.length) return true;
   await LocalNotifications.schedule({
     notifications: list.map((r) => {
       const { title, body } = text(t, r);
@@ -101,6 +106,7 @@ async function scheduleNative(list: PlannedReminder[], input: ApplyInput) {
         channelId: 'reminders',
         smallIcon: 'ic_stat_fitme',
         schedule: { at: new Date(r.at), allowWhileIdle: true },
+        isExactNotification: exact,
         actionTypeId: r.actions ?? undefined,
         group: r.category,
         extra: {
@@ -117,6 +123,7 @@ async function scheduleNative(list: PlannedReminder[], input: ApplyInput) {
       };
     }),
   });
+  return true;
 }
 
 /** Web: shown by the service worker while a FitMe tab is open (browsers cannot schedule them for later). */
