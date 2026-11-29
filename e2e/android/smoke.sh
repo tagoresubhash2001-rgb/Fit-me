@@ -20,14 +20,17 @@ MSG="no 'Sign-in is not set up' message"; check bash -c "! $UI has 'not set up'"
 MSG="Google button present"; check $UI has "Continue with Google"
 MSG="Apple button hidden on Android"; check bash -c "! $UI has 'Continue with Apple'"
 $UI dump > screenshots/02-sign-in.txt
+# The one-time battery tip (shown on first start) is dismissed with Later.
+MSG="battery guide shown once"; check $UI has "Keep step counting accurate"
+$UI tap "Later"; sleep 1
 
 # Email sign-up against fit-me1 (test account; reported in the job summary).
 $UI tap "Continue with email"; sleep 2
 $UI tap "Create an account"; sleep 2
-$UI tap "Your name"; $UI type "QA Android"
-$UI tap "Email"; $UI type "$EMAIL"
-$UI tap "Password"; $UI type "Fitme-QA-$(date +%s)"
-adb shell input keyevent 4; sleep 1
+$UI field 0 "QA Android"
+$UI field 1 "$EMAIL"
+$UI field 2 "Fitme-QA-$(date +%s)"
+sleep 1
 $UI shot 03-sign-up-form
 $UI tap "Create account"
 MSG="email sign-up reaches onboarding (Firebase Auth + Firestore work)"; check waitfor "Choose your language" 45
@@ -37,6 +40,7 @@ $UI shot 04-onboarding
 adb shell am force-stop $PKG; adb shell am start -n $PKG/.MainActivity >/dev/null
 MSG="session kept after restart"; check waitfor "Choose your language" 45
 $UI shot 05-after-restart
+MSG="battery guide not shown again"; check bash -c "! $UI has 'Keep step counting accurate'"
 
 # Launcher icon and recents.
 adb shell input keyevent 3; sleep 2; $UI shot 06-home-screen

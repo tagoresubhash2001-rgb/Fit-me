@@ -23,7 +23,10 @@ declare let self: ServiceWorkerGlobalScope & { __WB_MANIFEST: Array<{ url: strin
 const PAGES = 'pages-v3';
 const RUNTIME = new Set([PAGES, 'fonts', 'images']);
 
+// True when this worker replaces an older one (an update). A first install never reloads anything.
+let replacing = false;
 self.addEventListener('install', () => {
+  replacing = !!self.registration.active;
   void self.skipWaiting();
 });
 
@@ -39,6 +42,7 @@ self.addEventListener('activate', (event) => {
   // After activation (not inside waitUntil: a reload must be served by this worker once it is active).
   // Tabs running this code answer FITME_ACK and show "Refresh". Tabs still running an older release cannot answer;
   // they are reloaded so they move to the current release without a hard refresh.
+  if (!replacing) return;
   void (async () => {
     await new Promise((r) => setTimeout(r, 300));
     const tabs = await self.clients.matchAll({ type: 'window' });

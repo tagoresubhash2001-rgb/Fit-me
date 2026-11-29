@@ -56,6 +56,20 @@ def main():
             sys.exit(1)
         x1, y1, x2, y2 = map(int, re.findall(r'\d+', n.get('bounds')))
         adb('shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2))
+    elif cmd == 'field':
+        # Tap the N-th text box (0-based) on screen, then type the given text and close the keyboard.
+        idx, text = int(arg), sys.argv[3]
+        boxes = [n for n in nodes() if n.get('class') == 'android.widget.EditText']
+        if idx >= len(boxes):
+            print(f'only {len(boxes)} text boxes', file=sys.stderr)
+            sys.exit(1)
+        x1, y1, x2, y2 = map(int, re.findall(r'\d+', boxes[idx].get('bounds')))
+        adb('shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2))
+        time.sleep(0.8)
+        adb('shell', 'input', 'text', text.replace(' ', '%s'))
+        time.sleep(0.5)
+        adb('shell', 'input', 'keyevent', '111')
+        time.sleep(0.5)
     elif cmd == 'type':
         adb('shell', 'input', 'text', arg.replace(' ', '%s'))
     elif cmd == 'shot':

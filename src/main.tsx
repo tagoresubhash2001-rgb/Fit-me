@@ -18,6 +18,12 @@ installGlobalErrorHandlers();
 // (native shells, /app/*) and the admin area (/admin/*) start Firebase at once.
 // The prerendered page markup (website) or the splash: shown again while lazy route chunks load (no flash).
 (window as Window & { __FITME_STATIC__?: string }).__FITME_STATIC__ = document.getElementById('root')?.innerHTML ?? '';
+// Answer the service worker's "updated" message at once (before React renders), so a tab running the current
+// code is never reloaded by it (src/sw.ts reloads only tabs from older releases, which cannot answer).
+if ('serviceWorker' in navigator)
+  navigator.serviceWorker.addEventListener('message', (e) => {
+    if (e.data?.type === 'FITME_UPDATED') (e.source as ServiceWorker | null)?.postMessage({ type: 'FITME_ACK' });
+  });
 const path = window.location.pathname;
 const website = !isNative() && !isAppPath(path) && !/^\/(admin|vendor)(\/|$)/.test(path);
 const root = website
