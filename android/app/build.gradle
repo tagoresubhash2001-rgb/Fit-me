@@ -83,3 +83,20 @@ try {
 } catch(Exception e) {
     logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
 }
+
+// Release guard: the bundled web app must carry the fit-me1 Firebase web config. A build without it shows
+// "Sign-in is not set up for this build yet". Run `npm run build:android` (it checks and writes the config) first.
+tasks.register('checkWebFirebaseConfig') {
+    doLast {
+        def dir = file('src/main/assets/public/assets')
+        if (!dir.exists()) throw new GradleException('Web build missing in assets/public. Run: npm run build:android')
+        def js = dir.listFiles().findAll { it.name.endsWith('.js') }
+        def hasProject = js.any { it.text.contains('fit-me1') }
+        def hasKey = js.any { it.text =~ /AIza[0-9A-Za-z_\-]{35}/ }
+        if (!hasProject || !hasKey) throw new GradleException('The bundled web app has no Firebase config for fit-me1 (sign-in would not work). Run: npm run build:android (see docs/BUILD.md)')
+        println 'Web Firebase config: fit-me1 OK'
+    }
+}
+afterEvaluate {
+    tasks.matching { it.name in ['preReleaseBuild'] }.configureEach { dependsOn 'checkWebFirebaseConfig' }
+}
