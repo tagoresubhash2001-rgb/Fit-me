@@ -81,6 +81,9 @@ export async function permissionState(kind: PermissionKind): Promise<PermissionS
 }
 
 /** Shows the system prompt (call only after the in-app explanation). Returns the new state. */
+/** Fired on window after the notification permission was asked (granted or not). */
+export const NOTIFICATIONS_PERMISSION_EVENT = 'fitme:notifications-permission';
+
 export async function requestPermission(kind: PermissionKind): Promise<PermissionState> {
   try {
     if (kind === 'microphone') return (await (await import('../features/coach/voice')).requestMic()) === 'granted' ? 'granted' : 'blocked';
@@ -125,6 +128,8 @@ export async function requestPermission(kind: PermissionKind): Promise<Permissio
         const state = fromCap((await LocalNotifications.requestPermissions()).display as CapState);
         // Same system permission on both platforms; register the device for admin and reminder push messages.
         if (state === 'granted') await import('./push').then((m) => m.requestPushPermission()).catch(() => undefined);
+        // Reminders are scheduled only with the permission: NotificationsSync schedules them as soon as it is granted.
+        window.dispatchEvent(new Event(NOTIFICATIONS_PERMISSION_EVENT));
         return state;
       }
       case 'health': {

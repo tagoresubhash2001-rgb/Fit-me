@@ -31,13 +31,19 @@ MSG="signs in with email and opens Home (profile from Firestore)"; check waitfor
 shotp 10-home
 
 # Notification permission: Android 13+ asks after FitMe's explanation; older Android allows it already.
+granted() { adb shell dumpsys package $PKG | grep -q 'android.permission.POST_NOTIFICATIONS: granted=true'; }
 if [ "$API" -ge 33 ]; then
   MSG="reminder primer on Home"; check waitfor "Gentle reminders for your day" 20
   shotp 11-primer
-  $UI tap "Allow notifications"; sleep 2
-  waitfor "Continue" 5 && $UI tap "Continue"
-  sleep 2; $UI has "Allow" && $UI tap "Allow"; sleep 3
+  $UI tapx "Allow notifications"; sleep 2
+  waitfor "Continue" 5 && { shotp 11b-explanation; $UI tapx "Continue"; }
+  sleep 2; shotp 11c-system-prompt
+  $UI tapx "Allow" -1; sleep 3
+  MSG="notification permission granted through FitMe's explanation"; check granted
+  # Keep going with the rest even if the prompt could not be answered (granted by adb, reported above).
+  granted || adb shell pm grant $PKG android.permission.POST_NOTIFICATIONS
 fi
+for i in $(seq 1 15); do [ "$(alarms)" -gt 0 ] && break; sleep 2; done
 MSG="reminders scheduled on the device"; check bash -c "[ \$(adb shell dumpsys alarm | grep -c $PKG) -gt 0 ]"
 echo "alarms for FitMe: $(alarms)"
 
@@ -58,8 +64,10 @@ after=$($FB count waterLogs)
 MSG="water saved from the notification (before $before, after $after)"; check bash -c "[ $after -gt $before ]"
 
 # Live workout notification with Pause.
-$UI tap "Workouts"; sleep 3
-$UI tap "Start workout"; sleep 3
+$UI tapx "Workouts" -1; sleep 3
+# The tab and the button are both called "Start workout": the button is the last one.
+$UI tapx "Start workout" -1; sleep 4
+shotp 12b-workout-running
 MSG="live workout notification shown"; check bash -c "adb shell dumpsys notification --noredact | grep -q 'channel=live'"
 adb shell cmd statusbar expand-notifications; sleep 2
 shotp 13-live-notification

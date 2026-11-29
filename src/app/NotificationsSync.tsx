@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from '../components/ui';
 import { useCanUse, useSession } from '../data/session';
 import { useRecords } from '../data/useRecords';
+import { NOTIFICATIONS_PERMISSION_EVENT } from '../data/permissions';
 import { applyReminders, drainNativeActions, handleReminderAction, useReminderSettings } from '../data/reminders';
 import { NativeNotify, hasNativeNotify, liveElapsed, useLive, type PendingAction } from '../data/notify';
 import { useFormat, useToday } from '../lib/hooks';
@@ -40,6 +41,12 @@ export function NotificationsSync() {
   // 1. Schedule (debounced: a burst of edits schedules once).
   // Bumped when the app comes back to the foreground: past reminders drop out and the day may have changed.
   const [resumed, setResumed] = useState(0);
+  // Also bumped when the notification permission was just asked, so reminders start right after "Allow".
+  useEffect(() => {
+    const bump = () => setResumed((n) => n + 1);
+    window.addEventListener(NOTIFICATIONS_PERMISSION_EVENT, bump);
+    return () => window.removeEventListener(NOTIFICATIONS_PERMISSION_EVENT, bump);
+  }, []);
   useEffect(() => {
     if (!settings || water.loading || planned.loading) return;
     const id = setTimeout(() => {
