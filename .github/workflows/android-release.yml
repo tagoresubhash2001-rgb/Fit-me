@@ -51,7 +51,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '21' }
+        with: { distribution: temurin, java-version: '21', cache: gradle }
       - run: npm ci
       - id: ver
         run: |
@@ -116,7 +116,8 @@ jobs:
 
       - name: Assemble the signed release APK
         working-directory: android
-        run: ./gradlew --no-daemon assembleRelease
+        # Maven Central sometimes answers 429 (too many requests) to shared runners: wait and try once more.
+        run: ./gradlew --no-daemon assembleRelease || { sleep 90; ./gradlew --no-daemon --refresh-dependencies assembleRelease; }
       - name: Verify the signature
         run: |
           APK=android/app/build/outputs/apk/release/app-release.apk
