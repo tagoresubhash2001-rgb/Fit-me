@@ -20,7 +20,7 @@ beforeAll(async () => {
 });
 beforeEach(() => {
   opened.length = 0;
-  useSession.setState({ user: { uid: 'u1' } as never, profile: { country: 'IN', currency: 'INR', name: 'Ravi' } as never, plan: 'free', entitlement: null });
+  useSession.setState({ user: { uid: 'u1' } as never, profile: { country: 'IN', currency: 'INR', name: 'Ravi' } as never, plan: 'free', subscriptionPlan: 'free', entitlement: null, access: null } as never);
 });
 const renderPlans = () =>
   render(
@@ -42,8 +42,13 @@ describe('Plans screen in the app', () => {
     await u.click(screen.getByRole('button', { name: 'Upgrade to Pro' }));
     expect(opened).toEqual(['/pricing?plan=pro']);
   });
+  it('a free Pro period still offers Upgrade (nothing was bought)', () => {
+    useSession.setState({ plan: 'pro', subscriptionPlan: 'free' } as never);
+    renderPlans();
+    expect(screen.getByRole('button', { name: 'Upgrade to Pro' })).toBeInTheDocument();
+  });
   it('shows the active plan with its end date and no upgrade button for it', () => {
-    useSession.setState({ plan: 'pro', entitlement: { plan: 'pro', status: 'active', source: 'cashfree', expiresAt: Date.UTC(2027, 0, 15), period: 'monthly' } as never });
+    useSession.setState({ plan: 'pro', subscriptionPlan: 'pro', entitlement: { plan: 'pro', status: 'active', source: 'cashfree', expiresAt: Date.UTC(2027, 0, 15), period: 'monthly' } as never });
     renderPlans();
     expect(screen.getByText(/Active until/)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Upgrade to Pro' })).toBeNull();

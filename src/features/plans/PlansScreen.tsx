@@ -12,6 +12,7 @@ import { openOnWebsite } from '../../data/webLink';
 import { hasAccess } from '../../domain/billing';
 import { PLAN_FEATURES, formatPrice } from '../../domain/pricing';
 import type { Plan } from '../../domain/plans';
+import { AccessStageCard } from './PlanPrompts';
 
 const PLANS: Plan[] = ['free', 'premium', 'pro'];
 
@@ -32,6 +33,8 @@ export default function PlansScreen() {
   const { t, i18n } = useTranslation();
   const [params] = useSearchParams();
   const plan = useSession((s) => s.plan);
+  // What the user has paid for (free stages and Free Launch give access, but nothing was bought).
+  const paid = useSession((s) => s.subscriptionPlan);
   const ent = useSession((s) => s.entitlement);
   const uid = useSession((s) => s.user?.uid);
   const freeLaunch = useFreeLaunch();
@@ -95,6 +98,8 @@ export default function PlansScreen() {
         </div>
       </Card>
 
+      {!freeLaunch && <AccessStageCard compact />}
+
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {PLANS.map((p) => {
           const current = plan === p;
@@ -113,7 +118,7 @@ export default function PlansScreen() {
                   </li>
                 ))}
               </ul>
-              {p !== 'free' && !current && !(p === 'premium' && plan === 'pro') && (
+              {p !== 'free' && !freeLaunch && paid !== p && paid !== 'pro' && (
                 <Button id={`upgrade-${p}`} loading={opening} variant={p === 'pro' ? 'primary' : 'secondary'} onClick={() => void upgrade(p)} icon={<ExternalLink className="h-[18px] w-[18px]" strokeWidth={1.75} />}>
                   {p === 'pro' ? t('plans.upgradePro') : t('plans.getPremium')}
                 </Button>

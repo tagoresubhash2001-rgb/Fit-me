@@ -58,3 +58,4 @@ keystore.properties
 docs/screenshots/site-raw/
 !.env.emulators
 __pycache__/
+e2e/fixtures/progress.png

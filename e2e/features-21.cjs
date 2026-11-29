@@ -1,0 +1,126 @@
+/**
+ * FitMe 2.1 features end to end in a browser against the Emulator Suite (same setup as e2e/web-app.cjs):
+ * reminder settings saved to Firestore, progress photo upload + timeline + compare + blur, weekly PDF report
+ * (preview and download), Nova Bar during a workout, the Plans screen without prices, /pricing with INR prices and
+ * the checkout summary. Screenshots: docs/screenshots/release-2.1/web-*.png.
+ * Usage: node e2e/features-21.cjs [http://127.0.0.1:5173]
+ */
+const playwright = require('playwright');
+const assert = require('assert');
+const path = require('path');
+const fs = require('fs');
+const { signUp, onboard, tap } = require('./helpers.cjs');
+
+const BASE = (process.argv[2] || 'http://127.0.0.1:5173').replace(/\/$/, '');
+const ENGINE = process.env.BROWSER || 'chromium';
+const OUT = 'docs/screenshots/release-2.1';
+fs.mkdirSync(OUT, { recursive: true });
+const shot = (page, name) => page.screenshot({ path: path.join(OUT, `web-${name}.png`), fullPage: false });
+
+(async () => {
+  const browser = await playwright[ENGINE].launch();
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: ENGINE !== 'firefox', hasTouch: true, locale: 'en-IN', timezoneId: 'Asia/Kolkata', acceptDownloads: true });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  const results = [];
+  const step = async (name, fn) => {
+    try {
+      await fn();
+      results.push(`PASS ${name}`);
+    } catch (e) {
+      results.push(`FAIL ${name}: ${String(e.message).split('\n')[0]}`);
+      await shot(page, `fail-${name.replace(/\W+/g, '-')}`).catch(() => undefined);
+    }
+  };
+
+  await signUp(page, BASE, `f21-${Date.now()}@example.test`, 'Asha');
+  await onboard(page);
+
+  await step('reminder settings save and follow the account', async () => {
+    await page.goto(`${BASE}/app/settings#reminders`);
+    await page.locator('#reminders').waitFor();
+    await page.locator('#reminders-master').waitFor();
+    const water = page.locator('#rem-water');
+    assert.strictEqual(await water.getAttribute('aria-checked'), 'true');
+    await water.click();
+    await page.waitForTimeout(800);
+    await page.reload();
+    await page.locator('#rem-water').waitFor();
+    assert.strictEqual(await page.locator('#rem-water').getAttribute('aria-checked'), 'false', 'water switch should stay off after reload');
+    await page.locator('#rem-water').click();
+    await page.locator('#reminders').scrollIntoViewIfNeeded();
+    await shot(page, 'reminders');
+  });
+
+  await step('progress photos: upload, timeline, blur, compare', async () => {
+    await page.goto(`${BASE}/app/health/weight`);
+    await page.locator('#progress-photos').scrollIntoViewIfNeeded();
+    await page.locator('#photo-add').click();
+    const png = path.join(__dirname, 'fixtures', 'progress.png');
+    if (!fs.existsSync(png)) {
+      fs.mkdirSync(path.dirname(png), { recursive: true });
+      const p = await browser.newPage();
+      await p.setContent('<div style="width:600px;height:800px;background:linear-gradient(#1fa45b,#f5f7f5)"></div>');
+      await p.locator('div').screenshot({ path: png });
+      await p.close();
+    }
+    await page.locator('input[type=file]').last().setInputFiles(png);
+    await page.locator('#photo-save').click();
+    await page.locator('#photo-timeline img').first().waitFor({ timeout: 30000 });
+    const cls = await page.locator('#photo-timeline img').first().getAttribute('class');
+    assert(cls.includes('blur'), 'photos are blurred until tapped by default');
+    await page.locator('#photo-timeline').scrollIntoViewIfNeeded();
+    await shot(page, 'progress-photos');
+  });
+
+  await step('weekly PDF report: preview and download', async () => {
+    await page.goto(`${BASE}/app/health/progress`);
+    await page.locator('#reports').scrollIntoViewIfNeeded();
+    await page.locator('#report-make').click();
+    await page.locator('#report-preview img').first().waitFor({ timeout: 30000 });
+    assert.strictEqual(await page.locator('#report-preview img').count(), 2);
+    await shot(page, 'report-preview');
+    const [dl] = await Promise.all([page.waitForEvent('download', { timeout: 15000 }), page.locator('#report-download').click()]);
+    const file = path.join(OUT, 'sample-weekly-report.pdf');
+    await dl.saveAs(file);
+    assert(fs.readFileSync(file).subarray(0, 5).toString() === '%PDF-', 'download is a PDF');
+    await page.keyboard.press('Escape');
+  });
+
+  await step('Nova Bar shows a running workout with pause', async () => {
+    await page.goto(`${BASE}/app/workouts`);
+    await page.getByRole('button', { name: /^Start/ }).first().click();
+    await page.locator('#nova-bar').waitFor({ timeout: 10000 });
+    await page.locator('#nova-bar').getByRole('button', { name: 'Pause' }).click();
+    await page.locator('#nova-bar[data-state=paused]').waitFor();
+    await shot(page, 'nova-bar');
+    await page.getByRole('button', { name: 'Discard' }).click();
+  });
+
+  await step('Plans screen shows no prices; Upgrade goes to /pricing', async () => {
+    await page.goto(`${BASE}/app/plans`);
+    await page.locator('#plans').waitFor();
+    const text = await page.locator('#plans').innerText();
+    const beforeAccount = text.split('Payments and receipts')[0];
+    assert(!/[₹$€£]\s?\d|INR/.test(beforeAccount), 'no price outside the browser account panel');
+    await shot(page, 'plans-no-prices');
+    await page.locator('#upgrade-pro').click();
+    await page.waitForURL(/\/pricing\?plan=pro/);
+  });
+
+  await step('/pricing shows INR prices and the checkout summary for the signed-in account', async () => {
+    await page.locator('[data-plan-price=pro]').waitFor({ timeout: 20000 });
+    assert(/₹/.test(await page.locator('[data-plan-price=pro]').innerText()));
+    await shot(page, 'pricing');
+    await page.locator('#choose-pro').click();
+    await page.locator('#checkout-summary').waitFor({ timeout: 20000 });
+    assert(/₹/.test(await page.locator('#checkout-price').innerText()));
+    await shot(page, 'checkout-summary');
+  });
+
+  console.log(results.join('\n'));
+  if (errors.length) console.log(`page errors: ${errors.slice(0, 5).join(' | ')}`);
+  await browser.close();
+  if (results.some((r) => r.startsWith('FAIL'))) process.exit(1);
+})();

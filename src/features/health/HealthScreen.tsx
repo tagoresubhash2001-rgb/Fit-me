@@ -14,6 +14,7 @@ import type { WaterLog, FoodLog, WorkoutLog, SleepLog } from '../../domain/model
 import { useUnits } from '../common/useUnits';
 import { WaterPanel } from './WaterPanel';
 import { WeightPanel, SleepPanel, StepsPanel } from './BodyPanels';
+import { ReportsCard } from '../reports/ReportsCard';
 import { RangeFilter } from './RangeFilter';
 
 type Tab = 'water' | 'weight' | 'sleep' | 'steps' | 'progress';
@@ -168,6 +169,7 @@ function ProgressPanel() {
           })}
         </ul>
       </Card>
+      <ReportsCard />
     </>
   );
 }
