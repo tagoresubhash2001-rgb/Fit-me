@@ -71,7 +71,10 @@ shotp 12b-workout-running
 MSG="live workout notification shown"; check bash -c "adb shell dumpsys notification --noredact | grep -q 'channel=live'"
 adb shell cmd statusbar expand-notifications; sleep 2
 shotp 13-live-notification
-$UI tap "Pause"; sleep 2
+# The shade's ticking timer keeps uiautomator from reading the screen, so "Pause" falls back to its place on the
+# CI emulator profile (1080 x 2400, live notification first under Quick Settings, see 13-live-notification.png).
+$UI tap "Pause" || { echo "Pause tapped by position (screen dump unavailable while the timer runs)"; adb shell input tap 228 966; }
+sleep 2
 adb shell cmd statusbar collapse; sleep 1
 adb shell am start -n $PKG/.MainActivity >/dev/null; sleep 4
 MSG="Pause from the notification pauses the workout in the app"; check waitfor "Paused" 10
