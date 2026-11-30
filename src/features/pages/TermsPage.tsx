@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, FileText, AlertCircle, CheckCircle, RefreshCw } from 'lucide-react';
+import { ArrowLeft, FileText, AlertCircle } from 'lucide-react';
 
 export default function TermsPage() {
   return (

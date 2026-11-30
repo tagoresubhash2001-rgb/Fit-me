@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   Download,
@@ -9,22 +9,16 @@ import {
   Sparkles,
   Utensils,
   Dumbbell,
-  TrendingUp,
   Bell,
-  Shield,
   ChevronDown,
   ChevronRight,
   ChevronLeft,
   Check,
   CheckCircle2,
-  ExternalLink,
   QrCode,
   Menu,
   X,
-  Flame,
-  Moon,
   Info,
-  ArrowRight,
   Send,
   Loader2,
   Zap,
@@ -277,7 +271,7 @@ export default function LandingScreen() {
       {/* Hero Section */}
       <section className="relative pt-12 pb-20 md:pt-20 md:pb-32 overflow-hidden">
         {/* Subtle background glow */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[450px] w-[600px] rounded-full bg-emerald-500/10 blur-[130px] pointer-events-none" />
+        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[450px] w-full max-w-2xl rounded-full bg-emerald-500/10 blur-[130px] pointer-events-none" />
 
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-12 gap-12 lg:gap-8 items-center">
@@ -347,7 +341,7 @@ export default function LandingScreen() {
 
             {/* Right Column: Animated Phone Mockup */}
             <div className="lg:col-span-5 flex justify-center">
-              <div className="relative w-full max-w-[340px]">
+              <div className="relative w-full max-w-sm">
                 {/* Floating Achievement Badges */}
                 <div className="absolute -top-4 -left-6 z-20 hidden sm:flex items-center gap-2.5 rounded-2xl border border-slate-800 bg-[#0D1527]/90 px-3.5 py-2.5 shadow-xl backdrop-blur-md animate-[float_4s_ease-in-out_infinite]">
                   <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-400">
