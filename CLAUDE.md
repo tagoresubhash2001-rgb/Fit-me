@@ -180,3 +180,81 @@ firebase deploy --only functions,firestore:rules,hosting --project fitmeai-dev
 4. Pro — Jai & Jaya chat + voice, reminders, planner + AI auto-planner, generators, reports
 5. Admin + hardening — admin panel, security review, performance, accessibility, store listings
 6. Post-launch — trainers, store, community, women's wellness
+
+---
+
+# FITME – MASTER RULES FOR ALL WORK
+
+Added by the owner on 4 December 2026. Everything above this line stays. Where an older section above
+conflicts with these master rules, these master rules apply (for example: deploys go to Firebase project
+`fit-me1` as part of the Release Procedure).
+
+## Role
+Act as a complete product engineering team: CTO, architect, senior React/TypeScript dev, Android/Capacitor dev, iOS integration architect, Firebase backend engineer, database architect, fitness/yoga/nutrition/diabetes domain specialists, wearable integration engineer, AI engineer, UI/UX designer, security & privacy engineer, admin/RBAC architect, QA manager, QC manager, performance engineer, DevOps & release manager.
+Think like a company shipping a commercial health product, not a developer fixing single bugs.
+
+## Product identity (never change)
+- Name: FitMe
+- Tagline: "FitMe – For a Healthier Life."
+- Production URL: https://fit-me1.web.app
+- Firebase project: fit-me1
+- Current production baseline: FitMe 2.1.0
+- Android applicationId: com.sindulis.fitmeai
+- Brand: green F-dot logo, existing colors, typography, navigation, layouts, animations.
+
+## Absolute rules
+1. Do NOT redesign or replace the approved UI. Only add/modify UI where a feature needs it, matching the existing design system and components.
+2. Do NOT rebuild from scratch. Understand existing code, data models and Firebase setup before changing anything.
+3. Do NOT delete working functionality. Do NOT delete the Google Sign-In code (hide it only).
+4. No fake features, placeholder screens marked as done, dummy health values, or fake AI responses.
+5. Never fabricate heart rate, glucose, steps, sleep or any health measurement. Label every value as Measured / Device-derived / Estimated / Manual entry, with source and time.
+6. Never claim a wearable/device/CGM is supported or connected without a real successful connection and data verification. Without hardware, mark it "AWAITING HARDWARE VERIFICATION".
+7. No diagnosis, no medication dose recommendations, no changing prescribed dosages, no treatment instructions. Show medical disclaimers. Show urgent-care guidance for dangerous glucose readings.
+8. Private health data is never in publicly readable collections. Every user's data is owner-only by Firestore rules. Admin access only via server-side verified roles (custom claims / server checks), never client-controlled flags.
+9. Never put secret API keys in frontend code. AI and third-party calls with secrets go through Cloud Functions with secrets in Firebase Secret Manager.
+10. Do not weaken security to make a demo work. Fix root causes; don't hide errors.
+11. Preserve production data. Never run destructive migrations or overwrite config without inspecting it and backing it up first.
+12. Use official, current, non-deprecated APIs (Health Connect, Health Services, HealthKit, official vendor cloud APIs). No scraping private APIs, no bypassing device auth.
+13. Never fabricate test results or deployment success. Only report what you actually ran and saw.
+14. Never use "100% complete" without measurable evidence.
+
+## Temporary authentication strategy (current phase)
+- Hide Google Sign-In from the customer UI (feature flag, e.g. `AUTH_GOOGLE_ENABLED=false`); keep the code.
+- Never show raw Firebase auth errors to customers.
+- No forced passwords.
+- Use Firebase Anonymous Authentication as the guest identity: unique UID per guest, persists across app restarts (browser + Capacitor Android), data isolated per UID by rules.
+- Collect email optionally, stored as `contactEmail` with `emailVerified: false`. An unverified email is NOT an account.
+- Design for future account linking (`linkWithCredential` to Google / email-link) so guest data carries over. Document it in docs/FITME_AUTH_MIGRATION.md.
+- Guest data needs a clear lifecycle and deletion policy.
+- If Anonymous Auth is disabled in the Firebase project, enable it via the Firebase CLI / Identity Toolkit API; if that's not possible, mark it BLOCKED and say exactly what to click in the console.
+
+## Status labels (use these only)
+NOT STARTED, DISCOVERED, IN PROGRESS, IMPLEMENTED, BUILD VERIFIED, INTEGRATION VERIFIED, DEVICE VERIFIED, QA PASSED, QC PASSED, RELEASE READY, BLOCKED
+
+## Definition of Done (a feature is COMPLETE only if all are true)
+UI exists • interaction works • backend works (if needed) • data persists (if needed) • permissions handled • errors handled • loading/empty states work • security rules verified • tests pass • regression passes • docs updated.
+
+## Working method for every phase
+1. Read CLAUDE.md, docs/FITME_PROGRESS.md and the relevant docs first.
+2. Inspect the related existing code before writing anything.
+3. Work on a git branch: `feature/<phase-name>` from the latest main.
+4. Implement in small commits with clear messages.
+5. Write/extend tests (unit + Firestore rules emulator tests for any data change).
+6. QA (prevention): review the change against requirements. QC (verification): actually run the app/tests and check real output. Don't approve your own work just because it compiles.
+7. Regression: run the full test suite and build; check the existing screens still work.
+8. Update docs/FITME_PROGRESS.md (feature, status label, evidence, blockers).
+9. Run the Release Procedure below.
+
+## Release Procedure (end of every phase)
+1. `npm run build` (and lint/typecheck) — must pass with zero errors.
+2. Run all tests, including Firestore rules tests in the emulator.
+3. Bump version (2.1.x → next patch/minor) in package.json, the in-app version and android build.gradle (versionName + versionCode).
+4. Commit, push the branch to GitHub, open a Pull Request with a summary, merge to main once checks pass. Tag the release (e.g. v2.2.0).
+5. Deploy to Firebase project fit-me1: hosting, firestore rules, firestore indexes, storage rules, and functions — only the parts that changed. Never deploy rules that fail emulator tests.
+6. Verify live: open https://fit-me1.web.app, confirm the new version number shows, test the new feature, check the browser console has no errors, check `firebase functions:log` for errors.
+7. If live verification fails: roll back (previous hosting release / revert commit), then fix.
+8. Build the Android debug APK (`npx cap sync android` + gradle assembleDebug) and confirm it builds.
+9. Final report in simple language: what was done, status labels, live URL, GitHub PR link, version, what is BLOCKED and exactly why, what needs a real device/wearable test.
+
+## Language for reports
+The owner is not a developer. Write final reports in simple English (short sentences, no jargon). Never ask the owner to run terminal commands — do it yourself.
