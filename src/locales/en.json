@@ -833,7 +833,8 @@
     "reload": "Reload",
     "screenTitle": "This screen did not load",
     "screenBody": "Something went wrong on our side. Your data is safe. Try again.",
-    "slowBody": "This is taking longer than usual. Check your connection and try again."
+    "slowBody": "This is taking longer than usual. Check your connection and try again.",
+    "writeRejected": "We could not save that change. Please try again. If it keeps happening, contact support."
   },
   "workoutCategory": {
     "strength": "Strength",
@@ -1610,7 +1611,8 @@
       "failed": "Something went wrong. Please try again.",
       "permission_denied": "Camera access is off. Allow it in your phone settings, or type the number.",
       "no_camera": "No camera found. Type the barcode number instead.",
-      "invalid": "A barcode has 8 to 14 digits."
+      "invalid": "A barcode has 8 to 14 digits.",
+      "limit": "You have looked up many barcodes today. Please try again tomorrow, or search for the food by name."
     }
   }
 }

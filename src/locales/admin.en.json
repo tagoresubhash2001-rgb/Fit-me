@@ -714,7 +714,31 @@
       "diagnosticsBody": "Reports sent from Settings, Send diagnostics: permissions, sources, sync times and errors. No health values.",
       "noDiagnostics": "No reports yet",
       "errors_one": "{{count}} error",
-      "errors_other": "{{count}} errors"
+      "errors_other": "{{count}} errors",
+      "website": "Website messages",
+      "websiteBody": "Messages from the contact form on the website. These people may not have an account: answer by email, then mark the message handled.",
+      "websiteStatuses": {
+        "new": "New",
+        "handled": "Handled",
+        "all": "All"
+      },
+      "markHandled": "Mark handled",
+      "markNew": "Mark as new",
+      "emailReply": "Reply by email",
+      "deletions": "Deletion requests",
+      "deletionsBody": "Requests from the public delete-account page (required by Google Play). Check the account, delete it from Users, then mark the request done.",
+      "deletionStatuses": {
+        "pending": "Pending",
+        "done": "Done",
+        "rejected": "Rejected",
+        "all": "All"
+      },
+      "accountFound": "Account found",
+      "noAccount": "No account with this email",
+      "openUser": "Open in Users",
+      "markDone": "Mark done",
+      "reject": "Reject",
+      "notePlaceholder": "Note (optional, for example why it was rejected)"
     },
     "trials": {
       "countryTitle": "Trial length per country",

@@ -23,7 +23,8 @@ import {
 } from 'firebase/auth';
 import { doc, onSnapshot, setDoc, serverTimestamp } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
-import { auth, db, functions } from '../lib/firebase';
+import { auth, db, functions, flushPendingWrites, markLocalDataForClearing } from '../lib/firebase';
+import { writeFailed } from './records';
 import { isNative, platform } from '../lib/platform';
 import { reportError } from '../lib/errors';
 import { useSession } from './session';
@@ -321,6 +322,8 @@ export async function startPhoneSignIn(phoneE164: string, recaptchaContainerId: 
 export async function signOut() {
   // Stop live listeners first so none of them fires a permission error after the user is gone.
   closeSharedListeners();
+  // Give writes made just before (still queued) a moment to reach the server while the user is still signed in.
+  await flushPendingWrites();
   if (isNative()) {
     try {
       (await nativeAuth()).signOut();
@@ -329,6 +332,10 @@ export async function signOut() {
     }
   }
   await fbSignOut(auth());
+  // Remove this user's offline copy of their data from the device (audit S7): the next start deletes it, and the
+  // app restarts now so that happens at once.
+  markLocalDataForClearing();
+  if (import.meta.env.MODE !== 'test') window.location.reload();
 }
 
 /** Deletes every piece of the user's data on the server, then signs out locally. */
@@ -364,7 +371,7 @@ export async function saveConsent(c: { health: boolean; privacy: boolean }) {
 
 export async function updateProfileFields(patch: Partial<UserProfile>) {
   const uid = useSession.getState().user!.uid;
-  void setDoc(doc(db(), `users/${uid}`), { ...patch, uid, updatedAt: serverTimestamp() }, { merge: true });
+  setDoc(doc(db(), `users/${uid}`), { ...patch, uid, updatedAt: serverTimestamp() }, { merge: true }).catch(writeFailed('profile'));
 }
 
 /** True when a Cloud Function cannot be reached or is not deployed (the rest of the app keeps working). */
