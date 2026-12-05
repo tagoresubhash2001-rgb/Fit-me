@@ -2,6 +2,8 @@
  * FitMe exercise library (seed data, ~100 exercises). Instructions are short, general guidance;
  * a fitness reviewer approves them in the admin panel (Phase 5). Demo videos are added later.
  */
+import { EXERCISE_META, EXTRA_ROWS, type MetSource } from './extra';
+
 type Eq = 'none' | 'home_basic' | 'gym';
 type Lvl = 'beginner' | 'intermediate' | 'advanced';
 type Row = [
@@ -1001,12 +1003,47 @@ export interface ExerciseDoc {
   level: Lvl;
   trackBy: 'reps' | 'time';
   instructions: string;
+  /** Energy cost for calorie estimates (Compendium of Physical Activities). */
+  met: number;
+  metSource: MetSource;
+  /** Other names for search (English letters). */
+  aliases: string[];
+  /** Lower-case words of the name and aliases, for prefix search. */
+  searchTerms: string[];
+  /** 'seed' = from this file; staff edits set 'admin' and are never overwritten by a later seed. */
+  source: 'seed' | 'admin';
   reviewStatus: 'pending_review' | 'approved';
 }
 
+export function searchTerms(name: string, aliases: string[] = []): string[] {
+  const words = [name, ...aliases]
+    .join(' ')
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w.length > 1);
+  return [...new Set(words)].slice(0, 40);
+}
+
+const CATEGORY_MET: Record<string, number> = { strength: 3.5, bodyweight: 3.8, cardio: 7.0, hiit: 8.0, walking: 3.5, running: 9.8, cycling: 7.5, yoga: 2.5, stretching: 2.3, indian: 6.0, sports: 6.0 };
+
 export function exerciseLibrary(): Array<{ id: string; doc: ExerciseDoc }> {
-  return R.map(([id, name, category, muscles, equipment, level, trackBy, instructions]) => ({
+  const base = R.map(([id, name, category, muscles, equipment, level, trackBy, instructions]) => {
+    const meta = EXERCISE_META[id] ?? { met: CATEGORY_MET[category] ?? 4.0, metSource: 'similar' as const };
+    return { id, name, category, muscles, equipment, level, trackBy, instructions, meta };
+  });
+  const extra = EXTRA_ROWS.map(([id, name, category, muscles, equipment, level, trackBy, instructions, meta]) => ({ id, name, category, muscles, equipment, level, trackBy, instructions, meta }));
+  return [...base, ...extra].map(({ id, meta, ...e }) => ({
     id,
-    doc: { name, category, muscles, equipment, level, trackBy, instructions, reviewStatus: 'pending_review' },
+    doc: {
+      ...e,
+      met: meta.met,
+      metSource: meta.metSource,
+      aliases: meta.aliases ?? [],
+      searchTerms: searchTerms(e.name, meta.aliases),
+      source: 'seed',
+      reviewStatus: 'pending_review',
+    },
   }));
 }

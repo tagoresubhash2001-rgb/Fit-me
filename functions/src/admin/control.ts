@@ -12,6 +12,8 @@ import { Coupon, PricingConfig, taxBreakdown } from '../billing/billing';
 import { loadPricing } from '../billing/store';
 import { FoodInput, saveConfig } from './admin';
 import { searchTokens } from '../foods/tokens';
+import { searchTerms as exerciseTerms } from '../exercises/library';
+import { ExerciseInput } from '../exercises/schema';
 import { SECRET_NAMES, secretStatus, setSecret, testSecret, type SecretName } from './secrets';
 import { deliverNotification, NotificationInput } from './notify';
 import { announceRelease } from '../releases/announce';
@@ -541,5 +543,17 @@ action(
     return { rows, more: snap.size === f.limit };
   },
 );
+
+// ================================================================== Exercise library (content staff)
+action('exercises.save', 'content', ExerciseInput, async (actor, { reason, ...e }) => {
+  const ref = db().doc(`exercises/${e.id}`);
+  const before = (await ref.get()).data() ?? null;
+  // source 'admin': the add-only catalogue sync never changes this exercise again.
+  const next = { ...e, searchTerms: exerciseTerms(e.name, e.aliases), metSource: 'admin', source: 'admin', reviewStatus: 'approved', updatedAt: FieldValue.serverTimestamp(), updatedBy: actor.uid };
+  const { id, ...doc } = next;
+  await ref.set(doc, { merge: true });
+  await logAdmin(actor, before ? 'exercise.update' : 'exercise.create', { type: 'exercise', id }, before, e, reason);
+  return { id };
+});
 
 export const _actionNames = () => Object.keys(actions);

@@ -802,6 +802,28 @@
       "versionsBody": "Members with notifications on, by Android app version.",
       "noVersions": "No data yet. Versions are reported when the app registers for notifications.",
       "unknownVersion": "Older version (not reported)"
+    },
+    "exercises": {
+      "title": "Exercises",
+      "hint": "Edit the exercise library. Saved changes are logged and are never overwritten by app updates. Exercises are never deleted, only hidden.",
+      "search": "Search exercises",
+      "add": "Add exercise",
+      "editTitle": "Edit exercise",
+      "none": "No exercises match.",
+      "name": "Name",
+      "aliases": "Other names (English and regional)",
+      "category": "Category",
+      "equipment": "Equipment",
+      "level": "Level",
+      "muscles": "Muscles",
+      "trackBy": "Track by",
+      "met": "MET value",
+      "metHint": "From the Compendium of Physical Activities (1 to 23). Used only for calorie estimates.",
+      "instructions": "How to do it",
+      "reason": "Reason for the change",
+      "idHint": "ID: {{id}}",
+      "edited": "Edited",
+      "saved": "Exercise saved"
     }
   }
 }

@@ -10,6 +10,8 @@ export interface SessionExercise {
   exerciseId: string;
   name: string;
   category: string;
+  /** The exercise's MET value from the library (calorie estimate). */
+  met?: number;
   sets: SessionSet[];
 }
 interface WorkoutSessionState {

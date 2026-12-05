@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { currentStreak, longestStreak, earnedBadges, movingAverage, isPlateau, sleepMinutes } from '../progress';
-import { estimateWorkoutKcal, estimateSessionKcal } from '../workouts';
+import { estimateWorkoutKcal, estimateSessionKcal, estimateKcalByMet } from '../workouts';
 import {
   scaleNutrients,
   sumNutrients,
@@ -64,6 +64,12 @@ describe('workout calories', () => {
     expect(estimateWorkoutKcal('running', 30, 70)).toBe(343);
     expect(estimateWorkoutKcal('unknown', 60, 50)).toBe(200);
     expect(estimateSessionKcal({ strength: 3, cardio: 1 }, 40, 80)).toBe(Math.round(5 * 80 * 0.5) + Math.round(7 * 80 * (10 / 60)));
+    // Each exercise's own MET (from the library) wins over the category value; bad METs fall back.
+    expect(estimateKcalByMet([{ met: 6, category: 'strength', sets: 3 }, { category: 'cardio', sets: 1 }], 40, 80)).toBe(
+      Math.round(6 * 80 * 0.5 + 7 * 80 * (10 / 60)),
+    );
+    expect(estimateKcalByMet([{ met: 999, category: 'yoga', sets: 2 }], 60, 70)).toBe(Math.round(2.5 * 70));
+    expect(estimateKcalByMet([], 30, 70)).toBe(estimateWorkoutKcal('other', 30, 70));
   });
 });
 

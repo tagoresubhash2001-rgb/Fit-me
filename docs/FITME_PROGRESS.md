@@ -6,9 +6,9 @@ DEVICE VERIFIED, QA PASSED, QC PASSED, RELEASE READY, BLOCKED.
 
 ## Resume point
 
-- Current phase: **Phase 0b** (quick fixes, 2.2.1): PR to `main`, merge, deploy, live check. Phase 1 (2.3.0) is
-  being built on `feature/phase-1-data-security` (App Check monitor, billing country, guest AI pool, value labels,
-  data model doc done; see Phase 1 details).
+- Current work (5 Dec 2026): **2.4.0 (Phase 2, timer)** is PR #8 (checks running) -> merge -> deploy -> live check.
+  **2.5.0 (Phase 3, exercise library)** is built and tested on `feature/phase-3-exercise-library` (contains Phase 2);
+  its PR opens after #8 merges. Next: **Phase 4 (yoga, 2.6.0)** on `feature/phase-4-yoga` from that branch.
 - **Billing is off on fit-me1 (5 Dec 2026)**: Cloud Functions do not run and cannot be deployed, and the Android
   release cannot read its signing key. Hosting, Firestore rules and Auth settings still deploy. See Blockers.
 - Branch flow: work on `feature/<phase>` from the latest `main` -> PR into `main` -> merge -> tag -> fast-forward the
@@ -20,10 +20,10 @@ DEVICE VERIFIED, QA PASSED, QC PASSED, RELEASE READY, BLOCKED.
 | Phase | Theme | Status | Version | Evidence |
 |---|---|---|---|---|
 | 0 | Audit + guest sign-in + Google hidden | QC PASSED (web live); Android build BLOCKED (billing) | 2.2.0 | PR #5 merged, live 2.2.0 (3ff312c) |
-| 0b | Quick fixes from the audit | IN PROGRESS | 2.2.1 | see below |
-| 1 | Data model, rules, App Check | IN PROGRESS | 2.3.0 | see below |
-| 2 | Timer engine + walking, running, cycling | NOT STARTED | 2.4.0 | |
-| 3 | Exercise library | NOT STARTED | 2.5.0 | |
+| 0b | Quick fixes from the audit | QC PASSED (web live); functions + Android BLOCKED (billing) | 2.2.1 | PR #6 merged, live 2.2.1 |
+| 1 | Data model, rules, App Check | QC PASSED (web live); functions + Android BLOCKED (billing) | 2.3.0 | PR #7 merged (3e8a914), live 2.3.0 |
+| 2 | Timer engine + walking, running, cycling | INTEGRATION VERIFIED (PR #8) | 2.4.0 | see below |
+| 3 | Exercise library | INTEGRATION VERIFIED (branch) | 2.5.0 | see below |
 | 4 | Yoga | NOT STARTED | 2.6.0 | |
 | 5 | Steps, Health Connect, wearables, health dashboard | NOT STARTED | 2.7.0 | |
 | 6 | Diabetes, medication, reminders | NOT STARTED | 2.8.0 | |
@@ -90,7 +90,7 @@ e2e on the Emulator Suite: guest-auth 6 of 6, features-21 9 of 9.
 Local checks (5 Dec 2026): lint clean, unit tests 220 of 220, functions typecheck, e2e on the Emulator Suite:
 web-app 5 sizes, guest-auth 6 of 6, features-21 9 of 9.
 
-## Phase 1 details (2.3.0, in progress)
+## Phase 1 details (2.3.0, released 5 Dec 2026)
 
 | Item | Status | Evidence |
 |---|---|---|
@@ -101,6 +101,42 @@ web-app 5 sizes, guest-auth 6 of 6, features-21 9 of 9.
 | S1 App Check monitor mode: native plugin started, calls counted per platform | IMPLEMENTED | `callable.ts` `noteAppCheck`, `metrics/appCheck_{day}` |
 | App Check registration (web reCAPTCHA Enterprise key, Android Play Integrity) | IMPLEMENTED (deploy job) | `functions/src/scripts/appcheck-setup.ts`; result pending a deploy (needs billing for reCAPTCHA Enterprise) |
 | Rules tests for new server-only collections | INTEGRATION VERIFIED | 66 of 66 rules tests |
+
+### Release 2.3.0 evidence (5 Dec 2026)
+
+- PR #7: all checks green (lint, unit, build, emulator rules tests, web e2e on Chromium, Firefox and WebKit). Merged as 3e8a914.
+- Deploy: Hosting, Firestore rules and indexes, Auth and App Check settings jobs succeeded. Cloud Functions,
+  function image clean-up and the Android signed build FAILED because billing is off (expected, see Blockers).
+- Live: https://fit-me1.web.app/app/ Settings shows "Version 2.3.0 (3e8a914)". Browser console: only errors from Cloud
+  Functions (getAccess answers 503, searchFoods 500) caused by the billing blocker.
+- Found during 2.2.1 CI: on Firefox the app could wait forever after sign-out while the browser deleted the offline
+  cache. Fixed in 2.4.0 (wait at most 3 s, finish in the background).
+- "App Hosting - Rollout (fitmebackend)" check fails on every commit since before Phase 0. It is a separate Firebase App
+  Hosting backend connected to the GitHub repo in the console; FitMe uses Firebase Hosting, so it is not part of the
+  release. Owner can disconnect it (Firebase console > App Hosting > fitmebackend > Settings > Delete backend) to remove the red check.
+
+## Phase 2 details (2.4.0)
+
+| Item | Status | Evidence |
+|---|---|---|
+| Timer engine from timestamps (stopwatch, countdown, intervals, sets), cues, presets | BUILD VERIFIED | `src/domain/timer.ts`, 11 unit tests |
+| Timer screen: presets, custom, pause / resume / skip / set done, sounds, vibration, voice, live bar | INTEGRATION VERIFIED | `e2e/timer.cjs` 5 of 5 (emulator) |
+| Running timer survives reload / app restart (device + owner-only `settings/activeTimer`) | INTEGRATION VERIFIED | e2e reload step; rules allow `activeTimer` for the owner only |
+| Saved timer becomes a workout labelled Estimated | INTEGRATION VERIFIED | e2e history step |
+| Unfinished walk / run / ride comes back after restart | INTEGRATION VERIFIED | e2e route step |
+| Alerts while the phone is locked | AWAITING HARDWARE VERIFICATION | needs a real Android phone |
+
+## Phase 3 details (2.5.0)
+
+| Item | Status | Evidence |
+|---|---|---|
+| Catalogue: MET value for every exercise (Compendium; "similar" where estimated), other names, Indian traditional (dand, baithak, mudgar, gada) and sports (kabaddi, kho-kho, cricket, badminton, football, ...) | BUILD VERIFIED | `functions/src/exercises/extra.ts`, `functions/test/exercises.test.ts` |
+| Production update is add-only: new exercises created, new fields added, staff edits and existing data never changed or deleted | IMPLEMENTED | `functions/src/scripts/catalog-sync.ts` (deploy job step) |
+| Search by English and regional names (e.g. "bethak") and Indian / sports filters | INTEGRATION VERIFIED | `e2e/exercises.cjs` |
+| Calorie estimates use each exercise's own MET | BUILD VERIFIED | `estimateKcalByMet` test |
+| Personal bests from the user's own workouts (heaviest, most reps, longest, estimated 1-rep max) + "new personal best" message | INTEGRATION VERIFIED | `src/domain/personalBests.ts` (4 tests), e2e 4 of 4 |
+| Staff exercise editor (Admin > Content > Exercises): server-checked role, logged, hide instead of delete | BUILD VERIFIED | `exercises.save` action, schema tests; live check needs Cloud Functions (billing) |
+| Exercise pictures / videos | NOT STARTED | Only licensed or own media allowed; none added yet (text instructions only) |
 
 ## Open decisions for the owner (work continues with the default)
 

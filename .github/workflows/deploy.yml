@@ -278,6 +278,12 @@ jobs:
           GCLOUD_PROJECT: ${{ env.FIREBASE_PROJECT }}
           GOOGLE_CLOUD_PROJECT: ${{ env.FIREBASE_PROJECT }}
         run: cd functions && node lib/scripts/appcheck-setup.js --project "$FIREBASE_PROJECT" --register
+      # Exercise catalogue: adds new exercises and new fields only; never edits or deletes existing ones.
+      - name: Exercise catalogue sync (add only)
+        env:
+          GCLOUD_PROJECT: ${{ env.FIREBASE_PROJECT }}
+          GOOGLE_CLOUD_PROJECT: ${{ env.FIREBASE_PROJECT }}
+        run: cd functions && node lib/scripts/catalog-sync.js --project "$FIREBASE_PROJECT"
 
   storage:
     name: Storage rules
