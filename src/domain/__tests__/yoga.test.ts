@@ -11,10 +11,11 @@ import {
   yogaKcal,
   cleanRoutine,
   yogaSequence,
+  guideCuesBetween,
 } from '../yoga';
-import { normalizePlan } from '../timer';
+import { normalizePlan, startRun } from '../timer';
 
-type Txt = { name: string; steps: string; breath: string; safety: string; guide?: string[] };
+type Txt = { name: string; steps: string; breath: string; safety: string; guide?: Record<string, string> };
 const items = (en as unknown as { yoga: { items: Record<string, Txt>; sequences: Record<string, { name: string }>; categories: Record<string, string> } }).yoga;
 
 describe('yoga catalogue', () => {
@@ -28,7 +29,7 @@ describe('yoga catalogue', () => {
       const t = items.items[i.id];
       expect(t, i.id).toBeTruthy();
       for (const k of ['name', 'steps', 'breath', 'safety'] as const) expect(t[k].length, `${i.id}.${k}`).toBeGreaterThan(3);
-      expect(t.guide?.length ?? 0, `${i.id} guide lines`).toBe(i.guideLines ?? 0);
+      expect(Object.keys(t.guide ?? {}).length, `${i.id} guide lines`).toBe(i.guideLines ?? 0);
     }
   });
   it('every sequence uses known items, has a name, fits the timer and covers every category', () => {
@@ -86,5 +87,19 @@ describe('yoga numbers', () => {
     expect(
       cleanRoutine({ name: '  Morning  ', restSec: 999, steps: [{ item: 'tadasana', sec: 1 }, { item: 'made-up', sec: 30 }, { item: 'vrikshasana', sec: 99999, side: 'left' }] }),
     ).toEqual({ name: 'Morning', restSec: 120, steps: [{ item: 'tadasana', sec: 5 }, { item: 'vrikshasana', sec: 1800, side: 'left' }] });
+  });
+});
+
+describe('guided lines', () => {
+  it('spreads the guide lines over each guided step, once each', () => {
+    const steps = [{ item: 'tadasana', sec: 30 }, { item: 'bhramari', sec: 63 }];
+    const run = startRun({ mode: 'sequence', steps: [30, 63], restSec: 0 }, 0);
+    const all = guideCuesBetween(run, steps, -1, 200_000);
+    expect(all).toEqual([
+      { at: 33_000, step: 1, line: 0 },
+      { at: 53_000, step: 1, line: 1 },
+      { at: 73_000, step: 1, line: 2 },
+    ]);
+    expect(guideCuesBetween(run, steps, 0, 53_000).length + guideCuesBetween(run, steps, 53_000, 200_000).length).toBe(3);
   });
 });

@@ -1969,76 +1969,76 @@
         "steps": "Sit or lie comfortably. Breathe in slowly into the belly, then the ribs, then the chest. Breathe out slowly in the same order.",
         "breath": "In for about 4 counts, out for about 6 counts. Never strain.",
         "safety": "Stop and breathe normally if you feel dizzy.",
-        "guide": [
-          "Sit comfortably and close your eyes if you like.",
-          "Breathe in slowly, filling the belly, then the ribs, then the chest.",
-          "Breathe out slowly and completely.",
-          "Keep the breath smooth and easy. Never strain."
-        ]
+        "guide": {
+          "0": "Sit comfortably and close your eyes if you like.",
+          "1": "Breathe in slowly, filling the belly, then the ribs, then the chest.",
+          "2": "Breathe out slowly and completely.",
+          "3": "Keep the breath smooth and easy. Never strain."
+        }
       },
       "anulom-vilom": {
         "name": "Alternate-nostril breathing",
         "steps": "Sit tall. Close the right nostril with the thumb and breathe in through the left. Close the left nostril with the ring finger and breathe out through the right. Breathe in through the right, out through the left. Repeat.",
         "breath": "Slow and even, no holding of the breath.",
         "safety": "No breath holding in this version. Stop if you feel dizzy.",
-        "guide": [
-          "Sit tall and relax the shoulders.",
-          "Close the right nostril, breathe in through the left.",
-          "Close the left nostril, breathe out through the right. Then in through the right.",
-          "Close the right, breathe out through the left. Keep going at your own slow pace."
-        ]
+        "guide": {
+          "0": "Sit tall and relax the shoulders.",
+          "1": "Close the right nostril, breathe in through the left.",
+          "2": "Close the left nostril, breathe out through the right. Then in through the right.",
+          "3": "Close the right, breathe out through the left. Keep going at your own slow pace."
+        }
       },
       "bhramari": {
         "name": "Humming bee breath",
         "steps": "Sit tall, close the eyes. Breathe in through the nose and, as you breathe out, make a soft humming sound like a bee.",
         "breath": "Long, gentle breath out with the hum.",
         "safety": "Hum softly; stop if you feel dizzy.",
-        "guide": [
-          "Sit tall and close your eyes.",
-          "Breathe in through the nose. Breathe out with a soft, steady hum.",
-          "Feel the hum in your face and head. Keep it gentle."
-        ]
+        "guide": {
+          "0": "Sit tall and close your eyes.",
+          "1": "Breathe in through the nose. Breathe out with a soft, steady hum.",
+          "2": "Feel the hum in your face and head. Keep it gentle."
+        }
       },
       "kapalabhati": {
         "name": "Skull-shining breath (advanced)",
         "steps": "Sit tall. Breathe out short and strong through the nose by pulling the belly in; let the breath in happen by itself. Start slowly.",
         "breath": "Short, active breaths out; passive breaths in. Rest with normal breathing between rounds.",
         "safety": "Advanced practice. Do not do it if you are pregnant, have high blood pressure, heart disease, a hernia, epilepsy, eye pressure problems or recent surgery. Learn it first with a qualified teacher. Stop at once if you feel dizzy or unwell.",
-        "guide": [
-          "Sit tall with the hands on the knees.",
-          "Breathe out sharply through the nose, pulling the belly in. Let the breath in happen by itself.",
-          "Keep a slow, steady pace. Stop and breathe normally if you feel dizzy."
-        ]
+        "guide": {
+          "0": "Sit tall with the hands on the knees.",
+          "1": "Breathe out sharply through the nose, pulling the belly in. Let the breath in happen by itself.",
+          "2": "Keep a slow, steady pace. Stop and breathe normally if you feel dizzy."
+        }
       },
       "breath-awareness": {
         "name": "Breath awareness meditation",
         "steps": "Sit or lie comfortably and rest your attention on the natural breath.",
         "breath": "Do not change the breath; just notice it.",
         "safety": "If difficult memories or feelings come up, open your eyes and stop. Meditation is not a treatment for any condition.",
-        "guide": [
-          "Find a comfortable position and close your eyes.",
-          "Notice the breath coming in and going out through the nose.",
-          "You do not need to change it. Just notice it.",
-          "When the mind wanders, gently bring it back to the breath.",
-          "Notice the small pause after each breath out.",
-          "Slowly deepen the breath, move your fingers, and open your eyes when you are ready."
-        ]
+        "guide": {
+          "0": "Find a comfortable position and close your eyes.",
+          "1": "Notice the breath coming in and going out through the nose.",
+          "2": "You do not need to change it. Just notice it.",
+          "3": "When the mind wanders, gently bring it back to the breath.",
+          "4": "Notice the small pause after each breath out.",
+          "5": "Slowly deepen the breath, move your fingers, and open your eyes when you are ready."
+        }
       },
       "body-scan": {
         "name": "Body scan meditation",
         "steps": "Lie down or sit comfortably and move your attention slowly through the body, from the feet to the head.",
         "breath": "Breathe naturally.",
         "safety": "If difficult memories or feelings come up, open your eyes and stop. Meditation is not a treatment for any condition.",
-        "guide": [
-          "Lie down comfortably and close your eyes.",
-          "Bring your attention to your feet. Notice any feeling there and let them relax.",
-          "Move up to the legs and knees. Let them soften.",
-          "Notice the hips and lower back. Let them be heavy.",
-          "Bring your attention to the belly and chest, rising and falling with the breath.",
-          "Notice the hands, arms and shoulders. Let them drop.",
-          "Relax the neck, the jaw, the eyes and the forehead.",
-          "Feel the whole body resting. When you are ready, move gently and open your eyes."
-        ]
+        "guide": {
+          "0": "Lie down comfortably and close your eyes.",
+          "1": "Bring your attention to your feet. Notice any feeling there and let them relax.",
+          "2": "Move up to the legs and knees. Let them soften.",
+          "3": "Notice the hips and lower back. Let them be heavy.",
+          "4": "Bring your attention to the belly and chest, rising and falling with the breath.",
+          "5": "Notice the hands, arms and shoulders. Let them drop.",
+          "6": "Relax the neck, the jaw, the eyes and the forehead.",
+          "7": "Feel the whole body resting. When you are ready, move gently and open your eyes."
+        }
       }
     },
     "sequences": {
@@ -2098,6 +2098,7 @@
         "name": "Gentle yoga for seniors",
         "desc": "Supported standing, seated and kneeling poses with longer rests."
       }
-    }
+    },
+    "timerBusy": "Another timer is running. Finish or discard it first."
   }
 }

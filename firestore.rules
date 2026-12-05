@@ -105,15 +105,18 @@ service cloud.firestore {
       match /{collection}/{docId} {
         allow read, delete: if isOwner(uid)
           && collection in ['foodLogs', 'waterLogs', 'workoutLogs', 'weightLogs', 'sleepLogs', 'stepLogs',
-                            'plans', 'schedule', 'habits', 'reports', 'savedMeals', 'recipes', 'customFoods', 'healthDaily', 'progressPhotos'];
+                            'plans', 'schedule', 'habits', 'reports', 'savedMeals', 'recipes', 'customFoods', 'healthDaily', 'progressPhotos',
+                            'yogaRoutines'];
         allow create: if isOwner(uid)
           && collection in ['foodLogs', 'waterLogs', 'workoutLogs', 'weightLogs', 'sleepLogs', 'stepLogs',
-                            'plans', 'schedule', 'habits', 'reports', 'savedMeals', 'recipes', 'customFoods', 'healthDaily', 'progressPhotos']
+                            'plans', 'schedule', 'habits', 'reports', 'savedMeals', 'recipes', 'customFoods', 'healthDaily', 'progressPhotos',
+                            'yogaRoutines']
           && validRecord(uid, docId)
           && validPhotoRecord(uid, collection, docId);
         allow update: if isOwner(uid)
           && collection in ['foodLogs', 'waterLogs', 'workoutLogs', 'weightLogs', 'sleepLogs', 'stepLogs',
-                            'plans', 'schedule', 'habits', 'reports', 'savedMeals', 'recipes', 'customFoods', 'healthDaily', 'progressPhotos']
+                            'plans', 'schedule', 'habits', 'reports', 'savedMeals', 'recipes', 'customFoods', 'healthDaily', 'progressPhotos',
+                            'yogaRoutines']
           && validRecord(uid, docId)
           && validPhotoRecord(uid, collection, docId)
           && immutableOnUpdate();
@@ -121,7 +124,7 @@ service cloud.firestore {
 
       // Settings documents (consents, notification and reminder settings, device connections, photo privacy).
       match /settings/{docId} {
-        allow read, write: if isOwner(uid) && docId in ['consents', 'notifications', 'devices', 'privacy', 'activeTimer'];
+        allow read, write: if isOwner(uid) && docId in ['consents', 'notifications', 'devices', 'privacy', 'activeTimer', 'yogaSafety'];
       }
 
       // AI chat threads: the user reads and can delete; messages are written only by the server

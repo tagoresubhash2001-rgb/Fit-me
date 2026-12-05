@@ -7,6 +7,8 @@
  * session starts, and sequences containing them are never recommended to beginners or to anyone whose safety check
  * lists a matching condition. FitMe does not diagnose; the safety check is the user's own answers.
  */
+import { blocks, type TimerRun } from './timer';
+
 export type YogaLevel = 'beginner' | 'intermediate' | 'advanced';
 export type YogaKind = 'asana' | 'breathing' | 'meditation';
 export const YOGA_CATEGORIES = [
@@ -283,4 +285,26 @@ export function cleanRoutine(r: { name: string; restSec: number; steps: YogaStep
     .slice(0, 60)
     .map((s) => ({ item: s.item, sec: Math.min(1800, Math.max(5, Math.round(s.sec))), ...(s.side ? { side: s.side } : {}) }));
   return { name: r.name.trim().slice(0, 60), restSec: Math.min(120, Math.max(0, Math.round(r.restSec))), steps };
+}
+
+/**
+ * Spoken guidance for breathing and meditation steps: line k of the item's guide is due `GUIDE_LEAD_MS` after the
+ * step starts plus k equal parts of the rest of the step. Returns the lines due in the active-time window (from, to].
+ */
+export const GUIDE_LEAD_MS = 3000;
+export function guideCuesBetween(run: TimerRun, steps: YogaStep[], fromMs: number, toMs: number): Array<{ at: number; step: number; line: number }> {
+  if (toMs <= fromMs) return [];
+  const out: Array<{ at: number; step: number; line: number }> = [];
+  for (const b of blocks(run)) {
+    if (b.phase !== 'work' || b.end === null) continue;
+    const step = steps[b.round - 1];
+    const n = step ? (yogaItem(step.item)?.guideLines ?? 0) : 0;
+    if (!n) continue;
+    const span = Math.max(0, b.end - b.start - GUIDE_LEAD_MS);
+    for (let k = 0; k < n; k++) {
+      const at = b.start + GUIDE_LEAD_MS + Math.floor((k * span) / n);
+      if (at > fromMs && at <= toMs && at < b.end) out.push({ at, step: b.round - 1, line: k });
+    }
+  }
+  return out;
 }

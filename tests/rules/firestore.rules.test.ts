@@ -426,6 +426,19 @@ describe('reminder and privacy settings', () => {
   });
 });
 
+describe('yoga (Phase 4)', () => {
+  it('owner saves routines and the private safety check; nobody else can read them', async () => {
+    const ref = doc(alice(), 'users/alice/yogaRoutines/r1');
+    await assertSucceeds(setDoc(ref, record('alice', 'r1', { name: 'Morning', restSec: 10, steps: [{ item: 'tadasana', sec: 30 }] })));
+    await assertFails(getDoc(doc(bob(), 'users/alice/yogaRoutines/r1')));
+    await assertFails(setDoc(doc(bob(), 'users/alice/yogaRoutines/r2'), record('alice', 'r2', { name: 'x' })));
+    await assertFails(setDoc(doc(alice(), 'users/alice/yogaRoutines/r3'), { name: 'missing record fields' }));
+    await assertSucceeds(setDoc(doc(alice(), 'users/alice/settings/yogaSafety'), { flags: ['pregnancy'] }));
+    await assertFails(getDoc(doc(bob(), 'users/alice/settings/yogaSafety')));
+    await assertFails(getDoc(doc(anon(), 'users/alice/settings/yogaSafety')));
+  });
+});
+
 describe('planner items (schedule)', () => {
   it('owner plans, completes and skips items', async () => {
     const ref = doc(alice(), 'users/alice/schedule/s1');
