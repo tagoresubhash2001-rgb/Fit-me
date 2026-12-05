@@ -23,6 +23,7 @@ adb shell pm clear $PKG >/dev/null
 adb shell am start -n $PKG/.MainActivity >/dev/null
 waitfor "Continue with email" 45
 $UI has "Later" && $UI tap "Later"
+$UI tap "I already have an account"; sleep 2
 $UI tap "Continue with email"; sleep 2
 $UI field 0 "$EMAIL"
 $UI field 1 "$PASS"

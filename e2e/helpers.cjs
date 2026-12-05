@@ -26,6 +26,7 @@ async function tap(page, locator) {
 
 async function signUp(page, base, email, name = 'Ravi') {
   await page.goto(appUrl(base), { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: 'I already have an account' }).click();
   await page.getByRole('button', { name: 'Continue with email' }).click();
   await page.getByRole('button', { name: 'New here? Create an account' }).click();
   await page.getByLabel('Your name').fill(name);
@@ -36,8 +37,19 @@ async function signUp(page, base, email, name = 'Ravi') {
 }
 
 /** Onboarding with every new control: DOB dropdowns, unit switching, multi-goal, allergy chips, country to state. */
-async function onboard(page) {
+/** Welcome (language), optional email (skipped), consent: the first three onboarding steps since Dec 2026. */
+async function onboardIntro(page, email = '') {
   await page.click('#onboarding-next');
+  if (email) await page.getByLabel('Email (optional)').fill(email);
+  await page.click('#onboarding-next');
+  await page.getByRole('checkbox', { name: /I agree/ }).click();
+  await page.getByRole('checkbox', { name: /privacy policy/ }).click();
+  await page.click('#onboarding-next');
+}
+
+async function onboard(page) {
+  await onboardIntro(page);
+  await page.getByLabel('Day', { exact: true }).waitFor();
   await page.getByLabel('Day', { exact: true }).selectOption('15');
   await page.getByLabel('Month', { exact: true }).selectOption('2');
   await page.getByLabel('Year', { exact: true }).selectOption('1994');
@@ -75,7 +87,6 @@ async function onboard(page) {
   await page.getByRole('combobox').fill('telan');
   await page.keyboard.press('Enter');
   await page.getByRole('button', { name: 'State or region' }).getByText('Telangana').waitFor();
-  await page.getByRole('checkbox', { name: /I agree/ }).click();
   await page.click('#onboarding-next');
   await page.getByText('Your daily targets').waitFor();
   assert((await page.textContent('body')).includes('2164'), 'expected 2164 kcal target');
@@ -89,10 +100,11 @@ async function assertNoHorizontalScroll(page, label) {
   assert(sw <= cw + 1, `${label}: horizontal scroll (${sw} > ${cw})`);
 }
 
-module.exports = { DEVICES, tap, signUp, onboard, assertNoHorizontalScroll, path };
+module.exports = { DEVICES, tap, signUp, onboard, onboardIntro, assertNoHorizontalScroll, path };
 
 async function signIn(page, base, email) {
   await page.goto(appUrl(base), { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: 'I already have an account' }).click();
   await page.getByRole('button', { name: 'Continue with email' }).click();
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill('a-long-test-password');

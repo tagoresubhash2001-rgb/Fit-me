@@ -81,7 +81,7 @@ const VIEWPORTS = (process.env.WIDTHS || '1440,1024,768,390,360').split(',').map
     await page.getByRole('button', { name: 'Sign out' }).first().click();
     const confirm = page.getByRole('dialog').getByRole('button', { name: 'Sign out' });
     if (await confirm.count()) await confirm.click();
-    await page.getByRole('button', { name: 'Continue with email' }).waitFor({ timeout: 20000 });
+    await page.getByRole('button', { name: 'Get started' }).waitFor({ timeout: 20000 });
     assert(page.url().includes('/app'), `${name}: signed-out screen should be the /app sign-in`);
 
     // Overflow check on the main screens

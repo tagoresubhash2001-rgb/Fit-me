@@ -26,31 +26,31 @@ if old_webview; then
   echo "SKIP: sign-in and onboarding need WebView 111+"
   exit $fail
 fi
-MSG="sign-in screen appears"; check waitfor "Continue with email" 45
+MSG="sign-in screen appears with Get started"; check waitfor "Get started" 45
 $UI shot 02-sign-in
 MSG="no 'Sign-in is not set up' message"; check bash -c "! $UI has 'not set up'"
-MSG="Google button present"; check $UI has "Continue with Google"
+MSG="Google button hidden (owner decision Dec 2026)"; check bash -c "! $UI has 'Continue with Google'"
 MSG="Apple button hidden on Android"; check bash -c "! $UI has 'Continue with Apple'"
 $UI dump > screenshots/02-sign-in.txt
 # The one-time battery tip (shown on first start) is dismissed with Later.
 MSG="battery guide shown once"; check $UI has "Keep step counting accurate"
 $UI tap "Later"; sleep 1
 
-# Email sign-up against fit-me1 (test account; reported in the job summary).
-$UI tap "Continue with email"; sleep 2
-$UI tap "Create an account"; sleep 2
-$UI field 0 "QA Android"
-$UI field 1 "$EMAIL"
-$UI field 2 "Fitme-QA-$(date +%s)"
-sleep 1
-$UI shot 03-sign-up-form
-$UI tap "Create account"
-MSG="email sign-up reaches onboarding (Firebase Auth + Firestore work)"; check waitfor "Choose your language" 45
+# Returning users still find email and phone sign-in (no Google).
+$UI tap "I already have an account"; sleep 2
+MSG="returning users: email sign-in offered"; check $UI has "Continue with email"
+MSG="returning users: no Google button"; check bash -c "! $UI has 'Continue with Google'"
+$UI shot 03-returning
+$UI tapx "Back"; sleep 1
+
+# Guest entry against fit-me1 (Firebase Anonymous Auth, no password).
+$UI tap "Get started"
+MSG="guest entry reaches onboarding (Anonymous Auth + Firestore work)"; check waitfor "Choose your language" 45
 $UI shot 04-onboarding
 
 # Restart keeps the session (still on onboarding, not back on sign-in).
 adb shell am force-stop $PKG; adb shell am start -n $PKG/.MainActivity >/dev/null
-MSG="session kept after restart"; check waitfor "Choose your language" 45
+MSG="guest session kept after restart"; check waitfor "Choose your language" 45
 $UI shot 05-after-restart
 MSG="battery guide not shown again"; check bash -c "! $UI has 'Keep step counting accurate'"
 

@@ -239,6 +239,33 @@ jobs:
       - *auth_wif
       - run: npx firebase deploy --only firestore:rules,firestore:indexes --project "$FIREBASE_PROJECT" --non-interactive
 
+  # Auth settings: switches on Anonymous (guest) sign-in if it is off and writes a short report (sign-in methods,
+  # authorized domains, Android SHA fingerprints, user counts per method; no personal data) to the run summary.
+  auth:
+    name: Auth settings (guest sign-in)
+    needs: [verify]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment: dev
+    env:
+      HAS_SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+    permissions: { contents: read, id-token: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: functions/package-lock.json }
+      - *auth_sa
+      - *auth_wif
+      - name: Check and apply Auth settings
+        env:
+          GCLOUD_PROJECT: ${{ env.FIREBASE_PROJECT }}
+          GOOGLE_CLOUD_PROJECT: ${{ env.FIREBASE_PROJECT }}
+        run: |
+          cd functions
+          npm ci
+          npm run build
+          node lib/scripts/auth-setup.js --project "$FIREBASE_PROJECT" --enable-anonymous
+
   storage:
     name: Storage rules
     needs: [verify, changes, firestore]
