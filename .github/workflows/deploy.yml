@@ -242,7 +242,7 @@ jobs:
   # Auth settings: switches on Anonymous (guest) sign-in if it is off and writes a short report (sign-in methods,
   # authorized domains, Android SHA fingerprints, user counts per method; no personal data) to the run summary.
   auth:
-    name: Auth settings (guest sign-in)
+    name: Auth and App Check settings
     needs: [verify]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
@@ -265,6 +265,13 @@ jobs:
           npm ci
           npm run build
           node lib/scripts/auth-setup.js --project "$FIREBASE_PROJECT" --enable-anonymous
+      # App Check monitor mode (Phase 1): registers reCAPTCHA Enterprise (web) and Play Integrity (Android) if
+      # missing, reports enforcement (never switches it on) and the verified/missing call counts.
+      - name: App Check set-up and monitor report
+        env:
+          GCLOUD_PROJECT: ${{ env.FIREBASE_PROJECT }}
+          GOOGLE_CLOUD_PROJECT: ${{ env.FIREBASE_PROJECT }}
+        run: cd functions && node lib/scripts/appcheck-setup.js --project "$FIREBASE_PROJECT" --register
 
   storage:
     name: Storage rules
