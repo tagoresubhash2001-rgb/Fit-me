@@ -46,14 +46,25 @@ Version 1, Phase 0 (5 December 2026, code 2.2.0). Updated in Phase 1 (data model
 
 | ID | Risk | Severity | Planned |
 |---|---|---|---|
-| S1 | App Check not enforced (web key missing, native plugin not started, callables not enforcing) | high | Phase 1: monitor mode, then enforce |
-| S2 | Plan rules use the profile country, which the user can edit | medium | Phase 1: server-written `billingCountry` |
-| S3 | Free stages repeatable with new unverified/guest accounts | medium | Phase 1 |
-| S4 | Planner and reports gated only in the app | medium | Phase 1 decision |
+| S1 | App Check not enforced (web key missing, native plugin not started, callables not enforcing) | high | 2.3.0: monitor mode (native plugin started, every call counted per platform in `metrics/appCheck_{day}`, deploy job registers reCAPTCHA Enterprise + Play Integrity and reports). Enforce when counts show current versions verified (see App Check plan) |
+| S2 | Plan rules use the profile country, which the user can edit | medium | Fixed in 2.3.0: server-only `accountCountry/{uid}`, staff change logged |
+| S3 | Free stages repeatable with new unverified/guest accounts | medium | 2.3.0: guests share an AI pool per network address (300/day, hashed). Welcome Unlock for guests: owner decision 1 |
+| S4 | Planner and reports gated only in the app | medium | Phase 7 (planning engine moves plan generation to the server; the data itself is the user's own) |
 | S5 | Public create-only collections can be spammed | medium | Phase 1 (App Check + function) |
-| S6 | `android:allowBackup="true"` | low | Phase 0 quick fixes |
-| S7 | Sign-out keeps the offline cache on the device | low | Phase 0 quick fixes |
+| S6 | `android:allowBackup="true"` | low | Fixed in 2.2.1 |
+| S7 | Sign-out keeps the offline cache on the device | low | Fixed in 2.2.1 |
 | S8 | `app_config` release writes not in the admin log | low | Phase 9 |
-| S9 | `lookupBarcode` has no daily limit | low | Phase 0 quick fixes |
+| S9 | `lookupBarcode` has no daily limit | low | Fixed in 2.2.1 (200/day) |
 | D1 | Delete account leaves some records (access, grants, testimonials, support messages, AI usage...) | high | Phase 8 |
 | M2 | Website deletion requests are stored but not processed (Google Play requirement) | high | Phase 0 quick fixes (admin list) and Phase 8 (processing) |
+
+## 5. App Check plan (S1)
+
+1. Monitor (2.3.0, now): tokens are sent where a provider is set up; nothing is rejected. Each callable counts
+   verified / missing per platform per day (`metrics/appCheck_{day}`); the deploy job prints the last 3 days.
+2. Register providers: web reCAPTCHA Enterprise key and Android Play Integrity (deploy job `appcheck-setup`, needs
+   billing on). The web site key is then added to the build (`VITE_RECAPTCHA_ENTERPRISE_SITE_KEY`).
+3. Note: Play Integrity verifies only installs from Google Play. APKs downloaded from the website will show as
+   "missing", so Functions enforcement for Android waits until the app is on Google Play (or uses a custom provider).
+4. Enforce, one service at a time, when at least 98% of calls from current app versions are verified for 7 days:
+   Cloud Functions (`ENFORCE_APP_CHECK = true`), then Firestore, then Storage. Roll back by switching it off again.
