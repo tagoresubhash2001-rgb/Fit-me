@@ -29,7 +29,7 @@ const waitForUpdate = process.argv.includes('--update');
   await ctx.setOffline(true);
   for (const path of ['/', '/food', '/health/water']) {
     await page.goto(new URL(path, url).href, { waitUntil: 'load' });
-    await page.getByRole('button', { name: 'Continue with email' }).or(page.locator('#card-calories')).first().waitFor({ timeout: 15000 });
+    await page.getByRole('button', { name: 'Get started' }).or(page.locator('#card-calories')).first().waitFor({ timeout: 15000 });
     console.log('offline OK:', path);
   }
   await ctx.setOffline(false);

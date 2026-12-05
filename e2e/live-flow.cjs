@@ -38,6 +38,7 @@ const tap = async (page, loc) => {
   try {
     // Sign up
     await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+    await page.getByRole('button', { name: 'I already have an account' }).click();
     await page.getByRole('button', { name: 'Continue with email' }).click();
     await page.getByRole('button', { name: 'New here? Create an account' }).click();
     await page.getByLabel('Your name').fill('Live Test');
@@ -260,7 +261,7 @@ const tap = async (page, loc) => {
     await page.getByRole('button', { name: 'Delete account' }).click();
     await page.getByLabel('Type DELETE to confirm').fill('DELETE');
     await tap(page, page.getByRole('dialog').getByRole('button', { name: 'Delete account' }));
-    await page.getByRole('button', { name: 'Continue with email' }).waitFor({ timeout: 60000 });
+    await page.getByRole('button', { name: 'Get started' }).waitFor({ timeout: 60000 });
     const gone = !(await db.doc(`users/${uid}`).get()).exists && !(await getAuth().getUser(uid).then(() => true).catch(() => false));
     console.log('account deleted in app:', gone);
     uid = gone ? null : uid;

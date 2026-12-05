@@ -27,7 +27,7 @@ const url = process.argv[2];
     if ((await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) > 1) problems.push(`${name}: horizontal scroll on /`);
     await page.goto(`${base}/app/`, { waitUntil: 'load' });
     await page
-      .getByRole('button', { name: 'Continue with email' })
+      .getByRole('button', { name: 'Get started' })
       .waitFor({ timeout: 30000 })
       .catch(() => problems.push(`${name}: sign-in screen did not render`));
     const { sw, cw } = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));
