@@ -10,7 +10,7 @@ import { useSession } from '../../data/session';
 import { useLive } from '../../data/notify';
 import { useFormat } from '../../lib/hooks';
 import { formatClock } from '../workouts/session';
-import { useTimer } from '../workouts/timerStore';
+import { useTimer, type ActiveTimer } from '../workouts/timerStore';
 import { beep, canSpeak, readVoice, speak, writeVoice } from '../workouts/sound';
 
 /** A guided session needs at least this much practice to be saved. */
@@ -22,9 +22,14 @@ const MIN_SAVE_MS = 60_000;
  * lines of breathing and meditation practices.
  */
 export function YogaPlayer({ onDone }: { onDone?: () => void }) {
+  // The session can end (saved or discarded) while a closing sheet still shows this player for a moment.
+  const active = useTimer((s) => s.active);
+  return active?.meta.yoga ? <Player active={active} onDone={onDone} /> : null;
+}
+
+function Player({ active, onDone }: { active: ActiveTimer; onDone?: () => void }) {
   const { t, i18n } = useTranslation();
   const { n } = useFormat();
-  const active = useTimer((s) => s.active)!;
   const { pause, resume, skip, stop, discard } = useTimer.getState();
   const profile = useSession((s) => s.profile);
   const steps: YogaStep[] = active.meta.yoga?.steps ?? [];
