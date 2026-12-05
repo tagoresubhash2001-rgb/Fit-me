@@ -82,6 +82,46 @@ describe('planReminders', () => {
     expect(planReminders(on, { ...base, nowMs: now, days: 1, stepsToday: 100, stepGoal: 8000 }).some((r) => r.category === 'walk')).toBe(true);
   });
 
+  it('medicine reminders: one per dose, ring in quiet hours, skip answered doses, follow a snooze, refill once a day', () => {
+    const now = at('2026-11-29', 0);
+    const med = { id: 'm1', name: 'Metformin', dosage: '1 tablet', frequency: 'daily' as const, times: [480, 1380], startDate: '2026-11-01', food: 'after' as const, reminders: true, stock: 4, perDose: 1 };
+    const quiet = { ...s, quietStart: 22 * 60, quietEnd: 7 * 60 };
+    const list = planReminders(quiet, { ...base, nowMs: now, days: 1, medications: [med, { ...med, id: 'm2', reminders: false }] });
+    const meds = list.filter((r) => r.category === 'medication');
+    expect(meds.map((r) => r.minutes)).toEqual([480, 600, 1380]); // 23:00 rings despite quiet hours; 10:00 refill
+    expect(new Set(meds.map((r) => r.id)).size).toBe(meds.length);
+    expect(meds[0].params).toEqual({ name: 'Metformin', dosage: '1 tablet' });
+    const again = planReminders(quiet, { ...base, nowMs: now, days: 1, medications: [med] }).filter((r) => r.category === 'medication');
+    expect(again.map((r) => r.id)).toEqual(meds.map((r) => r.id));
+    const answered = planReminders(quiet, {
+      ...base,
+      nowMs: now,
+      days: 1,
+      medications: [med],
+      doses: [{ id: 'm1-2026-11-29-0480', medId: 'm1', date: '2026-11-29', slot: 480, outcome: 'taken' }],
+    }).filter((r) => r.category === 'medication');
+    expect(answered.map((r) => r.minutes)).toEqual([600, 1380]);
+    const snoozeAt = at('2026-11-29', 490);
+    const snoozed = planReminders(quiet, {
+      ...base,
+      nowMs: at('2026-11-29', 481),
+      days: 1,
+      medications: [med],
+      doses: [{ id: 'm1-2026-11-29-0480', medId: 'm1', date: '2026-11-29', slot: 480, outcome: 'snoozed', snoozeUntil: snoozeAt }],
+    }).filter((r) => r.category === 'medication');
+    expect(snoozed[0].minutes).toBe(490);
+    expect(planReminders({ ...quiet, medication: { on: false } }, { ...base, nowMs: now, days: 1, medications: [med] }).some((r) => r.category === 'medication')).toBe(false);
+  });
+
+  it('glucose checks at each chosen time; yoga on chosen days; both off by default', () => {
+    const now = at('2026-11-29', 0); // Sunday
+    expect(planReminders(s, { ...base, nowMs: now, days: 7 }).some((r) => r.category === 'glucose' || r.category === 'yoga')).toBe(false);
+    const on = { ...s, glucose: { on: true, times: [420, 1260] }, yoga: { on: true, time: 400, days: [0] } };
+    const list = planReminders(on, { ...base, nowMs: now, days: 2 });
+    expect(list.filter((r) => r.category === 'glucose').length).toBe(4);
+    expect(list.filter((r) => r.category === 'yoga').map((r) => r.date)).toEqual(['2026-11-29']);
+  });
+
   it('never schedules in quiet hours', () => {
     const list = planReminders({ ...s, quietStart: 12 * 60, quietEnd: 15 * 60 }, { ...base, nowMs: at('2026-11-29', 0), days: 3 });
     expect(list.some((r) => r.minutes >= 12 * 60 && r.minutes < 15 * 60)).toBe(false);

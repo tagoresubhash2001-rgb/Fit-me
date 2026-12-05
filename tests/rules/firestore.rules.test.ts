@@ -439,6 +439,26 @@ describe('yoga (Phase 4)', () => {
   });
 });
 
+describe('glucose and medicines (Phase 6)', () => {
+  it('owner-only, with checked shapes', async () => {
+    const g = doc(alice(), 'users/alice/glucoseLogs/g1');
+    await assertSucceeds(setDoc(g, record('alice', 'g1', { mgdl: 110, context: 'fasting', minutes: 420 })));
+    await assertFails(getDoc(doc(bob(), 'users/alice/glucoseLogs/g1')));
+    await assertFails(getDoc(doc(anon(), 'users/alice/glucoseLogs/g1')));
+    await assertFails(setDoc(doc(alice(), 'users/alice/glucoseLogs/g2'), record('alice', 'g2', { mgdl: 5000, context: 'fasting', minutes: 420 })));
+    await assertFails(setDoc(doc(alice(), 'users/alice/glucoseLogs/g3'), record('alice', 'g3', { mgdl: 110, context: 'lunch', minutes: 420 })));
+    const m = doc(alice(), 'users/alice/medications/m1');
+    await assertSucceeds(setDoc(m, record('alice', 'm1', { name: 'Metformin', dosage: '1 tablet', frequency: 'daily', times: [480] })));
+    await assertFails(setDoc(doc(alice(), 'users/alice/medications/m2'), record('alice', 'm2', { name: 'X', frequency: 'daily', times: [480] })));
+    await assertFails(getDoc(doc(bob(), 'users/alice/medications/m1')));
+    const d = doc(alice(), 'users/alice/medicationDoses/m1-2026-12-01-0480');
+    await assertSucceeds(setDoc(d, record('alice', 'm1-2026-12-01-0480', { medId: 'm1', slot: 480, outcome: 'taken' })));
+    await assertFails(setDoc(doc(alice(), 'users/alice/medicationDoses/x'), record('alice', 'x', { medId: 'm1', slot: 480, outcome: 'doubled' })));
+    await assertSucceeds(setDoc(doc(alice(), 'users/alice/settings/glucose'), { unit: 'mmol', targets: { fasting: { low: 80, high: 130 } } }));
+    await assertFails(getDoc(doc(bob(), 'users/alice/settings/glucose')));
+  });
+});
+
 describe('planner items (schedule)', () => {
   it('owner plans, completes and skips items', async () => {
     const ref = doc(alice(), 'users/alice/schedule/s1');

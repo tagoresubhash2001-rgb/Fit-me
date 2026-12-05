@@ -8,9 +8,10 @@
  * Pure logic: no Firebase, no Capacitor. Times are local minutes since midnight in the user's IANA time zone;
  * instants are computed for that zone, so a time-zone change moves every reminder to the new local time.
  */
+import { dosesForDay, needsRefill, type DoseEvent, type Medication } from './medication';
 import { addDays, localDate, localMinutes, weekday } from './dates';
 
-export const REMINDER_CATEGORIES = ['water', 'breakfast', 'lunch', 'snacks', 'dinner', 'workout', 'sleep', 'weighIn', 'planner', 'summary', 'walk'] as const;
+export const REMINDER_CATEGORIES = ['water', 'breakfast', 'lunch', 'snacks', 'dinner', 'workout', 'sleep', 'weighIn', 'planner', 'summary', 'walk', 'yoga', 'glucose', 'medication'] as const;
 export type ReminderCategory = (typeof REMINDER_CATEGORIES)[number];
 export const MEAL_REMINDERS = ['breakfast', 'lunch', 'snacks', 'dinner'] as const;
 
@@ -40,6 +41,12 @@ export interface ReminderSettings {
   summary: TimedReminder;
   /** Afternoon walk nudge (phase 5). Off by default; skipped once today's step goal is reached. */
   walk: TimedReminder;
+  /** Yoga practice nudge on chosen days (0 = Sunday). Off by default. */
+  yoga: TimedReminder & { days: number[] };
+  /** Glucose check reminder at the user's times (e.g. fasting and after dinner). Off by default. */
+  glucose: { on: boolean; times: number[] };
+  /** Medicine reminders at each medicine's own times. Medicines also have their own switch. */
+  medication: { on: boolean };
   /** Default glass for "Add water" on the notification. */
   glassMl: number;
   /** Daily live notification (steps and calories left) outside workouts. The workout one is always shown. */
@@ -96,6 +103,9 @@ export function defaultReminderSettings(p: ReminderProfile): ReminderSettings {
     planner: { on: true, leadMin: 0 },
     summary: { on: true, time: wrap(sleep - 90) },
     walk: { on: false, time: wrap(wake + awake * 0.6) },
+    yoga: { on: false, time: wrap(wake + 30), days: [1, 3, 5] },
+    glucose: { on: false, times: [wrap(wake + 15)] },
+    medication: { on: true },
     glassMl: 250,
     liveDaily: false,
     customised: false,
@@ -176,6 +186,9 @@ export interface PlanContext {
   /** Today's steps and goal: the walk nudge is skipped once the goal is met. */
   stepsToday?: number;
   stepGoal?: number;
+  /** Medicines with reminders on, and the dose answers already recorded (taken / skipped / snoozed). */
+  medications?: Medication[];
+  doses?: DoseEvent[];
   sleepStartMinutes: number;
   planned: PlannedItem[];
 }
@@ -195,9 +208,10 @@ export function planReminders(s: ReminderSettings, ctx: PlanContext): PlannedRem
   const out: PlannedReminder[] = [];
   const today = localDate(ctx.nowMs, ctx.tz);
   const days = ctx.days ?? 7;
-  const add = (category: ReminderCategory, date: string, minutes: number, rest: Partial<PlannedReminder> & { title: string; body: string; route: string }, slot = '') => {
+  const add = (category: ReminderCategory, date: string, minutes: number, rest: Partial<PlannedReminder> & { title: string; body: string; route: string }, slot = '', always = false) => {
     const m = wrap(minutes);
-    if (inQuietHours(m, s)) return;
+    // Medicine times are the prescriber's: they ring even in quiet hours.
+    if (!always && inQuietHours(m, s)) return;
     const at = zonedInstant(date, m, ctx.tz);
     if (at <= ctx.nowMs + 30_000) return;
     const key = `${category}:${date}:${slot || m}`;
@@ -231,6 +245,23 @@ export function planReminders(s: ReminderSettings, ctx: PlanContext): PlannedRem
           add('planner', date, p.timeMinutes - clamp(s.planner.leadMin, 0, 120), { title: 'reminders.n.plannerTitle', body: 'reminders.n.plannedBody', params: { name: p.title }, route: '/planner', actions: 'planner', extra: { scheduleId: p.id } }, p.id);
     if (s.walk.on && !(date === today && ctx.stepGoal && (ctx.stepsToday ?? 0) >= ctx.stepGoal))
       add('walk', date, s.walk.time, { title: 'reminders.n.walkTitle', body: 'reminders.n.walkBody', route: '/health/steps' });
+    if (s.yoga.on && s.yoga.days.includes(wd)) add('yoga', date, s.yoga.time, { title: 'reminders.n.yogaTitle', body: 'reminders.n.yogaBody', route: '/yoga' });
+    if (s.glucose.on) for (const gm of s.glucose.times.slice(0, 6)) add('glucose', date, gm, { title: 'reminders.n.glucoseTitle', body: 'reminders.n.glucoseBody', route: '/glucose' }, `g${gm}`);
+    if (s.medication.on && ctx.medications?.length) {
+      for (const d of dosesForDay(ctx.medications.filter((x) => x.reminders), date)) {
+        const answered = ctx.doses?.find((e) => e.id === d.id && e.status !== 'deleted');
+        if (answered && answered.outcome !== 'snoozed') continue;
+        // One key per medicine and time: rescheduling replaces, never duplicates.
+        const params = { name: d.med.name, dosage: d.med.dosage };
+        if (answered?.outcome === 'snoozed' && answered.snoozeUntil && answered.snoozeUntil > ctx.nowMs) {
+          const sm = Math.floor(localMinutes(answered.snoozeUntil, ctx.tz));
+          add('medication', localDate(answered.snoozeUntil, ctx.tz), sm, { title: 'reminders.n.medTitle', body: 'reminders.n.medBody', params, route: '/medicines', extra: { doseId: d.id } }, `snooze:${d.id}`, true);
+        } else add('medication', date, d.slot, { title: 'reminders.n.medTitle', body: 'reminders.n.medBody', params, route: '/medicines', extra: { doseId: d.id } }, d.id, true);
+      }
+      // Refill: once a day at 10:00 while a medicine is running low.
+      for (const m of ctx.medications)
+        if (m.reminders && needsRefill(m)) add('medication', date, 600, { title: 'reminders.n.refillTitle', body: 'reminders.n.refillBody', params: { name: m.name }, route: '/medicines' }, `refill:${m.id}`);
+    }
     if (s.summary.on) add('summary', date, s.summary.time, { title: 'reminders.n.summaryTitle', body: 'reminders.n.summaryBody', route: '/' });
   }
   return out.sort((a, b) => a.at - b.at);

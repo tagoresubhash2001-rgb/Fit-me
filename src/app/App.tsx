@@ -17,6 +17,8 @@ const FoodScreen = lazy(routeLoaders.food);
 const HealthScreen = lazy(routeLoaders.health);
 const WorkoutsScreen = lazy(routeLoaders.workouts);
 const YogaScreen = lazy(routeLoaders.yoga);
+const GlucoseScreen = lazy(routeLoaders.glucose);
+const MedicinesScreen = lazy(routeLoaders.medicines);
 const PlannerScreen = lazy(routeLoaders.planner);
 const StoreScreen = lazy(routeLoaders.store);
 const SettingsScreen = lazy(routeLoaders.settings);
@@ -177,6 +179,8 @@ function MemberGate() {
           <Route path="health/:tab" element={<HealthScreen />} />
           <Route path="workouts" element={<WorkoutsScreen />} />
           <Route path="yoga" element={<YogaScreen />} />
+          <Route path="glucose" element={<GlucoseScreen />} />
+          <Route path="medicines" element={<MedicinesScreen />} />
           <Route path="store" element={<StoreScreen />} />
           <Route path="settings" element={<SettingsScreen />} />
           <Route path="plans" element={<PlansScreen />} />

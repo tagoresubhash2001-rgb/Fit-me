@@ -197,6 +197,60 @@ export function ReminderSettingsCard() {
             </section>
 
             <section className="flex flex-col gap-2 border-t border-line pt-3">
+              <Switch id="rem-yoga" label={t('reminders.cat.yoga')} checked={s.yoga.on} onChange={(v) => patch('yoga', { on: v })} />
+              {s.yoga.on && (
+                <>
+                  <TimeField label={t('reminders.time')} minutes={s.yoga.time} onChange={(time) => patch('yoga', { time })} />
+                  <div role="group" aria-label={t('reminders.days')} className="flex flex-wrap gap-2">
+                    {WEEKDAYS.map((d) => {
+                      const on = s.yoga.days.includes(d);
+                      return (
+                        <button
+                          key={d}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => patch('yoga', { days: on ? s.yoga.days.filter((x) => x !== d) : [...s.yoga.days, d] })}
+                          className={on ? 'min-h-11 min-w-11 rounded-full bg-primary px-3 text-small font-semibold text-on-primary' : 'min-h-11 min-w-11 rounded-full border border-line bg-surface px-3 text-small text-ink'}
+                        >
+                          {wd(d)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
+            </section>
+
+            <section className="flex flex-col gap-2 border-t border-line pt-3">
+              <Switch id="rem-medication" label={t('reminders.cat.medication')} description={t('reminders.cat.medicationBody')} checked={s.medication.on} onChange={(v) => patch('medication', { on: v })} />
+            </section>
+
+            <section className="flex flex-col gap-2 border-t border-line pt-3">
+              <Switch id="rem-glucose" label={t('reminders.cat.glucose')} description={t('reminders.cat.glucoseBody')} checked={s.glucose.on} onChange={(v) => patch('glucose', { on: v })} />
+              {s.glucose.on && (
+                <>
+                  {s.glucose.times.map((gm, i) => (
+                    <div key={i} className="flex items-end gap-2">
+                      <div className="min-w-0 flex-1">
+                        <TimeField label={t('reminders.timeN', { n: i + 1 })} minutes={gm} onChange={(time) => patch('glucose', { times: s.glucose.times.map((x, j) => (j === i ? time : x)) })} />
+                      </div>
+                      {s.glucose.times.length > 1 && (
+                        <Button size="sm" variant="ghost" onClick={() => patch('glucose', { times: s.glucose.times.filter((_, j) => j !== i) })}>
+                          {t('common.delete')}
+                        </Button>
+                      )}
+                    </div>
+                  ))}
+                  {s.glucose.times.length < 6 && (
+                    <Button id="rem-glucose-add" size="sm" variant="ghost" className="self-start" onClick={() => patch('glucose', { times: [...s.glucose.times, Math.min(1439, (s.glucose.times[s.glucose.times.length - 1] ?? 420) + 180)] })}>
+                      {t('reminders.addTime')}
+                    </Button>
+                  )}
+                </>
+              )}
+            </section>
+
+            <section className="flex flex-col gap-2 border-t border-line pt-3">
               <Switch id="rem-walk" label={t('reminders.cat.walk')} description={t('reminders.cat.walkBody')} checked={s.walk.on} onChange={(v) => patch('walk', { on: v })} />
               {s.walk.on && <TimeField label={t('reminders.time')} minutes={s.walk.time} onChange={(time) => patch('walk', { time })} />}
             </section>
