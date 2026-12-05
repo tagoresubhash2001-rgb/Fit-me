@@ -6,7 +6,7 @@
 const { chromium } = require('playwright');
 
 const url = process.argv[2];
-(async () => {
+async function check() {
   const browser = await chromium.launch();
   const problems = [];
   for (const [name, viewport] of [
@@ -44,6 +44,19 @@ const url = process.argv[2];
     await page.close();
   }
   await browser.close();
+  return problems;
+}
+
+(async () => {
+  let problems = await check();
+  // Right after a Hosting release the CDN can briefly serve a page whose new files are not everywhere yet
+  // ("Failed to fetch dynamically imported module"). A live URL gets one more try after 30 s before failing.
+  const live = !/^http:\/\/(localhost|127\.0\.0\.1)/.test(url);
+  if (problems.length && live) {
+    console.warn(`Render check: first try found problems, trying again in 30 s:\n${problems.join('\n')}`);
+    await new Promise((r) => setTimeout(r, 30000));
+    problems = await check();
+  }
   if (problems.length) {
     console.error(`RENDER CHECK FAILED for ${url}:\n${problems.join('\n')}`);
     process.exit(1);

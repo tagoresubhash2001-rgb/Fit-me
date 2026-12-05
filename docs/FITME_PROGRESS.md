@@ -6,8 +6,11 @@ DEVICE VERIFIED, QA PASSED, QC PASSED, RELEASE READY, BLOCKED.
 
 ## Resume point
 
-- Current phase: **Phase 0**, step: release 2.2.0 (PR to `main`, merge, tag `v2.2.0`, deploy, live check).
-- Next action after that: Phase 0 quick fixes as 2.2.1 (see roadmap row 0), then Phase 1.
+- Current phase: **Phase 0b** (quick fixes, 2.2.1): PR to `main`, merge, deploy, live check. Phase 1 (2.3.0) is
+  being built on `feature/phase-1-data-security` (App Check monitor, billing country, guest AI pool, value labels,
+  data model doc done; see Phase 1 details).
+- **Billing is off on fit-me1 (5 Dec 2026)**: Cloud Functions do not run and cannot be deployed, and the Android
+  release cannot read its signing key. Hosting, Firestore rules and Auth settings still deploy. See Blockers.
 - Branch flow: work on `feature/<phase>` from the latest `main` -> PR into `main` -> merge -> tag -> fast-forward the
   deploy branch `ccr-e653337b-g4rwtg` to `main` (its push runs the Firebase deploy to fit-me1 and, when
   `android/app/build.gradle` changes, the Android release workflow: signed APK, emulator tests API 34 + 29, publish).
@@ -16,9 +19,9 @@ DEVICE VERIFIED, QA PASSED, QC PASSED, RELEASE READY, BLOCKED.
 
 | Phase | Theme | Status | Version | Evidence |
 |---|---|---|---|---|
-| 0 | Audit + guest sign-in + Google hidden | IN PROGRESS | 2.2.0 | see below |
-| 0b | Quick fixes from the audit | NOT STARTED | 2.2.1 | |
-| 1 | Data model, rules, App Check | NOT STARTED | 2.3.0 | |
+| 0 | Audit + guest sign-in + Google hidden | QC PASSED (web live); Android build BLOCKED (billing) | 2.2.0 | PR #5 merged, live 2.2.0 (3ff312c) |
+| 0b | Quick fixes from the audit | IN PROGRESS | 2.2.1 | see below |
+| 1 | Data model, rules, App Check | IN PROGRESS | 2.3.0 | see below |
 | 2 | Timer engine + walking, running, cycling | NOT STARTED | 2.4.0 | |
 | 3 | Exercise library | NOT STARTED | 2.5.0 | |
 | 4 | Yoga | NOT STARTED | 2.6.0 | |
@@ -43,11 +46,61 @@ DEVICE VERIFIED, QA PASSED, QC PASSED, RELEASE READY, BLOCKED.
 | Friendly errors | INTEGRATION VERIFIED | `authErrorKey`, SignInScreen test 3 |
 | Rules: guest A cannot read guest B | INTEGRATION VERIFIED | 65 of 65 rules tests |
 | Existing logins unaffected | INTEGRATION VERIFIED (email path in `e2e/web-app.cjs`, `features-21.cjs` 9 of 9) | |
-| Anonymous Auth on in fit-me1 | pending deploy job | |
-| Release 2.2.0 | IN PROGRESS | |
+| Anonymous Auth on in fit-me1 | INTEGRATION VERIFIED (live) | Deploy job "Auth settings": "Anonymous (guest) sign-in: switched ON now" (5 Dec 2026, 03:5x UTC) |
+| Release 2.2.0 | QC PASSED on the web; Android BLOCKED | see "Release 2.2.0 evidence" |
+
+### Release 2.2.0 evidence (5 Dec 2026)
+
+- PR #5 merged into `main` (merge commit `3ff312c`) after all checks passed: lint, unit tests, functions, rules
+  emulator tests, web e2e on Chromium, Firefox and WebKit, PR preview deploy with render check.
+- Deploy branch `ccr-e653337b-g4rwtg` fast-forwarded to `main`.
+- Firestore rules and indexes, Storage rules: deployed. Auth settings: Anonymous sign-in switched on.
+- Hosting: deployed; the post-deploy render check failed once ("Failed to fetch dynamically imported module", a
+  short CDN delay right after publishing) and passed on two re-runs a minute later. The check now retries once (2.2.1).
+- Live checks on https://fit-me1.web.app: Settings shows **Version 2.2.0 (3ff312c)**; sign-in screen shows
+  "Get started" and no Google button; guest flow 6 of 6 on the live site (`e2e/guest-auth.cjs` against production:
+  welcome, optional email, consent, skip profile, reload keeps the guest, Settings, sign-out warning). One test guest
+  profile was created in production by this check.
+- Console errors live: only the Cloud Functions calls (`getAccess`), which fail because billing is off (below).
+- Cloud Functions deploy and "Function image clean-up policy": fail with "This API method requires billing to be
+  enabled". Live functions answer HTTP 500. BLOCKED (owner).
+- Android release 2.2.0: "Build and sign APK" stopped at reading the upload key from Secret Manager (needs billing).
+  BLOCKED (owner).
+- Git tag `v2.2.0`: BLOCKED. This session's GitHub access does not allow creating tags (push and API both refused).
+  The merge commit `3ff312c` is the 2.2.0 release; the owner can add the tag on GitHub > Releases > Draft a new
+  release > tag `v2.2.0` on `main`.
+- Users by sign-in method (counts only, from the Auth report): 22 users: 13 Google, 9 email. While Google is hidden,
+  signed-out Google users cannot sign back in (signed-in users stay signed in). See open decision 2.
 
 Local checks before the PR (5 Dec 2026): lint clean; app unit tests 219 of 219; rules 65 of 65; functions typecheck;
 e2e on the Emulator Suite: guest-auth 6 of 6, features-21 9 of 9.
+
+## Phase 0b details (2.2.1)
+
+| Item | Status | Evidence |
+|---|---|---|
+| M1 Website contact messages in Admin > Support > Website | IMPLEMENTED | `support.website`, `support.websiteStatus` (logged), `SupportPage.tsx` |
+| M2 Deletion requests listed for staff (with matching account) | IMPLEMENTED | `support.deletions`, `support.deletionStatus` (logged). Processing: Phase 8 |
+| S9 Barcode lookups limited to 200 per account per day | IMPLEMENTED | `functions/src/foods/barcode.ts`, friendly message `barcode.errors.limit` |
+| S7 Sign-out deletes the device's offline copy of the user's data | INTEGRATION VERIFIED (emulator) | `e2e/web-app.cjs` checks the clear mark is gone after sign-out (Chromium, 5 sizes) |
+| D3 Server-rejected saves show a message | INTEGRATION VERIFIED | `src/data/__tests__/writeFailed.test.ts` |
+| S6 Android `allowBackup=false` | IMPLEMENTED | `AndroidManifest.xml`; device check BLOCKED with the Android build (billing) |
+| Render check retries once on the live URL | IMPLEMENTED | `e2e/render-check.cjs` |
+
+Local checks (5 Dec 2026): lint clean, unit tests 220 of 220, functions typecheck, e2e on the Emulator Suite:
+web-app 5 sizes, guest-auth 6 of 6, features-21 9 of 9.
+
+## Phase 1 details (2.3.0, in progress)
+
+| Item | Status | Evidence |
+|---|---|---|
+| Data model document | IMPLEMENTED | `docs/FITME_DATA_MODEL.md` |
+| Value labels: Measured / Device-derived / Estimated / Manual entry | IMPLEMENTED | `src/domain/provenance.ts` (test), `ProvenanceTag` on weight, sleep, steps, water, heart rate, workouts |
+| S2 Plan rules use a server-only country (`accountCountry`), staff can change it (logged) | IMPLEMENTED | `functions/src/lib/policyStore.ts`, `users.country` action, rules test |
+| S3 Guests share an AI pool per network address (hashed), 300 per day | IMPLEMENTED | `consumeGuestAi()`, `functions/test/phase1.test.ts` |
+| S1 App Check monitor mode: native plugin started, calls counted per platform | IMPLEMENTED | `callable.ts` `noteAppCheck`, `metrics/appCheck_{day}` |
+| App Check registration (web reCAPTCHA Enterprise key, Android Play Integrity) | IMPLEMENTED (deploy job) | `functions/src/scripts/appcheck-setup.ts`; result pending a deploy (needs billing for reCAPTCHA Enterprise) |
+| Rules tests for new server-only collections | INTEGRATION VERIFIED | 66 of 66 rules tests |
 
 ## Open decisions for the owner (work continues with the default)
 
@@ -62,3 +115,5 @@ e2e on the Emulator Suite: guest-auth 6 of 6, features-21 9 of 9.
 | Google sign-in on the website | Needs the app's own domain as auth domain and a redirect URI on the Google OAuth client | Google Cloud console steps in `FITME_AUTH_MIGRATION.md` section 2 (can be done together later) |
 | Google sign-in from Google Play installs | Play's app signing key fingerprint must be added | Play Console > App integrity, once the app is on Play |
 | Cashfree test payment, Phone OTP test number, Token Creator role | Carried over from 2.1 | `docs/TEST-RESULTS-2.1.md` |
+| **Billing switched off on fit-me1** (found 5 Dec 2026) | Google Cloud answers "This API method requires billing to be enabled". All Cloud Functions answer with an error (food search, AI, plans, admin), functions cannot be deployed, the Android release cannot read its signing key, reCAPTCHA Enterprise cannot be set up. | Open https://console.cloud.google.com/billing/linkedaccount?project=fit-me1 and link an active billing account (or fix the payment method). Tell Claude when done; the next deploy re-deploys everything. |
+| Release tags on GitHub | This session cannot create git tags | GitHub > Releases > Draft a new release > choose tag `v2.2.0` (create on `main`) > Publish. Same for later versions (listed in this file). |
