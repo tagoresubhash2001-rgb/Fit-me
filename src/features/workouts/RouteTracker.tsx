@@ -11,6 +11,35 @@ import { useFormat } from '../../lib/hooks';
 import { useLive } from '../../data/notify';
 
 type Stop = () => void;
+
+/**
+ * The route in progress is saved on this device after every change, so closing the app (or the system stopping
+ * it) does not lose it. On the next open it comes back paused, and the user resumes or finishes it.
+ */
+const ROUTE_KEY = 'fitme_active_route';
+interface SavedRoute {
+  activity: RouteActivity;
+  points: Fix[];
+  movingMs: number;
+  savedAt: number;
+}
+function readSavedRoute(): SavedRoute | null {
+  try {
+    const v = JSON.parse(localStorage.getItem(ROUTE_KEY) || 'null') as SavedRoute | null;
+    return v && Date.now() - v.savedAt < 12 * 3600 * 1000 ? v : null;
+  } catch {
+    return null;
+  }
+}
+export const hasSavedRoute = () => readSavedRoute() !== null;
+function writeSavedRoute(v: SavedRoute | null) {
+  try {
+    if (v) localStorage.setItem(ROUTE_KEY, JSON.stringify(v));
+    else localStorage.removeItem(ROUTE_KEY);
+  } catch {
+    /* storage full or blocked */
+  }
+}
 const RouteMap = lazy(() => import('./RouteMap'));
 
 /** Location updates while the app is open: Capacitor Geolocation on phones, the browser API on the web. */
@@ -24,10 +53,13 @@ async function watch(onFix: (f: Fix) => void, onError: (code: string) => void, n
       addWatcher(o: Record<string, unknown>, cb: (l?: Loc, e?: { code?: string }) => void): Promise<string>;
       removeWatcher(o: { id: string }): Promise<void>;
     }>('BackgroundGeolocation');
-    const id = await BG.addWatcher({ backgroundTitle: notice.title, backgroundMessage: notice.message, requestPermissions: false, stale: false, distanceFilter: 3 }, (l, err) => {
-      if (err || !l) return onError(err?.code === 'NOT_AUTHORIZED' ? 'denied' : 'unavailable');
-      onFix({ lat: l.latitude, lng: l.longitude, accuracy: l.accuracy, t: l.time ?? Date.now() });
-    });
+    const id = await BG.addWatcher(
+      { backgroundTitle: notice.title, backgroundMessage: notice.message, requestPermissions: false, stale: false, distanceFilter: 3 },
+      (l, err) => {
+        if (err || !l) return onError(err?.code === 'NOT_AUTHORIZED' ? 'denied' : 'unavailable');
+        onFix({ lat: l.latitude, lng: l.longitude, accuracy: l.accuracy, t: l.time ?? Date.now() });
+      },
+    );
     return () => void BG.removeWatcher({ id });
   }
   if (!('geolocation' in navigator)) {
@@ -70,14 +102,23 @@ export function RouteTracker({ onDone }: { onDone: () => void }) {
   const { n } = useFormat();
   const ask = useAskPermission();
   const profile = useSession((s) => s.profile);
-  const [activity, setActivity] = useState<RouteActivity>('walk');
-  const [state, setState] = useState<'idle' | 'tracking' | 'paused' | 'saving'>('idle');
-  const [points, setPoints] = useState<Fix[]>([]);
+  const [saved] = useState(readSavedRoute);
+  const [activity, setActivity] = useState<RouteActivity>(saved?.activity ?? 'walk');
+  const [state, setState] = useState<'idle' | 'tracking' | 'paused' | 'saving'>(saved ? 'paused' : 'idle');
+  const [points, setPoints] = useState<Fix[]>(saved?.points ?? []);
+  const [recovered, setRecovered] = useState(!!saved);
   const [accuracy, setAccuracy] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [now, setNow] = useState(Date.now());
   const stop = useRef<Stop | null>(null);
-  const moving = useRef({ ms: 0, since: 0 });
+  const moving = useRef({ ms: saved?.movingMs ?? 0, since: 0 });
+
+  // Save after each new point and each pause / resume (the moving time while tracking is added at save time).
+  useEffect(() => {
+    if (state === 'idle' || state === 'saving') return;
+    const ms = moving.current.ms + (state === 'tracking' ? Date.now() - moving.current.since : 0);
+    writeSavedRoute({ activity, points, movingMs: ms, savedAt: Date.now() });
+  }, [points, state, activity]);
 
   useEffect(() => {
     return () => stop.current?.();
@@ -95,6 +136,7 @@ export function RouteTracker({ onDone }: { onDone: () => void }) {
 
   const begin = async () => {
     setError(null);
+    setRecovered(false);
     const s = await ask('location');
     if (s !== 'granted' && s !== 'limited') return setError(s === 'unsupported' ? 'unsupported' : 'denied');
     stop.current = await watch(
@@ -129,6 +171,7 @@ export function RouteTracker({ onDone }: { onDone: () => void }) {
       distanceKm: Math.round(meters) / 1000,
       route,
     });
+    writeSavedRoute(null);
     toast(t('route.saved', { km: n(meters / 1000, 2) }), 'success');
     onDone();
   };
@@ -174,19 +217,32 @@ export function RouteTracker({ onDone }: { onDone: () => void }) {
       </Suspense>
       <Card tone="subtle" padding="sm" className="grid grid-cols-3 gap-2 text-center tabular-nums">
         <div>
-          <p className="text-title text-ink" id="route-time">{fmt(elapsed)}</p>
+          <p className="text-title text-ink" id="route-time">
+            {fmt(elapsed)}
+          </p>
           <p className="text-caption text-muted">{t('route.time')}</p>
         </div>
         <div>
-          <p className="text-title text-ink" id="route-km">{n(meters / 1000, 2)}</p>
+          <p className="text-title text-ink" id="route-km">
+            {n(meters / 1000, 2)}
+          </p>
           <p className="text-caption text-muted">{t('route.km')}</p>
         </div>
         <div>
-          <p className="text-title text-ink">{activity === 'ride' ? (elapsed > 0 ? n(meters / 1000 / (elapsed / 3600000), 1) : '—') : pace ? fmt(pace * 1000) : '—'}</p>
+          <p className="text-title text-ink">
+            {activity === 'ride' ? (elapsed > 0 ? n(meters / 1000 / (elapsed / 3600000), 1) : '—') : pace ? fmt(pace * 1000) : '—'}
+          </p>
           <p className="text-caption text-muted">{activity === 'ride' ? t('route.kmh') : t('route.pace')}</p>
         </div>
       </Card>
-      {accuracy !== null && state === 'tracking' && <p className="text-caption text-muted">{t(accuracy > 35 ? 'route.weakGps' : 'route.gps', { m: accuracy })}</p>}
+      {recovered && (
+        <p id="route-recovered" role="status" className="rounded-input bg-raised px-3 py-2 text-small text-ink">
+          {t('route.recovered')}
+        </p>
+      )}
+      {accuracy !== null && state === 'tracking' && (
+        <p className="text-caption text-muted">{t(accuracy > 35 ? 'route.weakGps' : 'route.gps', { m: accuracy })}</p>
+      )}
       {error && (
         <p role="alert" className="rounded-input bg-raised px-3 py-2 text-small text-ink">
           {t(`route.errors.${error}`)}
@@ -209,8 +265,26 @@ export function RouteTracker({ onDone }: { onDone: () => void }) {
             {t('route.resume')}
           </Button>
         )}
+        {state === 'paused' && (
+          <Button
+            id="route-discard"
+            variant="ghost"
+            onClick={() => {
+              writeSavedRoute(null);
+              onDone();
+            }}
+          >
+            {t('route.discard')}
+          </Button>
+        )}
         {(state === 'tracking' || state === 'paused' || state === 'saving') && (
-          <Button id="route-finish" loading={state === 'saving'} disabled={elapsed < 5000} icon={<Square className="h-[18px] w-[18px]" strokeWidth={1.75} />} onClick={() => void finish()}>
+          <Button
+            id="route-finish"
+            loading={state === 'saving'}
+            disabled={elapsed < 5000}
+            icon={<Square className="h-[18px] w-[18px]" strokeWidth={1.75} />}
+            onClick={() => void finish()}
+          >
             {t('route.finish')}
           </Button>
         )}

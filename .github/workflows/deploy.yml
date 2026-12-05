@@ -48,6 +48,7 @@ jobs:
   guard:
     name: Check target
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Staging and production are not set up yet
         if: inputs.target == 'staging' || inputs.target == 'production'
@@ -63,6 +64,7 @@ jobs:
     name: Detect changes
     needs: guard
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     outputs:
       hosting: ${{ steps.d.outputs.hosting }}
       workflow: ${{ steps.d.outputs.workflow }}
@@ -100,6 +102,7 @@ jobs:
     name: Lint, test and build check
     needs: guard
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -113,6 +116,7 @@ jobs:
     needs: [verify, changes]
     if: github.event_name == 'pull_request' || needs.changes.outputs.hosting == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     environment: dev
     env:
       HAS_SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
@@ -226,6 +230,7 @@ jobs:
     needs: [verify, changes]
     if: github.event_name != 'pull_request' && needs.changes.outputs.firestore == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     environment: dev
     env:
       HAS_SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
@@ -246,6 +251,7 @@ jobs:
     needs: [verify]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     environment: dev
     env:
       HAS_SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
@@ -278,6 +284,7 @@ jobs:
     needs: [verify, changes, firestore]
     if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.verify.result == 'success' && needs.changes.outputs.storage == 'true' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     environment: dev
     env:
       HAS_SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
@@ -298,6 +305,7 @@ jobs:
     needs: [verify, changes]
     if: ${{ github.event_name != 'pull_request' && (needs.changes.outputs.workflow == 'true' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     environment: dev
     env:
       HAS_SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
@@ -316,6 +324,7 @@ jobs:
     needs: [verify, changes, storage]
     if: ${{ !cancelled() && github.event_name != 'pull_request' && needs.verify.result == 'success' && needs.changes.outputs.functions != '' }}
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment: dev
     env:
       HAS_SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}

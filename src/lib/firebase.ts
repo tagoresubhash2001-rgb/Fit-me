@@ -109,11 +109,21 @@ export async function startFirebase() {
   }
   if (marked) {
     try {
-      await clearIndexedDbPersistence(f.db);
-      localStorage.removeItem(CLEAR_MARK);
+      // Device-only copies of the signed-out user's in-progress activity.
+      localStorage.removeItem('fitme_active_timer');
+      localStorage.removeItem('fitme_active_route');
     } catch {
-      /* another tab still uses the cache: try again on the next start */
+      /* storage blocked */
     }
+    // The browser waits to delete until every other page has closed the cache (Firefox can take a while to
+    // release the page that just reloaded). Never block the app on it: wait up to 3 s, then let it finish
+    // in the background (Firestore queues its own work behind the deletion).
+    const cleared = clearIndexedDbPersistence(f.db)
+      .then(() => localStorage.removeItem(CLEAR_MARK))
+      .catch(() => {
+        /* another tab still uses the cache: try again on the next start */
+      });
+    await Promise.race([cleared, new Promise((r) => setTimeout(r, 3000))]);
   }
   return f;
 }
