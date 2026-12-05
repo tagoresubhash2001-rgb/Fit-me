@@ -32,7 +32,7 @@ fs.mkdirSync(OUT, { recursive: true });
       await fn();
       results.push(`PASS ${name}`);
     } catch (e) {
-      results.push(`FAIL ${name}: ${String(e.message).split('\n')[0]}`);
+      results.push(`FAIL ${name}: ${String(e.message).split('\n').slice(0, 4).join(' | ')}`);
       await shot(`fail-${name.replace(/\W+/g, '-')}`).catch(() => undefined);
     }
   };
@@ -102,6 +102,16 @@ fs.mkdirSync(OUT, { recursive: true });
     assert.ok(fs.readFileSync(await pdf.path()).subarray(0, 4).toString() === '%PDF');
   });
 
+  // The notification primer opens asynchronously after saving (slower in Firefox): wait for it, then "Not now".
+  const dismissPrimer = async () => {
+    const notNow = page.getByRole('button', { name: 'Not now' });
+    await notNow
+      .waitFor({ state: 'visible', timeout: 6000 })
+      .then(() => notNow.click())
+      .then(() => notNow.waitFor({ state: 'hidden', timeout: 5000 }))
+      .catch(() => undefined);
+  };
+
   await step('medicines: add exactly as prescribed and mark the dose taken', async () => {
     await page.goto(`${BASE}/app/health`);
     await page.locator('#open-medicines').click();
@@ -116,8 +126,7 @@ fs.mkdirSync(OUT, { recursive: true });
     await shot('medicine-form');
     await page.locator('#meds-save').click();
     // Notification permission is asked in context the first time (FitMe's explanation first).
-    const notNow = page.getByRole('button', { name: 'Not now' });
-    if (await notNow.isVisible({ timeout: 3000 }).catch(() => false)) await notNow.click();
+    await dismissPrimer();
     const dose = page.locator('#meds-today [data-dose]').first();
     await dose.waitFor({ timeout: 10000 });
     assert.match(await dose.textContent(), /Metformin 500 mg/);
@@ -130,6 +139,7 @@ fs.mkdirSync(OUT, { recursive: true });
   });
 
   await step('medicines: monthly PDF report and reminder switch', async () => {
+    await dismissPrimer();
     const [pdf] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }), page.locator('#meds-report').click()]);
     assert.ok(fs.readFileSync(await pdf.path()).subarray(0, 4).toString() === '%PDF');
     await page.goto(`${BASE}/app/settings#reminders`);
