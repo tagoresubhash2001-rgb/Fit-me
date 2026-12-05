@@ -1,5 +1,7 @@
 import { HttpsError, type CallableOptions, type CallableRequest } from 'firebase-functions/v2/https';
+import { FieldValue } from 'firebase-admin/firestore';
 import { db, isEmulator } from './admin';
+import { dayKey } from './rateLimit';
 
 /**
  * App Check enforcement for callables. Off until reCAPTCHA Enterprise (web) and App Attest / Play Integrity
@@ -45,6 +47,35 @@ export async function isDeactivated(uid: string): Promise<boolean> {
 export async function requireAuth(req: CallableRequest<unknown>): Promise<string> {
   const uid = req.auth?.uid;
   if (!uid) throw new HttpsError('unauthenticated', 'sign_in_required');
+  noteAppCheck(req);
   if (await isDeactivated(uid)) throw new HttpsError('permission-denied', 'account_disabled');
   return uid;
+}
+
+/**
+ * App Check monitor mode (Phase 1): before enforcement is switched on, count how many calls arrive with a valid
+ * App Check token, per day and platform, in `metrics/appCheck_{day}` (server-only; counts only, no user data).
+ * Enforcement is turned on only when nearly all calls from current app versions are verified
+ * (docs/FITME_SECURITY_AUDIT.md, "App Check plan").
+ */
+export function appCheckStatus(req: Pick<CallableRequest<unknown>, 'app' | 'rawRequest'>): 'valid' | 'missing' {
+  return req.app?.appId ? 'valid' : 'missing';
+}
+
+export function clientPlatform(req: Pick<CallableRequest<unknown>, 'rawRequest'>): 'android' | 'ios' | 'web' {
+  // Capacitor's default origins: Android https://localhost, iOS capacitor://localhost.
+  const origin = String(req.rawRequest?.headers?.origin ?? '');
+  if (/^(capacitor|ionic):\/\//.test(origin)) return 'ios';
+  if (/^https?:\/\/localhost$/.test(origin)) return 'android';
+  return 'web';
+}
+
+function noteAppCheck(req: CallableRequest<unknown>) {
+  if (isEmulator()) return;
+  const status = appCheckStatus(req);
+  const platform = clientPlatform(req);
+  void db()
+    .doc(`metrics/appCheck_${dayKey(Date.now())}`)
+    .set({ [`${platform}_${status}`]: FieldValue.increment(1), updatedAt: FieldValue.serverTimestamp() }, { merge: true })
+    .catch(() => undefined);
 }

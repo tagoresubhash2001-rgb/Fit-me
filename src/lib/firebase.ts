@@ -29,6 +29,8 @@ let _auth: Auth;
 let _db: Firestore;
 let _functions: Functions;
 
+let nativeAppCheckStarted: Promise<void> | null = null;
+
 function setupAppCheck(a: FirebaseApp) {
   if (env.useEmulators) return;
   if (env.appEnv === 'dev' && env.appCheckDebugToken) {
@@ -41,6 +43,9 @@ function setupAppCheck(a: FirebaseApp) {
       provider: new CustomProvider({
         getToken: async () => {
           const { FirebaseAppCheck } = await import('@capacitor-firebase/app-check');
+          // Native App Check (Play Integrity / App Attest) must be started once before the first token.
+          nativeAppCheckStarted ??= FirebaseAppCheck.initialize({ isTokenAutoRefreshEnabled: true });
+          await nativeAppCheckStarted;
           const r = await FirebaseAppCheck.getToken();
           return { token: r.token, expireTimeMillis: r.expireTimeMillis ?? Date.now() + 30 * 60 * 1000 };
         },

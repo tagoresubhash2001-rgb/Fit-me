@@ -6,6 +6,7 @@ export { Input, Select } from './Input';
 export { Tabs } from './Tabs';
 export type { TabItem } from './Tabs';
 export { Badge } from './Badge';
+export { ProvenanceTag } from './ProvenanceTag';
 export { ProgressRing, ProgressBar } from './ProgressRing';
 export { ToastViewport, useToast, toast } from './Toast';
 export { Sheet } from './Sheet';

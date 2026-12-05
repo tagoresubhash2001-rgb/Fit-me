@@ -1614,5 +1614,13 @@
       "invalid": "A barcode has 8 to 14 digits.",
       "limit": "You have looked up many barcodes today. Please try again tomorrow, or search for the food by name."
     }
+  },
+  "provenance": {
+    "measured": "Measured",
+    "device": "Device-derived",
+    "estimated": "Estimated",
+    "manual": "Manual entry",
+    "withSource": "{{label}} · {{source}}",
+    "caloriesFromMet": "calories from activity type, time and body weight"
   }
 }

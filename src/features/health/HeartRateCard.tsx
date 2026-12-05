@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { HeartPulse } from 'lucide-react';
-import { Card, CardHeader, EmptyState, LineChart } from '../../components/ui';
+import { Card, CardHeader, EmptyState, LineChart, ProvenanceTag } from '../../components/ui';
 import { useRecords } from '../../data/useRecords';
 import { useFormat, useToday } from '../../lib/hooks';
 import { addDays } from '../../domain/dates';
@@ -14,6 +14,7 @@ interface HealthDaily {
   heartRateMin?: number;
   heartRateMax?: number;
   restingHr?: number;
+  deviceName?: string;
 }
 
 /** Heart rate from Health Connect / Apple Health: latest day's resting, average and range, and a 7-day trend. */
@@ -30,15 +31,24 @@ export function HeartRateCard() {
     <Card id="heart-rate-card">
       <CardHeader title={t('heart.title')} />
       {!latest ? (
-        <EmptyState icon={<HeartPulse className="h-6 w-6" strokeWidth={1.75} />} title={t('heart.emptyTitle')} description={t('heart.emptyBody')} />
+        <EmptyState
+          icon={<HeartPulse className="h-6 w-6" strokeWidth={1.75} />}
+          title={t('heart.emptyTitle')}
+          description={t('heart.emptyBody')}
+        />
       ) : (
         <>
-          <p className="mb-3 text-caption text-muted">{latest.date === today ? t('heart.today') : date(latest.date)}</p>
+          <p className="text-caption text-muted">{latest.date === today ? t('heart.today') : date(latest.date)}</p>
+          {/* Daily summary calculated by the health app from the watch's samples. */}
+          <ProvenanceTag kind="device" from={latest.deviceName} className="mb-3" />
           <dl className="grid grid-cols-3 gap-2">
             {[
               ['heart.resting', latest.restingHr],
               ['heart.average', latest.heartRateAvg],
-              ['heart.range', latest.heartRateMin && latest.heartRateMax ? `${n(latest.heartRateMin)}–${n(latest.heartRateMax)}` : undefined],
+              [
+                'heart.range',
+                latest.heartRateMin && latest.heartRateMax ? `${n(latest.heartRateMin)}–${n(latest.heartRateMax)}` : undefined,
+              ],
             ].map(([k, v]) => (
               <div key={k as string} className="rounded-input bg-raised p-3">
                 <dt className="text-caption text-muted">{t(k as string)}</dt>
@@ -51,7 +61,10 @@ export function HeartRateCard() {
           </dl>
           {withHr.length > 1 && (
             <div className="mt-3">
-              <LineChart ariaLabel={t('heart.trend')} points={withHr.map((d) => ({ label: date(d.date), value: d.restingHr ?? d.heartRateAvg ?? 0 }))} />
+              <LineChart
+                ariaLabel={t('heart.trend')}
+                points={withHr.map((d) => ({ label: date(d.date), value: d.restingHr ?? d.heartRateAvg ?? 0 }))}
+              />
               <p className="text-caption text-muted">{t('heart.trend')}</p>
             </div>
           )}

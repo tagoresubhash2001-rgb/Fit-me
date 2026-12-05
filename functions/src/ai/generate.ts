@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { db } from '../lib/admin';
 import { callableOptions, requireAuth } from '../lib/callable';
 import { requireFeature } from '../lib/entitlements';
-import { consume } from '../lib/rateLimit';
+import { consume, consumeGuestAi } from '../lib/rateLimit';
 import { dailyLimit } from '../lib/limits';
 import { loadUserContext, summarizeContext } from './context';
 import { languageName } from './personas';
@@ -100,6 +100,7 @@ export const aiGenerate = onCall(callableOptions({ secrets: [GEMINI_API_KEY], ti
   const input = parsed.data;
   if (isUrgent(input.notes)) throw new HttpsError('failed-precondition', 'urgent');
   const plan = await requireFeature(uid, FEATURE[input.kind]);
+  await consumeGuestAi(req);
   await consume(uid, `generate_${input.kind}`, await dailyLimit('generate', plan));
   const ctx = await loadUserContext(uid);
   const language = (ctx.profile?.language as string) || 'en';

@@ -22,6 +22,7 @@ import {
   ListDetail,
   cn,
   toast,
+  ProvenanceTag,
 } from '../../components/ui';
 import { db } from '../../lib/firebase';
 import { useMediaQuery } from '../../lib/breakpoints';
@@ -87,9 +88,14 @@ export default function WorkoutsScreen() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-display text-ink">{t('workouts.title')}</h1>
         {features.routeTracking && (
-        <Button id="open-route" variant="secondary" icon={<MapPin className="h-[18px] w-[18px]" strokeWidth={1.75} />} onClick={() => setRouteOpen(true)}>
-          {t('route.track')}
-        </Button>
+          <Button
+            id="open-route"
+            variant="secondary"
+            icon={<MapPin className="h-[18px] w-[18px]" strokeWidth={1.75} />}
+            onClick={() => setRouteOpen(true)}
+          >
+            {t('route.track')}
+          </Button>
         )}
       </div>
       <Sheet open={routeOpen} onClose={() => setRouteOpen(false)} closeLabel={t('common.close')} title={t('route.title')}>
@@ -175,7 +181,12 @@ function ExerciseList({ onPick, grid }: { onPick?: (e: Exercise) => void; grid?:
           </button>
         ))}
       </div>
-      <ul className={cn('list-lazy flex flex-col divide-y divide-line', grid && 'md:grid md:grid-cols-2 md:gap-3 md:divide-y-0 xl:grid-cols-3')}>
+      <ul
+        className={cn(
+          'list-lazy flex flex-col divide-y divide-line',
+          grid && 'md:grid md:grid-cols-2 md:gap-3 md:divide-y-0 xl:grid-cols-3',
+        )}
+      >
         {list.map((e) => (
           <li
             key={e.id}
@@ -305,8 +316,18 @@ function SessionPanel() {
             {t('workouts.start')}
           </Button>
         </Card>
-        <Card data-plan-ui onPress={() => navigate(canGenerate ? '/ai' : '/plans?highlight=pro')} pressLabel={t('workouts.generator')} className="flex items-center gap-3" id="workout-generator">
-          {canGenerate ? <Bot className="h-5 w-5 shrink-0 text-primary-text" strokeWidth={1.75} /> : <Lock className="h-5 w-5 shrink-0 text-muted" strokeWidth={1.75} />}
+        <Card
+          data-plan-ui
+          onPress={() => navigate(canGenerate ? '/ai' : '/plans?highlight=pro')}
+          pressLabel={t('workouts.generator')}
+          className="flex items-center gap-3"
+          id="workout-generator"
+        >
+          {canGenerate ? (
+            <Bot className="h-5 w-5 shrink-0 text-primary-text" strokeWidth={1.75} />
+          ) : (
+            <Lock className="h-5 w-5 shrink-0 text-muted" strokeWidth={1.75} />
+          )}
           <div className="min-w-0 flex-1">
             <p className="text-body font-medium text-ink">{t('workouts.generator')}</p>
             <p className="text-small text-muted">{canGenerate ? t('workouts.generatorBody') : t('workouts.generatorLocked')}</p>
@@ -497,6 +518,7 @@ function HistoryPanel() {
                 {date(w.date, { weekday: 'short', day: 'numeric', month: 'short' })} · {n(w.durationMin)} {t('common.min')} · ~
                 {n(w.caloriesEst)} {t('common.kcal')}
               </p>
+              <ProvenanceTag kind="estimated" from={t('provenance.caloriesFromMet')} />
               {w.exercises && <p className="truncate text-caption text-muted">{w.exercises.map((e) => e.name).join(', ')}</p>}
             </div>
           </SwipeRow>

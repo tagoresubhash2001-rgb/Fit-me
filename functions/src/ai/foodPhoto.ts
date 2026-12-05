@@ -6,7 +6,7 @@ import { db } from '../lib/admin';
 import { requireEnabled } from '../lib/features';
 import { callableOptions, requireAuth } from '../lib/callable';
 import { requireFeature } from '../lib/entitlements';
-import { consume } from '../lib/rateLimit';
+import { consume, consumeGuestAi } from '../lib/rateLimit';
 import { dailyLimit } from '../lib/limits';
 import { provider, GEMINI_API_KEY } from './runtime';
 import { AIUnavailableError } from './provider';
@@ -119,6 +119,7 @@ export const analyzeFoodPhoto = onCall(callableOptions({ secrets: [GEMINI_API_KE
   if (sniffImage(imageBase64) !== mimeType) throw new HttpsError('invalid-argument', 'invalid_image');
   await requireEnabled('photoScan');
   const plan = await requireFeature(uid, 'foodPhotoScan');
+  await consumeGuestAi(req);
   await consume(uid, 'foodPhotoScan', await dailyLimit('foodPhotoScan', plan));
 
   const system = [

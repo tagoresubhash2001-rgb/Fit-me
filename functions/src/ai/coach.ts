@@ -6,7 +6,7 @@ import { db } from '../lib/admin';
 import { callableOptions, requireAuth } from '../lib/callable';
 import { requireFeature } from '../lib/entitlements';
 import { requireEnabled } from '../lib/features';
-import { consume } from '../lib/rateLimit';
+import { consume, consumeGuestAi } from '../lib/rateLimit';
 import { dailyLimit } from '../lib/limits';
 import { loadUserContext, summarizeContext } from './context';
 import { systemPrompt, type Coach } from './personas';
@@ -33,6 +33,7 @@ export const coachChat = onCall(callableOptions({ secrets: [GEMINI_API_KEY], tim
 
   await requireEnabled('coach');
   const plan = await requireFeature(uid, 'coachChat');
+  await consumeGuestAi(req);
   await consume(uid, 'coachChat', await dailyLimit('coachChat', plan));
 
   const threadRef = db().doc(`users/${uid}/aiThreads/${threadId}`);

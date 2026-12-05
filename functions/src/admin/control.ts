@@ -366,6 +366,20 @@ action(
     return { plan, expiresAtMs: next.expiresAtMs };
   },
 );
+action(
+  'users.country',
+  'users',
+  z.object({ uid: Uid, country: z.string().regex(/^[A-Za-z]{2}$/), reason: Reason }),
+  async (actor, { uid, country, reason }) => {
+    if (actor.role === 'support' || actor.role === 'moderator') throw new HttpsError('permission-denied', 'staff_only', { section: 'users.country' });
+    const ref = db().doc(`accountCountry/${uid}`);
+    const before = (await ref.get()).data() ?? null;
+    const next = { uid, country: country.toUpperCase(), source: 'admin', by: actor.uid, lockedAt: FieldValue.serverTimestamp() };
+    await ref.set(next);
+    await logAdmin(actor, 'user.country', { type: 'user', id: uid }, before, { country: next.country }, reason);
+    return { country: next.country };
+  },
+);
 action('users.message', 'users', z.object({ uid: Uid, title: z.string().trim().min(1).max(80), body: z.string().trim().min(1).max(400) }), async (actor, { uid, title, body }) => {
   const ref = db().collection('notifications').doc();
   const input = { audience: 'user' as const, value: uid, title: { en: title }, body: { en: body }, sendAt: null, push: true };

@@ -19,7 +19,9 @@ import {
   SwipeRow,
   cn,
   toast,
+  ProvenanceTag,
 } from '../../components/ui';
+import { provenanceOf } from '../../domain/provenance';
 import { useSession } from '../../data/session';
 import { useRecords } from '../../data/useRecords';
 import { createRecord, restore, softDelete, updateRecord } from '../../data/records';
@@ -203,7 +205,12 @@ export function WeightPanel() {
                   menuLabel={t('common.moreActions')}
                 >
                   <div className="flex items-center justify-between gap-2 py-2.5">
-                    <span className="text-small text-muted">{date(l.date, { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                    <span className="min-w-0">
+                      <span className="block text-small text-muted">
+                        {date(l.date, { day: 'numeric', month: 'short', year: 'numeric' })}
+                      </span>
+                      <ProvenanceTag kind={provenanceOf(l)} from={(l as { deviceName?: string }).deviceName} />
+                    </span>
                     <span className="text-body font-medium text-ink tabular-nums">{wt(l.kg)}</span>
                   </div>
                 </SwipeRow>
@@ -340,7 +347,12 @@ export function SleepPanel() {
                 menuLabel={t('common.moreActions')}
               >
                 <div className="flex items-center justify-between gap-2 py-2.5">
-                  <span className="text-small text-muted">{date(s.date, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+                  <span className="min-w-0">
+                    <span className="block text-small text-muted">
+                      {date(s.date, { weekday: 'short', day: 'numeric', month: 'short' })}
+                    </span>
+                    <ProvenanceTag kind={provenanceOf(s)} from={(s as { deviceName?: string }).deviceName} />
+                  </span>
                   <span className="text-end text-body text-ink tabular-nums">
                     {n(s.durationMin / 60, 1)} {t('common.h')} · {formatMinutes(s.startMinutes, lang)}–{formatMinutes(s.endMinutes, lang)}
                   </span>
@@ -534,10 +546,13 @@ export function StepsPanel() {
                 menuLabel={t('common.moreActions')}
               >
                 <div className="flex items-center justify-between gap-2 py-2.5">
-                  <span className="text-small text-muted">{date(l.date, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
-                  <span className="text-end text-body text-ink tabular-nums">
-                    {n(l.steps)} <span className="text-caption text-muted">· {l.deviceName ?? t('steps.manualSource')}</span>
+                  <span className="min-w-0">
+                    <span className="block text-small text-muted">
+                      {date(l.date, { weekday: 'short', day: 'numeric', month: 'short' })}
+                    </span>
+                    <ProvenanceTag kind={provenanceOf(l)} from={l.deviceName} />
                   </span>
+                  <span className="text-end text-body text-ink tabular-nums">{n(l.steps)}</span>
                 </div>
               </SwipeRow>
             ))}

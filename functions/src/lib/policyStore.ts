@@ -1,3 +1,4 @@
+import { FieldValue } from 'firebase-admin/firestore';
 import { db, isEmulator } from './admin';
 import { AccessPolicy, DEFAULT_POLICY } from './policySchema';
 
@@ -17,9 +18,23 @@ export function clearPolicyCache() {
   policyCache = null;
 }
 
-/** The user's country from their profile (set at sign-up, editable in Settings); null when unknown. */
-export async function userCountry(uid: string): Promise<string | null> {
-  const c = (await db().doc(`users/${uid}`).get().catch(() => null))?.get('country');
+export function normCountry(c: unknown): string | null {
   return typeof c === 'string' && /^[A-Za-z]{2}$/.test(c) ? c.toUpperCase() : null;
+}
+
+/**
+ * The country used for plan rules, stage lengths and prices (audit S2). The profile country is editable by the
+ * user, so the first known value is copied once into the server-only `accountCountry/{uid}` and used from then on.
+ * Changing it later needs staff (Admin > Users > country, logged) or a verified store region.
+ */
+export async function userCountry(uid: string): Promise<string | null> {
+  const ref = db().doc(`accountCountry/${uid}`);
+  const locked = normCountry((await ref.get().catch(() => null))?.get('country'));
+  if (locked) return locked;
+  const profile = normCountry((await db().doc(`users/${uid}`).get().catch(() => null))?.get('country'));
+  if (!profile) return null;
+  // create() fails if another call locked it first; both read the same profile value, so either result is fine.
+  await ref.create({ uid, country: profile, source: 'profile', lockedAt: FieldValue.serverTimestamp() }).catch(() => undefined);
+  return profile;
 }
 
