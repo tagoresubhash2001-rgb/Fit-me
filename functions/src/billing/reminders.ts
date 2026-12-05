@@ -1,7 +1,7 @@
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
-import { getMessaging } from 'firebase-admin/messaging';
 import { logger } from 'firebase-functions';
+import { sendPush } from '../lib/push';
 import { db } from '../lib/admin';
 import { reminderDue } from './billing';
 import { readEntitlement } from './store';
@@ -37,8 +37,7 @@ export async function storeTrialReminders(now = Date.now()): Promise<number> {
     });
     const tokens = ((await db().doc(`users/${uid}/settings/push`).get()).get('tokens') as string[] | undefined) ?? [];
     if (tokens.length) {
-      await getMessaging()
-        .sendEachForMulticast({ tokens, notification: { title: 'FitMe', body: 'Your free trial ends in 3 days. You can cancel anytime in Settings.' }, data: { type: 'trial_ending' } })
+      await sendPush(tokens, { title: 'FitMe', body: 'Your free trial ends in 3 days. You can cancel anytime in Settings.', channel: 'updates', data: { type: 'trial_ending' }, route: '/plans' })
         .catch((e) => logger.warn('push failed', { uid, e: String(e) }));
     }
     await billing.set({ reminderSentFor: end }, { merge: true });

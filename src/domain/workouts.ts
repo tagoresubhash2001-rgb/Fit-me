@@ -21,6 +21,12 @@ export function estimateWorkoutKcal(category: string, minutes: number, weightKg:
 }
 
 /** Estimated calories for a session with several categories, splitting time by number of sets. */
+/**
+ * Reference body weight for calorie ESTIMATES when the user has not entered a weight (guest who skipped body
+ * details). Same value as the step and route estimates; results are always labelled as estimates.
+ */
+export const REFERENCE_WEIGHT_KG = 70;
+
 export function estimateSessionKcal(setsByCategory: Record<string, number>, minutes: number, weightKg: number): number {
   const total = Object.values(setsByCategory).reduce((a, b) => a + b, 0);
   if (!total) return estimateWorkoutKcal('other', minutes, weightKg);

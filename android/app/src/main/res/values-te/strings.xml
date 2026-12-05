@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="channel_reminders">రిమైండర్‌లు</string>
+    <string name="channel_reminders_desc">నీరు, భోజనం, వ్యాయామం, నిద్ర, బరువు మరియు ప్లానర్ రిమైండర్‌లు</string>
+    <string name="channel_coach">కోచ్</string>
+    <string name="channel_coach_desc">జై మరియు జయ నుండి సందేశాలు</string>
+    <string name="channel_updates">ఖాతా మరియు అప్‌డేట్‌లు</string>
+    <string name="channel_updates_desc">ఖాతా సమాచారం, సహాయ సమాధానాలు మరియు కొత్త వెర్షన్‌లు</string>
+    <string name="channel_live">లైవ్ యాక్టివిటీ</string>
+    <string name="channel_live_desc">మీరు చురుకుగా ఉన్నప్పుడు వ్యాయామ టైమర్ మరియు ఈరోజు పురోగతి</string>
+</resources>

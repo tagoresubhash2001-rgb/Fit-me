@@ -50,6 +50,8 @@ export const FoodLog = BaseRecord.extend({
   unitGrams: z.number().positive().max(5000).optional(),
   servingsOptions: z.array(z.object({ label: z.string(), grams: z.number() })).max(8).optional(),
   timeMinutes: z.number().int().min(0).max(1439).optional(),
+  /** Product photo when the food has one (Open Food Facts), shown as a rounded thumbnail. */
+  imageUrl: z.string().max(400).regex(/^(https:\/\/(images\.openfoodfacts\.org|firebasestorage\.googleapis\.com)\/|\/[\w/.-]+$)/).optional(),
 });
 export type FoodLog = z.infer<typeof FoodLog>;
 
@@ -101,14 +103,15 @@ export type WorkoutLog = z.infer<typeof WorkoutLog>;
 export const Sex = z.enum(['male', 'female']);
 export const UserProfile = z.object({
   uid: z.string(),
-  name: z.string().trim().min(1).max(60),
-  birthYear: z.number().int().min(1900).max(2100),
+  /** Optional since guest onboarding (Dec 2026): every body detail can be skipped; targets then use general guides. */
+  name: z.string().trim().max(60),
+  birthYear: z.number().int().min(1900).max(2100).optional(),
   /** ISO yyyy-mm-dd (owner correction 1). birthYear is kept for older profiles and server summaries. */
   birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
-  sex: Sex,
-  heightCm: z.number().min(100).max(250),
-  weightKg: z.number().min(25).max(350),
-  targetWeightKg: z.number().min(25).max(350),
+  sex: Sex.optional(),
+  heightCm: z.number().min(100).max(250).optional(),
+  weightKg: z.number().min(25).max(350).optional(),
+  targetWeightKg: z.number().min(25).max(350).optional(),
   activity: z.enum(['sedentary', 'light', 'moderate', 'very', 'extra']),
   /** Calorie goal derived from the primary goal. */
   goal: z.enum(['lose', 'gain', 'maintain', 'build_muscle', 'improve_fitness', 'wellness', 'eating_habits']),
@@ -141,9 +144,10 @@ export const UserProfile = z.object({
   waterTargetMl: z.number().int().min(500).max(8000).optional(),
   stepTarget: z.number().int().min(1000).max(50000).optional(),
   targets: z.object({
-    bmi: z.number(),
-    bmr: z.number(),
-    tdee: z.number(),
+    /** Missing when the user skipped body details (targetsSource 'general'). */
+    bmi: z.number().optional(),
+    bmr: z.number().optional(),
+    tdee: z.number().optional(),
     calories: z.number(),
     proteinG: z.number(),
     fatG: z.number(),
@@ -151,6 +155,11 @@ export const UserProfile = z.object({
     fiberG: z.number(),
     waterMl: z.number(),
   }),
+  /** 'personal' = from the user's body details (Mifflin-St Jeor); 'general' = general adult reference values. */
+  targetsSource: z.enum(['personal', 'general']).optional(),
+  /** Optional contact email from onboarding. NOT a login and not verified (docs/FITME_AUTH_MIGRATION.md). */
+  contactEmail: z.string().email().max(254).nullable().optional(),
+  emailVerified: z.literal(false).optional(),
   onboardedAt: z.unknown().optional(),
   /** Profile photo (Storage users/{uid}/profile/...), shown by the shared Avatar. */
   photoURL: z.string().url().nullable().optional(),
@@ -160,3 +169,26 @@ export type UserProfile = z.infer<typeof UserProfile>;
 
 export const LOG_COLLECTIONS = ['foodLogs', 'waterLogs', 'workoutLogs', 'weightLogs', 'sleepLogs', 'stepLogs'] as const;
 export type LogCollection = (typeof LOG_COLLECTIONS)[number];
+
+/**
+ * Planner item (PRD module 8): users/{uid}/schedule/{id}. `date` is the day it is planned for; status planned ->
+ * completed | skipped (| deleted). Repeating items are stored as one record per day with a shared seriesId, so each
+ * day can be completed, skipped or moved on its own. `movedFrom` records a reschedule the user approved.
+ */
+export const ScheduleKind = z.enum(['meal', 'workout', 'water', 'sleep', 'task']);
+export type ScheduleKind = z.infer<typeof ScheduleKind>;
+export const ScheduleRepeat = z.enum(['none', 'daily', 'weekdays', 'weekly']);
+export type ScheduleRepeat = z.infer<typeof ScheduleRepeat>;
+export const ScheduleItem = BaseRecord.extend({
+  title: z.string().trim().min(1).max(120),
+  kind: ScheduleKind,
+  timeMinutes: z.number().int().min(0).max(1439).nullable(),
+  durationMin: z.number().int().min(0).max(1440).nullable().optional(),
+  notes: z.string().max(500).optional(),
+  repeat: ScheduleRepeat,
+  seriesId: z.string().max(40).nullable().optional(),
+  movedFrom: IsoDate.nullable().optional(),
+  /** Meal slot or routine id the item opens. */
+  ref: z.string().max(80).nullable().optional(),
+});
+export type ScheduleItem = z.infer<typeof ScheduleItem>;

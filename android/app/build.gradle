@@ -8,8 +8,8 @@ def ksFile = rootProject.file('keystore.properties')
 if (ksFile.exists()) ksFile.withInputStream { ksProps.load(it) }
 def ksPath = ksProps.getProperty('storeFile') ?: System.getenv('FITME_KEYSTORE_PATH')
 def ksPassword = ksProps.getProperty('password') ?: System.getenv('FITME_KEYSTORE_PASSWORD') ?: ksProps.getProperty('storePassword')
-def ksAlias = ksProps.getProperty('keyAlias') ?: 'fitme'
-def ksKeyPassword = ksProps.getProperty('keyPassword') ?: ksPassword
+def ksAlias = ksProps.getProperty('keyAlias') ?: System.getenv('FITME_KEY_ALIAS') ?: 'fitme'
+def ksKeyPassword = ksProps.getProperty('keyPassword') ?: System.getenv('FITME_KEY_PASSWORD') ?: ksPassword
 
 android {
     namespace = "com.sindulis.fitmeai"
@@ -18,8 +18,8 @@ android {
         applicationId "com.sindulis.fitmeai"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 201
-        versionName "2.0.1"
+        versionCode 220
+        versionName "2.2.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -82,4 +82,21 @@ try {
     }
 } catch(Exception e) {
     logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}
+
+// Release guard: the bundled web app must carry the fit-me1 Firebase web config. A build without it shows
+// "Sign-in is not set up for this build yet". Run `npm run build:android` (it checks and writes the config) first.
+tasks.register('checkWebFirebaseConfig') {
+    doLast {
+        def dir = file('src/main/assets/public/assets')
+        if (!dir.exists()) throw new GradleException('Web build missing in assets/public. Run: npm run build:android')
+        def js = dir.listFiles().findAll { it.name.endsWith('.js') }
+        def hasProject = js.any { it.text.contains('fit-me1') }
+        def hasKey = js.any { it.text =~ /AIza[0-9A-Za-z_\-]{35}/ }
+        if (!hasProject || !hasKey) throw new GradleException('The bundled web app has no Firebase config for fit-me1 (sign-in would not work). Run: npm run build:android (see docs/BUILD.md)')
+        println 'Web Firebase config: fit-me1 OK'
+    }
+}
+afterEvaluate {
+    tasks.matching { it.name in ['preReleaseBuild'] }.configureEach { dependsOn 'checkWebFirebaseConfig' }
 }

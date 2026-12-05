@@ -7,6 +7,8 @@ import { consume } from '../lib/rateLimit';
 import { requireEnabled } from '../lib/features';
 import { applyCoupon, Coupon, marketFor, PAID_PLANS, PERIODS, quote } from '../billing/billing';
 import { loadPricing } from '../billing/store';
+import { getMessaging } from 'firebase-admin/messaging';
+import { LANGS, topicFor } from '../releases/announce';
 
 /**
  * Small member actions in one callable: diagnostics report, contact message, coupon check, push registration.
@@ -31,7 +33,7 @@ const Diagnostics = z.object({
 
 const Contact = z.object({ topic: z.enum(['help', 'bug', 'billing', 'feedback', 'other']), message: z.string().trim().min(5).max(3000), email: z.string().email().optional() });
 const CouponCheck = z.object({ code: z.string().trim().toUpperCase().pipe(z.string().regex(/^[A-Z0-9_-]{3,24}$/)), plan: z.enum(PAID_PLANS), period: z.enum(PERIODS), country: z.string().regex(/^[A-Z]{2}$/) });
-const Push = z.object({ token: z.string().min(20).max(400), platform: z.enum(['android', 'ios', 'web']), remove: z.boolean().default(false) });
+const Push = z.object({ token: z.string().min(20).max(400), platform: z.enum(['android', 'ios', 'web']), remove: z.boolean().default(false), appVersion: z.string().max(20).nullish(), appBuild: z.number().int().min(0).max(1e7).nullish() });
 
 export const memberAction = onCall(opts, async (req: CallableRequest<{ action?: string; data?: unknown }>) => {
   const uid = await requireAuth(req);
@@ -69,12 +71,50 @@ export const memberAction = onCall(opts, async (req: CallableRequest<{ action?: 
       const r = applyCoupon(parsed.data, { market, plan: c.data.plan, period: c.data.period, total: q.total, step: pricing.markets[market].priceStep }, { nowMs: Date.now(), uses: Number(snap.get('uses') ?? 0), userUses });
       return r.ok ? { ...r, currency: q.currency, before: q.total } : r;
     }
+    case 'billing.history': {
+      // The member's own payments, newest first (payments/* is server-only in Security Rules).
+      const snap = await db().collection('payments').where('uid', '==', uid).limit(50).get();
+      const rows = snap.docs
+        .map((d) => {
+          const x = d.data();
+          return { id: d.id, plan: x.plan ?? null, period: x.period ?? null, product: x.product ?? null, amount: Number(x.amount ?? 0), currency: String(x.currency ?? 'INR'), status: String(x.status ?? 'paid'), provider: String(x.provider ?? ''), sandbox: !!x.sandbox, orderId: x.orderId ?? null, at: x.createdAt?.toMillis?.() ?? null };
+        })
+        .sort((a, b) => (b.at ?? 0) - (a.at ?? 0));
+      return { rows };
+    }
+    case 'billing.receipt': {
+      const id = z.string().regex(/^[A-Za-z0-9_-]{3,120}$/).safeParse((data as { id?: unknown } | null)?.id);
+      if (!id.success) throw new HttpsError('invalid-argument', 'bad_request');
+      const snap = await db().doc(`payments/${id.data}`).get();
+      if (!snap.exists || snap.get('uid') !== uid) throw new HttpsError('not-found', 'not_found');
+      const x = snap.data()!;
+      const pricing = await loadPricing();
+      const tax = pricing.markets.IN?.tax ?? { name: 'GST', percent: 0, inclusive: true };
+      const settings = (await db().doc('appConfig/app').get()).data() ?? {};
+      const b = (settings.business ?? {}) as Record<string, string | null>;
+      const amount = Number(x.amount ?? 0);
+      const net = tax.inclusive ? amount / (1 + tax.percent / 100) : amount;
+      return {
+        receipt: { id: snap.id, orderId: x.orderId ?? null, plan: x.plan ?? null, period: x.period ?? null, amount, currency: String(x.currency ?? 'INR'), status: String(x.status ?? 'paid'), sandbox: !!x.sandbox, at: x.createdAt?.toMillis?.() ?? null, email: req.auth?.token.email ?? null },
+        seller: { name: b.legalName ?? 'Sindulis Innovative Solutions', address: b.address ?? null, email: b.email ?? null, gstin: b.gstin ?? null },
+        tax: { name: tax.name, percent: tax.percent, inclusive: tax.inclusive, net: Math.round(net * 100) / 100, tax: Math.round((amount - net) * 100) / 100 },
+      };
+    }
     case 'push.register': {
       const p = Push.safeParse(data);
       if (!p.success) throw new HttpsError('invalid-argument', 'bad_request');
       await db()
         .doc(`users/${uid}/settings/push`)
-        .set({ tokens: p.data.remove ? FieldValue.arrayRemove(p.data.token) : FieldValue.arrayUnion(p.data.token), platform: p.data.platform, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+        .set(
+          { tokens: p.data.remove ? FieldValue.arrayRemove(p.data.token) : FieldValue.arrayUnion(p.data.token), platform: p.data.platform, ...(p.data.appBuild ? { appBuild: p.data.appBuild, appVersion: p.data.appVersion ?? null } : {}), updatedAt: FieldValue.serverTimestamp() },
+          { merge: true },
+        );
+      // "New version" messages go to a topic per platform and language (src/releases/announce.ts).
+      const lang = String((await db().doc(`users/${uid}`).get()).get('language') ?? 'en');
+      const msg = getMessaging();
+      for (const l of LANGS) if (topicFor(p.data.platform, l) !== topicFor(p.data.platform, lang)) await msg.unsubscribeFromTopic([p.data.token], topicFor(p.data.platform, l)).catch(() => undefined);
+      if (!p.data.remove && (await msg.subscribeToTopic([p.data.token], topicFor(p.data.platform, lang)).then((r) => r.successCount > 0).catch(() => false)))
+        await db().doc(`users/${uid}/settings/push`).set({ topics: true }, { merge: true });
       return { ok: true };
     }
     default:

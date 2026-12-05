@@ -82,3 +82,20 @@ describe('admin media library', () => {
     await assertSucceeds(getBytes(ref(env.unauthenticatedContext().storage(), 'public/media/banner.jpg')));
   });
 });
+
+describe('progress photos (files)', () => {
+  it('owner uploads a JPEG named after its record and reads it; nobody else can', async () => {
+    const s = env.authenticatedContext('alice').storage();
+    await assertSucceeds(uploadBytes(ref(s, 'users/alice/progressPhotos/abcdefghij12.jpg'), jpg, { contentType: 'image/jpeg' }));
+    await assertSucceeds(getBytes(ref(s, 'users/alice/progressPhotos/abcdefghij12.jpg')));
+    const b = env.authenticatedContext('bob').storage();
+    await assertFails(getBytes(ref(b, 'users/alice/progressPhotos/abcdefghij12.jpg')));
+    await assertFails(uploadBytes(ref(b, 'users/alice/progressPhotos/zzzzzzzzzz12.jpg'), jpg, { contentType: 'image/jpeg' }));
+    await assertFails(getBytes(ref(env.unauthenticatedContext().storage(), 'users/alice/progressPhotos/abcdefghij12.jpg')));
+  });
+  it('rejects other types and names', async () => {
+    const s = env.authenticatedContext('alice').storage();
+    await assertFails(uploadBytes(ref(s, 'users/alice/progressPhotos/abcdefghij13.png'), png, { contentType: 'image/png' }));
+    await assertFails(uploadBytes(ref(s, 'users/alice/progressPhotos/../x.jpg'), jpg, { contentType: 'image/jpeg' }));
+  });
+});

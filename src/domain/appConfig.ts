@@ -18,15 +18,32 @@ export const AppSettings = z.object({
   maintenance: z.object({ enabled: z.boolean().default(false), message: z.record(z.string(), z.string().max(300)).default({}) }).default({ enabled: false, message: {} }),
   /** Native apps older than this (semver) must update before continuing. Null = no minimum. */
   minAppVersion: z.string().regex(/^\d+\.\d+\.\d+$/).nullable().default(null),
+  /**
+   * Business details shown on the website Contact page, receipts and legal pages (payment gateway review needs a
+   * legal name, address, phone and email). The admin sees a warning until address, phone and email are filled.
+   */
+  business: z
+    .object({
+      legalName: z.string().min(2).max(120).default('Sindulis Innovative Solutions'),
+      address: z.string().max(400).nullable().default(null),
+      phone: z.string().max(30).nullable().default(null),
+      email: z.string().email().nullable().default('sinfoxmedia@gmail.com'),
+      hours: z.string().max(120).nullable().default(null),
+      responseTime: z.string().max(120).nullable().default(null),
+      gstin: z.string().regex(/^[0-9A-Z]{15}$/).nullable().default(null),
+    })
+    .default({ legalName: 'Sindulis Innovative Solutions', address: null, phone: null, email: 'sinfoxmedia@gmail.com', hours: null, responseTime: null, gstin: null }),
 });
 export type AppSettings = z.infer<typeof AppSettings>;
 export const DEFAULT_APP_SETTINGS: AppSettings = AppSettings.parse({});
+/** True when the details a payment gateway review needs are all filled in. */
+export const businessComplete = (b: AppSettings['business']) => !!(b.address?.trim() && b.phone?.trim() && b.email?.trim());
 
 /** Features the admin can switch off. Off hides the entry point; data is never deleted. */
-export const FEATURE_KEYS = ['photoScan', 'aiEstimate', 'coach', 'planner', 'store', 'testimonials', 'deviceSync', 'reminders', 'upgradePrompt', 'cloudWearables', 'routeTracking', 'contact', 'diagnostics'] as const;
+export const FEATURE_KEYS = ['photoScan', 'aiEstimate', 'coach', 'planner', 'store', 'testimonials', 'deviceSync', 'reminders', 'upgradePrompt', 'cloudWearables', 'routeTracking', 'contact', 'diagnostics', 'googleSignIn'] as const;
 export type FeatureKey = (typeof FEATURE_KEYS)[number];
 /** Switched off until the admin turns them on (cloud watches need the Open Wearables backend, not deployed). */
-const OFF_BY_DEFAULT: FeatureKey[] = ['cloudWearables'];
+const OFF_BY_DEFAULT: FeatureKey[] = ['cloudWearables', 'googleSignIn'];
 export const FeatureFlags = z.object(Object.fromEntries(FEATURE_KEYS.map((k) => [k, z.boolean().default(!OFF_BY_DEFAULT.includes(k))])) as Record<FeatureKey, z.ZodDefault<z.ZodBoolean>>);
 export type FeatureFlags = Record<FeatureKey, boolean>;
 export const DEFAULT_FEATURES: FeatureFlags = FeatureFlags.parse({}) as FeatureFlags;

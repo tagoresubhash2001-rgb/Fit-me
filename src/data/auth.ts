@@ -1,10 +1,16 @@
 import {
   onAuthStateChanged,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   browserPopupRedirectResolver,
   GoogleAuthProvider,
+  linkWithCredential,
+  type AuthCredential,
+  type User,
   OAuthProvider,
   signInWithCredential,
+  signInAnonymously,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   sendPasswordResetEmail,
@@ -19,6 +25,7 @@ import { doc, onSnapshot, setDoc, serverTimestamp } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
 import { auth, db, functions } from '../lib/firebase';
 import { isNative, platform } from '../lib/platform';
+import { reportError } from '../lib/errors';
 import { useSession } from './session';
 import { closeSharedListeners } from './useRecords';
 import { effectivePlan } from '../domain/plans';
@@ -54,8 +61,20 @@ const tsMs = (v: unknown) =>
   v && typeof (v as { toMillis?: unknown }).toMillis === 'function' ? (v as { toMillis(): number }).toMillis() : 0;
 
 /** Starts listening to auth, the user's profile document and their entitlement. Call once at startup. */
+/** Web: finish a redirect sign-in (used when the browser blocked the popup). */
+let redirectChecked = false;
+export function completeRedirectSignIn(): Promise<void> {
+  if (isNative() || redirectChecked) return Promise.resolve();
+  redirectChecked = true;
+  return getRedirectResult(auth(), browserPopupRedirectResolver).then(
+    () => undefined,
+    (e) => reportError(e, 'auth.redirect'),
+  );
+}
+
 export function watchSession() {
   const set = useSession.getState().set;
+  void completeRedirectSignIn();
 
   return onAuthStateChanged(auth(), (user) => {
     profileUnsub?.();
@@ -177,15 +196,66 @@ async function nativeAuth() {
   return FirebaseAuthentication;
 }
 
+/**
+ * Account linking: when an email already has an account with another sign-in method, Firebase refuses the new method
+ * (auth/account-exists-with-different-credential). The new credential is kept for this visit; once the user signs in
+ * the first way, it is linked to the same account, so both methods open the same data from then on.
+ */
+let pendingLink: AuthCredential | null = null;
+function keepPendingLink(e: unknown, from: 'google' | 'apple') {
+  if ((e as { code?: string })?.code !== 'auth/account-exists-with-different-credential') return;
+  pendingLink = from === 'google' ? GoogleAuthProvider.credentialFromError(e as never) : OAuthProvider.credentialFromError(e as never);
+}
+async function withLinking<T extends { user?: User } | null>(p: Promise<T>, from: 'google' | 'apple' | null): Promise<T> {
+  try {
+    const r = await p;
+    const pending = pendingLink;
+    if (r?.user && pending) {
+      pendingLink = null;
+      await linkWithCredential(r.user, pending).catch(() => undefined);
+    }
+    return r;
+  } catch (e) {
+    if (from) keepPendingLink(e, from);
+    throw e;
+  }
+}
+/** True while a second sign-in method is waiting to be linked (the sign-in screen explains what to do). */
+export const hasPendingLink = () => pendingLink !== null;
+
 export async function signInWithGoogle() {
   if (isNative()) {
     const FA = await nativeAuth();
     const r = await FA.signInWithGoogle({ skipNativeAuth: true });
     if (!r.credential?.idToken) throw new Error('auth/cancelled');
-    return signInWithCredential(auth(), GoogleAuthProvider.credential(r.credential.idToken, r.credential.accessToken));
+    return withLinking(signInWithCredential(auth(), GoogleAuthProvider.credential(r.credential.idToken, r.credential.accessToken)), 'google');
   }
-  return signInWithPopup(auth(), new GoogleAuthProvider(), browserPopupRedirectResolver);
+  return withLinking(popupOrRedirect(new GoogleAuthProvider()), 'google');
 }
+
+/** Popup first; when the browser blocks popups (mobile Safari, some in-app browsers) use a full-page redirect. */
+async function popupOrRedirect(provider: GoogleAuthProvider | OAuthProvider) {
+  try {
+    return await signInWithPopup(auth(), provider, browserPopupRedirectResolver);
+  } catch (e) {
+    const code = (e as { code?: string })?.code ?? '';
+    if (
+      code === 'auth/popup-blocked' ||
+      code === 'auth/operation-not-supported-in-this-environment' ||
+      code === 'auth/web-storage-unsupported'
+    ) {
+      await signInWithRedirect(auth(), provider, browserPopupRedirectResolver);
+      return null;
+    }
+    throw e;
+  }
+}
+
+/**
+ * Sign in with Apple: always on the iPhone app; on Android and the web only when the Apple Services ID is set up
+ * for fit-me1 (VITE_APPLE_SIGN_IN=true). A button that cannot work is never shown (CLAUDE.md rule 1).
+ */
+export const appleSignInAvailable = () => (isNative() ? platform() === 'ios' : import.meta.env.VITE_APPLE_SIGN_IN === 'true');
 
 export async function signInWithApple() {
   if (isNative() && platform() === 'ios') {
@@ -193,15 +263,32 @@ export async function signInWithApple() {
     const r = await FA.signInWithApple({ skipNativeAuth: true });
     if (!r.credential?.idToken) throw new Error('auth/cancelled');
     const cred = new OAuthProvider('apple.com').credential({ idToken: r.credential.idToken, rawNonce: r.credential.nonce });
-    return signInWithCredential(auth(), cred);
+    return withLinking(signInWithCredential(auth(), cred), 'apple');
   }
   const provider = new OAuthProvider('apple.com');
   provider.addScope('email');
   provider.addScope('name');
-  return signInWithPopup(auth(), provider, browserPopupRedirectResolver);
+  return withLinking(popupOrRedirect(provider), 'apple');
 }
 
-export const signInWithEmail = (email: string, password: string) => signInWithEmailAndPassword(auth(), email.trim(), password);
+/**
+ * Guest entry (owner decision Dec 2026): Firebase Anonymous Auth gives every guest a private UID that survives app
+ * restarts (IndexedDB persistence on the web and in the Android WebView). Rules keep each guest's data to their UID.
+ * Later the guest account can be upgraded with linkWithCredential (docs/FITME_AUTH_MIGRATION.md), keeping the data.
+ */
+export const signInAsGuest = () => signInAnonymously(auth());
+
+/** True for a guest (anonymous) account: signing out would lose access to its data. */
+export const isGuestUser = (u: Pick<User, 'isAnonymous'> | null | undefined) => !!u?.isAnonymous;
+
+/**
+ * Google sign-in is hidden from customers until it works on the website and the Android app
+ * (docs/FITME_AUTH_MIGRATION.md). The code stays; the admin switch appConfig/features.googleSignIn, or the build
+ * setting VITE_AUTH_GOOGLE_ENABLED=true, shows the button again.
+ */
+export const googleSignInEnabled = (featureOn: boolean) => featureOn || import.meta.env.VITE_AUTH_GOOGLE_ENABLED === 'true';
+
+export const signInWithEmail = (email: string, password: string) => withLinking(signInWithEmailAndPassword(auth(), email.trim(), password), null);
 
 export async function signUpWithEmail(email: string, password: string, name?: string) {
   const cred = await createUserWithEmailAndPassword(auth(), email.trim(), password);
@@ -264,6 +351,17 @@ export async function saveProfile(profile: UserProfile, isNew: boolean) {
   );
 }
 
+/** Consent record from onboarding (users/{uid}/settings/consents): what was accepted, which text version, and when. */
+export const CONSENT_VERSION = '2026-12';
+export async function saveConsent(c: { health: boolean; privacy: boolean }) {
+  const uid = useSession.getState().user!.uid;
+  await setDoc(
+    doc(db(), `users/${uid}/settings/consents`),
+    { uid, health: c.health, privacy: c.privacy, version: CONSENT_VERSION, acceptedAt: serverTimestamp(), updatedAt: serverTimestamp() },
+    { merge: true },
+  );
+}
+
 export async function updateProfileFields(patch: Partial<UserProfile>) {
   const uid = useSession.getState().user!.uid;
   void setDoc(doc(db(), `users/${uid}`), { ...patch, uid, updatedAt: serverTimestamp() }, { merge: true });
@@ -283,7 +381,12 @@ export function isServerUnavailable(e: unknown): boolean {
 
 export function authErrorKey(e: unknown): string {
   if (isServerUnavailable(e)) return 'common.serverUnavailable';
-  const code = (e as { code?: string; message?: string })?.code ?? (e as Error)?.message ?? '';
+  const raw = (e as { code?: string; message?: string })?.code ?? (e as Error)?.message ?? '';
+  // Native plugin messages (Android Google Sign-In): cancelled, and status 10 = app fingerprint not registered.
+  const msg = String((e as Error)?.message ?? '');
+  if (/cancel/i.test(msg) && !/^auth\//.test(raw)) return 'auth.errors.cancelled';
+  if (/(^|\D)10:|DEVELOPER_ERROR|No credentials available/i.test(msg)) return 'auth.errors.googleSetup';
+  const code = raw;
   const map: Record<string, string> = {
     'auth/invalid-email': 'auth.errors.invalidEmail',
     'auth/invalid-credential': 'auth.errors.wrongCredentials',
@@ -300,6 +403,21 @@ export function authErrorKey(e: unknown): string {
     'auth/requires-recent-login': 'auth.errors.recentLogin',
     'auth/configuration-not-found': 'auth.notConfigured',
     'auth/operation-not-allowed': 'auth.notConfigured',
+    'auth/unauthorized-domain': 'auth.notConfigured',
+    'auth/invalid-api-key': 'auth.notConfigured',
+    'auth/app-not-authorized': 'auth.errors.googleSetup',
+    'auth/popup-blocked': 'auth.errors.popupBlocked',
+    'auth/cancelled-popup-request': 'auth.errors.cancelled',
+    'auth/user-cancelled': 'auth.errors.cancelled',
+    'auth/account-exists-with-different-credential': 'auth.errors.otherMethod',
+    'auth/user-disabled': 'auth.errors.disabled',
+    'auth/missing-phone-number': 'auth.errors.invalidPhone',
+    'auth/code-expired': 'auth.errors.codeExpired',
+    'auth/quota-exceeded': 'auth.errors.tooMany',
+    'auth/captcha-check-failed': 'auth.errors.generic',
+    'auth/internal-error': 'auth.errors.generic',
+    // Guest sign-in switched off in the Firebase project (Authentication > Sign-in method > Anonymous).
+    'auth/admin-restricted-operation': 'auth.errors.guestUnavailable',
   };
   return map[code] ?? 'auth.errors.generic';
 }

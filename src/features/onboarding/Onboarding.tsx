@@ -8,7 +8,8 @@ import { CountryField, RegionField } from '../common/location';
 import { GoalPicker } from '../common/goals';
 import { AllergyField, RestrictionField } from '../common/diet';
 import { useSession } from '../../data/session';
-import { saveProfile } from '../../data/auth';
+import { saveProfile, saveConsent } from '../../data/auth';
+import { generalTargets } from '../../domain/calculators';
 import { detectDeviceLocale, currencyForCountry, unitsForCountry, weekStartForCountry, type Language } from '../../domain/locale';
 import { calculateTargets, bmi as bmiOf, bmiBand, type ActivityLevel } from '../../domain/calculators';
 import { calorieGoalFor, type GoalId } from '../../domain/goals';
@@ -18,10 +19,18 @@ import { defaultUnitPrefs, formatVolumePref, type HeightUnit, type WeightUnit } 
 import type { UserProfile } from '../../domain/models';
 import { useThemeStore } from '../../stores/theme.store';
 import i18n from '../../lib/i18n';
+import { isNative } from '../../lib/platform';
+import { SITE_ORIGIN } from '../website/meta';
 
 const ACTIVITIES: ActivityLevel[] = ['sedentary', 'light', 'moderate', 'very', 'extra'];
 const DIETS = ['vegetarian', 'non_vegetarian', 'eggetarian', 'vegan', 'pescatarian'] as const;
-const TOTAL = 7;
+// Owner decision Dec 2026 (guest entry): welcome, optional email, consent (required), then a profile that can be
+// skipped at any step. Skipping saves general targets, clearly labelled, until the user adds their details.
+const STEPS = ['language', 'email', 'consent', 'about', 'goal', 'food', 'routine', 'region', 'targets'] as const;
+type StepId = (typeof STEPS)[number];
+const TOTAL = STEPS.length;
+const FIRST_PROFILE_STEP = STEPS.indexOf('about') + 1;
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export default function Onboarding() {
   const { t } = useTranslation();
@@ -30,6 +39,7 @@ export default function Onboarding() {
   const todayIso = useMemo(() => localDate(Date.now(), device.timezone), [device.timezone]);
   const initialUnits = defaultUnitPrefs(device.country);
   const [step, setStep] = useState(1);
+  const id: StepId = STEPS[step - 1];
   const [saving, setSaving] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
 
@@ -61,6 +71,8 @@ export default function Onboarding() {
     city: '',
     coach: 'jaya' as 'jai' | 'jaya',
     consent: false,
+    privacy: false,
+    email: '',
   });
   const up = (patch: Partial<typeof f>) => setF((s) => ({ ...s, ...patch }));
 
@@ -70,20 +82,24 @@ export default function Onboarding() {
 
   const errors = useMemo(() => {
     const e: Record<string, string> = {};
-    if (step === 2) {
+    if (id === 'email' && f.email.trim() && !EMAIL_RE.test(f.email.trim())) e.email = t('onboarding.errors.email');
+    if (id === 'consent') {
+      if (!f.consent) e.consent = t('onboarding.consentRequired');
+      if (!f.privacy) e.privacy = t('onboarding.consentRequired');
+    }
+    if (id === 'about') {
       if (!f.name.trim()) e.name = t('onboarding.errors.name');
       if (dobError(f.dob, todayIso)) e.dob = 'dob';
       if (!(typeof f.heightCm === 'number' && f.heightCm >= 100 && f.heightCm <= 250)) e.height = t('onboarding.errors.height');
       if (!(typeof f.weightKg === 'number' && f.weightKg >= 25 && f.weightKg <= 350)) e.weight = t('onboarding.errors.weight');
     }
-    if (step === 3) {
+    if (id === 'goal') {
       if (!f.goals.length) e.goals = t('goalPicker.required');
       const target = f.targetWeightKg === '' ? f.weightKg : f.targetWeightKg;
       if (!(typeof target === 'number' && target >= 25 && target <= 350)) e.targetWeight = t('onboarding.errors.targetWeight');
     }
-    if (step === 6 && !f.consent) e.consent = t('onboarding.consentRequired');
     return e;
-  }, [step, f, t, todayIso]);
+  }, [id, f, t, todayIso]);
   const valid = Object.keys(errors).length === 0;
 
   const targets = useMemo(() => {
@@ -101,7 +117,8 @@ export default function Onboarding() {
       return;
     }
     setShowErrors(false);
-    if (step === 3 && f.targetWeightKg === '') up({ targetWeightKg: f.weightKg });
+    if (id === 'consent') void saveConsent({ health: f.consent, privacy: f.privacy }).catch(() => undefined);
+    if (id === 'goal' && f.targetWeightKg === '') up({ targetWeightKg: f.weightKg });
     setStep((s) => Math.min(TOTAL, s + 1));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -109,6 +126,60 @@ export default function Onboarding() {
   const changeCountry = (country: string) => {
     const u = defaultUnitPrefs(country);
     up({ country, region: null, heightUnit: u.height, weightUnit: u.weight });
+  };
+
+  const contact = () => (f.email.trim() ? { contactEmail: f.email.trim().toLowerCase(), emailVerified: false as const } : {});
+
+  /** Skip the rest of the profile: save what was chosen so far with general (not personal) targets. */
+  const skip = async () => {
+    if (!user) return;
+    setSaving(true);
+    const prefs = defaultUnitPrefs(f.country);
+    const general = generalTargets();
+    const profile: UserProfile = {
+      uid: user.uid,
+      name: f.name.trim(),
+      goal: 'maintain',
+      ...(f.primaryGoal ? { goals: f.goals, primaryGoal: f.primaryGoal, goal: calorieGoalFor(f.primaryGoal) } : {}),
+      activity: f.activity,
+      dietType: f.dietType,
+      allergies: f.allergies.slice(0, 30),
+      restrictions: f.restrictions.slice(0, 10),
+      equipment: f.equipment,
+      experience: f.experience,
+      workStartMinutes: f.fixedHours ? f.workStart : null,
+      workEndMinutes: f.fixedHours ? f.workEnd : null,
+      sleepStartMinutes: f.sleepStart,
+      wakeMinutes: f.wake,
+      country: f.country,
+      region: f.region?.name || undefined,
+      regionCode: f.region?.code || undefined,
+      city: f.city.trim() || undefined,
+      language: f.language,
+      currency: currencyForCountry(f.country),
+      units: unitsForCountry(f.country),
+      heightUnit: f.heightUnit,
+      weightUnit: f.weightUnit,
+      volumeUnit: prefs.volume,
+      timezone: device.timezone,
+      weekStart: weekStartForCountry(f.country),
+      coach: f.coach,
+      waterTargetMl: general.waterMl,
+      stepTarget: 8000,
+      targets: general,
+      targetsSource: 'general',
+      ...contact(),
+    };
+    // Firestore rejects undefined values.
+    for (const k of Object.keys(profile) as (keyof UserProfile)[]) if (profile[k] === undefined) delete profile[k];
+    try {
+      await saveProfile(profile, true);
+      useThemeStore.getState().applyTheme();
+    } catch {
+      toast(t('onboarding.saveFailed'), 'error');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const finish = async () => {
@@ -153,6 +224,8 @@ export default function Onboarding() {
       waterTargetMl: targets.waterMl,
       stepTarget: 8000,
       targets,
+      targetsSource: 'personal',
+      ...contact(),
     };
     try {
       await saveProfile(profile, true);
@@ -164,14 +237,16 @@ export default function Onboarding() {
     }
   };
 
-  const title: Record<number, [string, string?]> = {
-    1: [t('onboarding.languageTitle'), t('onboarding.languageBody')],
-    2: [t('onboarding.aboutTitle'), t('onboarding.aboutBody')],
-    3: [t('onboarding.goalTitle'), t('onboarding.goalBody')],
-    4: [t('onboarding.foodTitle'), t('onboarding.foodBody')],
-    5: [t('onboarding.routineTitle'), t('onboarding.routineBody')],
-    6: [t('onboarding.regionTitle'), t('onboarding.regionBody')],
-    7: [t('onboarding.targetsTitle'), t('onboarding.targetsBody')],
+  const title: Record<StepId, [string, string?]> = {
+    language: [t('onboarding.welcomeTitle'), t('onboarding.welcomeBody')],
+    email: [t('onboarding.emailTitle'), t('onboarding.emailBody')],
+    consent: [t('onboarding.consentStepTitle'), t('onboarding.consentStepBody')],
+    about: [t('onboarding.aboutTitle'), t('onboarding.aboutBody')],
+    goal: [t('onboarding.goalTitle'), t('onboarding.goalBody')],
+    food: [t('onboarding.foodTitle'), t('onboarding.foodBody')],
+    routine: [t('onboarding.routineTitle'), t('onboarding.routineBody')],
+    region: [t('onboarding.regionTitle'), t('onboarding.regionBody')],
+    targets: [t('onboarding.targetsTitle'), t('onboarding.targetsBody')],
   };
   const err = (k: string) => (showErrors ? errors[k] : undefined);
 
@@ -185,13 +260,47 @@ export default function Onboarding() {
         <ProgressBar value={step} max={TOTAL} label={t('onboarding.stepOf', { step, total: TOTAL })} className="mb-6" />
 
         <div key={step} className="page-enter">
-          <h1 className="text-display text-ink">{title[step][0]}</h1>
-          {title[step][1] && <p className="mt-1 mb-5 text-body text-muted">{title[step][1]}</p>}
+          <h1 className="text-display text-ink">{title[id][0]}</h1>
+          {title[id][1] && <p className="mt-1 mb-5 text-body text-muted">{title[id][1]}</p>}
 
           <Card static className="flex flex-col gap-5">
-            {step === 1 && <LanguagePicker onChange={(l) => up({ language: l })} />}
+            {id === 'language' && <LanguagePicker onChange={(l) => up({ language: l })} />}
 
-            {step === 2 && (
+            {id === 'email' && (
+              <>
+                <Input
+                  id="onboarding-email"
+                  label={t('onboarding.emailLabel')}
+                  hint={t('onboarding.emailHint')}
+                  type="email"
+                  inputMode="email"
+                  autoComplete="email"
+                  maxLength={254}
+                  value={f.email}
+                  error={err('email')}
+                  onChange={(e) => up({ email: e.target.value })}
+                />
+              </>
+            )}
+
+            {id === 'consent' && (
+              <div className="flex flex-col gap-2">
+                <Choice multi selected={f.consent} onSelect={() => up({ consent: !f.consent })} title={t('onboarding.consentHealth')} />
+                <Choice multi selected={f.privacy} onSelect={() => up({ privacy: !f.privacy })} title={t('onboarding.consentPrivacy')} />
+                <a
+                  href={isNative() ? `${SITE_ORIGIN}/privacy` : '/privacy'}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex min-h-11 items-center text-small font-semibold text-primary-text hover:underline"
+                >
+                  {t('settings.privacyPage')}
+                </a>
+                {(err('consent') || err('privacy')) && <p role="alert" className="text-caption text-danger-text">{t('onboarding.consentRequired')}</p>}
+                <p className="text-caption text-muted">{t('common.disclaimer')}</p>
+              </div>
+            )}
+
+            {id === 'about' && (
               <>
                 <Input label={t('onboarding.name')} autoComplete="given-name" value={f.name} error={err('name')} onChange={(e) => up({ name: e.target.value })} />
                 <DobPicker value={f.dob} onChange={(dob) => up({ dob })} todayIso={todayIso} showError={showErrors} />
@@ -213,7 +322,7 @@ export default function Onboarding() {
               </>
             )}
 
-            {step === 3 && (
+            {id === 'goal' && (
               <>
                 <GoalPicker selected={f.goals} primary={f.primaryGoal} onChange={(goals, primaryGoal) => up({ goals, primaryGoal })} bmi={bmiNow} age={age} activity={f.activity} />
                 {err('goals') && <p role="alert" className="text-small text-danger-text">{err('goals')}</p>}
@@ -227,7 +336,7 @@ export default function Onboarding() {
               </>
             )}
 
-            {step === 4 && (
+            {id === 'food' && (
               <>
                 <Select label={t('onboarding.diet')} value={f.dietType} onChange={(e) => up({ dietType: e.target.value as (typeof DIETS)[number] })}>
                   {DIETS.map((d) => (
@@ -241,7 +350,7 @@ export default function Onboarding() {
               </>
             )}
 
-            {step === 5 && (
+            {id === 'routine' && (
               <>
                 <Choice multi selected={!f.fixedHours} onSelect={() => up({ fixedHours: !f.fixedHours })} title={t('onboarding.noFixedHours')} />
                 {f.fixedHours && (
@@ -271,7 +380,7 @@ export default function Onboarding() {
               </>
             )}
 
-            {step === 6 && (
+            {id === 'region' && (
               <>
                 <CountryField value={f.country} onChange={changeCountry} />
                 <RegionField country={f.country} value={f.region} onChange={(region) => up({ region })} />
@@ -281,16 +390,10 @@ export default function Onboarding() {
                   <Choice selected={f.coach === 'jai'} onSelect={() => up({ coach: 'jai' })} title={t('coach.jai')} description={t('onboarding.coachJai')} />
                   <Choice selected={f.coach === 'jaya'} onSelect={() => up({ coach: 'jaya' })} title={t('coach.jaya')} description={t('onboarding.coachJaya')} />
                 </div>
-                <div className="flex flex-col gap-2 border-t border-line pt-4">
-                  <span className="text-small font-medium text-ink">{t('onboarding.consentTitle')}</span>
-                  <Choice multi selected={f.consent} onSelect={() => up({ consent: !f.consent })} title={t('onboarding.consentHealth')} />
-                  {err('consent') && <p role="alert" className="text-caption text-danger-text">{err('consent')}</p>}
-                  <p className="text-caption text-muted">{t('common.disclaimer')}</p>
-                </div>
               </>
             )}
 
-            {step === 7 && targets && (
+            {id === 'targets' && targets && (
               <>
                 <div className="rounded-input bg-sage p-4">
                   <p className="text-small text-muted">{t('onboarding.calories')}</p>
@@ -331,9 +434,16 @@ export default function Onboarding() {
                 <span />
               )}
               {step < TOTAL ? (
-                <Button id="onboarding-next" onClick={next} aria-disabled={!valid} className={!valid ? 'opacity-60' : undefined}>
-                  {t('common.continue')}
-                </Button>
+                <div className="flex flex-wrap items-center justify-end gap-2">
+                  {step >= FIRST_PROFILE_STEP && (
+                    <Button id="onboarding-skip" variant="ghost" loading={saving} onClick={() => void skip()}>
+                      {t('onboarding.skipForNow')}
+                    </Button>
+                  )}
+                  <Button id="onboarding-next" onClick={next} aria-disabled={!valid} className={!valid ? 'opacity-60' : undefined}>
+                    {id === 'email' && !f.email.trim() ? t('onboarding.skip') : t('common.continue')}
+                  </Button>
+                </div>
               ) : (
                 <Button id="onboarding-finish" loading={saving} disabled={!targets} onClick={finish}>
                   {t('onboarding.startPlan')}

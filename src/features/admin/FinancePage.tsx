@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Badge, Button, Card, CardHeader, EmptyState, PageHeader, Sheet, Skeleton, Tabs } from '../../components/ui';
-import { downloadCsv, fmtDate, useAction } from './api';
+import { Badge, Button, Card, CardHeader, EmptyState, PageHeader, Sheet, Skeleton, Tabs, toast } from '../../components/ui';
+import { act, downloadCsv, errorCode, fmtDate, useAction } from './api';
 import { Field, FilterBar, inputCls, Table, Td } from './ui';
 import { PricesCard } from './PricingPage';
 
@@ -187,9 +187,64 @@ function Webhooks() {
   );
 }
 
+type BillingSettings = { cashfreeMode: 'test' | 'live'; returnOrigins: string[]; notifyUrl: string | null; testReady: boolean; liveReady: boolean };
+
+/** Website checkout: which Cashfree keys are used (Live only once the live keys are saved in Integrations). */
+function CheckoutSettings() {
+  const { t } = useTranslation();
+  const r = useAction<BillingSettings>('finance.billingSettings', {});
+  const [draft, setDraft] = useState<BillingSettings | null>(null);
+  const [busy, setBusy] = useState(false);
+  const v = draft ?? r.data;
+  if (r.loading && !v) return <Skeleton className="h-40" />;
+  if (!v) return <EmptyState title={r.error ?? ''} />;
+  const save = async () => {
+    setBusy(true);
+    try {
+      await act('finance.saveBillingSettings', { cashfreeMode: v.cashfreeMode, returnOrigins: v.returnOrigins, notifyUrl: v.notifyUrl });
+      toast(t('admin.saved'), 'success');
+      setDraft(null);
+      r.reload();
+    } catch (e) {
+      toast(errorCode(e), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Card className="flex flex-col gap-4" id="admin-checkout">
+      <CardHeader title={t('admin.finance.checkout.title')} subtitle={t('admin.finance.checkout.body')} />
+      <div className="flex flex-wrap gap-2">
+        <Badge tone={v.testReady ? 'primary' : 'danger'}>{t(v.testReady ? 'admin.finance.checkout.testReady' : 'admin.finance.checkout.testMissing')}</Badge>
+        <Badge tone={v.liveReady ? 'primary' : 'neutral'}>{t(v.liveReady ? 'admin.finance.checkout.liveReady' : 'admin.finance.checkout.liveMissing')}</Badge>
+      </div>
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-1 text-small font-semibold text-ink">{t('admin.finance.checkout.mode')}</legend>
+        {(['test', 'live'] as const).map((m) => (
+          <label key={m} className="flex min-h-11 items-center gap-3 text-body text-ink">
+            <input type="radio" name="cashfree-mode" id={`cashfree-${m}`} checked={v.cashfreeMode === m} disabled={m === 'live' && !v.liveReady} onChange={() => setDraft({ ...v, cashfreeMode: m })} className="h-5 w-5" />
+            {t(`admin.finance.checkout.${m}`)}
+          </label>
+        ))}
+      </fieldset>
+      <Field label={t('admin.finance.checkout.origins')} hint={t('admin.finance.checkout.originsHint')}>
+        <input className={inputCls} value={v.returnOrigins.join(', ')} onChange={(e) => setDraft({ ...v, returnOrigins: e.target.value.split(/[\s,]+/).filter(Boolean) })} placeholder="https://fitme.example.com" />
+      </Field>
+      <Field label={t('admin.finance.checkout.notify')} hint={t('admin.finance.checkout.notifyHint')}>
+        <input className={inputCls} type="url" value={v.notifyUrl ?? ''} onChange={(e) => setDraft({ ...v, notifyUrl: e.target.value.trim() || null })} />
+      </Field>
+      <div>
+        <Button id="save-checkout" loading={busy} disabled={!draft} onClick={() => void save()}>
+          {t('admin.save')}
+        </Button>
+      </div>
+    </Card>
+  );
+}
+
 export default function FinancePage() {
   const { t } = useTranslation();
-  const [tab, setTab] = useState<'prices' | 'payments' | 'webhooks'>('prices');
+  const [tab, setTab] = useState<'prices' | 'checkout' | 'payments' | 'webhooks'>('prices');
   return (
     <div className="flex flex-col gap-4" id="admin-finance">
       <PageHeader title={t('admin.nav.finance')} subtitle={t('admin.finance.subtitle')} />
@@ -199,11 +254,13 @@ export default function FinancePage() {
         ariaLabel={t('admin.nav.finance')}
         items={[
           { id: 'prices', label: t('admin.finance.tabPrices') },
+          { id: 'checkout', label: t('admin.finance.tabCheckout') },
           { id: 'payments', label: t('admin.finance.tabPayments') },
           { id: 'webhooks', label: t('admin.finance.tabWebhooks') },
         ]}
       />
       {tab === 'prices' && <PricesCard />}
+      {tab === 'checkout' && <CheckoutSettings />}
       {tab === 'payments' && <Payments />}
       {tab === 'webhooks' && <Webhooks />}
       <p className="text-caption text-muted">{t('admin.finance.storeNote')}</p>

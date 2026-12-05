@@ -40,7 +40,7 @@ export const FEATURE_PLAN = {
   aiPlanner: 'pro',
   mealPlanGenerator: 'pro',
   workoutGenerator: 'pro',
-  reminders: 'pro',
+  reminders: 'free',
   advancedReports: 'pro',
 } as const satisfies Record<string, Plan>;
 

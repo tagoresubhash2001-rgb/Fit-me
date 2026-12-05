@@ -80,7 +80,7 @@ async function flow(browser, name) {
     // New ID token with the tester claim: sign out and in again.
     await page.goto(`${BASE}/settings`, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'Sign out' }).last().click();
-    await page.getByRole('button', { name: 'Continue with email' }).waitFor({ timeout: 20000 });
+    await page.getByRole('button', { name: 'Get started' }).waitFor({ timeout: 20000 });
     await signIn(page, BASE, email);
     await page.goto(`${BASE}/plans?period=yearly`, { waitUntil: 'domcontentloaded' });
   }
@@ -204,7 +204,7 @@ async function flow(browser, name) {
   await page.getByRole('heading', { name: 'Preferences' }).waitFor();
   await shot('07-settings');
   await page.getByRole('button', { name: 'Sign out' }).last().click();
-  await page.getByRole('button', { name: 'Continue with email' }).waitFor({ timeout: 20000 });
+  await page.getByRole('button', { name: 'Get started' }).waitFor({ timeout: 20000 });
   await ctx.close();
   return { email, errors };
 }

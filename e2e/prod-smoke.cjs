@@ -41,6 +41,7 @@ const ok = (m) => {
     await p.getByRole('button', { name: 'Continue with Google' }).waitFor({ timeout: 20000 });
     ok('site loads; Google sign-in button shown');
     // 2. Sign in (email) and onboard.
+    await p.getByRole('button', { name: 'I already have an account' }).click();
     await p.getByRole('button', { name: 'Continue with email' }).click();
     await p.getByLabel('Email').fill(memberEmail);
     await p.getByLabel('Password').fill(pw);

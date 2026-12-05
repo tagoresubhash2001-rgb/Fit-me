@@ -1,0 +1,772 @@
+{
+  "site": {
+    "brand": "FitMe",
+    "tagline": "FitMe – For a Healthier Life.",
+    "company": "Sindulis Innovative Solutions",
+    "skip": "Skip to content",
+    "meta": {
+      "home": {
+        "title": "FitMe – For a Healthier Life.",
+        "description": "Track food with macros, water, sleep, steps, weight and workouts in one calm app. On Android, iPhone and in your browser."
+      },
+      "features": {
+        "title": "Features – FitMe",
+        "description": "Food logging with macros, steps and heart rate from your phone or watch, GPS workouts, water, sleep, weight and AI coaches Jai and Jaya."
+      },
+      "howItWorks": {
+        "title": "How it works – FitMe",
+        "description": "Set your goal, log your day in seconds and see your progress. How FitMe works, step by step."
+      },
+      "download": {
+        "title": "Download FitMe – Android, iPhone and browser",
+        "description": "Get FitMe on Android, on iPhone or continue in your browser. Install guide and the latest version."
+      },
+      "about": {
+        "title": "About FitMe",
+        "description": "FitMe is made by Sindulis Innovative Solutions to make healthy habits simple, private and available in your language."
+      },
+      "faq": {
+        "title": "Questions and answers – FitMe",
+        "description": "Answers about installing FitMe, health data, privacy, languages and plans."
+      },
+      "contact": {
+        "title": "Contact Us – FitMe",
+        "description": "Contact Sindulis Innovative Solutions, the company behind FitMe: address, phone, email and a contact form."
+      },
+      "privacy": {
+        "title": "Privacy Policy – FitMe",
+        "description": "What FitMe does with your data, including health data, photos, payments and your rights."
+      },
+      "terms": {
+        "title": "Terms and Conditions – FitMe",
+        "description": "The terms and conditions for using the FitMe app and website, including subscriptions, billing and cancellation."
+      },
+      "refund": {
+        "title": "Refunds and Cancellations Policy – FitMe",
+        "description": "How to cancel a FitMe subscription, when cancellation takes effect, and how and when refunds are paid."
+      },
+      "deleteAccount": {
+        "title": "Delete your FitMe account",
+        "description": "How to delete your FitMe account and data, in the app or with a request."
+      },
+      "notFound": {
+        "title": "Page not found – FitMe",
+        "description": "This page does not exist."
+      },
+      "pricing": {
+        "title": "Pricing – FitMe Free, Premium and Pro",
+        "description": "FitMe plans and prices in Indian rupees: Free, Premium and Pro, monthly, every 3 months or yearly. Taxes included."
+      }
+    },
+    "nav": {
+      "label": "Main",
+      "home": "Home",
+      "features": "Features",
+      "howItWorks": "How it works",
+      "download": "Download",
+      "about": "About",
+      "faq": "FAQ",
+      "contact": "Contact",
+      "getApp": "Get the app",
+      "openMenu": "Open menu",
+      "closeMenu": "Close menu",
+      "featuresMenu": "Features menu",
+      "allFeatures": "See all features",
+      "items": {
+        "food": {
+          "title": "Food and macros",
+          "body": "Log meals in seconds"
+        },
+        "activity": {
+          "title": "Steps and heart rate",
+          "body": "From your phone or watch"
+        },
+        "workouts": {
+          "title": "Workouts and routes",
+          "body": "Guided sessions and GPS"
+        },
+        "coach": {
+          "title": "Jai and Jaya",
+          "body": "Your AI coaches"
+        },
+        "wellness": {
+          "title": "Water, sleep and weight",
+          "body": "Daily habits that add up"
+        }
+      },
+      "pricing": "Pricing"
+    },
+    "cta": {
+      "android": "Download for Android",
+      "iphone": "Download for iPhone",
+      "browser": "Continue in browser",
+      "getStarted": "Get started"
+    },
+    "home": {
+      "badge": "Food, activity, sleep and coaching in one app",
+      "title": "Healthy habits, made simple.",
+      "titleAccent": "Every day.",
+      "subtitle": "FitMe brings your meals, steps, water, sleep, weight and workouts together, with friendly AI coaches when you want them. Free to start, in your language.",
+      "previewLabel": "Example screens from the FitMe app",
+      "metrics": {
+        "steps": "Steps",
+        "water": "Water",
+        "protein": "Protein",
+        "sleep": "Sleep"
+      },
+      "factsTitle": "Built for everyday life",
+      "facts": {
+        "languages": "languages, including Hindi, Telugu, Tamil and Arabic",
+        "areas": "daily health areas in one place",
+        "platforms": "ways to use it: Android, iPhone and your browser"
+      },
+      "bentoTitle": "Everything you track, in one calm place",
+      "bentoSubtitle": "No clutter, no jargon. Just what helps you build better days.",
+      "bento": {
+        "food": {
+          "title": "Food with macros",
+          "body": "Search regional and global foods, scan a barcode or snap a photo. See calories, protein, carbs, fat and fiber at a glance."
+        },
+        "activity": {
+          "title": "Steps and heart rate",
+          "body": "Connect Health Connect or Apple Health and your steps and heart rate appear on their own. Your phone can count steps too."
+        },
+        "workouts": {
+          "title": "Workouts with GPS routes",
+          "body": "Record walks, runs and rides with a map of your route, or follow a guided session."
+        },
+        "coach": {
+          "title": "Jai and Jaya, your AI coaches",
+          "body": "Ask about training or food and get answers based on your own goals and logs. Pro plan."
+        },
+        "wellness": {
+          "title": "Water, sleep and weight",
+          "body": "Quick taps for water, a simple sleep log and a weight trend that shows real progress."
+        },
+        "languages": {
+          "title": "In your language",
+          "body": "Use FitMe in English, Hindi, Telugu, Tamil, Spanish, Portuguese, French, German, Arabic or Indonesian."
+        }
+      },
+      "screensTitle": "See FitMe in action",
+      "screensSubtitle": "Real screens from the app, filled with a week of example data.",
+      "screens": {
+        "home": "Your day at a glance",
+        "food": "Food and macros",
+        "activity": "Steps and heart rate",
+        "workouts": "Workouts and routes",
+        "coach": "AI coach chat",
+        "insights": "Weekly insights"
+      },
+      "storiesTitle": "Stories from FitMe members",
+      "storiesSubtitle": "Shared by members and published with their consent.",
+      "privacyTitle": "Your health data stays yours",
+      "privacyBody": "Health data is used only to show your progress inside FitMe. It is never sold and never used for advertising. You can export or delete everything from Settings.",
+      "privacyLink": "Read how we handle data",
+      "finalTitle": "Start your healthier routine today",
+      "finalBody": "Download the app or open FitMe right here in your browser.",
+      "metricValues": {
+        "steps": "8,240",
+        "water": "1.8 L",
+        "protein": "92 g",
+        "sleep": "7 h 40 min"
+      }
+    },
+    "features": {
+      "title": "Everything FitMe can do",
+      "subtitle": "One app for food, activity, workouts and daily habits. Start free and add more when you are ready.",
+      "plansNote": "Free: food with macros, steps and watch connection, water, weight, sleep and basic workouts. Premium adds micronutrients and AI food photo scan. Pro adds the AI coaches, planner and reports.",
+      "sections": {
+        "food": {
+          "title": "Food and macros",
+          "body": "Log what you eat in seconds and see where your day stands.",
+          "points": [
+            "Regional and global food database with local serving sizes",
+            "Barcode scan and AI meal photo scan (Premium)",
+            "Calories, protein, carbs, fat and fiber; vitamins and minerals in Premium",
+            "Edit or delete any entry, with undo"
+          ]
+        },
+        "activity": {
+          "title": "Steps and heart rate",
+          "body": "Your activity, collected for you.",
+          "points": [
+            "Health Connect on Android and Apple Health on iPhone",
+            "Built-in step counting when no watch is connected",
+            "Daily step goal and history",
+            "In the browser you can add steps by hand"
+          ]
+        },
+        "workouts": {
+          "title": "Workouts and routes",
+          "body": "Move your way and keep a record of it.",
+          "points": [
+            "Walks, runs and rides with a GPS route map",
+            "Strength and home sessions",
+            "Duration, distance and calories for each session",
+            "Workout history by week and month"
+          ]
+        },
+        "coach": {
+          "title": "Jai and Jaya",
+          "body": "Two AI coaches who know your goals. Jai for fitness, Jaya for food and wellness.",
+          "points": [
+            "Chat or talk in your language",
+            "Answers based on your own logs, never invented data",
+            "Weekly planner and meal ideas",
+            "Health safety first: no diagnosis or medication advice"
+          ]
+        },
+        "wellness": {
+          "title": "Water, sleep and weight",
+          "body": "Small daily habits with a clear picture over time.",
+          "points": [
+            "Water goal from your body weight, one tap to log",
+            "Sleep duration and how rested you feel",
+            "Weight trend with your goal",
+            "Reminders when you want them"
+          ]
+        }
+      }
+    },
+    "how": {
+      "title": "How FitMe works",
+      "subtitle": "Three steps to a calmer, healthier routine.",
+      "steps": [
+        {
+          "title": "Tell us about you",
+          "body": "Your goal, height, weight and activity level. FitMe works out your daily calories, protein and water."
+        },
+        {
+          "title": "Log your day in seconds",
+          "body": "Search or scan food, tap to add water, and let your phone or watch fill in steps and heart rate."
+        },
+        {
+          "title": "See your progress",
+          "body": "Rings, trends and weekly insights show what is working. Ask Jai or Jaya when you want help."
+        }
+      ],
+      "syncTitle": "Your data on every device",
+      "syncBody": "Sign in on your phone, tablet or computer and your logs are there. They are saved to your private account, and work offline until you are back online."
+    },
+    "download": {
+      "title": "Get FitMe",
+      "subtitle": "Choose your device. We highlighted the best option for the one you are using.",
+      "recommended": "Recommended for this device",
+      "android": {
+        "title": "Android",
+        "body": "Install the FitMe app directly. Works on Android 8 and later.",
+        "latest": "Latest version",
+        "version": "Version {{version}}",
+        "size": "{{size}} MB",
+        "released": "Released {{date}}",
+        "button": "Download APK",
+        "unavailable": "The Android download is being prepared. Please check back soon or continue in your browser.",
+        "guideTitle": "Install in three steps",
+        "guide": [
+          "Tap Download APK and open the file when it finishes.",
+          "If asked, allow your browser to install apps (Settings, Install unknown apps).",
+          "Tap Install, then open FitMe and sign in."
+        ],
+        "notesTitle": "What is new"
+      },
+      "ios": {
+        "title": "iPhone and iPad",
+        "storeBody": "Get FitMe from the App Store.",
+        "storeBadge": "Download on the App Store",
+        "testflightBody": "Install FitMe on iPhone through Apple TestFlight.",
+        "testflightButton": "Install on iPhone (TestFlight)",
+        "testflightGuide": [
+          "Install TestFlight from the App Store.",
+          "Tap Install on iPhone (TestFlight) on this page.",
+          "Tap Accept, then Install, and open FitMe."
+        ],
+        "browserTitle": "Use FitMe on iPhone in your browser",
+        "browserBody": "FitMe works fully in Safari. Add it to your Home Screen for an app-like experience.",
+        "browserGuide": [
+          "Open fit-me1.web.app/app in Safari.",
+          "Tap the Share button.",
+          "Tap Add to Home Screen, then Add."
+        ],
+        "version": "Version {{version}}"
+      },
+      "browser": {
+        "title": "Browser",
+        "body": "Use FitMe on any computer, tablet or phone. Nothing to install.",
+        "button": "Continue in browser",
+        "note": "Automatic steps and heart rate need the phone app. You can add them by hand in the browser."
+      },
+      "qrTitle": "On your computer?",
+      "qrBody": "Scan this code with your phone camera to open the download page there.",
+      "qrAlt": "QR code for the FitMe download page"
+    },
+    "about": {
+      "title": "About FitMe",
+      "lead": "We believe looking after your health should feel simple, kind and personal.",
+      "paragraphs": [
+        "FitMe is made by Sindulis Innovative Solutions. We built it for people who want one calm place for food, activity, sleep and habits, without confusing charts or jargon.",
+        "FitMe works in ten languages and understands local foods and serving sizes, from katori and roti to cups and slices.",
+        "Your data belongs to you. It is stored in your private account, never sold and never used for advertising, and you can delete it at any time."
+      ],
+      "valuesTitle": "What we care about",
+      "values": {
+        "simple": {
+          "title": "Simple",
+          "body": "Log your day in seconds. Clear numbers, no jargon."
+        },
+        "private": {
+          "title": "Private",
+          "body": "Your health data is yours. Export or delete it any time."
+        },
+        "local": {
+          "title": "Local",
+          "body": "Your language, your foods, your units."
+        },
+        "safe": {
+          "title": "Safe",
+          "body": "Coaching, never diagnosis. We point you to a doctor when it matters."
+        }
+      }
+    },
+    "faq": {
+      "title": "Questions and answers",
+      "subtitle": "Cannot find your answer? Send us a message.",
+      "contactLink": "Contact us",
+      "items": [
+        {
+          "q": "Is FitMe free?",
+          "a": "Yes. Food logging with macros, steps, water, weight, sleep and basic workouts are free. Premium adds micronutrients and AI food photo scan. Pro adds the AI coaches Jai and Jaya, the planner and reports."
+        },
+        {
+          "q": "How do I install FitMe on Android?",
+          "a": "Open the Download page on your phone, tap Download APK and open the file. If Android asks, allow your browser to install apps, then tap Install."
+        },
+        {
+          "q": "Can I use FitMe on iPhone?",
+          "a": "Yes. Open the Download page on your iPhone for the current option. You can always use FitMe in Safari and add it to your Home Screen."
+        },
+        {
+          "q": "Can I use FitMe on my computer?",
+          "a": "Yes. Choose Continue in browser. Your logs sync between the browser and the phone app. Automatic steps and heart rate need the phone app."
+        },
+        {
+          "q": "Which watches and health apps work with FitMe?",
+          "a": "On Android, any watch or app that shares with Health Connect. On iPhone, Apple Health. Your phone can also count steps on its own."
+        },
+        {
+          "q": "What happens to my health data?",
+          "a": "It is used only to show your progress inside FitMe. It is never sold or used for advertising. You can export or delete it from Settings."
+        },
+        {
+          "q": "Does the AI coach give medical advice?",
+          "a": "No. Jai and Jaya help with fitness and food habits. They do not diagnose or advise on medication, and they suggest seeing a doctor when symptoms need it."
+        },
+        {
+          "q": "Which languages are available?",
+          "a": "English, Hindi, Telugu, Tamil, Spanish, Portuguese, French, German, Arabic and Indonesian."
+        },
+        {
+          "q": "How do I delete my account?",
+          "a": "In the app go to Settings, then Delete account. You can also request deletion on our Delete account page."
+        }
+      ]
+    },
+    "contact": {
+      "title": "Contact Us",
+      "subtitle": "Questions, ideas or a problem with the app? Send a message and we will reply by email.",
+      "name": "Your name",
+      "email": "Email",
+      "subject": "Subject (optional)",
+      "message": "Message",
+      "messageHint": "At least 10 characters.",
+      "send": "Send message",
+      "sending": "Sending",
+      "successTitle": "Message sent",
+      "successBody": "Thank you. We will reply to {{email}}.",
+      "sendAnother": "Send another message",
+      "errorRequired": "Please fill in your name, a valid email and a message of at least 10 characters.",
+      "errorSend": "We could not send your message. Check your connection and try again.",
+      "errorTooFast": "That was quick. Please wait a few seconds and try again.",
+      "errorLimit": "You have sent several messages already. Please try again later.",
+      "orEmail": "Or email us at {{email}}.",
+      "honeypot": "Leave this field empty",
+      "businessTitle": "Business details",
+      "legalName": "Legal name",
+      "address": "Registered address",
+      "phone": "Phone",
+      "emailLabel": "Email",
+      "hours": "Support hours",
+      "responseTime": "Response time",
+      "gstin": "GSTIN",
+      "formTitle": "Send us a message",
+      "defaultHours": "Monday to Saturday, 10:00 to 18:00 IST",
+      "defaultResponse": "We reply within 1 to 2 working days."
+    },
+    "notFound": {
+      "title": "We could not find that page",
+      "body": "The link may be old or mistyped.",
+      "home": "Go to the home page",
+      "app": "Open the web app"
+    },
+    "footer": {
+      "product": "Product",
+      "company": "Company",
+      "legal": "Legal",
+      "privacy": "Privacy Policy",
+      "terms": "Terms and Conditions",
+      "refund": "Refunds and Cancellations Policy",
+      "deleteAccount": "Delete account",
+      "webApp": "Web app",
+      "rights": "© {{year}} Sindulis Innovative Solutions",
+      "disclaimer": "FitMe is not a medical device and does not give medical advice. Talk to a doctor about any health concern.",
+      "pricing": "Pricing",
+      "contact": "Contact Us"
+    },
+    "legal": {
+      "updated": "Last updated {{date}}",
+      "updatedDate": "29 November 2026",
+      "privacy": {
+        "title": "Privacy",
+        "intro": "This page explains what FitMe, made by Sindulis Innovative Solutions, does with the data you choose to give it.",
+        "sections": [
+          {
+            "h": "Your account",
+            "p": [
+              "To sync your logs we keep your name, email or phone number, country, language and the goals you set. You can change them in Settings."
+            ]
+          },
+          {
+            "h": "What you log",
+            "p": [
+              "Food, water, weight, sleep, workouts and notes are stored in your private FitMe account so they are on every device you sign in on. Nobody else can read them."
+            ]
+          },
+          {
+            "h": "Health data from Apple Health and Health Connect",
+            "p": [
+              "Only after you connect it in Settings, Connected devices, FitMe reads steps, distance, active energy, heart rate, sleep, workouts and weight. FitMe never writes to Apple Health or Health Connect.",
+              "It is used only to show your activity, sleep and progress in FitMe and to give you suggestions inside the app. It is never sold, never used for advertising and never shared with third parties.",
+              "You can disconnect at any time, change permissions in Apple Health or Health Connect, and delete synced entries or your whole account in Settings."
+            ]
+          },
+          {
+            "h": "Location",
+            "p": [
+              "When you record a workout route, your location is used to draw the map and measure distance. It is saved only with that workout."
+            ]
+          },
+          {
+            "h": "Meal photos",
+            "p": [
+              "When you scan a meal, the photo is sent securely to our server and to the AI service that estimates the foods, then discarded. It is not stored. You check and correct the result before anything is saved."
+            ]
+          },
+          {
+            "h": "AI coaches",
+            "p": [
+              "When you chat with Jai or Jaya, your message and a summary of your goals and recent logs are sent to the AI service to write the answer. Chats are saved in your account so you can read them again."
+            ]
+          },
+          {
+            "h": "Payments",
+            "p": [
+              "Paid plans are bought only on our website and payments are processed by Cashfree Payments India Private Limited, a licensed payment gateway. Cashfree collects your payment details (card, UPI, bank or wallet) under its own privacy policy.",
+              "FitMe never sees or stores your full card number, CVV, UPI PIN or bank password. We store only what we need for your plan, receipts and the law: the order ID, plan, billing period, amount, currency, payment status, payment method type and dates.",
+              "Ads: free members of the mobile app may see ads in the future; ads never use your health data."
+            ]
+          },
+          {
+            "h": "Your rights",
+            "p": [
+              "You can download your data and delete your account from Settings. Deleting the account removes your logs, photos and settings. Write to us from the Contact page with any question."
+            ]
+          }
+        ]
+      },
+      "terms": {
+        "title": "Terms and Conditions",
+        "intro": "These terms are an agreement between you and Sindulis Innovative Solutions (\"we\", \"us\"), the company that makes FitMe. By creating an account or using the FitMe app or website you agree to them. Please read them carefully.",
+        "sections": [
+          {
+            "h": "1. The service",
+            "p": [
+              "FitMe is an app and website that helps you track food, water, activity, sleep, weight and workouts, set reminders, and get suggestions from the AI coaches Jai and Jaya.",
+              "FitMe is offered on Android (download from our website), in web browsers at fit-me1.web.app, and on iPhone through the browser."
+            ]
+          },
+          {
+            "h": "2. Not medical advice",
+            "p": [
+              "FitMe is not a medical device. It does not diagnose, treat, cure or prevent any disease, and it does not replace a doctor, dietitian or other health professional.",
+              "Calorie, nutrient and activity numbers are estimates. Talk to a doctor before you start a diet or exercise plan, especially if you are pregnant, have a medical condition or take medicine. If you feel unwell, stop and get medical help. In an emergency call your local emergency number."
+            ]
+          },
+          {
+            "h": "3. Who can use FitMe",
+            "p": [
+              "You must be at least 18 years old, or use FitMe with the consent and supervision of a parent or legal guardian who accepts these terms for you.",
+              "You must give true information when you create your account and keep it up to date."
+            ]
+          },
+          {
+            "h": "4. Your account",
+            "p": [
+              "You can sign in with Google, email and password, or a phone number. Keep your sign-in details safe and do not share your account. You are responsible for activity in your account.",
+              "You can download your data or delete your account at any time in Settings, or on our Delete account page."
+            ]
+          },
+          {
+            "h": "5. Plans and subscriptions",
+            "p": [
+              "FitMe has a free plan and two paid plans, Premium and Pro. What each plan includes and its price in Indian rupees are shown on our Pricing page before you pay.",
+              "Paid plans are subscriptions for a billing period you choose: monthly, every 3 months or yearly. A free trial, when offered, is available once per account."
+            ]
+          },
+          {
+            "h": "6. Renewal",
+            "p": [
+              "Plans bought on our website cover the billing period you paid for and do not renew automatically. Before the period ends we remind you, and you can renew with one payment; the new period starts when the current one ends.",
+              "If we later offer automatic renewal, it will apply only if you choose it, and we will show the terms before you agree."
+            ]
+          },
+          {
+            "h": "7. Billing through Cashfree",
+            "p": [
+              "Paid plans are bought only on our website. Payments are processed securely by Cashfree Payments India Private Limited using UPI, cards, net banking or wallets. We never see or store your full card or bank details.",
+              "Prices are in Indian rupees and include GST unless the Pricing page says otherwise. A receipt for every payment is available on your account page."
+            ]
+          },
+          {
+            "h": "8. Cancellation and refunds",
+            "p": [
+              "You can cancel at any time from your account page on the website or by writing to us. Cancelling stops renewal reminders; you keep your plan until the end of the period you have paid for.",
+              "Refunds follow our Refunds and Cancellations Policy."
+            ]
+          },
+          {
+            "h": "9. Acceptable use",
+            "p": [
+              "Do not misuse FitMe. You must not try to access other people's accounts or data, break or overload the service, copy or resell it, upload unlawful or harmful content, or use it to break any law. We may suspend or close accounts that do."
+            ]
+          },
+          {
+            "h": "10. AI coaches",
+            "p": [
+              "Replies from Jai and Jaya are generated by an AI system using the information in your account. They can be wrong or incomplete. Use your own judgement and ask a professional for medical questions. Nothing from a chat is saved as a health record unless you confirm it."
+            ]
+          },
+          {
+            "h": "11. Intellectual property",
+            "p": [
+              "FitMe, its name, logo, design, text and software belong to Sindulis Innovative Solutions or its licensors. We give you a personal, non-transferable right to use FitMe while your account is active. The data you log stays yours."
+            ]
+          },
+          {
+            "h": "12. Limitation of liability",
+            "p": [
+              "FitMe is provided as it is and as available. To the extent the law allows, we are not liable for indirect or consequential loss, or for decisions you make based on information in the app. Our total liability for any claim is limited to the amount you paid us in the 12 months before the claim.",
+              "Nothing in these terms limits rights you have under consumer protection law that cannot be limited."
+            ]
+          },
+          {
+            "h": "13. Changes to FitMe and these terms",
+            "p": [
+              "We may improve or change FitMe and update these terms. We will tell you in the app or by email about important changes before they apply. If you do not agree, you can stop using FitMe and delete your account."
+            ]
+          },
+          {
+            "h": "14. Governing law and jurisdiction",
+            "p": [
+              "These terms are governed by the laws of India. Courts in India have exclusive jurisdiction over any dispute, subject to any rights you have under the consumer protection laws of the place where you live."
+            ]
+          },
+          {
+            "h": "15. Contact",
+            "p": [
+              "FitMe is provided by Sindulis Innovative Solutions. Our address, phone number and email are on the Contact Us page."
+            ]
+          }
+        ]
+      },
+      "refund": {
+        "title": "Refunds and Cancellations Policy",
+        "intro": "This policy explains how to cancel a FitMe subscription bought on our website, when the cancellation takes effect, and when and how we refund payments.",
+        "sections": [
+          {
+            "h": "1. How to cancel",
+            "p": [
+              "Sign in on fit-me1.web.app, open your account page (Settings, Plan) and choose Cancel subscription. Or write to us from the Contact Us page with the email or phone number of your account and we will cancel it for you."
+            ]
+          },
+          {
+            "h": "2. When cancellation takes effect",
+            "p": [
+              "You can cancel at any time. Website plans are paid one period at a time and are never charged again automatically, so cancelling simply stops renewal reminders. You keep your Premium or Pro features until the end of the period you have already paid for, and then your account moves to the free plan. Your data is not deleted."
+            ]
+          },
+          {
+            "h": "3. Refunds",
+            "p": [
+              "Because you keep access until the end of the paid period, we do not give partial refunds for unused time after you cancel.",
+              "We give a full refund when you were charged twice for the same plan and period (a duplicate payment), or when money was taken from your account but the payment failed and your plan was not activated.",
+              "If something else went wrong with a payment, write to us within 7 days of the payment and we will look at it fairly."
+            ]
+          },
+          {
+            "h": "4. How refunds are paid",
+            "p": [
+              "Approved refunds are paid back to the original payment method (the same UPI account, card, bank account or wallet) through Cashfree. We cannot refund to a different account."
+            ]
+          },
+          {
+            "h": "5. Processing time",
+            "p": [
+              "We start an approved refund within 2 working days. Your bank or card issuer then usually shows it within 5 to 7 working days."
+            ]
+          },
+          {
+            "h": "6. Failed or duplicate payments",
+            "p": [
+              "If a payment failed but money left your account, it is usually reversed automatically by your bank within 5 to 7 working days. If it is not, contact us with the order ID from your receipt and we will refund it in full."
+            ]
+          },
+          {
+            "h": "7. Free trial",
+            "p": [
+              "If you cancel during a free trial, you are not charged."
+            ]
+          },
+          {
+            "h": "8. Contact for refund requests",
+            "p": [
+              "Write to us from the Contact Us page with your account email or phone number, the order ID and the reason. We reply within 1 to 2 working days."
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "title": "Delete your account",
+        "intro": "You can delete your FitMe account and all its data at any time.",
+        "inAppTitle": "In the app",
+        "inAppSteps": [
+          "Open FitMe and sign in.",
+          "Go to Settings.",
+          "Tap Delete account and confirm."
+        ],
+        "inAppNote": "Your logs, photos, settings and coach chats are deleted. Payment records we must keep by law are kept for the required time, without your health data.",
+        "requestTitle": "Request deletion",
+        "requestBody": "Cannot sign in? Send a request with the email of your account and we will delete it.",
+        "email": "Account email",
+        "reason": "Reason (optional)",
+        "submit": "Request deletion",
+        "submitting": "Sending",
+        "doneTitle": "Request received",
+        "doneBody": "We will delete the account for {{email}} and confirm by email.",
+        "error": "We could not send the request. Please try again.",
+        "invalid": "Enter the email of your FitMe account."
+      }
+    },
+    "pricing": {
+      "title": "Simple plans, honest prices",
+      "subtitle": "Start free. Upgrade on this website when you want more. Prices are in your currency and the same account works in the app and the browser.",
+      "market": "Prices for",
+      "period": {
+        "monthly": "Monthly",
+        "quarterly": "3 months",
+        "yearly": "Yearly"
+      },
+      "save": "Save {{pct}}%",
+      "free": "Free",
+      "premium": "Premium",
+      "pro": "Pro",
+      "freePrice": "Free",
+      "forever": "Free forever",
+      "perPeriod": {
+        "monthly": "per month",
+        "quarterly": "every 3 months",
+        "yearly": "per year"
+      },
+      "perMonth": "About {{price}} a month",
+      "regular": "Regular price {{price}}",
+      "offerEnds": "Launch offer, ends {{date}}",
+      "lowest30d": "Lowest price in the last 30 days: {{price}}",
+      "tax": {
+        "inclusive": "Price includes {{name}} ({{percent}}%).",
+        "exclusive": "{{name}} ({{percent}}%) is added at checkout.",
+        "none": "No tax is added."
+      },
+      "choose": "Choose {{plan}}",
+      "current": "Your plan",
+      "startFree": "Start free",
+      "renewTitle": "Renewal and cancellation",
+      "renewBody": "Each payment covers the billing period you choose. Website plans do not renew automatically: we remind you 3 days before the end, and renewing adds the new period after the current one. You can cancel or stop reminders at any time on your account page, and you keep your plan until the end of the period you paid for.",
+      "compareTitle": "Compare plans",
+      "feature": "Feature",
+      "included": "Included",
+      "notIncluded": "Not included",
+      "loading": "Loading prices",
+      "error": "Prices could not be loaded. Check your connection and try again.",
+      "retry": "Try again",
+      "paymentsBy": "Payments are processed securely by Cashfree. UPI, cards, net banking and wallets.",
+      "taglines": {
+        "free": "Track food, water, weight, sleep, steps and workouts, with smart reminders.",
+        "premium": "Everything in Free, plus vitamins and minerals, AI food photo scan and no ads.",
+        "pro": "Everything in Premium, plus Jai and Jaya AI coaches, planner, AI plans and reports."
+      },
+      "features": {
+        "macros": "Food logging with macros",
+        "steps": "Steps and health app connection",
+        "trackers": "Water, weight and sleep",
+        "workouts": "Workouts and history",
+        "reminders": "Smart reminders",
+        "micros": "Vitamins and minerals",
+        "photoScan": "AI food photo scan",
+        "coach": "Jai and Jaya AI coaches (chat and voice)",
+        "planner": "Weekly and monthly planner, AI auto-planner",
+        "generators": "AI meal plans and workouts",
+        "reports": "Weekly, monthly and yearly reports (PDF)",
+        "noAds": "No ads"
+      }
+    },
+    "checkout": {
+      "title": "Checkout",
+      "close": "Close",
+      "signInBody": "Sign in with your FitMe account to buy a plan. Use the same account as in the app, and the plan unlocks there by itself.",
+      "signIn": "Sign in to continue",
+      "linkFailed": "The sign-in link from the app has expired or was already used. Please sign in.",
+      "signedInAs": "Signed in as {{who}}",
+      "plan": "Plan",
+      "period": "Billing period",
+      "price": "Price",
+      "taxes": "Taxes",
+      "until": "Plan active until about",
+      "renewal": "This payment covers one billing period. Website plans do not renew automatically: we remind you before the end, and you can renew with one tap. Cancel or stop reminders any time on your account page.",
+      "couponLabel": "Discount code (optional)",
+      "pay": "Pay {{price}} with Cashfree",
+      "agree": "By paying you agree to the",
+      "error": "The payment could not start. Check your connection and try again.",
+      "verifying": "Checking your payment with Cashfree",
+      "paidTitle": "Payment received",
+      "paidBody": "Thank you. Your plan is active now. Open FitMe on your phone or in the browser: it unlocks by itself within a few seconds.",
+      "openApp": "Open FitMe",
+      "receipts": "See your plan and receipts",
+      "failedBody": "The payment did not go through, and no money was taken for this plan. If money left your account, it is returned by your bank within 5 to 7 working days.",
+      "pendingBody": "We could not confirm the payment yet. If you paid, your plan unlocks by itself within a few minutes, and you will get a notification. You can safely close this page.",
+      "unavailableBody": "Payments are not open yet. Please try again later.",
+      "tryAgain": "Try again",
+      "help": "Need help? Contact us",
+      "pickPlan": "Choose a plan on this page to continue.",
+      "coupon": {
+        "not_found": "This code is not valid.",
+        "inactive": "This code is not active.",
+        "not_started": "This code is not active yet.",
+        "expired": "This code has expired.",
+        "not_for_market": "This code is not valid in your country.",
+        "not_for_plan": "This code is not valid for this plan.",
+        "not_for_period": "This code is not valid for this billing period.",
+        "used_up": "This code has been used up.",
+        "already_used": "You have already used this code."
+      }
+    }
+  }
+}

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
 import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, updateDoc, deleteDoc, Timestamp, collection, getDocs } from 'firebase/firestore';
+import { doc, getDoc, setDoc, updateDoc, deleteDoc, Timestamp, collection, getDocs, addDoc, serverTimestamp } from 'firebase/firestore';
 
 let env: RulesTestEnvironment;
 
@@ -347,5 +347,146 @@ describe('v4 admin and member collections', () => {
     await assertSucceeds(getDoc(doc(anon, 'appConfig/strings')));
     await assertFails(getDoc(doc(anon, 'appConfig/billing')));
     await assertFails(setDoc(doc(staffCtx('sa', 'superAdmin'), 'pages/faq-1'), { published: false }));
+  });
+});
+
+describe('public website collections', () => {
+  const msg = (extra: Record<string, unknown> = {}) => ({
+    name: 'Asha',
+    email: 'asha@example.com',
+    subject: 'Hello',
+    message: 'A question about the app.',
+    createdAt: serverTimestamp(),
+    status: 'new',
+    source: 'website',
+    locale: 'en-IN',
+    ...extra,
+  });
+  it('contact_messages: anyone can send a well-formed message, nobody else can read it', async () => {
+    await assertSucceeds(setDoc(doc(anon(), 'contact_messages/m1'), msg()));
+    await assertFails(setDoc(doc(anon(), 'contact_messages/m2'), msg({ email: 'not-an-email' })));
+    await assertFails(setDoc(doc(anon(), 'contact_messages/m3'), msg({ message: 'short' })));
+    await assertFails(setDoc(doc(anon(), 'contact_messages/m4'), msg({ status: 'handled' })));
+    await assertFails(setDoc(doc(anon(), 'contact_messages/m5'), msg({ admin: true })));
+    await assertFails(getDoc(doc(anon(), 'contact_messages/m1')));
+    await assertFails(getDoc(doc(alice(), 'contact_messages/m1')));
+    await assertSucceeds(getDoc(doc(staffCtx('s1', 'support'), 'contact_messages/m1')));
+    await assertFails(updateDoc(doc(anon(), 'contact_messages/m1'), { status: 'spam' }));
+  });
+  it('app_config: release info is public, only super admin and admin change it', async () => {
+    await seed('app_config/android', { latestVersionName: '2.0.1' });
+    await assertSucceeds(getDoc(doc(anon(), 'app_config/android')));
+    await assertSucceeds(getDoc(doc(anon(), 'app_config/ios')));
+    await assertFails(getDoc(doc(anon(), 'app_config/secret')));
+    await assertFails(setDoc(doc(alice(), 'app_config/android'), { apkUrl: 'https://evil.example/x.apk' }));
+    await assertFails(setDoc(doc(staffCtx('c1', 'content'), 'app_config/android'), { apkUrl: 'x' }));
+    await assertSucceeds(setDoc(doc(staffCtx('a1', 'admin'), 'app_config/ios'), { testflightUrl: 'https://testflight.apple.com/join/x' }));
+  });
+  it('ios_waitlist: public create only; staff read', async () => {
+    await assertSucceeds(setDoc(doc(anon(), 'ios_waitlist/w1'), { email: 'a@b.co', createdAt: serverTimestamp(), source: 'download_page' }));
+    await assertFails(setDoc(doc(anon(), 'ios_waitlist/w2'), { email: 'a@b.co', createdAt: serverTimestamp(), extra: 1 }));
+    await assertFails(getDoc(doc(anon(), 'ios_waitlist/w1')));
+    await assertSucceeds(getDoc(doc(staffCtx('s1', 'support'), 'ios_waitlist/w1')));
+  });
+  it('deletion_requests: public create only; app_downloads: server only', async () => {
+    await assertSucceeds(addDoc(collection(anon(), 'deletion_requests'), { email: 'a@b.co', reason: '', requestedAt: serverTimestamp(), status: 'pending' }));
+    await assertFails(addDoc(collection(anon(), 'deletion_requests'), { email: 'a@b.co', reason: '', requestedAt: serverTimestamp(), status: 'done' }));
+    await assertFails(addDoc(collection(anon(), 'app_downloads'), { at: 1 }));
+  });
+});
+
+describe('progress photos (records)', () => {
+  it('owner creates a record that points at their own file; others cannot read it', async () => {
+    const ref = doc(alice(), 'users/alice/progressPhotos/abcdefghij12');
+    await assertSucceeds(setDoc(ref, record('alice', 'abcdefghij12', { pose: 'front', path: 'users/alice/progressPhotos/abcdefghij12.jpg', width: 900, height: 1600, bytes: 200000, weightKg: 70 })));
+    await assertFails(getDoc(doc(bob(), 'users/alice/progressPhotos/abcdefghij12')));
+    await assertSucceeds(updateDoc(ref, { status: 'deleted', updatedAt: Timestamp.now() }));
+    await assertSucceeds(deleteDoc(ref));
+  });
+  it('a record cannot point at another file or user, or use an unknown pose', async () => {
+    await assertFails(setDoc(doc(alice(), 'users/alice/progressPhotos/abcdefghij12'), record('alice', 'abcdefghij12', { pose: 'front', path: 'users/bob/progressPhotos/abcdefghij12.jpg' })));
+    await assertFails(setDoc(doc(alice(), 'users/alice/progressPhotos/abcdefghij12'), record('alice', 'abcdefghij12', { pose: 'front', path: 'users/alice/progressPhotos/other.jpg' })));
+    await assertFails(setDoc(doc(alice(), 'users/alice/progressPhotos/abcdefghij12'), record('alice', 'abcdefghij12', { pose: 'top', path: 'users/alice/progressPhotos/abcdefghij12.jpg' })));
+  });
+});
+
+describe('reminder and privacy settings', () => {
+  it('owner reads and writes notifications and privacy settings; others cannot', async () => {
+    await assertSucceeds(setDoc(doc(alice(), 'users/alice/settings/notifications'), { reminders: { enabled: true } }));
+    await assertSucceeds(setDoc(doc(alice(), 'users/alice/settings/privacy'), { blurProgressPhotos: true }));
+    await assertFails(getDoc(doc(bob(), 'users/alice/settings/notifications')));
+    await assertFails(setDoc(doc(alice(), 'users/alice/settings/other'), { x: 1 }));
+  });
+});
+
+describe('planner items (schedule)', () => {
+  it('owner plans, completes and skips items', async () => {
+    const ref = doc(alice(), 'users/alice/schedule/s1');
+    await assertSucceeds(setDoc(ref, record('alice', 's1', { status: 'planned', title: 'Run', kind: 'workout', timeMinutes: 420, repeat: 'none' })));
+    await assertSucceeds(updateDoc(ref, { status: 'completed', updatedAt: Timestamp.now() }));
+    await assertSucceeds(updateDoc(ref, { status: 'skipped', updatedAt: Timestamp.now() }));
+    await assertFails(getDoc(doc(bob(), 'users/alice/schedule/s1')));
+  });
+});
+
+describe('website purchases are server-only', () => {
+  it('users can never write their own entitlement, orders, payments or sign-in links', async () => {
+    await assertFails(setDoc(doc(alice(), 'entitlements/alice'), { plan: 'pro', status: 'active' }));
+    await assertFails(setDoc(doc(alice(), 'billingOrders/fm_pm_alice_1'), { uid: 'alice', status: 'paid' }));
+    await assertFails(setDoc(doc(alice(), 'payments/cf_fm_pm_alice_1'), { uid: 'alice', status: 'paid' }));
+    await assertFails(getDoc(doc(alice(), 'billingOrders/fm_pm_alice_1')));
+    await assertFails(getDoc(doc(alice(), 'webLinks/abcdefghijklmnopqrstuvwxyz')));
+    await assertFails(setDoc(doc(alice(), 'webLinks/abcdefghijklmnopqrstuvwxyz'), { uid: 'alice' }));
+    await assertFails(setDoc(doc(alice(), 'appConfig/billing'), { cashfreeMode: 'live' }));
+  });
+});
+
+describe('guest (anonymous) accounts', () => {
+  // Firebase Anonymous Auth: a normal uid, sign_in_provider "anonymous", no email.
+  const guest = (uid: string) => env.authenticatedContext(uid, { firebase: { sign_in_provider: 'anonymous' } }).firestore();
+
+  it('a guest creates and reads their own profile, consent record and logs', async () => {
+    const g = guest('guestA');
+    await assertSucceeds(setDoc(doc(g, 'users/guestA'), { uid: 'guestA', name: '', targetsSource: 'general' }));
+    await assertSucceeds(getDoc(doc(g, 'users/guestA')));
+    await assertSucceeds(setDoc(doc(g, 'users/guestA/settings/consents'), { uid: 'guestA', health: true, privacy: true, version: '2026-12' }));
+    await assertSucceeds(setDoc(doc(g, 'users/guestA/waterLogs/w1'), record('guestA', 'w1', { ml: 250 })));
+    await assertSucceeds(getDoc(doc(g, 'users/guestA/waterLogs/w1')));
+  });
+
+  it('guest A cannot read or write guest B (profile, logs, consents, list)', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'users/guestB'), { uid: 'guestB', name: '' });
+      await setDoc(doc(ctx.firestore(), 'users/guestB/waterLogs/w1'), record('guestB', 'w1', { ml: 250 }));
+      await setDoc(doc(ctx.firestore(), 'users/guestB/settings/consents'), { uid: 'guestB', health: true });
+    });
+    const a = guest('guestA');
+    await assertFails(getDoc(doc(a, 'users/guestB')));
+    await assertFails(getDoc(doc(a, 'users/guestB/waterLogs/w1')));
+    await assertFails(getDocs(collection(a, 'users/guestB/waterLogs')));
+    await assertFails(getDoc(doc(a, 'users/guestB/settings/consents')));
+    await assertFails(setDoc(doc(a, 'users/guestB/waterLogs/w2'), record('guestB', 'w2', { ml: 250 })));
+    await assertFails(updateDoc(doc(a, 'users/guestB'), { name: 'x' }));
+    await assertFails(deleteDoc(doc(a, 'users/guestB')));
+    // A registered user cannot read a guest either, and the other way round.
+    await assertFails(getDoc(doc(alice(), 'users/guestB')));
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'users/alice'), { uid: 'alice' }));
+    await assertFails(getDoc(doc(a, 'users/alice')));
+  });
+
+  it('optional contact email: a valid address only, and never marked verified by the client', async () => {
+    const g = guest('guestA');
+    await assertSucceeds(setDoc(doc(g, 'users/guestA'), { uid: 'guestA', contactEmail: 'me@example.com', emailVerified: false }));
+    await assertFails(setDoc(doc(g, 'users/guestA'), { uid: 'guestA', contactEmail: 'me@example.com', emailVerified: true }));
+    await assertFails(setDoc(doc(g, 'users/guestA'), { uid: 'guestA', contactEmail: 'not an email' }));
+    await assertSucceeds(setDoc(doc(g, 'users/guestA'), { uid: 'guestA', contactEmail: null }));
+  });
+
+  it('a guest cannot grant itself a plan, role or admin flag', async () => {
+    const g = guest('guestA');
+    for (const bad of [{ plan: 'pro' }, { role: 'superAdmin' }, { isAdmin: true }, { entitlement: 'pro' }])
+      await assertFails(setDoc(doc(g, 'users/guestA'), { uid: 'guestA', ...bad }));
+    await assertFails(setDoc(doc(g, 'entitlements/guestA'), { plan: 'pro' }));
+    await assertFails(setDoc(doc(g, 'access/guestA'), { eligible: true }));
   });
 });

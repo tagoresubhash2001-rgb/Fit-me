@@ -10,7 +10,9 @@ for (const [k, v] of Object.entries(cfg)) {
   if (!k.startsWith('VITE_')) continue;
   lines.push(`${k}=${process.env[k] || v}`);
 }
-lines.push(`VITE_APP_VERSION=${(process.env.GITHUB_SHA || 'local').slice(0, 7)}`);
+// Shown in Settings > About and checked by the live verification: release version plus the commit.
+const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+lines.push(`VITE_APP_VERSION=${pkg.version} (${(process.env.GITHUB_SHA || 'local').slice(0, 7)})`);
 const required = ['VITE_FIREBASE_API_KEY', 'VITE_FIREBASE_AUTH_DOMAIN', 'VITE_FIREBASE_PROJECT_ID', 'VITE_FIREBASE_APP_ID'];
 const missing = required.filter((k) => !lines.some((l) => l.startsWith(`${k}=`) && l.length > k.length + 1));
 if (missing.length) {

@@ -1,54 +1,32 @@
 package com.sindulis.fitmeai;
 
-import android.app.NotificationChannel;
-import android.app.NotificationManager;
-import android.content.Context;
-import android.os.Build;
+import android.content.Intent;
 import android.os.Bundle;
 import com.getcapacitor.BridgeActivity;
+import com.sindulis.fitmeai.notify.Channels;
+import com.sindulis.fitmeai.notify.NotifyPlugin;
+import com.sindulis.fitmeai.notify.ReminderActions;
 import com.sindulis.fitmeai.steps.StepsPlugin;
 
 public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        registerPlugin(StepsPlugin.class); // FitMe native plugin
-        createNotificationChannels();
+        registerPlugin(StepsPlugin.class); // steps, health fallback, updater
+        registerPlugin(NotifyPlugin.class); // reminder buttons, live workout notification
+        Channels.create(this);
+        // A reminder button such as "Add 250 ml" started the app: save the tap and go straight back.
+        boolean background = ReminderActions.handle(this, getIntent());
         super.onCreate(savedInstanceState);
+        if (background) moveTaskToBack(true);
     }
 
-    private void createNotificationChannels() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-            if (nm != null) {
-                // 1. Reminders channel
-                NotificationChannel reminders = new NotificationChannel(
-                    "reminders",
-                    "Daily Reminders",
-                    NotificationManager.IMPORTANCE_HIGH
-                );
-                reminders.setDescription("Step targets, hydration nudges, and workout notifications");
-                reminders.enableVibration(true);
-                nm.createNotificationChannel(reminders);
-
-                // 2. Coach channel
-                NotificationChannel coach = new NotificationChannel(
-                    "coach",
-                    "AI Coach",
-                    NotificationManager.IMPORTANCE_HIGH
-                );
-                coach.setDescription("Real-time coaching insights and motivational updates from Jai & Jaya");
-                coach.enableVibration(true);
-                nm.createNotificationChannel(coach);
-
-                // 3. Account channel
-                NotificationChannel account = new NotificationChannel(
-                    "account",
-                    "Account & System Updates",
-                    NotificationManager.IMPORTANCE_DEFAULT
-                );
-                account.setDescription("Subscription notifications, security notices, and app updates");
-                nm.createNotificationChannel(account);
-            }
+    @Override
+    protected void onNewIntent(Intent intent) {
+        if (ReminderActions.handle(this, intent)) {
+            super.onNewIntent(intent);
+            moveTaskToBack(true);
+            return;
         }
+        super.onNewIntent(intent);
     }
 }

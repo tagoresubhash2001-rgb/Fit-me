@@ -53,7 +53,7 @@ FitMe earns from four revenue streams, with subscriptions at the core. A generou
 | Micronutrients (vitamins, minerals, sodium, sugar) | No | Yes | Yes |
 | AI food photo scan | No | Yes | Yes |
 | Jai and Jaya AI coaches (chat and voice) | No | No | Yes |
-| Smart reminders | No | No | Yes |
+| Smart reminders (owner decision, 29 Nov 2026: free at launch; tier set in Admin feature tiers) | Yes | Yes | Yes |
 | Weekly and monthly planner, AI auto-planner | No | No | Yes |
 | AI meal plans and workout generator | No | No | Yes |
 | Advanced analytics and reports | No | No | Yes |
@@ -197,7 +197,7 @@ The app has 19 modules. Jai and Jaya can be opened from every screen through a f
 | 12 | AI hub | Premium / Pro | One place for the scanner and the meal-plan, workout and plan generators. | 3, 4 |
 | 13 | Progress and reports | Free / Pro | Daily summary is free; weekly, monthly and yearly reports and PDF export are Pro. | 1, 4 |
 | 14 | Goals and habits | Free | Goals, streaks and badges; no guilt messages when a streak is missed. | 1 |
-| 15 | Reminders | Pro | Meal, water, workout, sleep and weigh-in reminders; each category can be switched on or off. | 4 |
+| 15 | Reminders | Free (owner decision, 29 Nov 2026; tier editable in Admin) | Meal, water, workout, sleep, weigh-in, planner and daily summary reminders with smart defaults from the profile; each category on or off, editable times, quiet hours, master switch. Scheduled on the device. | 4 |
 | 16 | Subscriptions | All | Paywall, plans, restore purchases, manage subscription, history. | 2 |
 | 17 | Trainers | Post-launch | See section 10. | Post |
 | 18 | Store | Coming soon | A visible tab with a "Coming soon" screen at launch. | 1 (placeholder) |

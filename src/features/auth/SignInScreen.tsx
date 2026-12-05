@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Mail, Phone, ArrowLeft } from 'lucide-react';
-import { useContent } from '../../data/appConfig';
+import { Mail, Phone, ArrowLeft, ArrowRight } from 'lucide-react';
+import { useContent, useFeatures } from '../../data/appConfig';
 import { localized } from '../../domain/appConfig';
 import { BrandLogo, Button, Card, Input, IconButton } from '../../components/ui';
 import {
   signInWithGoogle,
+  signInAsGuest,
+  googleSignInEnabled,
   signInWithApple,
+  appleSignInAvailable,
   signInWithEmail,
   signUpWithEmail,
   resetPassword,
@@ -15,9 +18,10 @@ import {
   type PhoneVerification,
 } from '../../data/auth';
 import { isConfigured } from '../../lib/env';
+import { reportError } from '../../lib/errors';
 import { LanguagePicker } from '../settings/LanguagePicker';
 
-type Mode = 'choose' | 'email' | 'phone';
+type Mode = 'choose' | 'returning' | 'email' | 'phone';
 
 function GoogleMark() {
   return (
@@ -41,6 +45,7 @@ function AppleMark() {
 export default function SignInScreen() {
   const { t, i18n } = useTranslation();
   const content = useContent();
+  const showGoogle = googleSignInEnabled(useFeatures().googleSignIn);
   const [mode, setMode] = useState<Mode>('choose');
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -60,7 +65,10 @@ export default function SignInScreen() {
     try {
       await fn();
     } catch (e) {
-      setError(t(authErrorKey(e)));
+      const keyName = authErrorKey(e);
+      // Never show raw Firebase codes; record what happened (no personal data) for the team.
+      if (keyName !== 'auth.errors.cancelled') reportError(e, `auth.${key}`);
+      setError(t(keyName));
     } finally {
       setBusy(null);
     }
@@ -90,31 +98,57 @@ export default function SignInScreen() {
           {mode === 'choose' && (
             <>
               <Button
-                variant="secondary"
+                id="auth-guest"
                 fullWidth
-                icon={<GoogleMark />}
-                loading={busy === 'google'}
+                icon={<ArrowRight className="h-[18px] w-[18px] rtl:rotate-180" strokeWidth={1.75} />}
+                loading={busy === 'guest'}
                 disabled={!configured || !!busy}
-                onClick={() => run('google', signInWithGoogle)}
+                onClick={() => run('guest', signInAsGuest)}
               >
-                {t('auth.google')}
+                {t('auth.getStarted')}
               </Button>
-              <Button
-                variant="secondary"
-                fullWidth
-                icon={<AppleMark />}
-                loading={busy === 'apple'}
-                disabled={!configured || !!busy}
-                onClick={() => run('apple', signInWithApple)}
-              >
-                {t('auth.apple')}
-              </Button>
+              <p className="text-small text-muted">{t('auth.guestNote')}</p>
               <div className="flex items-center gap-3 py-1 text-caption text-muted">
                 <span className="h-px flex-1 bg-line" />
                 {t('auth.or')}
                 <span className="h-px flex-1 bg-line" />
               </div>
+              <Button id="auth-returning" variant="secondary" fullWidth disabled={!configured || !!busy} onClick={() => setMode('returning')}>
+                {t('auth.haveAccountButton')}
+              </Button>
+            </>
+          )}
+
+          {mode === 'returning' && (
+            <>
+              <p className="text-small text-muted">{t('auth.returningBody')}</p>
+              {showGoogle && (
+                <Button
+                  id="auth-google"
+                  variant="secondary"
+                  fullWidth
+                  icon={<GoogleMark />}
+                  loading={busy === 'google'}
+                  disabled={!configured || !!busy}
+                  onClick={() => run('google', signInWithGoogle)}
+                >
+                  {t('auth.google')}
+                </Button>
+              )}
+              {appleSignInAvailable() && (
+                <Button
+                  variant="secondary"
+                  fullWidth
+                  icon={<AppleMark />}
+                  loading={busy === 'apple'}
+                  disabled={!configured || !!busy}
+                  onClick={() => run('apple', signInWithApple)}
+                >
+                  {t('auth.apple')}
+                </Button>
+              )}
               <Button
+                id="auth-email"
                 variant="secondary"
                 fullWidth
                 icon={<Mail className="h-[18px] w-[18px]" strokeWidth={1.75} />}
@@ -140,7 +174,7 @@ export default function SignInScreen() {
               <IconButton
                 label={t('common.back')}
                 onClick={() => {
-                  setMode('choose');
+                  setMode(mode === 'returning' ? 'choose' : 'returning');
                   setError(null);
                   setVerification(null);
                 }}

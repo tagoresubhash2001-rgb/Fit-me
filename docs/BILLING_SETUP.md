@@ -114,3 +114,58 @@ mail provider (for example the Firebase "Trigger Email" extension): pending.
 - End to end: `e2e/devices-flow.cjs` on six devices (Plans → period → trial summary → trial → Pro unlocked
   → cancel → still active).
 - Seed: `node functions/lib/scripts/seed-billing.js --project fit-me1` creates the config only if missing.
+
+## Website checkout with Cashfree (the only place plans are sold)
+
+Owner decision (29 Nov 2026): prices are shown and plans are sold **only on the website** (`/pricing`). The phone app
+shows plan names and features, and "Upgrade to Pro" opens `/pricing` in the browser, already signed in through a
+one-time link (`createWebLink` / `redeemWebLink`, 5 minutes, single use). Google Play Billing, Apple IAP and
+RevenueCat are not used (their code is left as it is).
+
+How a purchase works:
+
+1. `/pricing` reads `appConfig/pricing` (public) and shows Free, Premium and Pro in INR for every period.
+2. The user signs in (same FitMe account), checks the summary and taps Pay. `createCashfreeCheckout` builds the order
+   on the server from the price list (India market, INR) minus a valid coupon, and stores it in `billingOrders/{id}`.
+3. Cashfree takes the payment and sends the user back to `/pricing?cashfree_order=<id>`. Cashfree also calls the
+   webhook `https://asia-south1-fit-me1.cloudfunctions.net/cashfreeWebhook` (signature checked).
+4. The return page and the webhook both call the same step (`fulfilCashfreeOrder`): it asks Cashfree for the order
+   and grants the plan only if it is `PAID` for this user, amount and currency. It runs once per order, whatever
+   arrives first or twice. It writes `entitlements/{uid}`, `payments/cf_<order>`, an inbox message and a push
+   "Your FitMe Pro is active". The app and the web app listen to `entitlements/{uid}` and unlock within seconds.
+5. Website plans are **prepaid periods**: they do not renew automatically. Renewing before the end adds the new
+   period after the current one. Cancelling stops renewal reminders; access continues to the end of the period.
+   (Automatic renewal needs Cashfree Subscriptions with UPI Autopay or card mandates, a separate Cashfree product.)
+
+### Keys: test now, live after approval (one place, no code change)
+
+Paste the keys in **/admin > Integrations** (they are stored only in Google Secret Manager):
+
+| Key | When | Where in Cashfree |
+|---|---|---|
+| `CASHFREE_APP_ID` and `CASHFREE_CLIENT_SECRET` | Now (sandbox test keys) | Dashboard in Test mode > Developers > API keys |
+| `CASHFREE_LIVE_APP_ID` and `CASHFREE_LIVE_CLIENT_SECRET` | After Cashfree approves the account | Dashboard in Live mode > Developers > API keys |
+
+Then **/admin > Finance > Website checkout**: choose *Live*. The Live option stays disabled until both live keys are
+saved. Switch back to *Test* at any time. In the Cashfree dashboard (Developers > Webhooks) add the webhook URL above
+for both modes, and whitelist the domains `fit-me1.web.app` and `fit-me1.firebaseapp.com`. A future custom domain is
+added in the same admin card ("Extra website addresses"), so Cashfree may return to it.
+
+Free Launch Mode does not affect the checkout: Cashfree reviewers always see live products with INR prices.
+
+### Account page
+
+`/app/plans` in a browser is the account page: current plan and end date, payment history, printable receipts (with
+GST details from /admin > Settings > Business details) and Cancel. In the phone app the same screen has no prices and
+links to this page ("Manage plan and receipts").
+
+### One-time sign-in link needs token signing
+
+`redeemWebLink` creates a Firebase custom token. The Cloud Functions service account must be allowed to sign tokens
+(role "Service Account Token Creator" on itself). If it is not, the website simply asks the user to sign in, and the
+function log shows `custom token failed`. Grant it once:
+
+```
+gcloud iam service-accounts add-iam-policy-binding 216212194424-compute@developer.gserviceaccount.com \
+  --member=serviceAccount:216212194424-compute@developer.gserviceaccount.com --role=roles/iam.serviceAccountTokenCreator --project fit-me1
+```

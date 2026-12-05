@@ -22,12 +22,13 @@ import { useCanUse, useSession } from '../../data/session';
 import { useRecords } from '../../data/useRecords';
 import { useToday, useFormat, nowMinutes } from '../../lib/hooks';
 import { sumNutrients } from '../../domain/nutrition';
-import { addDays } from '../../domain/dates';
+import { addDays, formatMinutes } from '../../domain/dates';
 import { useUnits } from '../common/useUnits';
 import { currentStreak, movingAverage } from '../../domain/progress';
-import type { FoodLog, WaterLog, WorkoutLog, SleepLog, WeightLog, StepLog } from '../../domain/models';
+import type { FoodLog, WaterLog, WorkoutLog, SleepLog, WeightLog, StepLog, ScheduleItem } from '../../domain/models';
 import { addWater } from '../health/waterActions';
 import { AccessStageCard, UpgradeNudge } from '../plans/PlanPrompts';
+import { ReminderPrimerCard } from '../settings/ReminderSettings';
 import { useLivePhoneSteps } from '../../data/steps';
 import { pickDaily, stepStats } from '../../domain/steps';
 import { isNative } from '../../lib/platform';
@@ -90,7 +91,6 @@ export default function HomeScreen() {
   const { vol, wt } = useUnits();
   const navigate = useNavigate();
   const profile = useSession((s) => s.profile)!;
-  const plan = useSession((s) => s.plan);
   const today = useToday();
   const weekAgo = addDays(today, -29);
   const tilt = useTilt();
@@ -152,7 +152,7 @@ export default function HomeScreen() {
   return (
     <div className="stagger grid grid-cols-1 gap-4 md:grid-cols-12 md:gap-5">
       <div className="card-enter md:col-span-12">
-        <h1 className="text-display text-ink">{t(greetingKey(nowMinutes()), { name: profile.name })}</h1>
+        <h1 className="text-display text-ink">{profile.name ? t(greetingKey(nowMinutes()), { name: profile.name }) : t(`${greetingKey(nowMinutes())}Plain`)}</h1>
         <p className="text-small text-muted">
           {new Intl.DateTimeFormat(lang, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(
             new Date(`${today}T00:00:00Z`),
@@ -170,7 +170,19 @@ export default function HomeScreen() {
           <Announcements />
         </div>
       )}
+      {profile.targetsSource === 'general' && (
+        <Card id="home-general-targets" tone="subtle" className="flex flex-col gap-2 md:col-span-12">
+          <p className="text-body font-semibold text-ink">{t('home.generalTargetsTitle')}</p>
+          <p className="text-small text-muted">{t('home.generalTargetsBody')}</p>
+          <div>
+            <Button size="sm" onClick={() => navigate('/settings?edit=profile')}>
+              {t('home.generalTargetsAction')}
+            </Button>
+          </div>
+        </Card>
+      )}
       {sec('access').show && <AccessStageCard compact />}
+      <ReminderPrimerCard />
       <UpgradeNudge />
 
       {nothingToday && (
@@ -180,118 +192,122 @@ export default function HomeScreen() {
       )}
 
       {sec('calories').show && (
-      <Card
-        id="card-calories"
-        {...tilt}
-        style={{ viewTransitionName: 'tile-calories', ...sec('calories').style }}
-        className="md:order-1 md:col-span-12 xl:col-span-7"
-      >
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-title text-ink">{t('home.caloriesCard')}</h2>
-          <Button size="sm" onClick={() => navigateWithTransition(() => navigate('/food'))}>
-            {t('home.logFood')}
-          </Button>
-        </div>
-        {loading ? (
-          <Skeleton className="h-36 w-full" />
-        ) : (
-          <div className="flex items-center gap-4 md:gap-6">
-            <ProgressRing
-              value={totals.calories}
-              max={target + burned}
-              size={128}
-              stroke={11}
-              label={t('home.caloriesCard')}
-              colorClass={remaining < 0 ? 'stroke-accent-fill' : 'stroke-primary'}
-            >
-              <span className="text-title text-ink">
-                <CountUp value={Math.abs(remaining)} format={(v) => n(Math.round(v))} />
-              </span>
-              <span className="text-caption text-muted">{remaining >= 0 ? t('home.remaining') : t('home.overBy')}</span>
-            </ProgressRing>
-            <dl className="flex min-w-0 flex-1 flex-col gap-2">
-              {(
-                [
-                  ['home.target', target],
-                  ['home.eaten', totals.calories],
-                  ['home.burned', burned],
-                ] as const
-              ).map(([k, v]) => (
-                <div key={k} className="flex items-baseline justify-between gap-2">
-                  <dt className="truncate text-small text-muted">{t(k)}</dt>
-                  <dd className="text-body font-semibold text-ink">
-                    <CountUp value={v} format={(x) => n(Math.round(x))} />
-                  </dd>
-                </div>
-              ))}
-            </dl>
+        <Card
+          id="card-calories"
+          {...tilt}
+          style={{ viewTransitionName: 'tile-calories', ...sec('calories').style }}
+          className="md:order-1 md:col-span-12 xl:col-span-7"
+        >
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-title text-ink">{t('home.caloriesCard')}</h2>
+            <Button size="sm" onClick={() => navigateWithTransition(() => navigate('/food'))}>
+              {t('home.logFood')}
+            </Button>
           </div>
-        )}
-        {sec('macros').show && (
-          <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 md:mt-5 md:gap-x-6">
-            {macro('proteinG', t('onboarding.protein'), profile.targets.proteinG, 'bg-protein')}
-            {macro('carbsG', t('onboarding.carbs'), profile.targets.carbsG, 'bg-carbs')}
-            {macro('fatG', t('onboarding.fat'), profile.targets.fatG, 'bg-fat')}
-            {macro('fiberG', t('onboarding.fiber'), profile.targets.fiberG, 'bg-primary')}
-          </div>
-        )}
-      </Card>
+          {loading ? (
+            <Skeleton className="h-36 w-full" />
+          ) : (
+            <div className="flex items-center gap-4 md:gap-6">
+              <ProgressRing
+                value={totals.calories}
+                max={target + burned}
+                size={128}
+                stroke={11}
+                label={t('home.caloriesCard')}
+                colorClass={remaining < 0 ? 'stroke-accent-fill' : 'stroke-primary'}
+              >
+                <span className="text-title text-ink">
+                  <CountUp value={Math.abs(remaining)} format={(v) => n(Math.round(v))} />
+                </span>
+                <span className="text-caption text-muted">{remaining >= 0 ? t('home.remaining') : t('home.overBy')}</span>
+              </ProgressRing>
+              <dl className="flex min-w-0 flex-1 flex-col gap-2">
+                {(
+                  [
+                    ['home.target', target],
+                    ['home.eaten', totals.calories],
+                    ['home.burned', burned],
+                  ] as const
+                ).map(([k, v]) => (
+                  <div key={k} className="flex items-baseline justify-between gap-2">
+                    <dt className="truncate text-small text-muted">{t(k)}</dt>
+                    <dd className="text-body font-semibold text-ink">
+                      <CountUp value={v} format={(x) => n(Math.round(x))} />
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
+          {sec('macros').show && (
+            <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 md:mt-5 md:gap-x-6">
+              {macro('proteinG', t('onboarding.protein'), profile.targets.proteinG, 'bg-protein')}
+              {macro('carbsG', t('onboarding.carbs'), profile.targets.carbsG, 'bg-carbs')}
+              {macro('fatG', t('onboarding.fat'), profile.targets.fatG, 'bg-fat')}
+              {macro('fiberG', t('onboarding.fiber'), profile.targets.fiberG, 'bg-primary')}
+            </div>
+          )}
+        </Card>
       )}
 
       <WeightTrendCard rows={weights.rows} className="hidden md:order-3 md:col-span-6 md:flex xl:order-2 xl:col-span-5" />
 
       <div className="stagger grid grid-cols-2 gap-3 md:order-2 md:col-span-12 md:grid-cols-3 md:gap-4 xl:order-3 xl:grid-cols-6">
         {sec('water').show && (
-        <StatCard
-          id="card-water"
-          icon={<Droplet className="h-[18px] w-[18px] text-water" strokeWidth={1.75} />}
-          title={t('home.waterCard')}
-          value={vol(waterMl)}
-          sub={`${t('common.of')} ${vol(waterTarget)}`}
-          onPress={() => navigateWithTransition(() => navigate('/health/water'))}
-          vt="tile-water"
-        >
-          <ProgressBar value={waterMl} max={waterTarget} colorClass="bg-water" label={t('home.waterCard')} />
-          <Button
-            size="sm"
-            variant="secondary"
-            onClick={(e) => {
-              e.stopPropagation();
-              void addWater(250, t, vol);
-            }}
+          <StatCard
+            id="card-water"
+            icon={<Droplet className="h-[18px] w-[18px] text-water" strokeWidth={1.75} />}
+            title={t('home.waterCard')}
+            value={vol(waterMl)}
+            sub={`${t('common.of')} ${vol(waterTarget)}`}
+            onPress={() => navigateWithTransition(() => navigate('/health/water'))}
+            vt="tile-water"
           >
-            {t('water.add', { amount: vol(250) })}
-          </Button>
-        </StatCard>
+            <ProgressBar value={waterMl} max={waterTarget} colorClass="bg-water" label={t('home.waterCard')} />
+            <Button
+              size="sm"
+              variant="secondary"
+              onClick={(e) => {
+                e.stopPropagation();
+                void addWater(250, t, vol);
+              }}
+            >
+              {t('water.add', { amount: vol(250) })}
+            </Button>
+          </StatCard>
         )}
 
         {sec('steps').show && (
-        <StatCard
-          id="card-steps"
-          icon={<Footprints className="h-[18px] w-[18px]" strokeWidth={1.75} />}
-          title={t('home.stepsCard')}
-          value={stepCount ? n(stepCount) : '—'}
-          sub={stepCount ? `${t('common.of')} ${n(stepTarget)} · ${t('steps.kmKcal', { km: n(stepInfo.km, 1), kcal: n(stepInfo.kcal) })}` : t('home.noSteps')}
-          onPress={() => navigateWithTransition(() => navigate('/health/steps'))}
-          vt="tile-steps"
-        >
-          {stepCount > 0 && <ProgressBar value={stepCount} max={stepTarget} label={t('home.stepsCard')} />}
-          {stepSourceLabel && <span className="text-caption text-muted">{stepSourceLabel}</span>}
-        </StatCard>
+          <StatCard
+            id="card-steps"
+            icon={<Footprints className="h-[18px] w-[18px]" strokeWidth={1.75} />}
+            title={t('home.stepsCard')}
+            value={stepCount ? n(stepCount) : '—'}
+            sub={
+              stepCount
+                ? `${t('common.of')} ${n(stepTarget)} · ${t('steps.kmKcal', { km: n(stepInfo.km, 1), kcal: n(stepInfo.kcal) })}`
+                : t('home.noSteps')
+            }
+            onPress={() => navigateWithTransition(() => navigate('/health/steps'))}
+            vt="tile-steps"
+          >
+            {stepCount > 0 && <ProgressBar value={stepCount} max={stepTarget} label={t('home.stepsCard')} />}
+            {stepSourceLabel && <span className="text-caption text-muted">{stepSourceLabel}</span>}
+          </StatCard>
         )}
 
         {sec('workouts').show && (
-        <StatCard
-          icon={<Dumbbell className="h-[18px] w-[18px]" strokeWidth={1.75} />}
-          title={t('home.workoutCard')}
-          value={
-            workouts.rows.length
-              ? t('home.minutesToday', { count: Math.round(workouts.rows.reduce((a, w) => a + w.durationMin, 0)) })
-              : undefined
-          }
-          sub={workouts.rows.length ? `${n(burned)} ${t('common.kcal')}` : t('home.noWorkout')}
-          onPress={() => navigateWithTransition(() => navigate('/workouts'))}
-        />
+          <StatCard
+            icon={<Dumbbell className="h-[18px] w-[18px]" strokeWidth={1.75} />}
+            title={t('home.workoutCard')}
+            value={
+              workouts.rows.length
+                ? t('home.minutesToday', { count: Math.round(workouts.rows.reduce((a, w) => a + w.durationMin, 0)) })
+                : undefined
+            }
+            sub={workouts.rows.length ? `${n(burned)} ${t('common.kcal')}` : t('home.noWorkout')}
+            onPress={() => navigateWithTransition(() => navigate('/workouts'))}
+          />
         )}
 
         <StatCard
@@ -307,7 +323,7 @@ export default function HomeScreen() {
           icon={<Scale className="h-[18px] w-[18px]" strokeWidth={1.75} />}
           title={t('home.weightCard')}
           value={latestWeight ? wt(latestWeight.kg) : undefined}
-          sub={latestWeight ? `${t('weight.target')}: ${wt(profile.targetWeightKg)}` : t('home.noWeight')}
+          sub={latestWeight ? (profile.targetWeightKg != null ? `${t('weight.target')}: ${wt(profile.targetWeightKg)}` : undefined) : t('home.noWeight')}
           onPress={() => navigateWithTransition(() => navigate('/health/weight'))}
           vt="tile-weight"
         />
@@ -321,22 +337,64 @@ export default function HomeScreen() {
         />
       </div>
 
-      <Card
-        onPress={() => navigate('/planner')}
-        pressLabel={t('home.scheduleCard')}
-        className="flex items-center gap-3 md:order-5 md:col-span-12 xl:order-4 xl:col-span-6"
-      >
-        <CalendarDays className="h-5 w-5 shrink-0 text-primary-text" strokeWidth={1.75} />
-        <div className="min-w-0 flex-1">
-          <p className="text-body font-medium text-ink">{t('home.scheduleCard')}</p>
-          <p className="text-small text-muted">{t('home.scheduleLocked')}</p>
-        </div>
-        {plan !== 'pro' && <PlanBadge plan="pro" label={t('plans.pro')} ariaLabel={t('plans.seePlans')} />}
-      </Card>
+      <TodayPlanCard className="md:order-5 md:col-span-12 xl:order-4 xl:col-span-6" />
 
       {isNative() && <StepsHelp className="md:order-6 md:col-span-12" lastSyncDate={pickedSteps.row?.date ?? null} />}
       {sec('coach').show && <CoachInsightCard className="hidden md:order-4 md:col-span-6 md:flex xl:order-5 xl:col-span-6" />}
     </div>
+  );
+}
+
+/** Today's planned items from the planner (Pro): what is next, and how many are done. Opens the planner. */
+function TodayPlanCard({ className }: { className?: string }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { lang } = useFormat();
+  const today = useToday();
+  const canPlan = useCanUse('planner');
+  const plan = useSession((s) => s.plan);
+  const items = useRecords<ScheduleItem>('schedule', today, today);
+  const list = (items.rows ?? [])
+    .filter((i) => i.date === today && i.status !== 'deleted')
+    .sort((a, b) => (a.timeMinutes ?? 1440) - (b.timeMinutes ?? 1440));
+  const open = list.filter((i) => i.status === 'planned');
+  const done = list.filter((i) => i.status === 'completed').length;
+  const next = open.slice(0, 3);
+  return (
+    <Card
+      id="home-today-plan"
+      onPress={() => navigate('/planner')}
+      pressLabel={t('home.scheduleCard')}
+      className={cn('flex items-start gap-3', className)}
+    >
+      <CalendarDays className="mt-0.5 h-5 w-5 shrink-0 text-primary-text" strokeWidth={1.75} />
+      <div className="min-w-0 flex-1">
+        <p className="text-body font-medium text-ink">{t('home.scheduleCard')}</p>
+        {!canPlan ? (
+          <p className="text-small text-muted">{t('home.scheduleLocked')}</p>
+        ) : !list.length ? (
+          <p className="text-small text-muted">{t('home.scheduleNone')}</p>
+        ) : (
+          <>
+            <p className="text-small text-muted tabular-nums">{t('home.scheduleDone', { done, total: list.length })}</p>
+            <ul className="mt-1 flex flex-col gap-0.5">
+              {next.map((i) => (
+                <li key={i.id} className="truncate text-small text-ink">
+                  <span className="tabular-nums text-muted">
+                    {i.timeMinutes != null ? formatMinutes(i.timeMinutes, lang) : t('planner.items.anyTime')}
+                  </span>{' '}
+                  {i.title}
+                </li>
+              ))}
+            </ul>
+            {open.length > next.length && (
+              <p className="text-caption text-muted">{t('home.scheduleMore', { count: open.length - next.length })}</p>
+            )}
+          </>
+        )}
+      </div>
+      {plan !== 'pro' && !canPlan && <PlanBadge plan="pro" label={t('plans.pro')} ariaLabel={t('plans.seePlans')} />}
+    </Card>
   );
 }
 

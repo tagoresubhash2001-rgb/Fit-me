@@ -98,8 +98,18 @@
       "tooMany": "Too many attempts. Please wait a few minutes.",
       "network": "No connection. Check your internet and try again.",
       "recentLogin": "For your security, please sign in again first.",
-      "generic": "We could not sign you in. Please try again."
-    }
+      "generic": "We could not sign you in. Please try again.",
+      "googleSetup": "Google sign-in is not available in this version of the app yet. Please sign in with email or phone, or update the app.",
+      "popupBlocked": "Your browser blocked the sign-in window. Allow pop-ups for this site and try again.",
+      "otherMethod": "This email already has a FitMe account with another sign-in method. Sign in that way once (for example with your email and password), and both ways will open the same account from then on.",
+      "disabled": "This account has been turned off. Contact us for help.",
+      "codeExpired": "That code has expired. Ask for a new one.",
+      "guestUnavailable": "Starting without an account is not available right now. Please try again later, or sign in with your account."
+    },
+    "getStarted": "Get started",
+    "guestNote": "No password needed. FitMe makes a private guest profile on this device. Your data is kept for you, and only you can see it.",
+    "haveAccountButton": "I already have an account",
+    "returningBody": "Sign in the same way you did before."
   },
   "onboarding": {
     "stepOf": "Step {{step}} of {{total}}",
@@ -175,9 +185,21 @@
       "birthYear": "Enter a year between 1920 and {{max}}.",
       "height": "Enter a height between 100 and 250 cm.",
       "weight": "Enter a weight between 25 and 350 kg.",
-      "targetWeight": "Enter a target between 25 and 350 kg."
+      "targetWeight": "Enter a target between 25 and 350 kg.",
+      "email": "Please enter a valid email, or leave it empty."
     },
-    "saveFailed": "We could not save your profile. Check your connection and try again."
+    "saveFailed": "We could not save your profile. Check your connection and try again.",
+    "welcomeTitle": "Welcome to FitMe",
+    "emailTitle": "Stay in touch",
+    "emailBody": "Optional. Add your email if you want us to send you important messages about your FitMe data.",
+    "emailLabel": "Email (optional)",
+    "emailHint": "This is not a login and we do not check it yet. You can add or remove it later in Settings.",
+    "consentStepTitle": "Your privacy",
+    "consentStepBody": "FitMe keeps your health data private to you. Please read and agree to continue.",
+    "consentPrivacy": "I have read how FitMe uses and protects my data (privacy policy).",
+    "skipForNow": "Skip for now",
+    "skip": "Skip",
+    "welcomeBody": "Choose your language. You can change this later in Settings."
   },
   "goals": {
     "lose": "Lose weight",
@@ -241,7 +263,10 @@
   "greeting": {
     "morning": "Good morning, {{name}}",
     "afternoon": "Good afternoon, {{name}}",
-    "evening": "Good evening, {{name}}"
+    "evening": "Good evening, {{name}}",
+    "morningPlain": "Good morning",
+    "afternoonPlain": "Good afternoon",
+    "eveningPlain": "Good evening"
   },
   "home": {
     "eaten": "Eaten",
@@ -269,7 +294,13 @@
     "coachAsk": "Ask {{name}}",
     "coachInsight": "Coach insight",
     "weightChange": "{{change}} over this period",
-    "weightTrend": "Weight trend"
+    "weightTrend": "Weight trend",
+    "scheduleNone": "Nothing planned for today. Open the planner to add something.",
+    "scheduleDone": "{{done}} of {{total}} done",
+    "scheduleMore": "{{count}} more planned",
+    "generalTargetsTitle": "These are general targets",
+    "generalTargetsBody": "Add your height, weight, age and goal to get targets made for you.",
+    "generalTargetsAction": "Add my details"
   },
   "food": {
     "title": "Food log",
@@ -459,7 +490,9 @@
       "30": "30 days",
       "90": "90 days",
       "365": "1 year"
-    }
+    },
+    "webNotice": "Automatic steps and heart rate come from the FitMe mobile app. Your phone data shows here once it syncs, and you can still add entries by hand.",
+    "webNoticeLink": "Get the app"
   },
   "progress": {
     "title": "Progress",
@@ -519,12 +552,12 @@
     "trainers": "Trainers are coming after launch.",
     "editEntry": "Edit workout",
     "emptyHint": "Start a workout or log one you already did.",
-    "generatorSoon": "The AI workout generator arrives with Pro."
+    "generatorBody": "Jai builds a workout for your level, equipment and time."
   },
   "planner": {
     "title": "Planner",
     "lockedTitle": "Plan your days with Pro",
-    "lockedBody": "Daily, weekly and monthly plans, an AI auto-planner and smart rescheduling are part of FitMe Pro.",
+    "lockedBody": "Planning ahead and the AI auto-planner are part of Pro. Your logged days always show here.",
     "daily": "Day",
     "weekly": "Week",
     "monthly": "Month",
@@ -544,7 +577,58 @@
     "move": "Move",
     "moveWorkout": "Move {{name}}",
     "moveTo": "New date",
-    "moved": "{{name}} moved to {{day}}"
+    "moved": "{{name}} moved to {{day}}",
+    "items": {
+      "title": "Planned",
+      "add": "Plan something",
+      "edit": "Edit plan",
+      "empty": "Nothing planned for this day.",
+      "anyTime": "Any time",
+      "moved": "moved",
+      "hasPlanned": "Has planned items",
+      "done": "Mark done",
+      "skip": "Skip",
+      "reopen": "Undo",
+      "completed": "Marked done.",
+      "skipped": "Skipped. No problem.",
+      "reopened": "Back on your plan.",
+      "added": "Added to your plan.",
+      "deleted_one": "Removed from your plan.",
+      "deleted_other": "{{count}} planned days removed.",
+      "name": "What",
+      "namePlaceholder": "For example: Evening walk",
+      "day": "Day",
+      "time": "Time",
+      "setTime": "Set a time",
+      "repeatLabel": "Repeat",
+      "until": "Until",
+      "deleteOne": "Delete this day",
+      "deleteFuture": "Delete this and later days",
+      "kind": {
+        "workout": "Workout",
+        "meal": "Meal",
+        "water": "Water",
+        "sleep": "Sleep",
+        "task": "Task"
+      },
+      "repeat": {
+        "none": "Does not repeat",
+        "daily": "Every day",
+        "weekdays": "Monday to Friday",
+        "weekly": "Every week"
+      }
+    },
+    "missed": {
+      "title_one": "1 planned item did not happen",
+      "title_other": "{{count}} planned items did not happen",
+      "body": "Life happens. Move them to a new day, or skip them. Nothing moves until you choose.",
+      "moveOne": "Move",
+      "moveAll": "Move all",
+      "skipAll": "Skip all",
+      "moved_one": "Moved to a new day.",
+      "moved_other": "{{count}} items moved to a new day."
+    },
+    "autoPlanner": "AI auto-planner"
   },
   "store": {
     "title": "Store",
@@ -571,31 +655,32 @@
     "unavailable": "The coach is not available right now. Please try again in a moment.",
     "limit": "You have reached today's message limit.",
     "urgent": "Contact a doctor or emergency services",
-    "resize": "Resize coach panel"
+    "resize": "Resize coach panel",
+    "voice": {
+      "talk": "Talk",
+      "stop": "Stop listening",
+      "listening": "Listening. Tap stop when you are done, check the text, then send.",
+      "micDenied": "The microphone is not allowed. You can type instead, or allow it in Settings, Permissions.",
+      "error": "FitMe could not hear that. Try again, or type your question.",
+      "unsupported": "Voice input does not work in this browser. Type your question instead, or use Chrome.",
+      "aloudOn": "Reading replies aloud",
+      "aloudOff": "Read replies aloud",
+      "stopSpeaking": "Stop speaking"
+    }
   },
   "plans": {
     "free": "Free",
     "premium": "Premium",
     "pro": "Pro",
-    "currentPlan": "Current plan: {{plan}}",
-    "paywallSoon": "Subscriptions open soon. You will be able to upgrade from this screen.",
     "upgrade": "Upgrade",
     "seePlans": "See plans",
-    "title": "Choose your plan",
-    "subtitle": "Start with {{days}} days free. Cancel anytime.",
-    "billedMonthly": "Monthly prices",
-    "freePrice": "Free",
-    "localPrice": "Local price in your store",
-    "perMonth": "{{price}} / month",
+    "title": "Your plan",
     "current": "Current",
-    "mostPopular": "Most popular",
     "yourPlan": "Your plan",
     "included": "Included",
-    "onList": "You are on the list",
-    "choose": "Choose {{plan}}",
-    "launchingSoon": "Payments are launching soon. We saved your interest in {{plan}}.",
-    "paymentsNote": "Payments are launching soon. Choose a plan to be told first when it opens.",
-    "interestSaved": "We will tell you when {{plan}} opens.",
+    "notIncluded": "Not included",
+    "feature": "Feature",
+    "subtitleNoPrice": "What each plan includes. Upgrades are done on the FitMe website and unlock here by themselves.",
     "tagline": {
       "free": "Track food, water, weight, sleep, steps and workouts.",
       "premium": "Everything in Free, plus micronutrients, AI food photo scan and no ads.",
@@ -608,107 +693,66 @@
       "workouts": "Basic workouts and history",
       "micros": "Vitamins and minerals",
       "photoScan": "AI food photo scan",
-      "coach": "Jai and Jaya AI coaches",
+      "coach": "Jai and Jaya AI coaches (chat and voice)",
       "reminders": "Smart reminders",
       "planner": "Planner and AI auto-planner",
       "generators": "AI meal plans and workouts",
-      "reports": "Advanced reports",
+      "reports": "Weekly, monthly and yearly reports",
       "noAds": "No ads"
     },
-    "compare": "Compare plans",
-    "feature": "Feature",
-    "notIncluded": "Not included",
     "period": {
-      "label": "Billing period",
       "monthly": "Monthly",
       "quarterly": "3 months",
-      "yearly": "Yearly",
-      "save": "save {{pct}}%"
+      "yearly": "Yearly"
     },
-    "perMonthShort": "per month",
-    "billed": {
-      "monthly": "{{total}} billed monthly",
-      "quarterly": "{{total}} billed every 3 months, about {{perMonth}} a month",
-      "yearly": "{{total}} billed yearly, about {{perMonth}} a month"
-    },
-    "every": {
-      "monthly": "every month",
-      "quarterly": "every 3 months",
-      "yearly": "every year"
-    },
-    "trialBadge": "{{days}} days free",
-    "launchOffer": "Launch offer, ends {{date}}",
-    "regularPrice": "Regular price {{price}}",
-    "lowest30d": "Lowest price in the last 30 days: {{price}}",
-    "startTrial": "Start {{days}}-day free trial",
-    "switchTo": "Switch to {{plan}}",
-    "useChange": "Use Change plan above",
-    "useResume": "To switch, keep your plan first",
-    "useStore": "Switch plans in your app store",
-    "seeAll": "See all features",
-    "seeLess": "Show fewer features",
-    "continueFree": "Continue with Free",
-    "freeLine": "Free keeps food, water, weight, sleep, steps and basic workouts, with ads.",
-    "trust": {
-      "label": "Good to know",
-      "cancel": "Cancel anytime",
-      "reminder": "We remind you 3 days before your trial ends",
-      "secure": "Secure payment through the App Store, Google Play or Cashfree"
-    },
-    "summary": {
-      "title": "Your free trial",
-      "titleNoTrial": "Your plan",
-      "plan": "Plan",
-      "period": "Billing",
-      "trial": "Free trial",
-      "trialValue": "{{days}} days, starting today",
-      "noTrial": "Already used",
-      "after": "Price after the trial",
-      "firstCharge": "First charge",
-      "today": "Today",
-      "cancelHow": "Cancel anytime before {{date}} and you will not be charged. Go to Settings, then Plan, then Cancel, or use your app store.",
-      "confirm": "Start free trial",
-      "freeUntil": "Free until {{date}}",
-      "titleFree": "Keep your free days",
-      "confirmFree": "Choose plan, pay from that date",
-      "cancelPaid": "You are charged today. Cancel anytime in Settings, then Plan, or in your app store; you keep access until the end of the period."
-    },
-    "trialStarted": "Your {{plan}} trial has started. It is free until {{date}}.",
-    "error": {
-      "trialUsed": "You have already used your free trial.",
-      "alreadySubscribed": "You already have a plan. Use Change plan instead."
-    },
-    "yourPlanTitle": "Your plan",
-    "status": {
-      "trialing": "Free trial until {{date}}",
-      "active": "Renews on {{date}}",
-      "cancelled": "Cancelled. Access until {{date}}",
-      "grace": "Payment problem. Please update your payment method by {{date}}",
-      "expired": "Ended on {{date}}",
-      "noEnd": "No end date"
-    },
-    "manage": "Manage",
-    "changePlan": "Change plan",
-    "cancel": "Cancel subscription",
-    "resume": "Keep my plan",
-    "cancelSheet": {
-      "title": "Cancel {{plan}}?",
-      "body": "You keep {{plan}} until {{date}}. After that you move to Free and nothing more is charged.",
-      "confirm": "Cancel subscription",
-      "keep": "Keep {{plan}}"
-    },
-    "cancelled": "Cancelled. You keep {{plan}} until {{date}}.",
+    "upgradePro": "Upgrade to Pro",
+    "getPremium": "Get Premium",
+    "websiteOnly": "Plans are bought on the FitMe website, signed in with this account. Your plan unlocks here within seconds after payment.",
+    "freeLaunch": "Free launch",
+    "freeLaunchBody": "During our launch every feature is free for you. Nothing to pay.",
+    "activeUntil": "Active until {{date}}",
+    "endsOn": "Cancelled. You keep it until {{date}}.",
+    "trialUntil": "Free trial until {{date}}",
+    "refresh": "Refresh my plan",
+    "refreshed": "Your plan is up to date.",
+    "manageOnWebsite": "Manage plan and receipts",
+    "nowActive": "{{plan}} is now active",
+    "cancelled": "Cancelled. You keep your plan until the end of the period.",
     "resumed": "Your plan will continue.",
-    "changed": "Plan changed to {{plan}}.",
-    "trialEnding": "Your free trial ends on {{date}}. You can cancel anytime.",
-    "nudgeTitle": "Try Pro free for 30 days",
-    "nudgeBody": "Jai and Jaya coaching, the planner and reports. Cancel anytime.",
+    "account": {
+      "title": "Payments and receipts",
+      "empty": "No payments yet.",
+      "payment": "Payment",
+      "receipt": "Receipt",
+      "test": "test payment",
+      "cancel": "Cancel plan",
+      "resume": "Keep my plan",
+      "cancelNote": "Cancelling stops renewal reminders. You keep your plan until the end of the period you paid for.",
+      "refunds": "Refunds and Cancellations Policy",
+      "receiptTitle": "FitMe payment receipt",
+      "receiptNo": "Receipt number",
+      "order": "Order ID",
+      "date": "Date",
+      "billedTo": "Billed to",
+      "item": "Item",
+      "net": "Amount before tax",
+      "total": "Total paid",
+      "statusLabel": "Status",
+      "status": {
+        "paid": "Paid",
+        "failed": "Failed",
+        "refunded": "Refunded"
+      },
+      "testNote": "Test payment made in the payment gateway's test mode. No money was charged.",
+      "paidVia": "Paid on fit-me1.web.app through Cashfree Payments."
+    },
+    "currentPlan": "Current plan: {{plan}}",
+    "manage": "Manage",
+    "nudgeBody": "Jai and Jaya coaching, the planner, AI plans and reports.",
     "nudgeCta": "See plans",
     "nudgeDismiss": "Not now",
-    "subtitleFreeUntil": "Free until {{date}}. Choose a plan now or later; your first payment would be on {{date}}.",
-    "subtitlePaid": "Choose the plan that fits you. Cancel anytime.",
-    "freeUntilBadge": "Free until {{date}}",
-    "subscribed": "You are now on {{plan}}."
+    "nudgeTitle": "Do more with Pro",
+    "trialEnding": "Your free trial ends on {{date}}."
   },
   "settings": {
     "title": "Settings",
@@ -726,7 +770,7 @@
     "timezone": "Time zone",
     "currency": "Currency",
     "notifications": "Reminders",
-    "notificationsBody": "Meal, water, workout, sleep and weigh-in reminders are part of Pro.",
+    "notificationsBody": "Meal, water, workout, sleep and weigh-in reminders, set from your daily routine.",
     "privacy": "Privacy and data",
     "export": "Download my data",
     "exporting": "Preparing your data…",
@@ -751,7 +795,15 @@
     "weightUnit": "Weight unit",
     "volumeUnit": "Volume unit",
     "saveWithTargets": "Save. New calorie target: {{kcal}} kcal",
-    "privacyPage": "Privacy and health data"
+    "privacyPage": "Privacy and health data",
+    "guestAccount": "Guest profile on this device",
+    "guestName": "Guest",
+    "guestSignOutTitle": "Sign out of your guest profile?",
+    "guestSignOutBody": "Your guest profile is not linked to an email or phone yet. If you sign out, you cannot open this data again, on this device or any other. To keep it, stay signed in.",
+    "guestSignOutConfirm": "Sign out and lose access",
+    "stayIn": "Stay signed in",
+    "contactEmail": "Contact email",
+    "contactEmailNone": "No contact email"
   },
   "units": {
     "metric": "Metric",
@@ -911,7 +963,10 @@
   },
   "pwa": {
     "updateAvailable": "A new version of FitMe is available.",
-    "refresh": "Refresh"
+    "updateNow": "Update now",
+    "later": "Later",
+    "unsaved": "You have text that is not saved yet. Updating reloads the page and it will be lost.",
+    "updateAnyway": "Update anyway"
   },
   "scan": {
     "title": "Scan food",
@@ -1181,6 +1236,11 @@
       "title": "Notifications",
       "short": "Reminders and trial notices",
       "why": "FitMe sends reminders you set up and lets you know before your free period ends. No marketing notifications."
+    },
+    "microphone": {
+      "title": "Microphone",
+      "short": "Talk to Jai and Jaya",
+      "why": "FitMe uses the microphone only while you hold or tap the microphone button in the coach chat, to turn what you say into text. You see the text before anything is sent. Nothing is recorded or stored."
     }
   },
   "route": {
@@ -1210,24 +1270,6 @@
     },
     "noticeTitle": "FitMe is tracking your route",
     "noticeBody": "Tap to return to your workout."
-  },
-  "coupon": {
-    "label": "Discount code",
-    "apply": "Apply",
-    "newPrice": "{{price}} instead of {{before}}",
-    "note": "The discount applies when payments open. Codes are checked for your country, plan and period.",
-    "reasons": {
-      "not_found": "This code is not valid.",
-      "inactive": "This code is no longer active.",
-      "not_started": "This code is not active yet.",
-      "expired": "This code has expired.",
-      "not_for_market": "This code is not valid in your country.",
-      "not_for_plan": "This code is not valid for this plan.",
-      "not_for_period": "This code is not valid for this billing period.",
-      "used_up": "This code has been used up.",
-      "already_used": "You have already used this code.",
-      "failed": "The code could not be checked. Try again."
-    }
   },
   "diagnostics": {
     "title": "Send diagnostics",
@@ -1304,5 +1346,271 @@
     "batteryFix": "Open battery settings",
     "lastSync": "Last synced {{when}}.",
     "neverSynced": "Not synced yet."
+  },
+  "heart": {
+    "title": "Heart rate",
+    "today": "Today",
+    "resting": "Resting",
+    "average": "Average",
+    "range": "Range",
+    "bpm": "bpm",
+    "trend": "Resting heart rate, last 7 days",
+    "emptyTitle": "No heart rate yet",
+    "emptyBody": "Connect Health Connect or Apple Health in the phone app and your heart rate appears here."
+  },
+  "updater": {
+    "availableTitle": "Update available",
+    "requiredTitle": "Please update FitMe",
+    "version": "Version {{version}}",
+    "availableBody": "A new version of FitMe is ready to install.",
+    "requiredBody": "This version of FitMe is no longer supported. Update to keep your data syncing.",
+    "update": "Update",
+    "updateSize": "Update ({{size}} MB)",
+    "later": "Later",
+    "allowInstall": "Allow installing updates",
+    "failed": "The download did not finish. Check your connection and try again."
+  },
+  "battery": {
+    "title": "Keep step counting accurate",
+    "forBrand": "Recommended for {{brand}}",
+    "later": "Later",
+    "open": "Open battery settings",
+    "advice": {
+      "xiaomi": "Your phone can stop apps in the background. Turn on Autostart for FitMe and set Battery saver to No restrictions.",
+      "samsung": "Your phone can put apps to sleep. In App info, Battery, choose Unrestricted for FitMe.",
+      "oppo": "Your phone limits background apps. In battery settings, allow background activity for FitMe.",
+      "vivo": "Your phone limits background power. In battery settings, allow high background power use for FitMe.",
+      "other": "Allow FitMe to run in the background and turn off battery optimisation, so your steps keep counting."
+    }
+  },
+  "reminders": {
+    "master": "All reminders",
+    "masterBody": "Switch every reminder on or off at once.",
+    "categories": "Reminder types",
+    "cat": {
+      "water": "Water",
+      "waterBody": "Spread through your day. Stops for the day once you reach your water goal.",
+      "breakfast": "Breakfast",
+      "lunch": "Lunch",
+      "snacks": "Snack",
+      "dinner": "Dinner",
+      "workout": "Workout",
+      "workoutBody": "At your planned workout time, or on the days you choose.",
+      "sleep": "Bedtime",
+      "weighIn": "Weekly weigh-in",
+      "planner": "Planner tasks",
+      "plannerBody": "At the time of each planned task.",
+      "summary": "Evening summary",
+      "summaryBody": "A short look at your day."
+    },
+    "every": "How often",
+    "everyHours_one": "Every hour",
+    "everyHours_other": "Every {{h}} hours",
+    "from": "From",
+    "to": "To",
+    "time": "Time",
+    "days": "Days",
+    "day": "Day",
+    "before": "How early",
+    "minutesBefore": "{{m}} minutes before",
+    "lead": "When",
+    "atTime": "At the task time",
+    "glass": "Glass size",
+    "ml": "{{ml}} ml",
+    "quiet": "Quiet hours",
+    "quietBody": "No reminders between these times.",
+    "reset": "Use my routine again",
+    "resetDone": "Reminder times set from your routine.",
+    "allow": "Allow notifications",
+    "allowed": "Notifications are on.",
+    "notAllowed": "Notifications are off for FitMe, so reminders cannot show.",
+    "blocked": "Notifications are turned off in your phone settings.",
+    "unsupported": "This browser cannot show notifications.",
+    "webNote": "In the browser, reminders show while FitMe is open. For reminders at any time, use the FitMe app on your phone.",
+    "inexact": "Your phone may show reminders a few minutes late. Allow alarms and reminders for exact times.",
+    "exactButton": "Allow exact times",
+    "locked": "Reminders are not included in your plan.",
+    "savedFromNotification": "Saved from your notification.",
+    "actions": {
+      "add": "Add {{ml}} ml",
+      "snooze": "Snooze 30 min",
+      "done": "Done"
+    },
+    "n": {
+      "waterTitle": "Time for water",
+      "waterBody": "Have a glass of water ({{ml}} ml).",
+      "waterAdded": "Added {{ml}} ml of water",
+      "breakfastTitle": "Breakfast time",
+      "lunchTitle": "Lunch time",
+      "snacksTitle": "Snack time",
+      "dinnerTitle": "Dinner time",
+      "mealBody": "Tap to log what you eat.",
+      "workoutTitle": "Workout time",
+      "workoutBody": "Ready to move? Tap to start your workout.",
+      "plannedBody": "{{name}}",
+      "sleepTitle": "Time to wind down",
+      "sleepBody": "Bedtime is in a little while. Put the screen away and relax.",
+      "weighInTitle": "Weekly weigh-in",
+      "weighInBody": "Step on the scale and log your weight.",
+      "plannerTitle": "Planned now",
+      "summaryTitle": "Your day",
+      "summaryBody": "Tap to see how today went."
+    },
+    "primerTitle": "Gentle reminders for your day",
+    "primerBody": "FitMe can remind you to drink water, log meals, move and wind down for bed, at times that fit your routine. You choose which ones in Settings."
+  },
+  "live": {
+    "pause": "Pause",
+    "resume": "Resume",
+    "stop": "Stop",
+    "paused": "Paused",
+    "distance": "{{km}} km",
+    "stopped": "Workout paused. Finish it to save, or discard it.",
+    "dailyTitle": "Today",
+    "dailyText": "{{steps}} steps · {{kcal}} kcal left",
+    "dailyTextOver": "{{steps}} steps · {{kcal}} kcal over",
+    "dailySetting": "Today in your notifications",
+    "dailySettingBody": "Keep today's steps and calories left in your notification bar."
+  },
+  "photos": {
+    "title": "Progress photos",
+    "subtitle": "Private: only you can see them.",
+    "add": "Add photo",
+    "compare": "Compare",
+    "blur": "Blur until tapped",
+    "blurBody": "Photos stay blurred until you tap them.",
+    "reveal": "Show photo",
+    "hide": "Hide photo",
+    "delete": "Delete photo",
+    "deleted": "Photo deleted.",
+    "saved": "Photo saved.",
+    "save": "Save photo",
+    "date": "Date",
+    "empty": "No progress photos yet",
+    "emptyBody": "Take a front, side and back photo every few weeks to see changes the scale does not show.",
+    "tip": "Stand in good light against a plain wall, in the same clothes each time.",
+    "loadError": "This photo could not be loaded. Check your connection.",
+    "privacy": "Photos are stored in your private FitMe account, never shared, never used for anything else, and deleted with your account. On Android, screenshots are blocked on this screen.",
+    "compareNeedsTwo": "Add this view on two different days to compare.",
+    "before": "Before",
+    "after": "After",
+    "pose": {
+      "front": "Front",
+      "side": "Side",
+      "back": "Back"
+    }
+  },
+  "reports": {
+    "title": "Reports",
+    "subtitle": "Your week, month or year on two pages, as a PDF you can keep or share.",
+    "locked": "Weekly, monthly and yearly reports are part of Pro.",
+    "kind": {
+      "week": "Weekly",
+      "month": "Monthly",
+      "year": "Yearly"
+    },
+    "make": "Create report",
+    "making": "Creating your report",
+    "preview": "Report preview",
+    "download": "Download PDF",
+    "share": "Share",
+    "pageAlt": "Report page {{n}}",
+    "error": "The report could not be created. Try again.",
+    "shareError": "The report could not be shared. Try Download instead.",
+    "pdfTitle": "{{kind}} report",
+    "summary": "Summary",
+    "loggedDays": "Logged on {{days}} of {{total}} days",
+    "calories": "Calories per day",
+    "protein": "Protein per day",
+    "carbsFat": "Carbs and fat per day",
+    "water": "Water per day",
+    "steps": "Steps per day",
+    "sleep": "Sleep",
+    "heart": "Heart rate",
+    "weight": "Weight",
+    "workouts": "Workouts",
+    "streak": "Food logging streak",
+    "target": "Target {{v}}",
+    "daysOnTarget": "Goal reached on {{days}} days",
+    "total": "Total {{v}}",
+    "perNight": "Average per night",
+    "bpm": "bpm",
+    "resting": "Resting {{v}} bpm",
+    "change": "Change {{v}}",
+    "minutes": "{{v}} minutes",
+    "days": "{{v}} days",
+    "streakNote": "Days in a row, up to today",
+    "hoursMin": "{{h}} h {{m}} min",
+    "noData": "No data",
+    "disclaimer": "FitMe is not a medical device. These numbers come from what you logged and your devices, and are estimates. Talk to a doctor about any health concern."
+  },
+  "ai": {
+    "title": "AI hub",
+    "subtitle": "Scan a meal, or let Jai and Jaya draft a meal plan, a workout or your week. You check everything before it is added.",
+    "scan": "Scan a meal",
+    "scanBody": "Take a photo of your plate and check the result before saving.",
+    "lockedPremium": "Part of Premium.",
+    "lockedPro": "Part of Pro.",
+    "note": "Plans are suggestions, not medical advice. Calorie targets come from your profile, not from the AI.",
+    "days": "How many days",
+    "daysValue_one": "1 day",
+    "daysValue_other": "{{count}} days",
+    "minutes": "How long",
+    "minutesValue": "{{m}} minutes",
+    "seconds": "{{s}} s",
+    "notes": "Anything to add (optional)",
+    "generate": "Create draft",
+    "working": "Creating your draft",
+    "error": "The draft could not be created. Try again in a minute.",
+    "limit": "You have used today's AI plans. Try again tomorrow.",
+    "review": "Check the draft. Nothing is added to your plan until you tap Add to my plan.",
+    "addToPlan": "Add to my plan",
+    "again": "Try again",
+    "added_one": "1 item added to your plan.",
+    "added_other": "{{count}} items added to your plan.",
+    "workoutTime": "When today",
+    "mealPlan": {
+      "title": "Meal plan",
+      "body": "Meals from your cuisine and diet, around your daily target.",
+      "uses": "Uses your diet, allergies, country and your target of {{kcal}} kcal a day.",
+      "notesPlaceholder": "For example: quick breakfasts, no mushrooms",
+      "target": "Your daily target stays {{kcal}} kcal. Log what you actually eat to track it."
+    },
+    "workout": {
+      "title": "Workout",
+      "body": "A session for your level, equipment and time.",
+      "uses": "Uses your experience, equipment and goals.",
+      "notesPlaceholder": "For example: knees hurt, no jumping"
+    },
+    "weekPlan": {
+      "title": "Plan my week",
+      "body": "Workouts, meals, water and bedtime around your work hours.",
+      "uses": "Uses your work hours, wake and sleep times and goals.",
+      "notesPlaceholder": "For example: gym only on weekends"
+    }
+  },
+  "webview": {
+    "title": "Please update Android System WebView",
+    "body": "FitMe runs on Android System WebView, and the version on this phone is too old to open the app. Update it for free on Google Play, then open FitMe again.",
+    "button": "Update on Google Play"
+  },
+  "barcode": {
+    "title": "Scan barcode",
+    "scan": "Scan with camera",
+    "preview": "Camera preview",
+    "aim": "Hold the barcode inside the frame. It is read automatically.",
+    "number": "Barcode number",
+    "find": "Find food",
+    "source": "Packaged foods come from Open Food Facts. Check the values on the pack.",
+    "addYourself": "Add it yourself",
+    "errors": {
+      "not_found": "No food with full nutrition values was found for this barcode.",
+      "locked": "Barcode scan is part of Premium.",
+      "offline": "No connection. Check your internet and try again.",
+      "failed": "Something went wrong. Please try again.",
+      "permission_denied": "Camera access is off. Allow it in your phone settings, or type the number.",
+      "no_camera": "No camera found. Type the barcode number instead.",
+      "invalid": "A barcode has 8 to 14 digits."
+    }
   }
 }

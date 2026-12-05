@@ -105,3 +105,13 @@ describe('calculateTargets (worked example)', () => {
     );
   });
 });
+
+describe('general targets (guest skipped body details)', async () => {
+  const { generalTargets } = await import('../calculators');
+  it('uses the 2,000 kcal reference with FitMe macro rules and no BMI/BMR/TDEE', () => {
+    const g = generalTargets();
+    expect(g).toEqual({ calories: 2000, proteinG: 50, fatG: 61, carbsG: 313, fiberG: 28, waterMl: 2000 });
+    expect(g.proteinG * 4 + g.fatG * 9 + g.carbsG * 4).toBeGreaterThanOrEqual(1995);
+    expect('bmi' in g || 'bmr' in g || 'tdee' in g).toBe(false);
+  });
+});

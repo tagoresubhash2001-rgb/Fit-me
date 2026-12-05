@@ -6,7 +6,7 @@ import { HttpsError } from 'firebase-functions/v2/https';
  * Manager: they are written through this module, never stored in Firestore, never returned to the browser and never
  * logged. The dashboard only sees whether a key is set, its version, when it changed and a test result.
  */
-export const SECRET_NAMES = ['GEMINI_API_KEY', 'CASHFREE_CLIENT_ID', 'CASHFREE_CLIENT_SECRET', 'REVENUECAT_WEBHOOK_AUTH', 'REVENUECAT_SECRET_KEY', 'OPEN_WEARABLES_API_KEY'] as const;
+export const SECRET_NAMES = ['GEMINI_API_KEY', 'CASHFREE_APP_ID', 'CASHFREE_CLIENT_SECRET', 'CASHFREE_LIVE_APP_ID', 'CASHFREE_LIVE_CLIENT_SECRET', 'REVENUECAT_WEBHOOK_AUTH', 'REVENUECAT_SECRET_KEY', 'OPEN_WEARABLES_API_KEY'] as const;
 export type SecretName = (typeof SECRET_NAMES)[number];
 
 const project = () => process.env.GCLOUD_PROJECT ?? process.env.GCP_PROJECT ?? 'fit-me1';
@@ -45,7 +45,13 @@ export async function readSecret(name: SecretName): Promise<string> {
 
 /** Adds a new version (older versions stay, so a bad key can be rolled back in the Cloud console). */
 export async function setSecret(name: SecretName, value: string): Promise<SecretStatus> {
-  const r = await sm(`/${name}:addVersion`, { method: 'POST', body: { payload: { data: Buffer.from(value.trim(), 'utf8').toString('base64') } } });
+  const add = () => sm(`/${name}:addVersion`, { method: 'POST', body: { payload: { data: Buffer.from(value.trim(), 'utf8').toString('base64') } } });
+  let r = await add();
+  if (r.status === 404) {
+    // First time: create the secret (automatic replication), then add the value.
+    const c = await sm(`?secretId=${name}`, { method: 'POST', body: { replication: { automatic: {} } } });
+    if (c.ok || c.status === 409) r = await add();
+  }
   if (r.status === 404) throw new HttpsError('failed-precondition', 'secret_missing', { name });
   if (r.status === 403) throw new HttpsError('failed-precondition', 'secret_no_access', { name });
   if (!r.ok) throw new HttpsError('internal', 'secret_write_failed', { status: r.status });
@@ -64,11 +70,17 @@ export async function testSecret(name: SecretName): Promise<{ ok: boolean; detai
         return { ok: r.ok, detail: r.ok ? 'connected' : `http_${r.status}` };
       }
       case 'CASHFREE_CLIENT_SECRET':
-      case 'CASHFREE_CLIENT_ID': {
-        const id = name === 'CASHFREE_CLIENT_ID' ? key : await readSecret('CASHFREE_CLIENT_ID');
-        const secret = name === 'CASHFREE_CLIENT_SECRET' ? key : await readSecret('CASHFREE_CLIENT_SECRET');
+      case 'CASHFREE_APP_ID':
+      case 'CASHFREE_LIVE_CLIENT_SECRET':
+      case 'CASHFREE_LIVE_APP_ID': {
+        // Test keys talk to the Cashfree sandbox, live keys to production (the admin switch picks which pair is used).
+        const live = name.startsWith('CASHFREE_LIVE_');
+        const idName = live ? 'CASHFREE_LIVE_APP_ID' : 'CASHFREE_APP_ID';
+        const secretName = live ? 'CASHFREE_LIVE_CLIENT_SECRET' : 'CASHFREE_CLIENT_SECRET';
+        const id = name === idName ? key : await readSecret(idName);
+        const secret = name === secretName ? key : await readSecret(secretName);
         if (!id || !secret) return { ok: false, detail: 'needs_id_and_secret' };
-        const host = id.startsWith('TEST') ? 'https://sandbox.cashfree.com' : 'https://api.cashfree.com';
+        const host = live ? 'https://api.cashfree.com' : 'https://sandbox.cashfree.com';
         const r = await fetch(`${host}/pg/orders/fitme-connection-test`, { headers: { 'x-client-id': id, 'x-client-secret': secret, 'x-api-version': '2023-08-01' }, signal: t });
         // 404 "order not found" proves the credentials were accepted; 401 means they were not.
         return { ok: r.status === 404 || r.ok, detail: r.status === 401 ? 'rejected' : `http_${r.status}` };

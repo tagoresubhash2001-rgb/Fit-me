@@ -100,9 +100,16 @@ export interface CashfreeWebhook {
       next_schedule_date?: string;
       subscription_first_charge_time?: string;
     };
+    order?: { order_id?: string; order_tags?: Record<string, string> | null };
     payment?: { payment_id?: string; payment_amount?: number; payment_currency?: string; payment_status?: string };
     customer_details?: { customer_country?: string };
   };
+}
+
+/** Website order events (payment success, failure, user dropped): the order id, when it is one of ours. */
+export function cashfreeOrderId(w: CashfreeWebhook): string | null {
+  const id = w.data?.order?.order_id;
+  return typeof id === 'string' && /^fm_[A-Za-z0-9_-]{3,60}$/.test(id) && /^PAYMENT_/.test(w.type) ? id : null;
 }
 
 /** uid travels in subscription_tags.uid (set when the subscription is created). */

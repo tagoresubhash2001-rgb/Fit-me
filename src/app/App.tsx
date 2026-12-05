@@ -1,12 +1,12 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
 import { useSession } from '../data/session';
 import { watchSession } from '../data/auth';
 import { setLanguage } from '../lib/i18n';
 import { useThemeStore } from '../stores/theme.store';
 import { routeLoaders } from './routes';
 import { isNative } from '../lib/platform';
+import { APP_BASE, LEGACY_APP_PATHS, appPath, legacyTarget, rendersMemberApp } from '../lib/appPaths';
 
 // Every screen is its own chunk: signed-out visitors download only the sign-in screen, signed-in users only the app.
 const Shell = lazy(() => import('./Shell').then((m) => ({ default: m.Shell })));
@@ -25,10 +25,18 @@ import { PermissionProvider } from '../features/permissions/PermissionPrimer';
 const AdminApp = lazy(() => import('../features/admin/AdminApp'));
 const PageView = lazy(() => import('../features/pages/PageView'));
 const HelpScreen = lazy(() => import('../features/pages/HelpScreen'));
+const AiHubScreen = lazy(() => import('../features/ai/AiHubScreen'));
 const LateGates = lazy(() => import('./Gates'));
 
-// Landing Page & Public Pages
-const LandingScreen = lazy(() => import('../features/landing/LandingScreen'));
+// Landing Page & Multi-Page Website
+const HomePage = lazy(() => import('../features/website/pages/HomePage').then((m) => ({ default: m.HomePage })));
+const FeaturesPage = lazy(() => import('../features/website/pages/FeaturesPage').then((m) => ({ default: m.FeaturesPage })));
+const HowItWorksPage = lazy(() => import('../features/website/pages/HowItWorksPage').then((m) => ({ default: m.HowItWorksPage })));
+const DownloadPage = lazy(() => import('../features/website/pages/DownloadPage').then((m) => ({ default: m.DownloadPage })));
+const AboutPage = lazy(() => import('../features/website/pages/AboutPage').then((m) => ({ default: m.AboutPage })));
+const FaqPage = lazy(() => import('../features/website/pages/FaqPage').then((m) => ({ default: m.FaqPage })));
+const ContactPage = lazy(() => import('../features/website/pages/ContactPage').then((m) => ({ default: m.ContactPage })));
+const NotFoundPage = lazy(() => import('../features/website/pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
 const PrivacyPage = lazy(() => import('../features/pages/PrivacyPage'));
 const TermsPage = lazy(() => import('../features/pages/TermsPage'));
 const RefundPage = lazy(() => import('../features/pages/RefundPage'));
@@ -38,52 +46,23 @@ const DeleteAccountPage = lazy(() => import('../features/pages/DeleteAccountPage
 import { InAppUpdateDialog } from '../features/updater/InAppUpdateDialog';
 import { BatteryOptimizationPrompt } from '../features/permissions/BatteryOptimizationPrompt';
 
-/** Same look as the static splash in index.html, so the hand-over from HTML to React does not flash. */
-export function FullScreenLoader() {
-  const { t } = useTranslation();
-  // Never a stuck spinner: after 12 s offer a retry (slow network, blocked storage, offline first visit).
-  const [slow, setSlow] = useState(false);
-  useEffect(() => {
-    const id = setTimeout(() => setSlow(true), 12000);
-    return () => clearTimeout(id);
-  }, []);
-  return (
-    <div
-      className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-canvas p-6 text-center"
-      role="status"
-      aria-label={t('common.loading')}
-    >
-      <img src="/favicon.svg" alt="" width={72} height={72} className="h-[72px] w-[72px] motion-safe:animate-pulse" />
-      <p className="text-[34px] leading-tight font-semibold text-ink">FitMe</p>
-      <p className="max-w-md text-body text-muted">{slow ? t('errors.slowBody') : t('app.tagline')}</p>
-      {slow && (
-        <button
-          type="button"
-          onClick={() => window.location.reload()}
-          className="h-12 rounded-button bg-primary px-5 text-body font-semibold text-on-primary"
-        >
-          {t('common.retry')}
-        </button>
-      )}
-    </div>
-  );
-}
+export { FullScreenLoader } from './FullScreenLoader';
+import { FullScreenLoader } from './FullScreenLoader';
 
-function AndroidDownloadRedirect() {
+/** Old member-app paths (/food, /health/water ...) now live under /app: full page load into the member app. */
+function LegacyAppRedirect() {
   useEffect(() => {
-    window.location.href = '/downloads/FitMe-v2.0.1.apk';
+    const target = legacyTarget(window.location.pathname) ?? appPath('/');
+    window.location.replace(`${target}${window.location.search}${window.location.hash}`);
   }, []);
   return <FullScreenLoader />;
 }
 
-function Gate() {
-  const { authReady, user, profileReady, profile } = useSession();
-  const { pathname } = useLocation();
+/** Shared by both trees: theme, language and the robots tag. */
+function useAppChrome(noindex: boolean) {
   const theme = useThemeStore((s) => s.theme);
   const applyTheme = useThemeStore((s) => s.applyTheme);
-
-  useEffect(() => watchSession(), []);
-  // Only the public sign-in page / landing may be indexed; everything behind sign-in is noindex.
+  const { profile } = useSession();
   useEffect(() => {
     let tag = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
     if (!tag) {
@@ -91,53 +70,73 @@ function Gate() {
       tag.name = 'robots';
       document.head.appendChild(tag);
     }
-    tag.content = user && isNative() ? 'noindex, nofollow' : 'index, follow';
-  }, [user]);
-
+    tag.content = noindex ? 'noindex, nofollow' : 'index, follow';
+  }, [noindex]);
   useEffect(() => {
     applyTheme();
   }, [theme, applyTheme]);
-
   // The profile language wins over the device language once the user has chosen one.
   useEffect(() => {
     if (profile?.language) void setLanguage(profile.language);
   }, [profile?.language]);
+}
 
-  // ==========================================================
-  // WEB ROUTING (Vendors & Admins remain, Customers use Native APK)
-  // ==========================================================
-  if (!isNative()) {
-    // Admin dashboard: its own sign-in and layout
-    if (pathname === '/admin' || pathname.startsWith('/admin/')) {
-      return (
-        <Suspense fallback={<FullScreenLoader />}>
-          <Routes>
-            <Route path="admin/*" element={<AdminApp />} />
-          </Routes>
-        </Suspense>
-      );
-    }
-
+/** Marketing website, legal pages and the admin area (web only, no basename). */
+function WebsiteGate() {
+  const { pathname } = useLocation();
+  const admin = pathname === '/admin' || pathname.startsWith('/admin/') || pathname === '/vendor' || pathname.startsWith('/vendor/');
+  useEffect(() => {
+    if (!admin) return;
+    return watchSession();
+  }, [admin]);
+  useAppChrome(admin);
+  if (admin)
     return (
       <Suspense fallback={<FullScreenLoader />}>
         <Routes>
-          <Route path="/" element={<LandingScreen />} />
-          <Route path="privacy" element={<PrivacyPage />} />
-          <Route path="terms" element={<TermsPage />} />
-          <Route path="refund" element={<RefundPage />} />
-          <Route path="delete-account" element={<DeleteAccountPage />} />
-          <Route path="p/:slug" element={<PageView />} />
-          <Route path="download/android" element={<AndroidDownloadRedirect />} />
-          {/* Customer web routes redirect to landing download section with banner */}
-          <Route path="*" element={<Navigate to="/#download?redirect=mobile_only" replace />} />
+          <Route path="admin/*" element={<AdminApp />} />
+          <Route path="vendor/*" element={<Navigate to="/admin" replace />} />
         </Routes>
       </Suspense>
     );
-  }
+  return (
+    <Suspense fallback={<FullScreenLoader />}>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="features" element={<FeaturesPage />} />
+        <Route path="how-it-works" element={<HowItWorksPage />} />
+        <Route path="download" element={<DownloadPage />} />
+        <Route path="about" element={<AboutPage />} />
+        <Route path="faq" element={<FaqPage />} />
+        <Route path="contact" element={<ContactPage />} />
+        <Route path="privacy" element={<PrivacyPage />} />
+        <Route path="terms" element={<TermsPage />} />
+        <Route path="refund" element={<RefundPage />} />
+        <Route path="delete-account" element={<DeleteAccountPage />} />
+        <Route path="p/:slug" element={<PageView />} />
+        {LEGACY_APP_PATHS.map((p) => (
+          <Route key={p} path={`${p}/*`} element={<LegacyAppRedirect />} />
+        ))}
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </Suspense>
+  );
+}
 
-  // ==========================================================
-  // NATIVE APP ROUTING (Android / iOS)
-  // ==========================================================
+/** Member app: /app/* on the web (router basename /app), the whole app in the native shells. */
+function MemberGate() {
+  const { authReady, user, profileReady, profile } = useSession();
+  const { pathname } = useLocation();
+
+  useEffect(() => watchSession(), []);
+  useAppChrome(true);
+  // Website flows that needed a sign-in (checkout on /pricing) come back here with ?next=<website path>.
+  useEffect(() => {
+    if (!user || !profile || isNative()) return;
+    const next = new URLSearchParams(window.location.search).get('next');
+    if (next && /^\/pricing(\?[A-Za-z0-9=&_%-]*)?$/.test(next)) window.location.replace(next);
+  }, [user, profile]);
+
   if (!authReady) return <FullScreenLoader />;
 
   // Published pages (terms, privacy, help, tips) are public.
@@ -181,6 +180,7 @@ function Gate() {
           <Route path="plans" element={<PlansScreen />} />
           <Route path="stories" element={<TestimonialsScreen />} />
           <Route path="help" element={<HelpScreen />} />
+          <Route path="ai" element={<AiHubScreen />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
@@ -204,14 +204,16 @@ function DeferredGates() {
 }
 
 export default function App() {
+  // Decided once per page load: the member app (native shells and /app/* on the web) or the website.
+  const member = rendersMemberApp();
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={member && !isNative() ? APP_BASE : undefined}>
       <PermissionProvider>
-        <Gate />
-        {isNative() && (
+        {member ? <MemberGate /> : <WebsiteGate />}
+        {member && (
           <>
-            <InAppUpdateDialog />
-            <BatteryOptimizationPrompt />
+            {isNative() && <InAppUpdateDialog />}
+            {isNative() && <BatteryOptimizationPrompt />}
             <DeferredGates />
           </>
         )}

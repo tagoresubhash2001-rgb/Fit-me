@@ -128,3 +128,10 @@ export async function estimateFoodWithAi(text: string): Promise<AiFoodEstimate> 
     })
   ).data;
 }
+
+/** Barcode lookup (Premium, checked by the server): the food, or null when no product with full values is known. */
+export async function lookupBarcode(code: string): Promise<FoodItem | null> {
+  const call = httpsCallable<{ code: string }, { found: boolean; food?: FoodItem }>(functions(), 'lookupBarcode', { timeout: 20000 });
+  const r = (await call({ code })).data;
+  return r.found && r.food ? r.food : null;
+}

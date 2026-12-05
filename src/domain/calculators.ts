@@ -120,6 +120,20 @@ export function calculateTargets(b: BodyInput, cfg: TargetConfig = DEFAULT_TARGE
   return { bmi: bmi(b.weightKg, b.heightCm), bmr: Math.round(bmr), tdee: Math.round(t), calories, proteinG, fatG, carbsG, fiberG, waterMl };
 }
 
+/**
+ * General adult reference targets for people who skipped their body details (guest onboarding). Based on the
+ * 2,000 kcal reference diet used on food labels, with FitMe's own split: protein 50 g (food-label daily value),
+ * fat at the configured share, carbs the remainder, fiber 14 g per 1000 kcal, water 2 litres. Shown as a general
+ * guide, never as personal targets; BMI, BMR and TDEE are left out because they need height, weight and age.
+ */
+export function generalTargets(cfg: TargetConfig = DEFAULT_TARGET_CONFIG): Omit<Targets, 'bmi' | 'bmr' | 'tdee'> {
+  const calories = 2000;
+  const proteinG = 50;
+  const fatG = Math.round((calories * cfg.fatShare) / 9);
+  const carbsG = Math.round((calories - proteinG * 4 - fatG * 9) / 4);
+  return { calories, proteinG, fatG, carbsG, fiberG: Math.round((calories / 1000) * cfg.fiberGPer1000Kcal), waterMl: 2000 };
+}
+
 export function ageFromBirthYear(birthYear: number, now = new Date()): number {
   return now.getFullYear() - birthYear;
 }

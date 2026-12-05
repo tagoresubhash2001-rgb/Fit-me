@@ -3,7 +3,7 @@ import { RouteTracker } from './RouteTracker';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { collection, getDocs, limit, query } from 'firebase/firestore';
-import { Play, Pause, Plus, Trash2, Timer, Search, Lock, Dumbbell, MapPin } from 'lucide-react';
+import { Play, Pause, Plus, Trash2, Timer, Search, Lock, Dumbbell, MapPin, Check, Bot } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import {
   Button,
@@ -25,12 +25,12 @@ import {
 } from '../../components/ui';
 import { db } from '../../lib/firebase';
 import { useMediaQuery } from '../../lib/breakpoints';
-import { useSession } from '../../data/session';
+import { useCanUse, useSession } from '../../data/session';
 import { useAllRecords } from '../../data/useRecords';
 import { createRecord, softDelete, restore, updateRecord } from '../../data/records';
 import { useFormat, useToday } from '../../lib/hooks';
 import { normalize } from '../../domain/nutrition';
-import { estimateSessionKcal } from '../../domain/workouts';
+import { estimateSessionKcal, REFERENCE_WEIGHT_KG } from '../../domain/workouts';
 import type { WorkoutLog } from '../../domain/models';
 import { useWorkoutSession, elapsedMs, formatClock } from './session';
 
@@ -276,6 +276,7 @@ function SessionPanel() {
   const { n } = useFormat();
   const profile = useSession((s) => s.profile)!;
   const plan = useSession((s) => s.plan);
+  const canGenerate = useCanUse('workoutGenerator');
   const s = useWorkoutSession();
   const navigate = useNavigate();
   const [picker, setPicker] = useState(false);
@@ -304,11 +305,11 @@ function SessionPanel() {
             {t('workouts.start')}
           </Button>
         </Card>
-        <Card onPress={() => navigate('/plans?highlight=pro')} pressLabel={t('workouts.generator')} className="flex items-center gap-3">
-          <Lock className="h-5 w-5 shrink-0 text-muted" strokeWidth={1.75} />
+        <Card data-plan-ui onPress={() => navigate(canGenerate ? '/ai' : '/plans?highlight=pro')} pressLabel={t('workouts.generator')} className="flex items-center gap-3" id="workout-generator">
+          {canGenerate ? <Bot className="h-5 w-5 shrink-0 text-primary-text" strokeWidth={1.75} /> : <Lock className="h-5 w-5 shrink-0 text-muted" strokeWidth={1.75} />}
           <div className="min-w-0 flex-1">
             <p className="text-body font-medium text-ink">{t('workouts.generator')}</p>
-            <p className="text-small text-muted">{plan === 'pro' ? t('workouts.generatorSoon') : t('workouts.generatorLocked')}</p>
+            <p className="text-small text-muted">{canGenerate ? t('workouts.generatorBody') : t('workouts.generatorLocked')}</p>
           </div>
           {plan !== 'pro' && <PlanBadge plan="pro" label={t('plans.pro')} ariaLabel={t('plans.seePlans')} />}
         </Card>
@@ -321,7 +322,7 @@ function SessionPanel() {
   const minutes = elapsedMs(a) / 60000;
   const setsByCat: Record<string, number> = {};
   for (const e of a.exercises) setsByCat[e.category] = (setsByCat[e.category] ?? 0) + e.sets.filter((x) => x.done).length;
-  const kcal = estimateSessionKcal(setsByCat, minutes, profile.weightKg);
+  const kcal = estimateSessionKcal(setsByCat, minutes, profile.weightKg ?? REFERENCE_WEIGHT_KG);
 
   const finish = async () => {
     const sets = a.exercises.flatMap((e) =>
@@ -366,7 +367,7 @@ function SessionPanel() {
                 <Pause className="h-[18px] w-[18px]" strokeWidth={1.75} />
               )
             }
-            onClick={s.togglePause}
+            onClick={() => s.togglePause()}
           >
             {a.pausedAt ? t('common.resume') : t('common.pause')}
           </Button>
@@ -431,7 +432,7 @@ function SessionPanel() {
                   }}
                   className={`mb-0.5 h-11 w-11 rounded-input border text-small font-semibold ${set.done ? 'border-primary bg-primary text-on-primary' : 'border-line text-muted'}`}
                 >
-                  ✓
+                  <Check className="mx-auto h-5 w-5" strokeWidth={2.2} aria-hidden />
                 </button>
               </div>
             ))}

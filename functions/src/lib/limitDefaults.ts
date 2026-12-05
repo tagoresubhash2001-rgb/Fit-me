@@ -9,4 +9,6 @@ export const DEFAULT_LIMITS: Record<string, Record<Plan, number>> = {
   coachChat: { free: 0, premium: 0, pro: 60 },
   foodTextAnalysis: { free: 0, premium: 30, pro: 60 },
   foodPhotoScan: { free: 0, premium: 15, pro: 30 },
+  // Meal plans, workouts and week plans together (AI hub).
+  generate: { free: 0, premium: 0, pro: 20 },
 };

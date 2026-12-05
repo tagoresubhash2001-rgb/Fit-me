@@ -2,12 +2,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { collection, onSnapshot, orderBy, query, limit } from 'firebase/firestore';
 import { httpsCallable } from 'firebase/functions';
-import { Send, Lock, X } from 'lucide-react';
+import { Send, Lock, X, Mic, Square, Volume2, VolumeX } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { Button, EmptyState, IconButton, Sheet, Tabs, cn } from '../../components/ui';
 import { COACH_MAX, COACH_MIN, useUi } from '../../stores/ui.store';
 import { db, functions } from '../../lib/firebase';
 import { useCanUse, useSession } from '../../data/session';
+import { useAskPermission } from '../permissions/PermissionPrimer';
+import { canListen, canSpeak, listen, speak, speechLang, stopSpeaking, type Listening } from './voice';
 
 interface Msg {
   id: string;
@@ -33,6 +35,59 @@ function CoachConversation({ open, onClose }: { open: boolean; onClose: () => vo
   const endRef = useRef<HTMLDivElement>(null);
   const isPro = useCanUse('coachChat');
   const navigate = useNavigate();
+  const { i18n } = useTranslation();
+  const ask = useAskPermission();
+  const lang = speechLang(i18n.language, profile?.country);
+  // Voice: speech to text into the box (the user checks it and taps Send), and optional spoken replies.
+  const [voiceOk, setVoiceOk] = useState(false);
+  const [listening, setListening] = useState<Listening | null>(null);
+  const [voiceError, setVoiceError] = useState<string | null>(null);
+  const [aloud, setAloud] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
+  const spoken = useRef<string | null>(null);
+  useEffect(() => {
+    if (open) void canListen().then(setVoiceOk);
+  }, [open]);
+  useEffect(() => {
+    if (!open) {
+      listening?.cancel();
+      setListening(null);
+      void stopSpeaking();
+    }
+  }, [open, listening]);
+  // Read the newest reply aloud once, when "Read replies aloud" is on.
+  useEffect(() => {
+    const last = msgs.at(-1);
+    if (!aloud || !last || last.role !== 'assistant' || spoken.current === last.id) return;
+    spoken.current = last.id;
+    setSpeaking(true);
+    void speak(last.text, { lang, coach }).finally(() => setSpeaking(false));
+  }, [msgs, aloud, lang, coach]);
+  const startListening = async () => {
+    setVoiceError(null);
+    void stopSpeaking();
+    const p = await ask('microphone');
+    if (p !== 'granted') return setVoiceError(t('coach.voice.micDenied'));
+    try {
+      const before = text.trim();
+      const l = await listen(
+        lang,
+        (heard) => setText(before ? `${before} ${heard}` : heard),
+        (_final, err) => {
+          setListening(null);
+          if (err && err !== 'no-speech' && err !== 'aborted') setVoiceError(t('coach.voice.error'));
+        },
+      );
+      setListening(l);
+    } catch {
+      setVoiceError(t('coach.voice.unsupported'));
+    }
+  };
+  const stopListening = async () => {
+    const l = listening;
+    setListening(null);
+    await l?.stop();
+  };
 
   useEffect(() => {
     if (!open || !user || !isPro) return;
@@ -45,6 +100,7 @@ function CoachConversation({ open, onClose }: { open: boolean; onClose: () => vo
   }, [msgs.length, sending]);
 
   const send = async () => {
+    if (listening) await stopListening();
     const m = text.trim();
     if (!m) return;
     setSending(true);
@@ -117,6 +173,40 @@ function CoachConversation({ open, onClose }: { open: boolean; onClose: () => vo
             </p>
           )}
           <p className="text-caption text-muted">{t('common.disclaimer')}</p>
+          {voiceError && (
+            <p role="alert" className="text-small text-danger-text">
+              {voiceError}
+            </p>
+          )}
+          {listening && (
+            <p role="status" className="flex items-center gap-2 text-small text-primary-text" id="coach-listening">
+              <span className="h-2 w-2 rounded-full bg-danger motion-safe:animate-pulse" aria-hidden />
+              {t('coach.voice.listening')}
+            </p>
+          )}
+          {canSpeak() && (
+            <div className="flex items-center gap-2">
+              <Button
+                size="sm"
+                variant="ghost"
+                id="coach-aloud"
+                aria-pressed={aloud}
+                icon={aloud ? <Volume2 className="h-4 w-4" strokeWidth={1.75} /> : <VolumeX className="h-4 w-4" strokeWidth={1.75} />}
+                onClick={() => {
+                  if (aloud) void stopSpeaking();
+                  setAloud((a) => !a);
+                  spoken.current = msgs.at(-1)?.id ?? null;
+                }}
+              >
+                {aloud ? t('coach.voice.aloudOn') : t('coach.voice.aloudOff')}
+              </Button>
+              {speaking && (
+                <Button size="sm" variant="secondary" id="coach-stop-speaking" icon={<Square className="h-4 w-4" strokeWidth={1.75} />} onClick={() => void stopSpeaking().then(() => setSpeaking(false))}>
+                  {t('coach.voice.stopSpeaking')}
+                </Button>
+              )}
+            </div>
+          )}
           <form
             className="sticky bottom-0 flex items-end gap-2 bg-surface pt-1"
             onSubmit={(e) => {
@@ -140,6 +230,17 @@ function CoachConversation({ open, onClose }: { open: boolean; onClose: () => vo
               }}
               className="min-h-12 flex-1 resize-none rounded-input border border-line bg-surface px-3.5 py-3 text-body text-ink placeholder:text-muted focus:border-primary focus:outline-none"
             />
+            {voiceOk && (
+              <Button
+                type="button"
+                variant={listening ? 'destructive' : 'secondary'}
+                id="coach-mic"
+                aria-label={listening ? t('coach.voice.stop') : t('coach.voice.talk')}
+                aria-pressed={!!listening}
+                onClick={() => void (listening ? stopListening() : startListening())}
+                icon={listening ? <Square className="h-[18px] w-[18px]" strokeWidth={1.75} /> : <Mic className="h-[18px] w-[18px]" strokeWidth={1.75} />}
+              />
+            )}
             <Button
               type="submit"
               aria-label={t('coach.send')}

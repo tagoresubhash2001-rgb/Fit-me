@@ -1,8 +1,4 @@
 {
-  "_meta": {
-    "status": "Machine-assisted translation. Needs native review before launch.",
-    "coverage": "navigation, common, sign-in"
-  },
   "common": {
     "continue": "Lanjutkan",
     "back": "Kembali",
@@ -42,7 +38,10 @@
     "emailLabel": "Email",
     "passwordLabel": "Kata sandi",
     "signIn": "Masuk",
-    "signUp": "Buat akun"
+    "signUp": "Buat akun",
+    "errors": {
+      "otherMethod": "Email ini sudah punya akun FitMe dengan cara masuk lain. Masuklah sekali dengan cara itu (misalnya dengan email dan kata sandi), setelah itu kedua cara akan membuka akun yang sama."
+    }
   },
   "greeting": {
     "morning": "Selamat pagi, {{name}}",
@@ -186,20 +185,9 @@
     "upgrade": "Tingkatkan",
     "seePlans": "Lihat paket",
     "title": "Pilih paketmu",
-    "subtitle": "Mulai dengan {{days}} hari gratis. Batalkan kapan saja.",
-    "billedMonthly": "Harga bulanan",
-    "freePrice": "Gratis",
-    "localPrice": "Harga lokal di toko aplikasimu",
-    "perMonth": "{{price}} / bulan",
     "current": "Saat ini",
-    "mostPopular": "Paling populer",
     "yourPlan": "Paketmu",
     "included": "Termasuk",
-    "onList": "Kamu sudah masuk daftar",
-    "choose": "Pilih {{plan}}",
-    "launchingSoon": "Pembayaran segera hadir. Minatmu pada {{plan}} sudah kami simpan.",
-    "paymentsNote": "Pembayaran segera hadir. Pilih paket agar kamu tahu lebih dulu.",
-    "interestSaved": "Kami akan memberitahumu saat {{plan}} tersedia.",
     "tagline": {
       "free": "Catat makanan, air, berat, tidur, langkah, dan latihan.",
       "premium": "Semua di Free, plus mikronutrien, pindai foto makanan dengan AI, dan tanpa iklan.",
@@ -219,100 +207,65 @@
       "reports": "Laporan lanjutan",
       "noAds": "Tanpa iklan"
     },
-    "compare": "Bandingkan paket",
     "feature": "Fitur",
     "notIncluded": "Tidak termasuk",
     "period": {
-      "label": "Periode tagihan",
       "monthly": "Bulanan",
       "quarterly": "3 bulan",
-      "yearly": "Tahunan",
-      "save": "hemat {{pct}}%"
-    },
-    "perMonthShort": "per bulan",
-    "billed": {
-      "monthly": "{{total}} ditagih bulanan",
-      "quarterly": "{{total}} setiap 3 bulan, sekitar {{perMonth}} per bulan",
-      "yearly": "{{total}} per tahun, sekitar {{perMonth}} per bulan"
-    },
-    "every": {
-      "monthly": "setiap bulan",
-      "quarterly": "setiap 3 bulan",
-      "yearly": "setiap tahun"
-    },
-    "trialBadge": "{{days}} hari gratis",
-    "launchOffer": "Promo peluncuran, berakhir {{date}}",
-    "regularPrice": "Harga normal {{price}}",
-    "lowest30d": "Harga terendah 30 hari terakhir: {{price}}",
-    "startTrial": "Mulai uji coba gratis {{days}} hari",
-    "switchTo": "Pindah ke {{plan}}",
-    "useChange": "Gunakan Ganti paket di atas",
-    "useResume": "Untuk beralih, pertahankan paket Anda dulu",
-    "useStore": "Ganti paket di toko aplikasi Anda",
-    "seeAll": "Lihat semua fitur",
-    "seeLess": "Lihat lebih sedikit",
-    "continueFree": "Lanjut dengan Free",
-    "freeLine": "Free mencakup makanan, air, berat, tidur, langkah, dan latihan dasar, dengan iklan.",
-    "trust": {
-      "label": "Perlu diketahui",
-      "cancel": "Batalkan kapan saja",
-      "reminder": "Kami ingatkan 3 hari sebelum uji coba berakhir",
-      "secure": "Pembayaran aman lewat App Store, Google Play, atau Cashfree"
-    },
-    "summary": {
-      "title": "Uji coba gratismu",
-      "titleNoTrial": "Paketmu",
-      "plan": "Paket",
-      "period": "Tagihan",
-      "trial": "Uji coba gratis",
-      "trialValue": "{{days}} hari, mulai hari ini",
-      "noTrial": "Sudah dipakai",
-      "after": "Harga setelah uji coba",
-      "firstCharge": "Tagihan pertama",
-      "today": "Hari ini",
-      "cancelHow": "Batalkan sebelum {{date}} dan kamu tidak ditagih. Buka Setelan, Paket, Batalkan, atau lewat toko aplikasi.",
-      "confirm": "Mulai uji coba gratis",
-      "freeUntil": "Gratis sampai {{date}}",
-      "titleFree": "Pertahankan hari gratismu",
-      "confirmFree": "Pilih paket, bayar mulai tanggal itu",
-      "cancelPaid": "Tagihan dikenakan hari ini. Batalkan kapan saja di Pengaturan, Paket, atau di toko aplikasimu; akses tetap ada sampai akhir periode."
-    },
-    "trialStarted": "Uji coba {{plan}} dimulai. Gratis sampai {{date}}.",
-    "error": {
-      "trialUsed": "Kamu sudah memakai uji coba gratis.",
-      "alreadySubscribed": "Kamu sudah punya paket. Gunakan Ganti paket."
-    },
-    "yourPlanTitle": "Paketmu",
-    "status": {
-      "trialing": "Uji coba gratis sampai {{date}}",
-      "active": "Diperpanjang {{date}}",
-      "cancelled": "Dibatalkan. Akses sampai {{date}}",
-      "grace": "Masalah pembayaran. Perbarui metode pembayaran sebelum {{date}}",
-      "expired": "Berakhir {{date}}",
-      "noEnd": "Tanpa tanggal akhir"
+      "yearly": "Tahunan"
     },
     "manage": "Kelola",
-    "changePlan": "Ganti paket",
-    "cancel": "Batalkan langganan",
-    "resume": "Tetap pakai paket",
-    "cancelSheet": {
-      "title": "Batalkan {{plan}}?",
-      "body": "Kamu tetap punya {{plan}} sampai {{date}}. Setelah itu kamu pindah ke Free dan tidak ada tagihan lagi.",
-      "confirm": "Batalkan langganan",
-      "keep": "Tetap pakai {{plan}}"
-    },
-    "cancelled": "Dibatalkan. Kamu tetap punya {{plan}} sampai {{date}}.",
     "resumed": "Paketmu akan berlanjut.",
-    "changed": "Paket diganti ke {{plan}}.",
     "trialEnding": "Uji coba gratismu berakhir {{date}}. Kamu bisa membatalkan kapan saja.",
     "nudgeTitle": "Coba Pro gratis 30 hari",
     "nudgeBody": "Pelatihan Jai dan Jaya, perencana, dan laporan. Batalkan kapan saja.",
     "nudgeCta": "Lihat paket",
     "nudgeDismiss": "Nanti saja",
-    "subtitleFreeUntil": "Gratis sampai {{date}}. Pilih paket sekarang atau nanti; pembayaran pertama pada {{date}}.",
-    "subtitlePaid": "Pilih paket yang cocok untukmu. Batalkan kapan saja.",
-    "freeUntilBadge": "Gratis sampai {{date}}",
-    "subscribed": "Kamu sekarang memakai {{plan}}."
+    "free": "Gratis",
+    "premium": "Premium",
+    "pro": "Pro",
+    "subtitleNoPrice": "Isi setiap paket. Peningkatan dilakukan di situs FitMe dan langsung aktif di sini dengan sendirinya.",
+    "upgradePro": "Tingkatkan ke Pro",
+    "getPremium": "Dapatkan Premium",
+    "websiteOnly": "Paket dibeli di situs FitMe dengan akun yang sama. Paket Anda aktif di sini beberapa detik setelah pembayaran.",
+    "freeLaunch": "Peluncuran gratis",
+    "freeLaunchBody": "Selama peluncuran kami, semua fitur gratis untuk Anda. Tidak perlu membayar apa pun.",
+    "activeUntil": "Aktif sampai {{date}}",
+    "endsOn": "Dibatalkan. Tetap Anda miliki sampai {{date}}.",
+    "trialUntil": "Uji coba gratis sampai {{date}}",
+    "refresh": "Segarkan paket saya",
+    "refreshed": "Paket Anda sudah terbaru.",
+    "manageOnWebsite": "Kelola paket dan tanda terima",
+    "nowActive": "{{plan}} sekarang aktif",
+    "cancelled": "Dibatalkan. Paket Anda tetap ada sampai akhir periode.",
+    "account": {
+      "title": "Pembayaran dan tanda terima",
+      "empty": "Belum ada pembayaran.",
+      "payment": "Pembayaran",
+      "receipt": "Tanda terima",
+      "test": "pembayaran uji",
+      "cancel": "Batalkan paket",
+      "resume": "Pertahankan paket saya",
+      "cancelNote": "Membatalkan akan menghentikan pengingat perpanjangan. Paket Anda tetap ada sampai akhir periode yang dibayar.",
+      "refunds": "Kebijakan Pengembalian Dana dan Pembatalan",
+      "receiptTitle": "Tanda terima pembayaran FitMe",
+      "receiptNo": "Nomor tanda terima",
+      "order": "ID pesanan",
+      "date": "Tanggal",
+      "billedTo": "Ditagihkan kepada",
+      "item": "Item",
+      "net": "Jumlah sebelum pajak",
+      "total": "Total dibayar",
+      "statusLabel": "Status",
+      "status": {
+        "paid": "Dibayar",
+        "failed": "Gagal",
+        "refunded": "Dikembalikan"
+      },
+      "testNote": "Pembayaran uji dalam mode uji gateway pembayaran. Tidak ada uang yang ditarik.",
+      "paidVia": "Dibayar di fit-me1.web.app melalui Cashfree Payments."
+    },
+    "currentPlan": "Paket saat ini: {{plan}}"
   },
   "food": {
     "allergyWarning": "Mengandung {{items}}, yang kamu catat sebagai alergi atau pantangan.",
@@ -395,7 +348,7 @@
   "workouts": {
     "editEntry": "Ubah latihan",
     "emptyHint": "Mulai latihan atau catat latihan yang sudah dilakukan.",
-    "generatorSoon": "Pembuat latihan AI hadir bersama Pro."
+    "generatorBody": "Jai membuat latihan sesuai tingkat, peralatan, dan waktu Anda."
   },
   "settings": {
     "countryChanged": "Negara diperbarui. Provinsi dan satuan diatur ulang.",
@@ -403,7 +356,8 @@
     "weightUnit": "Satuan berat",
     "volumeUnit": "Satuan volume",
     "saveWithTargets": "Simpan. Target kalori baru: {{kcal}} kcal",
-    "privacyPage": "Privasi dan data kesehatan"
+    "privacyPage": "Privasi dan data kesehatan",
+    "notificationsBody": "Pengingat makan, air, latihan, tidur, dan timbang badan, sesuai rutinitas harian Anda."
   },
   "shell": {
     "collapse": "Ciutkan bilah samping",
@@ -420,13 +374,27 @@
     }
   },
   "coach": {
-    "resize": "Ubah ukuran panel pelatih"
+    "resize": "Ubah ukuran panel pelatih",
+    "voice": {
+      "talk": "Bicara",
+      "stop": "Berhenti mendengarkan",
+      "listening": "Mendengarkan. Ketuk berhenti setelah selesai, periksa teksnya, lalu kirim.",
+      "micDenied": "Mikrofon tidak diizinkan. Anda bisa mengetik, atau mengizinkannya di Pengaturan, Izin.",
+      "error": "FitMe tidak bisa mendengar. Coba lagi atau ketik pertanyaan Anda.",
+      "unsupported": "Input suara tidak berfungsi di browser ini. Ketik pertanyaan Anda atau gunakan Chrome.",
+      "aloudOn": "Membacakan jawaban",
+      "aloudOff": "Bacakan jawaban",
+      "stopSpeaking": "Berhenti membaca"
+    }
   },
   "home": {
     "coachAsk": "Tanya {{name}}",
     "coachInsight": "Saran pelatih",
     "weightChange": "{{change}} selama periode ini",
-    "weightTrend": "Tren berat badan"
+    "weightTrend": "Tren berat badan",
+    "scheduleNone": "Belum ada rencana hari ini. Buka perencana untuk menambahkan sesuatu.",
+    "scheduleDone": "{{done}} dari {{total}} selesai",
+    "scheduleMore": "{{count}} lagi direncanakan"
   },
   "health": {
     "rangeLabel": "Rentang waktu",
@@ -454,11 +422,66 @@
     "move": "Pindahkan",
     "moveWorkout": "Pindahkan {{name}}",
     "moveTo": "Tanggal baru",
-    "moved": "{{name}} dipindahkan ke {{day}}"
+    "moved": "{{name}} dipindahkan ke {{day}}",
+    "items": {
+      "title": "Rencana",
+      "add": "Rencanakan sesuatu",
+      "edit": "Ubah rencana",
+      "empty": "Belum ada rencana untuk hari ini.",
+      "anyTime": "Kapan saja",
+      "moved": "dipindah",
+      "hasPlanned": "Ada rencana",
+      "done": "Tandai selesai",
+      "skip": "Lewati",
+      "reopen": "Batalkan",
+      "completed": "Ditandai selesai.",
+      "skipped": "Dilewati. Tidak apa-apa.",
+      "reopened": "Kembali ke rencana Anda.",
+      "added": "Ditambahkan ke rencana Anda.",
+      "deleted_one": "Dihapus dari rencana Anda.",
+      "deleted_other": "{{count}} hari rencana dihapus.",
+      "name": "Apa",
+      "namePlaceholder": "Misalnya: jalan sore",
+      "day": "Hari",
+      "time": "Jam",
+      "setTime": "Atur jam",
+      "repeatLabel": "Ulangi",
+      "until": "Sampai",
+      "deleteOne": "Hapus hari ini",
+      "deleteFuture": "Hapus hari ini dan seterusnya",
+      "kind": {
+        "workout": "Latihan",
+        "meal": "Makan",
+        "water": "Air",
+        "sleep": "Tidur",
+        "task": "Tugas"
+      },
+      "repeat": {
+        "none": "Tidak berulang",
+        "daily": "Setiap hari",
+        "weekdays": "Senin sampai Jumat",
+        "weekly": "Setiap minggu"
+      }
+    },
+    "missed": {
+      "title_one": "1 rencana tidak terlaksana",
+      "title_other": "{{count}} rencana tidak terlaksana",
+      "body": "Itu biasa. Pindahkan ke hari lain atau lewati. Tidak ada yang berubah sampai Anda memilih.",
+      "moveOne": "Pindahkan",
+      "moveAll": "Pindahkan semua",
+      "skipAll": "Lewati semua",
+      "moved_one": "Dipindah ke hari lain.",
+      "moved_other": "{{count}} rencana dipindah ke hari lain."
+    },
+    "autoPlanner": "Perencana otomatis AI",
+    "lockedBody": "Merencanakan ke depan dan perencana otomatis AI termasuk dalam Pro. Hari-hari yang Anda catat selalu tampil di sini."
   },
   "pwa": {
     "updateAvailable": "Versi baru FitMe sudah siap.",
-    "refresh": "Muat ulang"
+    "updateNow": "Perbarui sekarang",
+    "later": "Nanti",
+    "unsaved": "Ada teks yang belum disimpan. Memperbarui akan memuat ulang halaman dan teks itu hilang.",
+    "updateAnyway": "Tetap perbarui"
   },
   "app": {
     "splash": "Makanan, air, tidur, langkah, dan latihan, bersama Jai dan Jaya, pelatih AI kamu.",
@@ -740,6 +763,11 @@
       "title": "Notifikasi",
       "short": "Pengingat dan pemberitahuan uji coba",
       "why": "FitMe mengirim pengingat yang kamu atur dan memberi tahu sebelum masa gratismu berakhir. Tanpa notifikasi pemasaran."
+    },
+    "microphone": {
+      "title": "Mikrofon",
+      "short": "Bicara dengan Jai dan Jaya",
+      "why": "FitMe memakai mikrofon hanya saat Anda mengetuk tombol mikrofon di obrolan pelatih, untuk mengubah ucapan Anda menjadi teks. Anda melihat teksnya sebelum dikirim. Tidak ada yang direkam atau disimpan."
     }
   },
   "route": {
@@ -769,24 +797,6 @@
     },
     "noticeTitle": "FitMe sedang merekam rutemu",
     "noticeBody": "Ketuk untuk kembali ke latihanmu."
-  },
-  "coupon": {
-    "label": "Kode diskon",
-    "apply": "Terapkan",
-    "newPrice": "{{price}} bukan {{before}}",
-    "note": "Diskon berlaku saat pembayaran dibuka. Kode diperiksa untuk negara, paket, dan periodemu.",
-    "reasons": {
-      "not_found": "Kode ini tidak valid.",
-      "inactive": "Kode ini sudah tidak aktif.",
-      "not_started": "Kode ini belum aktif.",
-      "expired": "Kode ini sudah kedaluwarsa.",
-      "not_for_market": "Kode ini tidak berlaku di negaramu.",
-      "not_for_plan": "Kode ini tidak berlaku untuk paket ini.",
-      "not_for_period": "Kode ini tidak berlaku untuk periode tagihan ini.",
-      "used_up": "Kode ini sudah habis dipakai.",
-      "already_used": "Kamu sudah memakai kode ini.",
-      "failed": "Kode tidak bisa diperiksa. Coba lagi."
-    }
   },
   "diagnostics": {
     "title": "Kirim diagnostik",
@@ -863,5 +873,235 @@
     "batteryFix": "Buka pengaturan baterai",
     "lastSync": "Terakhir disinkronkan {{when}}.",
     "neverSynced": "Belum disinkronkan."
+  },
+  "reminders": {
+    "master": "Semua pengingat",
+    "masterBody": "Nyalakan atau matikan semua pengingat sekaligus.",
+    "categories": "Jenis pengingat",
+    "cat": {
+      "water": "Air",
+      "waterBody": "Tersebar sepanjang hari. Berhenti untuk hari itu setelah target air tercapai.",
+      "breakfast": "Sarapan",
+      "lunch": "Makan siang",
+      "snacks": "Camilan",
+      "dinner": "Makan malam",
+      "workout": "Latihan",
+      "workoutBody": "Pada jam latihan yang direncanakan, atau di hari yang Anda pilih.",
+      "sleep": "Waktu tidur",
+      "weighIn": "Timbang mingguan",
+      "planner": "Tugas perencana",
+      "plannerBody": "Pada jam setiap tugas yang direncanakan.",
+      "summary": "Ringkasan malam",
+      "summaryBody": "Sekilas tentang hari Anda."
+    },
+    "every": "Seberapa sering",
+    "everyHours_one": "Setiap jam",
+    "everyHours_other": "Setiap {{h}} jam",
+    "from": "Dari",
+    "to": "Sampai",
+    "time": "Jam",
+    "days": "Hari",
+    "day": "Hari",
+    "before": "Seberapa awal",
+    "minutesBefore": "{{m}} menit sebelumnya",
+    "lead": "Kapan",
+    "atTime": "Pada jam tugas",
+    "glass": "Ukuran gelas",
+    "ml": "{{ml}} ml",
+    "quiet": "Jam tenang",
+    "quietBody": "Tidak ada pengingat di antara jam ini.",
+    "reset": "Pakai rutinitas saya lagi",
+    "resetDone": "Jam pengingat diatur dari rutinitas Anda.",
+    "allow": "Izinkan notifikasi",
+    "allowed": "Notifikasi aktif.",
+    "notAllowed": "Notifikasi FitMe mati, jadi pengingat tidak bisa muncul.",
+    "blocked": "Notifikasi dimatikan di pengaturan ponsel Anda.",
+    "unsupported": "Browser ini tidak bisa menampilkan notifikasi.",
+    "webNote": "Di browser, pengingat muncul saat FitMe terbuka. Untuk pengingat kapan saja, gunakan aplikasi FitMe di ponsel Anda.",
+    "inexact": "Ponsel Anda mungkin menampilkan pengingat beberapa menit terlambat. Izinkan alarm dan pengingat agar tepat waktu.",
+    "exactButton": "Izinkan waktu tepat",
+    "locked": "Pengingat tidak termasuk dalam paket Anda.",
+    "savedFromNotification": "Disimpan dari notifikasi Anda.",
+    "actions": {
+      "add": "Tambah {{ml}} ml",
+      "snooze": "Tunda 30 menit",
+      "done": "Selesai"
+    },
+    "n": {
+      "waterTitle": "Waktunya minum air",
+      "waterBody": "Minum segelas air ({{ml}} ml).",
+      "waterAdded": "{{ml}} ml air ditambahkan",
+      "breakfastTitle": "Waktunya sarapan",
+      "lunchTitle": "Waktunya makan siang",
+      "snacksTitle": "Waktunya camilan",
+      "dinnerTitle": "Waktunya makan malam",
+      "mealBody": "Ketuk untuk mencatat apa yang Anda makan.",
+      "workoutTitle": "Waktunya latihan",
+      "workoutBody": "Siap bergerak? Ketuk untuk mulai latihan.",
+      "plannedBody": "{{name}}",
+      "sleepTitle": "Waktunya bersantai",
+      "sleepBody": "Sebentar lagi waktu tidur. Letakkan layar dan bersantailah.",
+      "weighInTitle": "Timbang mingguan",
+      "weighInBody": "Naik ke timbangan dan catat berat Anda.",
+      "plannerTitle": "Rencana sekarang",
+      "summaryTitle": "Hari Anda",
+      "summaryBody": "Ketuk untuk melihat bagaimana hari ini."
+    },
+    "primerTitle": "Pengingat lembut untuk hari Anda",
+    "primerBody": "FitMe bisa mengingatkan Anda minum air, mencatat makanan, bergerak, dan bersiap tidur, pada jam yang sesuai rutinitas Anda. Anda memilih yang mana di Pengaturan."
+  },
+  "live": {
+    "pause": "Jeda",
+    "resume": "Lanjutkan",
+    "stop": "Berhenti",
+    "paused": "Dijeda",
+    "distance": "{{km}} km",
+    "stopped": "Latihan dijeda. Selesaikan untuk menyimpan, atau buang.",
+    "dailyTitle": "Hari ini",
+    "dailyText": "{{steps}} langkah · sisa {{kcal}} kkal",
+    "dailyTextOver": "{{steps}} langkah · lebih {{kcal}} kkal",
+    "dailySetting": "Hari ini di notifikasi Anda",
+    "dailySettingBody": "Tampilkan langkah hari ini dan sisa kalori di bilah notifikasi."
+  },
+  "photos": {
+    "title": "Foto perkembangan",
+    "subtitle": "Pribadi: hanya Anda yang bisa melihat.",
+    "add": "Tambah foto",
+    "compare": "Bandingkan",
+    "blur": "Buram sampai diketuk",
+    "blurBody": "Foto tetap buram sampai Anda mengetuknya.",
+    "reveal": "Tampilkan foto",
+    "hide": "Sembunyikan foto",
+    "delete": "Hapus foto",
+    "deleted": "Foto dihapus.",
+    "saved": "Foto disimpan.",
+    "save": "Simpan foto",
+    "date": "Tanggal",
+    "empty": "Belum ada foto perkembangan",
+    "emptyBody": "Ambil foto depan, samping, dan belakang setiap beberapa minggu untuk melihat perubahan yang tidak ditunjukkan timbangan.",
+    "tip": "Berdiri di cahaya yang baik di depan dinding polos, dengan pakaian yang sama setiap kali.",
+    "loadError": "Foto ini tidak bisa dimuat. Periksa koneksi Anda.",
+    "privacy": "Foto disimpan di akun FitMe pribadi Anda, tidak pernah dibagikan, tidak dipakai untuk hal lain, dan dihapus bersama akun Anda. Di Android, tangkapan layar diblokir di layar ini.",
+    "compareNeedsTwo": "Tambahkan tampilan ini di dua hari berbeda untuk membandingkan.",
+    "before": "Sebelum",
+    "after": "Sesudah",
+    "pose": {
+      "front": "Depan",
+      "side": "Samping",
+      "back": "Belakang"
+    }
+  },
+  "reports": {
+    "title": "Laporan",
+    "subtitle": "Minggu, bulan, atau tahun Anda dalam dua halaman, sebagai PDF untuk disimpan atau dibagikan.",
+    "locked": "Laporan mingguan, bulanan, dan tahunan termasuk dalam Pro.",
+    "kind": {
+      "week": "Mingguan",
+      "month": "Bulanan",
+      "year": "Tahunan"
+    },
+    "make": "Buat laporan",
+    "making": "Membuat laporan Anda",
+    "preview": "Pratinjau laporan",
+    "download": "Unduh PDF",
+    "share": "Bagikan",
+    "pageAlt": "Halaman laporan {{n}}",
+    "error": "Laporan tidak bisa dibuat. Coba lagi.",
+    "shareError": "Laporan tidak bisa dibagikan. Coba unduh saja.",
+    "pdfTitle": "Laporan {{kind}}",
+    "summary": "Ringkasan",
+    "loggedDays": "Dicatat {{days}} dari {{total}} hari",
+    "calories": "Kalori per hari",
+    "protein": "Protein per hari",
+    "carbsFat": "Karbohidrat dan lemak per hari",
+    "water": "Air per hari",
+    "steps": "Langkah per hari",
+    "sleep": "Tidur",
+    "heart": "Detak jantung",
+    "weight": "Berat badan",
+    "workouts": "Latihan",
+    "streak": "Rangkaian pencatatan makanan",
+    "target": "Target {{v}}",
+    "daysOnTarget": "Target tercapai {{days}} hari",
+    "total": "Total {{v}}",
+    "perNight": "Rata-rata per malam",
+    "bpm": "bpm",
+    "resting": "Istirahat {{v}} bpm",
+    "change": "Perubahan {{v}}",
+    "minutes": "{{v}} menit",
+    "days": "{{v}} hari",
+    "streakNote": "Hari berturut-turut sampai hari ini",
+    "hoursMin": "{{h}} j {{m}} mnt",
+    "noData": "Tidak ada data",
+    "disclaimer": "FitMe bukan alat medis. Angka-angka ini berasal dari catatan dan perangkat Anda, dan merupakan perkiraan. Bicarakan masalah kesehatan apa pun dengan dokter."
+  },
+  "ai": {
+    "title": "Pusat AI",
+    "subtitle": "Pindai makanan, atau biarkan Jai dan Jaya membuat draf rencana makan, latihan, atau minggu Anda. Anda memeriksa semuanya sebelum ditambahkan.",
+    "scan": "Pindai makanan",
+    "scanBody": "Foto piring Anda dan periksa hasilnya sebelum disimpan.",
+    "lockedPremium": "Bagian dari Premium.",
+    "lockedPro": "Bagian dari Pro.",
+    "note": "Rencana adalah saran, bukan nasihat medis. Target kalori berasal dari profil Anda, bukan dari AI.",
+    "days": "Berapa hari",
+    "daysValue_one": "1 hari",
+    "daysValue_other": "{{count}} hari",
+    "minutes": "Berapa lama",
+    "minutesValue": "{{m}} menit",
+    "seconds": "{{s}} dtk",
+    "notes": "Ada tambahan (opsional)",
+    "generate": "Buat draf",
+    "working": "Membuat draf Anda",
+    "error": "Draf tidak bisa dibuat. Coba lagi dalam semenit.",
+    "limit": "Anda sudah memakai rencana AI hari ini. Coba lagi besok.",
+    "review": "Periksa drafnya. Tidak ada yang ditambahkan ke rencana sampai Anda mengetuk Tambahkan ke rencana saya.",
+    "addToPlan": "Tambahkan ke rencana saya",
+    "again": "Coba lagi",
+    "added_one": "1 item ditambahkan ke rencana Anda.",
+    "added_other": "{{count}} item ditambahkan ke rencana Anda.",
+    "workoutTime": "Kapan hari ini",
+    "mealPlan": {
+      "title": "Rencana makan",
+      "body": "Makanan dari masakan dan pola makan Anda, sekitar target harian Anda.",
+      "uses": "Memakai pola makan, alergi, negara, dan target Anda {{kcal}} kkal sehari.",
+      "notesPlaceholder": "Misalnya: sarapan cepat, tanpa jamur",
+      "target": "Target harian Anda tetap {{kcal}} kkal. Catat yang benar-benar Anda makan untuk memantaunya."
+    },
+    "workout": {
+      "title": "Latihan",
+      "body": "Sesi sesuai tingkat, peralatan, dan waktu Anda.",
+      "uses": "Memakai pengalaman, peralatan, dan tujuan Anda.",
+      "notesPlaceholder": "Misalnya: lutut sakit, tanpa lompat"
+    },
+    "weekPlan": {
+      "title": "Rencanakan minggu saya",
+      "body": "Latihan, makan, air, dan waktu tidur di sekitar jam kerja Anda.",
+      "uses": "Memakai jam kerja, jam bangun dan tidur, serta tujuan Anda.",
+      "notesPlaceholder": "Misalnya: gym hanya akhir pekan"
+    }
+  },
+  "webview": {
+    "title": "Perbarui Android System WebView",
+    "body": "FitMe berjalan di Android System WebView, dan versi di ponsel ini terlalu lama untuk membuka aplikasi. Perbarui gratis di Google Play, lalu buka FitMe lagi.",
+    "button": "Perbarui di Google Play"
+  },
+  "barcode": {
+    "title": "Pindai barcode",
+    "scan": "Pindai dengan kamera",
+    "preview": "Pratinjau kamera",
+    "aim": "Arahkan barcode ke dalam bingkai. Barcode dibaca otomatis.",
+    "number": "Nomor barcode",
+    "find": "Cari makanan",
+    "source": "Makanan kemasan berasal dari Open Food Facts. Periksa nilai gizi di kemasan.",
+    "addYourself": "Tambahkan sendiri",
+    "errors": {
+      "not_found": "Tidak ditemukan makanan dengan nilai gizi lengkap untuk barcode ini.",
+      "locked": "Pindai barcode termasuk dalam Premium.",
+      "offline": "Tidak ada koneksi. Periksa internet lalu coba lagi.",
+      "failed": "Terjadi kesalahan. Silakan coba lagi.",
+      "permission_denied": "Akses kamera nonaktif. Izinkan di pengaturan ponsel, atau ketik nomornya.",
+      "no_camera": "Kamera tidak ditemukan. Ketik nomor barcode.",
+      "invalid": "Barcode terdiri dari 8 sampai 14 angka."
+    }
   }
 }

@@ -14,6 +14,8 @@ import { FoodInput, saveConfig } from './admin';
 import { searchTokens } from '../foods/tokens';
 import { SECRET_NAMES, secretStatus, setSecret, testSecret, type SecretName } from './secrets';
 import { deliverNotification, NotificationInput } from './notify';
+import { announceRelease } from '../releases/announce';
+import { getMessaging } from 'firebase-admin/messaging';
 
 /**
  * Every newer admin control goes through this one callable (one Cloud Run service instead of thirty, which keeps
@@ -143,10 +145,67 @@ action('finance.receipt', 'finance', z.object({ id: z.string().min(3).max(200) }
   const settings = (await db().doc('appConfig/app').get()).data() ?? {};
   return {
     payment: p,
-    seller: { name: 'Sindulis Innovative Solutions', product: 'FitMe', supportEmail: settings.supportEmail ?? null, gstin: settings.gstin ?? null },
+    seller: { name: settings.business?.legalName ?? 'Sindulis Innovative Solutions', product: 'FitMe', address: settings.business?.address ?? null, supportEmail: settings.business?.email ?? settings.supportEmail ?? null, gstin: settings.business?.gstin ?? settings.gstin ?? null },
     tax: { ...tax, ...taxBreakdown(Number(p.amount ?? 0), tax, market?.priceStep ?? 0.01) },
   };
 });
+
+/** Release published in Admin -> Releases with "Notify users": push + inbox, once per version. */
+action('releases.notify', 'releases', z.object({}), async (actor) => {
+  const cfg = (await db().doc('app_config/android').get()).data() ?? {};
+  const versionCode = Number(cfg.latestVersionCode ?? 0);
+  const versionName = String(cfg.latestVersionName ?? '');
+  if (!versionCode || !versionName) throw new HttpsError('failed-precondition', 'no_release');
+  const r = await announceRelease(db(), getMessaging(), { versionName, versionCode });
+  if (r.sent) {
+    await deliverNotification(`release-android-${versionCode}`);
+    await logAdmin(actor, 'release.notify', { type: 'release', id: String(versionCode) }, null, { versionName, topics: r.topics });
+  }
+  return r;
+});
+
+/** How many members use each Android app version (reported when the app registers for notifications). */
+action('releases.versions', 'releases', z.object({}), async () => {
+  const snap = await db().collectionGroup('settings').select('appBuild', 'appVersion', 'platform').get();
+  const counts: Record<string, { version: string | null; build: number; users: number }> = {};
+  for (const d of snap.docs) {
+    if (d.id !== 'push' || d.get('platform') !== 'android') continue;
+    const build = Number(d.get('appBuild') ?? 0);
+    const k = String(build);
+    counts[k] ??= { version: (d.get('appVersion') as string | null) ?? null, build, users: 0 };
+    counts[k].users++;
+  }
+  return { rows: Object.values(counts).sort((a, b) => b.build - a.build) };
+});
+
+/** Website checkout settings: Cashfree test / live keys in use, and extra domains Cashfree may return to. */
+action('finance.billingSettings', 'finance', z.object({}), async () => {
+  const d = (await db().doc('appConfig/billing').get()).data() ?? {};
+  const [tid, tsec, lid, lsec] = await Promise.all((['CASHFREE_APP_ID', 'CASHFREE_CLIENT_SECRET', 'CASHFREE_LIVE_APP_ID', 'CASHFREE_LIVE_CLIENT_SECRET'] as const).map((n) => secretStatus(n)));
+  return {
+    cashfreeMode: d.cashfreeMode === 'live' ? 'live' : 'test',
+    returnOrigins: Array.isArray(d.returnOrigins) ? d.returnOrigins : [],
+    notifyUrl: typeof d.notifyUrl === 'string' ? d.notifyUrl : null,
+    testReady: tid.set && tsec.set,
+    liveReady: lid.set && lsec.set,
+  };
+});
+action(
+  'finance.saveBillingSettings',
+  'finance',
+  z.object({ cashfreeMode: z.enum(['test', 'live']), returnOrigins: z.array(z.string().regex(/^https:\/\/[a-z0-9.-]+$/)).max(10), notifyUrl: z.string().url().startsWith('https://').nullable() }),
+  async (actor, input) => {
+    if (input.cashfreeMode === 'live') {
+      const [lid, lsec] = await Promise.all([secretStatus('CASHFREE_LIVE_APP_ID'), secretStatus('CASHFREE_LIVE_CLIENT_SECRET')]);
+      if (!lid.set || !lsec.set) throw new HttpsError('failed-precondition', 'live_keys_missing');
+    }
+    const ref = db().doc('appConfig/billing');
+    const before = (await ref.get()).data() ?? null;
+    await ref.set({ ...input, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+    await logAdmin(actor, 'billing.settings', { type: 'config', id: 'billing' }, before ? { cashfreeMode: before.cashfreeMode ?? 'test' } : null, input);
+    return { ok: true };
+  },
+);
 
 /** Country table: one market per country or currency group, with prices, tax, payment methods and on/off. */
 action('finance.savePricing', 'finance', z.object({ pricing: PricingConfig.omit({ version: true }), note: z.string().max(300).nullish() }), async (actor, { pricing, note }) => {

@@ -1,3 +1,5 @@
+import { HeartRateCard } from './HeartRateCard';
+import { ProgressPhotos } from './ProgressPhotos';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Smartphone, RefreshCw } from 'lucide-react';
@@ -53,7 +55,7 @@ export function WeightPanel() {
   const today = useToday();
   const logs = useRecords<WeightLog>('weightLogs', addDays(today, -365), today);
   const [unit, setUnit] = useState<WeightUnit>(prefs.weight);
-  const [kg, setKg] = useState<number | ''>(profile.weightKg);
+  const [kg, setKg] = useState<number | ''>(profile.weightKg ?? '');
   const [logDate, setLogDate] = useState(today);
   const [waist, setWaist] = useState('');
   const [chest, setChest] = useState('');
@@ -129,7 +131,7 @@ export function WeightPanel() {
                 secondary={avg.map((p) => ({ label: date(p.date), value: p.avg }))}
               />
             </div>
-            {trend !== undefined && (
+            {trend !== undefined && profile.targetWeightKg != null && (
               <p className="mt-2 text-small text-muted">
                 {t('weight.target')}: {wt(profile.targetWeightKg)} ·{' '}
                 {t('weight.toGoal', { amount: wt(Math.abs(trend - profile.targetWeightKg)) })}
@@ -209,6 +211,7 @@ export function WeightPanel() {
           </ul>
         </Card>
       )}
+      <ProgressPhotos />
       <EditWeightSheet key={editing?.id ?? 'none'} entry={editing} onClose={() => setEditing(null)} />
     </>
   );
@@ -484,7 +487,7 @@ export function StepsPanel() {
         )}
         {todaySource && <Badge>{t('steps.source', { source: todaySource.deviceName ?? t('steps.manualSource') })}</Badge>}
         {available === false ? (
-          <p className="text-center text-small text-muted">
+          <p data-screenshot-hide className="text-center text-small text-muted">
             {t('steps.webOnly')}{' '}
             <Link to="/settings#devices" className="font-semibold text-primary-text hover:underline">
               {t('devices.title')}
@@ -507,6 +510,7 @@ export function StepsPanel() {
           </Button>
         )}
       </Card>
+      <HeartRateCard />
       <Card>
         <CardHeader title={t('steps.title')} />
         <BarChart

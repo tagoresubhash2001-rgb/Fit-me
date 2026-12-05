@@ -1,0 +1,11 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="channel_reminders">நினைவூட்டல்கள்</string>
+    <string name="channel_reminders_desc">தண்ணீர், உணவு, உடற்பயிற்சி, தூக்கம், எடை மற்றும் திட்டமிடல் நினைவூட்டல்கள்</string>
+    <string name="channel_coach">பயிற்சியாளர்</string>
+    <string name="channel_coach_desc">ஜெய் மற்றும் ஜெயாவின் செய்திகள்</string>
+    <string name="channel_updates">கணக்கு மற்றும் புதுப்பிப்புகள்</string>
+    <string name="channel_updates_desc">கணக்கு அறிவிப்புகள், உதவி பதில்கள் மற்றும் புதிய பதிப்புகள்</string>
+    <string name="channel_live">நேரலை செயல்பாடு</string>
+    <string name="channel_live_desc">நீங்கள் செயல்படும்போது உடற்பயிற்சி நேரம் மற்றும் இன்றைய முன்னேற்றம்</string>
+</resources>

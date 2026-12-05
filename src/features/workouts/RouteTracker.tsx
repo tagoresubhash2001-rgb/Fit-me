@@ -8,6 +8,7 @@ import { useSession } from '../../data/session';
 import { useAskPermission } from '../permissions/PermissionPrimer';
 import { acceptFix, distanceMeters, paceSecPerKm, routeCalories, thin, type Fix, type RouteActivity } from '../../domain/route';
 import { useFormat } from '../../lib/hooks';
+import { useLive } from '../../data/notify';
 
 type Stop = () => void;
 const RouteMap = lazy(() => import('./RouteMap'));
@@ -131,6 +132,29 @@ export function RouteTracker({ onDone }: { onDone: () => void }) {
     toast(t('route.saved', { km: n(meters / 1000, 2) }), 'success');
     onDone();
   };
+  // Nova Bar and the Android live notification: timer, distance, and Pause / Resume / Stop that act here.
+  const actions = useRef({ pause, begin, finish });
+  actions.current = { pause, begin, finish };
+  const km = Math.round(meters / 10) / 100;
+  useEffect(() => {
+    if (state === 'idle' || state === 'saving') {
+      useLive.getState().clear('route');
+      return;
+    }
+    const ms = moving.current.ms + (state === 'tracking' ? Date.now() - moving.current.since : 0);
+    useLive.getState().publish(
+      { kind: 'route', title: t(`route.activity.${activity}`), elapsedMs: ms, at: Date.now(), paused: state === 'paused', distanceKm: km },
+      {
+        pause: () => state === 'tracking' && actions.current.pause(),
+        resume: () => state === 'paused' && void actions.current.begin(),
+        stop: () => void actions.current.finish(),
+      },
+    );
+  }, [state, km, activity, t]);
+  useEffect(() => {
+    return () => useLive.getState().clear('route');
+  }, []);
+
   const fmt = (ms: number) => {
     const s = Math.floor(ms / 1000);
     return `${Math.floor(s / 3600) ? `${Math.floor(s / 3600)}:` : ''}${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;

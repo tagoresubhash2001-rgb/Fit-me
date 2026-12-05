@@ -17,6 +17,8 @@ Full product spec: `docs/PRD.md` (read the relevant section before starting any 
 8. Secrets (Gemini key, RevenueCat, Cashfree, AdMob) only in Secret Manager / env config. Never in the client or git.
 9. Work phase by phase (see "Roadmap"). Finish and verify the current phase before starting the next.
 10. When something in the PRD is unclear, ask instead of guessing.
+11. Never use sparkle or star icons or characters anywhere (app, website, admin, docs, store assets). AI features use the
+    lucide `Bot` icon; ratings are numbers. Enforced by ESLint (`no-restricted-imports`) and `src/test/no-sparkles.test.ts`.
 
 ## Tech stack
 
@@ -71,9 +73,9 @@ Keep features modular. Business logic in `src/domain/` and Functions, not in com
 ## Key product decisions (PRD sections 2–4; PRD wins on any conflict)
 
 - **Tiers** (PRD §2): **Free** = food logging with macros (calories, protein, carbs, fat, fiber), steps and
-  watch / health-app connection, water, weight, sleep, basic workouts and history, ads shown.
+  watch / health-app connection, water, weight, sleep, basic workouts and history, smart reminders (owner decision Nov 2026, tier editable in Admin), ads shown.
   **Premium** = Free + micronutrients (vitamins, minerals, sodium, sugar), AI food photo scan, no ads.
-  **Pro** = Premium + Jai & Jaya AI coaches (chat and voice), smart reminders, weekly/monthly planner and
+  **Pro** = Premium + Jai & Jaya AI coaches (chat and voice), weekly/monthly planner and
   AI auto-planner, AI meal plans and workout generator, advanced analytics and reports.
 - **Prices** (PRD §2): config in `appConfig/pricing`, logic in `src/domain/billing.ts` (mirrored to
   `functions/src/billing/billing.ts`). India Premium ₹299 regular / ₹199 offer, Pro ₹599 / ₹399; US $9 / $29;
@@ -112,9 +114,12 @@ light mode first (cream `#F7F5EF` background, white cards, primary green `#1FA45
 (`#0F1720` background, `#17212B` cards). No navy, no purple/indigo gradients. Inter + Noto Sans Telugu,
 Devanagari, Tamil and Arabic fallbacks; 12 px minimum; tabular numbers; sentence case; no emojis; no jargon.
 All colours from tokens (`src/index.css`), shared primitives in `src/components/ui/`.
-Cards (owner decision): 1 px border `#0F1720` (dark `#3A4654`), 20 px radius, layered shadow
-`0 1px 2px rgba(15,23,32,.08), 0 6px 16px rgba(15,23,32,.10), 0 14px 32px rgba(15,23,32,.08)`, hover lift 2–3 px,
-press 0.98, staggered enter 150–250 ms — only via the shared `Card` and tokens. Header, nav, sheets, modals and toasts
+Cards (owner decision, Nov 2026): hairline border (`--card-border`), 24 px radius, soft layered shadow
+(`--shadow-card`), optional `glass` tone for hero/summary cards, hover lift 2–3 px, press 0.98, staggered enter
+150–250 ms — only via the shared `Card` and tokens. Brand green `#1FA45B` (`--brand`) for rings, icons, active
+states and accents; `--primary` (#168247, same hue) only behind white text for AA. Metric accents: steps green,
+calories orange, water blue, sleep violet, heart red (tokens `--data-*`, gradients `--grad-*`).
+Website (`src/features/website`) uses the same tokens; copy in `src/locales/site.en.json`. Header, nav, sheets, modals and toasts
 use the `.glass` finish (blur 16–20 px). Every log entry is editable and deletable with undo (swipe on touch, ⋯ menu on web).
 Full UX checklist: `docs/UX_CHECKLIST.md`.
 Text contrast (AA): green fills behind text `#168247`, green text `#157A43` (dark `#3DBE77`), orange text `#A65006`,
@@ -175,3 +180,81 @@ firebase deploy --only functions,firestore:rules,hosting --project fitmeai-dev
 4. Pro — Jai & Jaya chat + voice, reminders, planner + AI auto-planner, generators, reports
 5. Admin + hardening — admin panel, security review, performance, accessibility, store listings
 6. Post-launch — trainers, store, community, women's wellness
+
+---
+
+# FITME – MASTER RULES FOR ALL WORK
+
+Added by the owner on 4 December 2026. Everything above this line stays. Where an older section above
+conflicts with these master rules, these master rules apply (for example: deploys go to Firebase project
+`fit-me1` as part of the Release Procedure).
+
+## Role
+Act as a complete product engineering team: CTO, architect, senior React/TypeScript dev, Android/Capacitor dev, iOS integration architect, Firebase backend engineer, database architect, fitness/yoga/nutrition/diabetes domain specialists, wearable integration engineer, AI engineer, UI/UX designer, security & privacy engineer, admin/RBAC architect, QA manager, QC manager, performance engineer, DevOps & release manager.
+Think like a company shipping a commercial health product, not a developer fixing single bugs.
+
+## Product identity (never change)
+- Name: FitMe
+- Tagline: "FitMe – For a Healthier Life."
+- Production URL: https://fit-me1.web.app
+- Firebase project: fit-me1
+- Current production baseline: FitMe 2.1.0
+- Android applicationId: com.sindulis.fitmeai
+- Brand: green F-dot logo, existing colors, typography, navigation, layouts, animations.
+
+## Absolute rules
+1. Do NOT redesign or replace the approved UI. Only add/modify UI where a feature needs it, matching the existing design system and components.
+2. Do NOT rebuild from scratch. Understand existing code, data models and Firebase setup before changing anything.
+3. Do NOT delete working functionality. Do NOT delete the Google Sign-In code (hide it only).
+4. No fake features, placeholder screens marked as done, dummy health values, or fake AI responses.
+5. Never fabricate heart rate, glucose, steps, sleep or any health measurement. Label every value as Measured / Device-derived / Estimated / Manual entry, with source and time.
+6. Never claim a wearable/device/CGM is supported or connected without a real successful connection and data verification. Without hardware, mark it "AWAITING HARDWARE VERIFICATION".
+7. No diagnosis, no medication dose recommendations, no changing prescribed dosages, no treatment instructions. Show medical disclaimers. Show urgent-care guidance for dangerous glucose readings.
+8. Private health data is never in publicly readable collections. Every user's data is owner-only by Firestore rules. Admin access only via server-side verified roles (custom claims / server checks), never client-controlled flags.
+9. Never put secret API keys in frontend code. AI and third-party calls with secrets go through Cloud Functions with secrets in Firebase Secret Manager.
+10. Do not weaken security to make a demo work. Fix root causes; don't hide errors.
+11. Preserve production data. Never run destructive migrations or overwrite config without inspecting it and backing it up first.
+12. Use official, current, non-deprecated APIs (Health Connect, Health Services, HealthKit, official vendor cloud APIs). No scraping private APIs, no bypassing device auth.
+13. Never fabricate test results or deployment success. Only report what you actually ran and saw.
+14. Never use "100% complete" without measurable evidence.
+
+## Temporary authentication strategy (current phase)
+- Hide Google Sign-In from the customer UI (feature flag, e.g. `AUTH_GOOGLE_ENABLED=false`); keep the code.
+- Never show raw Firebase auth errors to customers.
+- No forced passwords.
+- Use Firebase Anonymous Authentication as the guest identity: unique UID per guest, persists across app restarts (browser + Capacitor Android), data isolated per UID by rules.
+- Collect email optionally, stored as `contactEmail` with `emailVerified: false`. An unverified email is NOT an account.
+- Design for future account linking (`linkWithCredential` to Google / email-link) so guest data carries over. Document it in docs/FITME_AUTH_MIGRATION.md.
+- Guest data needs a clear lifecycle and deletion policy.
+- If Anonymous Auth is disabled in the Firebase project, enable it via the Firebase CLI / Identity Toolkit API; if that's not possible, mark it BLOCKED and say exactly what to click in the console.
+
+## Status labels (use these only)
+NOT STARTED, DISCOVERED, IN PROGRESS, IMPLEMENTED, BUILD VERIFIED, INTEGRATION VERIFIED, DEVICE VERIFIED, QA PASSED, QC PASSED, RELEASE READY, BLOCKED
+
+## Definition of Done (a feature is COMPLETE only if all are true)
+UI exists • interaction works • backend works (if needed) • data persists (if needed) • permissions handled • errors handled • loading/empty states work • security rules verified • tests pass • regression passes • docs updated.
+
+## Working method for every phase
+1. Read CLAUDE.md, docs/FITME_PROGRESS.md and the relevant docs first.
+2. Inspect the related existing code before writing anything.
+3. Work on a git branch: `feature/<phase-name>` from the latest main.
+4. Implement in small commits with clear messages.
+5. Write/extend tests (unit + Firestore rules emulator tests for any data change).
+6. QA (prevention): review the change against requirements. QC (verification): actually run the app/tests and check real output. Don't approve your own work just because it compiles.
+7. Regression: run the full test suite and build; check the existing screens still work.
+8. Update docs/FITME_PROGRESS.md (feature, status label, evidence, blockers).
+9. Run the Release Procedure below.
+
+## Release Procedure (end of every phase)
+1. `npm run build` (and lint/typecheck) — must pass with zero errors.
+2. Run all tests, including Firestore rules tests in the emulator.
+3. Bump version (2.1.x → next patch/minor) in package.json, the in-app version and android build.gradle (versionName + versionCode).
+4. Commit, push the branch to GitHub, open a Pull Request with a summary, merge to main once checks pass. Tag the release (e.g. v2.2.0).
+5. Deploy to Firebase project fit-me1: hosting, firestore rules, firestore indexes, storage rules, and functions — only the parts that changed. Never deploy rules that fail emulator tests.
+6. Verify live: open https://fit-me1.web.app, confirm the new version number shows, test the new feature, check the browser console has no errors, check `firebase functions:log` for errors.
+7. If live verification fails: roll back (previous hosting release / revert commit), then fix.
+8. Build the Android debug APK (`npx cap sync android` + gradle assembleDebug) and confirm it builds.
+9. Final report in simple language: what was done, status labels, live URL, GitHub PR link, version, what is BLOCKED and exactly why, what needs a real device/wearable test.
+
+## Language for reports
+The owner is not a developer. Write final reports in simple English (short sentences, no jargon). Never ask the owner to run terminal commands — do it yourself.

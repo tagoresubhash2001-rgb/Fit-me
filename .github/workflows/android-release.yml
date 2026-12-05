@@ -1,0 +1,216 @@
+name: Android release
+
+# Builds the signed release APK for the direct download (fit-me1), tests it on an Android emulator and publishes it:
+# Storage releases/FitMe-v<version>.apk + Firestore app_config/android (what /download and the in-app updater read).
+# Start it from Actions -> Android release -> Run workflow. Steps and env files: docs/BUILD.md.
+#
+# Signing: the upload key comes from Google Secret Manager (FITME_UPLOAD_KEYSTORE, FITME_UPLOAD_KEYSTORE_PASSWORD) through
+# the keyless deploy identity; it is never stored in GitHub or in the repository. Its SHA-1/SHA-256 are registered on
+# the Firebase Android app if missing (Google sign-in needs them), and google-services.json is refreshed.
+
+on:
+  # A version bump in android/app/build.gradle on the default branch releases it; or run it by hand.
+  push:
+    branches: [ccr-e653337b-g4rwtg]
+    paths: [android/app/build.gradle]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish to the website after the emulator test passes
+        type: boolean
+        default: true
+      notes:
+        description: What is new (shown on the download page and in the update dialog)
+        default: Reminders for water, meals, workouts and sleep. Progress photos, reports you can save as PDF, talk to Jai and Jaya, a live workout notification, planning ahead, and bug fixes.
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: android-release
+  cancel-in-progress: false
+
+env:
+  FIREBASE_PROJECT: fit-me1
+  ANDROID_APP_ID: '1:216212194424:android:82fe84df5e1267e134d98d'
+  WIF_PROVIDER: projects/216212194424/locations/global/workloadIdentityPools/github/providers/fit-me
+  DEPLOY_SERVICE_ACCOUNT: firebase-adminsdk-fbsvc@fit-me1.iam.gserviceaccount.com
+  FORCE_COLOR: '0'
+
+jobs:
+  build:
+    name: Build and sign APK
+    runs-on: ubuntu-latest
+    environment: dev
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+      code: ${{ steps.ver.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '21', cache: gradle }
+      - run: npm ci
+      - id: ver
+        run: |
+          echo "version=$(grep -m1 versionName android/app/build.gradle | sed -E 's/.*"(.*)".*/\1/')" >> "$GITHUB_OUTPUT"
+          echo "code=$(grep -m1 versionCode android/app/build.gradle | grep -oE '[0-9]+')" >> "$GITHUB_OUTPUT"
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.DEPLOY_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: Web config for fit-me1
+        env:
+          VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_STORAGE_BUCKET: ${{ vars.VITE_FIREBASE_STORAGE_BUCKET }}
+          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ vars.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+          VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+          VITE_FIREBASE_MEASUREMENT_ID: ${{ vars.VITE_FIREBASE_MEASUREMENT_ID }}
+        run: node deploy/write-web-env.mjs dev
+      - name: Build the web app for Android (Firebase config check runs first)
+        run: npm run build:android
+
+      - name: Upload key from Secret Manager
+        id: key
+        run: |
+          gcloud secrets versions access latest --secret=FITME_UPLOAD_KEYSTORE --project "$FIREBASE_PROJECT" > "$RUNNER_TEMP/ks.raw"
+          # Stored base64 or raw: accept both.
+          if base64 -d "$RUNNER_TEMP/ks.raw" > "$RUNNER_TEMP/fitme-upload.jks" 2>/dev/null && [ -s "$RUNNER_TEMP/fitme-upload.jks" ]; then :; else cp "$RUNNER_TEMP/ks.raw" "$RUNNER_TEMP/fitme-upload.jks"; fi
+          rm "$RUNNER_TEMP/ks.raw"
+          PASS="$(gcloud secrets versions access latest --secret=FITME_UPLOAD_KEYSTORE_PASSWORD --project "$FIREBASE_PROJECT")"
+          echo "::add-mask::$PASS"
+          ALIAS=$(keytool -list -keystore "$RUNNER_TEMP/fitme-upload.jks" -storepass "$PASS" | grep -m1 -iE "PrivateKeyEntry" | cut -d, -f1)
+          SHA1=$(keytool -list -v -alias "$ALIAS" -keystore "$RUNNER_TEMP/fitme-upload.jks" -storepass "$PASS" | grep -m1 "SHA1:" | awk '{print $2}')
+          SHA256=$(keytool -list -v -alias "$ALIAS" -keystore "$RUNNER_TEMP/fitme-upload.jks" -storepass "$PASS" | grep -m1 "SHA256:" | awk '{print $2}')
+          {
+            echo "FITME_KEYSTORE_PATH=$RUNNER_TEMP/fitme-upload.jks"
+            echo "FITME_KEYSTORE_PASSWORD=$PASS"
+            echo "FITME_KEY_ALIAS=$ALIAS"
+          } >> "$GITHUB_ENV"
+          echo "sha1=$SHA1" >> "$GITHUB_OUTPUT"
+          echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
+          echo "Upload key alias $ALIAS, SHA-1 $SHA1"
+
+      - name: Register the key fingerprints on the Firebase Android app and refresh google-services.json
+        env:
+          SHA1: ${{ steps.key.outputs.sha1 }}
+          SHA256: ${{ steps.key.outputs.sha256 }}
+        run: |
+          have=$(npx firebase apps:android:sha:list "$ANDROID_APP_ID" --project "$FIREBASE_PROJECT" --non-interactive 2>/dev/null | tr 'a-f' 'A-F')
+          for s in "$SHA1" "$SHA256"; do
+            if echo "$have" | tr -d ':' | grep -q "$(echo "$s" | tr -d ':' | tr 'a-f' 'A-F')"; then echo "Already registered: $s"
+            else npx firebase apps:android:sha:create "$ANDROID_APP_ID" "$s" --project "$FIREBASE_PROJECT" --non-interactive && echo "Registered: $s" || echo "::warning::Could not register $s (add it in Firebase console -> Project settings -> Android app)"; fi
+          done
+          npx firebase apps:sdkconfig android "$ANDROID_APP_ID" --project "$FIREBASE_PROJECT" --non-interactive -o android/app/google-services.json.new \
+            && python3 -c "import json;json.load(open('android/app/google-services.json.new'))" \
+            && mv android/app/google-services.json.new android/app/google-services.json || echo "::warning::Kept the committed google-services.json"
+          hash=$(echo "$SHA1" | tr -d ':' | tr 'A-F' 'a-f')
+          if grep -q "$hash" android/app/google-services.json; then echo "google-services.json has an OAuth client for this key: Google sign-in will work."
+          else echo "::warning::google-services.json has no OAuth client for this key yet; Google sign-in shows the friendly setup message until Firebase adds it."; fi
+
+      - name: Assemble the signed release APK
+        working-directory: android
+        # Maven Central sometimes answers 429 (too many requests) to shared runners: wait and try once more.
+        run: ./gradlew --no-daemon assembleRelease || { sleep 90; ./gradlew --no-daemon --refresh-dependencies assembleRelease; }
+      - name: Verify the signature
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs "$APK" | tee signature.txt
+          grep -qi "$(echo '${{ steps.key.outputs.sha256 }}' | tr -d ':' | tr 'A-F' 'a-f')" <(tr -d ':' < signature.txt | tr 'A-F' 'a-f') || { echo "::error::APK is not signed with the upload key"; exit 1; }
+          cp "$APK" "FitMe-v${{ steps.ver.outputs.version }}.apk"
+          rm -f "$FITME_KEYSTORE_PATH"
+          {
+            echo "### FitMe ${{ steps.ver.outputs.version }} (${{ steps.ver.outputs.code }})"
+            echo "- Signed with upload key SHA-1 \`${{ steps.key.outputs.sha1 }}\`"
+            echo "- Size: $(du -h "FitMe-v${{ steps.ver.outputs.version }}.apk" | cut -f1)"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: FitMe-v*.apk
+          retention-days: 14
+
+  emulator:
+    name: Emulator test (API ${{ matrix.api }})
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [34, 29]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apk }
+      - name: Previous release (cold start before / after, and upgrade without uninstalling)
+        run: curl -sSfL -o previous.apk "$(curl -s -o /dev/null -w '%{redirect_url}' https://fit-me1.web.app/download/android)" || true
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Install and test on an emulator with Google Play services
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            bash e2e/android/coldstart.sh previous.apk before-${{ matrix.api }} || true
+            if [ -s previous.apk ]; then adb install previous.apk >/dev/null && echo "- Upgrade test: the previous release is installed; the next step installs the new APK over it" | tee screenshots/upgrade-${{ matrix.api }}.txt; fi
+            bash e2e/android/smoke.sh FitMe-v${{ needs.build.outputs.version }}.apk qa-android-${{ github.run_id }}-${{ matrix.api }}@example.com
+            bash e2e/android/coldstart.sh FitMe-v${{ needs.build.outputs.version }}.apk after-${{ matrix.api }}
+            bash e2e/android/features21.sh FitMe-v${{ needs.build.outputs.version }}.apk qa-android-f21-${{ github.run_id }}-${{ matrix.api }}@example.com
+      - name: Cold start numbers
+        if: always()
+        run: cat screenshots/coldstart-*.txt screenshots/upgrade-*.txt >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulator-screenshots-api${{ matrix.api }}
+          path: screenshots/
+          retention-days: 30
+
+  publish:
+    name: Publish to the website
+    needs: [build, emulator]
+    if: github.event_name == 'push' || inputs.publish
+    runs-on: ubuntu-latest
+    environment: dev
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: functions/package-lock.json }
+      - run: npm ci --prefix functions && npm --prefix functions run build
+      - uses: actions/download-artifact@v4
+        with: { name: apk }
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.DEPLOY_SERVICE_ACCOUNT }}
+      - name: Upload the APK and update app_config/android
+        env:
+          NOTES: ${{ inputs.notes }}
+        run: |
+          # What is new: the run input, else android/release-notes.txt (updated with every version bump).
+          NOTES="${NOTES:-$(cat android/release-notes.txt)}"
+          node scripts/publish-android-release.mjs "FitMe-v${{ needs.build.outputs.version }}.apk" \
+            --version "${{ needs.build.outputs.version }}" --code "${{ needs.build.outputs.code }}" --min "${{ needs.build.outputs.code }}" \
+            --notes "$NOTES" --project "$FIREBASE_PROJECT" --notify | tee publish.json
+      - name: Check the website serves the new version
+        run: |
+          for i in 1 2 3 4 5 6; do
+            loc=$(curl -s -o /dev/null -w "%{redirect_url}" https://fit-me1.web.app/download/android)
+            case "$loc" in *"FitMe-v${{ needs.build.outputs.version }}.apk"*) echo "Download OK: $loc"; echo "Download: $loc" >> "$GITHUB_STEP_SUMMARY"; exit 0;; esac
+            echo "Attempt $i: $loc"; sleep 10
+          done
+          echo "::error::/download/android does not point at the new APK"; exit 1

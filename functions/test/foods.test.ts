@@ -63,3 +63,29 @@ describe('exercise library', () => {
     for (const e of lib) expect(e.doc.instructions.length).toBeGreaterThan(20);
   });
 });
+
+describe('barcode lookup mapping', () => {
+  const product = {
+    code: '8901063010031',
+    product_name: 'Marie biscuits',
+    brands: 'Britannia',
+    serving_size: '3 biscuits (20 g)',
+    serving_quantity: 20,
+    nutriments: { 'energy-kcal_100g': 441, proteins_100g: 7.5, carbohydrates_100g: 76, fat_100g: 12, fiber_100g: 2, sodium_100g: 0.4, sugars_100g: 22 },
+  };
+  it('maps an Open Food Facts product to a food with its source and serving', async () => {
+    const { barcodeFood } = await import('../src/foods/barcode');
+    const f = barcodeFood(product, false)!;
+    expect(f).toMatchObject({ id: 'off-8901063010031', name: 'Marie biscuits (Britannia)', source: 'off', per100g: { calories: 441, proteinG: 7.5, carbsG: 76, fatG: 12, fiberG: 2 } });
+    expect(f.servings).toEqual([{ label: '3 biscuits (20 g)', grams: 20 }]);
+    expect((f.per100g as Record<string, number>).sodiumMg).toBeUndefined();
+  });
+  it('adds micronutrients only when the plan includes them', async () => {
+    const { barcodeFood } = await import('../src/foods/barcode');
+    expect((barcodeFood(product, true)!.per100g as Record<string, number>).sodiumMg).toBe(400);
+  });
+  it('returns null when macros are missing (never invents values)', async () => {
+    const { barcodeFood } = await import('../src/foods/barcode');
+    expect(barcodeFood({ code: '123', product_name: 'X', nutriments: { 'energy-kcal_100g': 100 } }, true)).toBeNull();
+  });
+});
