@@ -55,7 +55,7 @@ export function WeightPanel() {
   const today = useToday();
   const logs = useRecords<WeightLog>('weightLogs', addDays(today, -365), today);
   const [unit, setUnit] = useState<WeightUnit>(prefs.weight);
-  const [kg, setKg] = useState<number | ''>(profile.weightKg);
+  const [kg, setKg] = useState<number | ''>(profile.weightKg ?? '');
   const [logDate, setLogDate] = useState(today);
   const [waist, setWaist] = useState('');
   const [chest, setChest] = useState('');
@@ -131,7 +131,7 @@ export function WeightPanel() {
                 secondary={avg.map((p) => ({ label: date(p.date), value: p.avg }))}
               />
             </div>
-            {trend !== undefined && (
+            {trend !== undefined && profile.targetWeightKg != null && (
               <p className="mt-2 text-small text-muted">
                 {t('weight.target')}: {wt(profile.targetWeightKg)} ·{' '}
                 {t('weight.toGoal', { amount: wt(Math.abs(trend - profile.targetWeightKg)) })}

@@ -440,3 +440,53 @@ describe('website purchases are server-only', () => {
     await assertFails(setDoc(doc(alice(), 'appConfig/billing'), { cashfreeMode: 'live' }));
   });
 });
+
+describe('guest (anonymous) accounts', () => {
+  // Firebase Anonymous Auth: a normal uid, sign_in_provider "anonymous", no email.
+  const guest = (uid: string) => env.authenticatedContext(uid, { firebase: { sign_in_provider: 'anonymous' } }).firestore();
+
+  it('a guest creates and reads their own profile, consent record and logs', async () => {
+    const g = guest('guestA');
+    await assertSucceeds(setDoc(doc(g, 'users/guestA'), { uid: 'guestA', name: '', targetsSource: 'general' }));
+    await assertSucceeds(getDoc(doc(g, 'users/guestA')));
+    await assertSucceeds(setDoc(doc(g, 'users/guestA/settings/consents'), { uid: 'guestA', health: true, privacy: true, version: '2026-12' }));
+    await assertSucceeds(setDoc(doc(g, 'users/guestA/waterLogs/w1'), record('guestA', 'w1', { ml: 250 })));
+    await assertSucceeds(getDoc(doc(g, 'users/guestA/waterLogs/w1')));
+  });
+
+  it('guest A cannot read or write guest B (profile, logs, consents, list)', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'users/guestB'), { uid: 'guestB', name: '' });
+      await setDoc(doc(ctx.firestore(), 'users/guestB/waterLogs/w1'), record('guestB', 'w1', { ml: 250 }));
+      await setDoc(doc(ctx.firestore(), 'users/guestB/settings/consents'), { uid: 'guestB', health: true });
+    });
+    const a = guest('guestA');
+    await assertFails(getDoc(doc(a, 'users/guestB')));
+    await assertFails(getDoc(doc(a, 'users/guestB/waterLogs/w1')));
+    await assertFails(getDocs(collection(a, 'users/guestB/waterLogs')));
+    await assertFails(getDoc(doc(a, 'users/guestB/settings/consents')));
+    await assertFails(setDoc(doc(a, 'users/guestB/waterLogs/w2'), record('guestB', 'w2', { ml: 250 })));
+    await assertFails(updateDoc(doc(a, 'users/guestB'), { name: 'x' }));
+    await assertFails(deleteDoc(doc(a, 'users/guestB')));
+    // A registered user cannot read a guest either, and the other way round.
+    await assertFails(getDoc(doc(alice(), 'users/guestB')));
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'users/alice'), { uid: 'alice' }));
+    await assertFails(getDoc(doc(a, 'users/alice')));
+  });
+
+  it('optional contact email: a valid address only, and never marked verified by the client', async () => {
+    const g = guest('guestA');
+    await assertSucceeds(setDoc(doc(g, 'users/guestA'), { uid: 'guestA', contactEmail: 'me@example.com', emailVerified: false }));
+    await assertFails(setDoc(doc(g, 'users/guestA'), { uid: 'guestA', contactEmail: 'me@example.com', emailVerified: true }));
+    await assertFails(setDoc(doc(g, 'users/guestA'), { uid: 'guestA', contactEmail: 'not an email' }));
+    await assertSucceeds(setDoc(doc(g, 'users/guestA'), { uid: 'guestA', contactEmail: null }));
+  });
+
+  it('a guest cannot grant itself a plan, role or admin flag', async () => {
+    const g = guest('guestA');
+    for (const bad of [{ plan: 'pro' }, { role: 'superAdmin' }, { isAdmin: true }, { entitlement: 'pro' }])
+      await assertFails(setDoc(doc(g, 'users/guestA'), { uid: 'guestA', ...bad }));
+    await assertFails(setDoc(doc(g, 'entitlements/guestA'), { plan: 'pro' }));
+    await assertFails(setDoc(doc(g, 'access/guestA'), { eligible: true }));
+  });
+});

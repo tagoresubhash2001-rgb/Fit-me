@@ -10,6 +10,7 @@ import {
   type User,
   OAuthProvider,
   signInWithCredential,
+  signInAnonymously,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   sendPasswordResetEmail,
@@ -270,6 +271,23 @@ export async function signInWithApple() {
   return withLinking(popupOrRedirect(provider), 'apple');
 }
 
+/**
+ * Guest entry (owner decision Dec 2026): Firebase Anonymous Auth gives every guest a private UID that survives app
+ * restarts (IndexedDB persistence on the web and in the Android WebView). Rules keep each guest's data to their UID.
+ * Later the guest account can be upgraded with linkWithCredential (docs/FITME_AUTH_MIGRATION.md), keeping the data.
+ */
+export const signInAsGuest = () => signInAnonymously(auth());
+
+/** True for a guest (anonymous) account: signing out would lose access to its data. */
+export const isGuestUser = (u: Pick<User, 'isAnonymous'> | null | undefined) => !!u?.isAnonymous;
+
+/**
+ * Google sign-in is hidden from customers until it works on the website and the Android app
+ * (docs/FITME_AUTH_MIGRATION.md). The code stays; the admin switch appConfig/features.googleSignIn, or the build
+ * setting VITE_AUTH_GOOGLE_ENABLED=true, shows the button again.
+ */
+export const googleSignInEnabled = (featureOn: boolean) => featureOn || import.meta.env.VITE_AUTH_GOOGLE_ENABLED === 'true';
+
 export const signInWithEmail = (email: string, password: string) => withLinking(signInWithEmailAndPassword(auth(), email.trim(), password), null);
 
 export async function signUpWithEmail(email: string, password: string, name?: string) {
@@ -333,6 +351,17 @@ export async function saveProfile(profile: UserProfile, isNew: boolean) {
   );
 }
 
+/** Consent record from onboarding (users/{uid}/settings/consents): what was accepted, which text version, and when. */
+export const CONSENT_VERSION = '2026-12';
+export async function saveConsent(c: { health: boolean; privacy: boolean }) {
+  const uid = useSession.getState().user!.uid;
+  await setDoc(
+    doc(db(), `users/${uid}/settings/consents`),
+    { uid, health: c.health, privacy: c.privacy, version: CONSENT_VERSION, acceptedAt: serverTimestamp(), updatedAt: serverTimestamp() },
+    { merge: true },
+  );
+}
+
 export async function updateProfileFields(patch: Partial<UserProfile>) {
   const uid = useSession.getState().user!.uid;
   void setDoc(doc(db(), `users/${uid}`), { ...patch, uid, updatedAt: serverTimestamp() }, { merge: true });
@@ -387,6 +416,8 @@ export function authErrorKey(e: unknown): string {
     'auth/quota-exceeded': 'auth.errors.tooMany',
     'auth/captcha-check-failed': 'auth.errors.generic',
     'auth/internal-error': 'auth.errors.generic',
+    // Guest sign-in switched off in the Firebase project (Authentication > Sign-in method > Anonymous).
+    'auth/admin-restricted-operation': 'auth.errors.guestUnavailable',
   };
   return map[code] ?? 'auth.errors.generic';
 }

@@ -25,7 +25,7 @@ import { Avatar, Sheet, Skeleton, SlidingPill, cn, BrandLogo } from '../componen
 import { prefetchRoute, prefetchWhenIdle, type RouteKey } from './routes';
 import { RouteErrorBoundary } from './RouteErrorBoundary';
 import { useSession } from '../data/session';
-import { signOut } from '../data/auth';
+import { GuestSignOutDialog, requestSignOut } from '../features/auth/GuestSignOut';
 import { useOnline, useToday } from '../lib/hooks';
 import { useIsDesktop } from '../lib/breakpoints';
 import { useThemeStore, type VisualTheme } from '../stores/theme.store';
@@ -90,6 +90,7 @@ export function Shell() {
       <a href="#main" className="sr-only z-[200] rounded-button bg-surface px-4 py-2 focus:not-sr-only focus:fixed focus:start-3 focus:top-3">
         {t('shell.skip')}
       </a>
+      <GuestSignOutDialog />
       <Sidebar />
       <Rail />
       <div className="flex min-w-0 flex-1 flex-col land:ps-[88px]">
@@ -474,7 +475,7 @@ function AvatarMenu({ initial, photoURL }: { initial: string; photoURL?: string 
             {t('shell.shortcuts')}
           </button>
           <div className="my-1 border-t border-line" />
-          <button role="menuitem" type="button" className={cn(itemCls, 'text-danger-text')} onClick={() => void signOut()}>
+          <button role="menuitem" type="button" className={cn(itemCls, 'text-danger-text')} onClick={() => requestSignOut()}>
             <LogOut className="h-4 w-4" strokeWidth={1.75} />
             {t('settings.signOut')}
           </button>

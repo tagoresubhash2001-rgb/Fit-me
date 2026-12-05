@@ -103,8 +103,13 @@
       "popupBlocked": "Your browser blocked the sign-in window. Allow pop-ups for this site and try again.",
       "otherMethod": "This email already has a FitMe account with another sign-in method. Sign in that way once (for example with your email and password), and both ways will open the same account from then on.",
       "disabled": "This account has been turned off. Contact us for help.",
-      "codeExpired": "That code has expired. Ask for a new one."
-    }
+      "codeExpired": "That code has expired. Ask for a new one.",
+      "guestUnavailable": "Starting without an account is not available right now. Please try again later, or sign in with your account."
+    },
+    "getStarted": "Get started",
+    "guestNote": "No password needed. FitMe makes a private guest profile on this device. Your data is kept for you, and only you can see it.",
+    "haveAccountButton": "I already have an account",
+    "returningBody": "Sign in the same way you did before."
   },
   "onboarding": {
     "stepOf": "Step {{step}} of {{total}}",
@@ -180,9 +185,21 @@
       "birthYear": "Enter a year between 1920 and {{max}}.",
       "height": "Enter a height between 100 and 250 cm.",
       "weight": "Enter a weight between 25 and 350 kg.",
-      "targetWeight": "Enter a target between 25 and 350 kg."
+      "targetWeight": "Enter a target between 25 and 350 kg.",
+      "email": "Please enter a valid email, or leave it empty."
     },
-    "saveFailed": "We could not save your profile. Check your connection and try again."
+    "saveFailed": "We could not save your profile. Check your connection and try again.",
+    "welcomeTitle": "Welcome to FitMe",
+    "emailTitle": "Stay in touch",
+    "emailBody": "Optional. Add your email if you want us to send you important messages about your FitMe data.",
+    "emailLabel": "Email (optional)",
+    "emailHint": "This is not a login and we do not check it yet. You can add or remove it later in Settings.",
+    "consentStepTitle": "Your privacy",
+    "consentStepBody": "FitMe keeps your health data private to you. Please read and agree to continue.",
+    "consentPrivacy": "I have read how FitMe uses and protects my data (privacy policy).",
+    "skipForNow": "Skip for now",
+    "skip": "Skip",
+    "welcomeBody": "Choose your language. You can change this later in Settings."
   },
   "goals": {
     "lose": "Lose weight",
@@ -246,7 +263,10 @@
   "greeting": {
     "morning": "Good morning, {{name}}",
     "afternoon": "Good afternoon, {{name}}",
-    "evening": "Good evening, {{name}}"
+    "evening": "Good evening, {{name}}",
+    "morningPlain": "Good morning",
+    "afternoonPlain": "Good afternoon",
+    "eveningPlain": "Good evening"
   },
   "home": {
     "eaten": "Eaten",
@@ -277,7 +297,10 @@
     "weightTrend": "Weight trend",
     "scheduleNone": "Nothing planned for today. Open the planner to add something.",
     "scheduleDone": "{{done}} of {{total}} done",
-    "scheduleMore": "{{count}} more planned"
+    "scheduleMore": "{{count}} more planned",
+    "generalTargetsTitle": "These are general targets",
+    "generalTargetsBody": "Add your height, weight, age and goal to get targets made for you.",
+    "generalTargetsAction": "Add my details"
   },
   "food": {
     "title": "Food log",
@@ -772,7 +795,15 @@
     "weightUnit": "Weight unit",
     "volumeUnit": "Volume unit",
     "saveWithTargets": "Save. New calorie target: {{kcal}} kcal",
-    "privacyPage": "Privacy and health data"
+    "privacyPage": "Privacy and health data",
+    "guestAccount": "Guest profile on this device",
+    "guestName": "Guest",
+    "guestSignOutTitle": "Sign out of your guest profile?",
+    "guestSignOutBody": "Your guest profile is not linked to an email or phone yet. If you sign out, you cannot open this data again, on this device or any other. To keep it, stay signed in.",
+    "guestSignOutConfirm": "Sign out and lose access",
+    "stayIn": "Stay signed in",
+    "contactEmail": "Contact email",
+    "contactEmailNone": "No contact email"
   },
   "units": {
     "metric": "Metric",

@@ -40,10 +40,10 @@ export const DEFAULT_APP_SETTINGS: AppSettings = AppSettings.parse({});
 export const businessComplete = (b: AppSettings['business']) => !!(b.address?.trim() && b.phone?.trim() && b.email?.trim());
 
 /** Features the admin can switch off. Off hides the entry point; data is never deleted. */
-export const FEATURE_KEYS = ['photoScan', 'aiEstimate', 'coach', 'planner', 'store', 'testimonials', 'deviceSync', 'reminders', 'upgradePrompt', 'cloudWearables', 'routeTracking', 'contact', 'diagnostics'] as const;
+export const FEATURE_KEYS = ['photoScan', 'aiEstimate', 'coach', 'planner', 'store', 'testimonials', 'deviceSync', 'reminders', 'upgradePrompt', 'cloudWearables', 'routeTracking', 'contact', 'diagnostics', 'googleSignIn'] as const;
 export type FeatureKey = (typeof FEATURE_KEYS)[number];
 /** Switched off until the admin turns them on (cloud watches need the Open Wearables backend, not deployed). */
-const OFF_BY_DEFAULT: FeatureKey[] = ['cloudWearables'];
+const OFF_BY_DEFAULT: FeatureKey[] = ['cloudWearables', 'googleSignIn'];
 export const FeatureFlags = z.object(Object.fromEntries(FEATURE_KEYS.map((k) => [k, z.boolean().default(!OFF_BY_DEFAULT.includes(k))])) as Record<FeatureKey, z.ZodDefault<z.ZodBoolean>>);
 export type FeatureFlags = Record<FeatureKey, boolean>;
 export const DEFAULT_FEATURES: FeatureFlags = FeatureFlags.parse({}) as FeatureFlags;

@@ -30,7 +30,7 @@ import { useAllRecords } from '../../data/useRecords';
 import { createRecord, softDelete, restore, updateRecord } from '../../data/records';
 import { useFormat, useToday } from '../../lib/hooks';
 import { normalize } from '../../domain/nutrition';
-import { estimateSessionKcal } from '../../domain/workouts';
+import { estimateSessionKcal, REFERENCE_WEIGHT_KG } from '../../domain/workouts';
 import type { WorkoutLog } from '../../domain/models';
 import { useWorkoutSession, elapsedMs, formatClock } from './session';
 
@@ -322,7 +322,7 @@ function SessionPanel() {
   const minutes = elapsedMs(a) / 60000;
   const setsByCat: Record<string, number> = {};
   for (const e of a.exercises) setsByCat[e.category] = (setsByCat[e.category] ?? 0) + e.sets.filter((x) => x.done).length;
-  const kcal = estimateSessionKcal(setsByCat, minutes, profile.weightKg);
+  const kcal = estimateSessionKcal(setsByCat, minutes, profile.weightKg ?? REFERENCE_WEIGHT_KG);
 
   const finish = async () => {
     const sets = a.exercises.flatMap((e) =>

@@ -12,7 +12,8 @@ import { useFeatures } from '../../data/appConfig';
 import { Badge, Button, Card, CardHeader, Choice, Input, Select, Sheet, Tabs, cn, toast } from '../../components/ui';
 import { useSession } from '../../data/session';
 import { ReminderSettingsCard } from './ReminderSettings';
-import { deleteAccount, exportData, signOut, updateProfileFields, authErrorKey, isServerUnavailable } from '../../data/auth';
+import { deleteAccount, exportData, updateProfileFields, authErrorKey, isServerUnavailable, isGuestUser } from '../../data/auth';
+import { requestSignOut } from '../auth/GuestSignOut';
 import { useThemeStore, type VisualTheme } from '../../stores/theme.store';
 import { LanguagePicker } from './LanguagePicker';
 import { DobPicker, MeasureInput, dobError, dobFromIso, dobToIso } from '../common/fields';
@@ -42,7 +43,7 @@ export default function SettingsScreen() {
   const prefs = unitPrefsOf(profile);
   const theme = useThemeStore((s) => s.theme);
   const setTheme = useThemeStore((s) => s.setTheme);
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(() => new URLSearchParams(window.location.search).get('edit') === 'profile');
   const [exporting, setExporting] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -117,8 +118,15 @@ export default function SettingsScreen() {
         <Card id="profile" className="flex scroll-mt-24 items-center gap-3">
           <ProfilePhoto />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-body font-semibold text-ink">{profile.name}</p>
-            <p className="truncate text-small text-muted">{t('settings.signedInAs', { who: user.email ?? user.phoneNumber ?? '' })}</p>
+            <p className="truncate text-body font-semibold text-ink">{profile.name || t('settings.guestName')}</p>
+            <p className="truncate text-small text-muted">
+              {isGuestUser(user) ? t('settings.guestAccount') : t('settings.signedInAs', { who: user.email ?? user.phoneNumber ?? '' })}
+            </p>
+            {isGuestUser(user) && (
+              <p id="settings-contact-email" className="truncate text-caption text-muted">
+                {profile.contactEmail ? `${t('settings.contactEmail')}: ${profile.contactEmail}` : t('settings.contactEmailNone')}
+              </p>
+            )}
             <div className="mt-1 flex flex-wrap items-center gap-2">
               <Badge tone={plan === 'free' ? 'neutral' : 'primary'}>{t('plans.currentPlan', { plan: t(`plans.${plan}`) })}</Badge>
               {plan !== 'pro' && (
@@ -254,7 +262,7 @@ export default function SettingsScreen() {
         <Button
           variant="secondary"
           icon={<LogOut className="h-[18px] w-[18px] rtl:-scale-x-100" strokeWidth={1.75} />}
-          onClick={() => void signOut()}
+          onClick={() => requestSignOut()}
         >
           {t('settings.signOut')}
         </Button>
@@ -357,11 +365,11 @@ function EditProfileSheet({ profile, onClose }: { profile: UserProfile; onClose:
   const todayIso = localDate(Date.now(), profile.timezone);
   const [f, setF] = useState({
     name: profile.name,
-    dob: dobFromIso(profile.birthDate ?? `${profile.birthYear}-01-01`),
-    sex: profile.sex,
-    heightCm: profile.heightCm as number | '',
-    weightKg: profile.weightKg as number | '',
-    targetWeightKg: profile.targetWeightKg as number | '',
+    dob: dobFromIso(profile.birthDate ?? (profile.birthYear ? `${profile.birthYear}-01-01` : null)),
+    sex: profile.sex ?? ('female' as const),
+    heightCm: (profile.heightCm ?? '') as number | '',
+    weightKg: (profile.weightKg ?? '') as number | '',
+    targetWeightKg: (profile.targetWeightKg ?? '') as number | '',
     heightUnit: prefs.height,
     weightUnit: prefs.weight,
     goals: (profile.goals as GoalId[] | undefined) ?? [legacyGoal(profile.goal)],
@@ -431,6 +439,7 @@ function EditProfileSheet({ profile, onClose }: { profile: UserProfile; onClose:
               regionCode: f.region?.code ?? '',
               city: f.city.trim(),
               targets,
+              targetsSource: 'personal',
               waterTargetMl: targets.waterMl,
             });
             toast(t('settings.targetsUpdated'));

@@ -297,6 +297,10 @@
       "diagnostics": {
         "title": "Send diagnostics",
         "body": "Members can send a technical report from Settings."
+      },
+      "googleSignIn": {
+        "title": "Sign in with Google",
+        "body": "Shows the Google button on the sign-in screen. Keep off until Google sign-in is fixed for the website and the Android app (docs/FITME_AUTH_MIGRATION.md)."
       }
     },
     "foods": {

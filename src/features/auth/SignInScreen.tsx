@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Mail, Phone, ArrowLeft } from 'lucide-react';
-import { useContent } from '../../data/appConfig';
+import { Mail, Phone, ArrowLeft, ArrowRight } from 'lucide-react';
+import { useContent, useFeatures } from '../../data/appConfig';
 import { localized } from '../../domain/appConfig';
 import { BrandLogo, Button, Card, Input, IconButton } from '../../components/ui';
 import {
   signInWithGoogle,
+  signInAsGuest,
+  googleSignInEnabled,
   signInWithApple,
   appleSignInAvailable,
   signInWithEmail,
@@ -19,7 +21,7 @@ import { isConfigured } from '../../lib/env';
 import { reportError } from '../../lib/errors';
 import { LanguagePicker } from '../settings/LanguagePicker';
 
-type Mode = 'choose' | 'email' | 'phone';
+type Mode = 'choose' | 'returning' | 'email' | 'phone';
 
 function GoogleMark() {
   return (
@@ -43,6 +45,7 @@ function AppleMark() {
 export default function SignInScreen() {
   const { t, i18n } = useTranslation();
   const content = useContent();
+  const showGoogle = googleSignInEnabled(useFeatures().googleSignIn);
   const [mode, setMode] = useState<Mode>('choose');
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -95,15 +98,43 @@ export default function SignInScreen() {
           {mode === 'choose' && (
             <>
               <Button
-                variant="secondary"
+                id="auth-guest"
                 fullWidth
-                icon={<GoogleMark />}
-                loading={busy === 'google'}
+                icon={<ArrowRight className="h-[18px] w-[18px] rtl:rotate-180" strokeWidth={1.75} />}
+                loading={busy === 'guest'}
                 disabled={!configured || !!busy}
-                onClick={() => run('google', signInWithGoogle)}
+                onClick={() => run('guest', signInAsGuest)}
               >
-                {t('auth.google')}
+                {t('auth.getStarted')}
               </Button>
+              <p className="text-small text-muted">{t('auth.guestNote')}</p>
+              <div className="flex items-center gap-3 py-1 text-caption text-muted">
+                <span className="h-px flex-1 bg-line" />
+                {t('auth.or')}
+                <span className="h-px flex-1 bg-line" />
+              </div>
+              <Button id="auth-returning" variant="secondary" fullWidth disabled={!configured || !!busy} onClick={() => setMode('returning')}>
+                {t('auth.haveAccountButton')}
+              </Button>
+            </>
+          )}
+
+          {mode === 'returning' && (
+            <>
+              <p className="text-small text-muted">{t('auth.returningBody')}</p>
+              {showGoogle && (
+                <Button
+                  id="auth-google"
+                  variant="secondary"
+                  fullWidth
+                  icon={<GoogleMark />}
+                  loading={busy === 'google'}
+                  disabled={!configured || !!busy}
+                  onClick={() => run('google', signInWithGoogle)}
+                >
+                  {t('auth.google')}
+                </Button>
+              )}
               {appleSignInAvailable() && (
                 <Button
                   variant="secondary"
@@ -116,12 +147,8 @@ export default function SignInScreen() {
                   {t('auth.apple')}
                 </Button>
               )}
-              <div className="flex items-center gap-3 py-1 text-caption text-muted">
-                <span className="h-px flex-1 bg-line" />
-                {t('auth.or')}
-                <span className="h-px flex-1 bg-line" />
-              </div>
               <Button
+                id="auth-email"
                 variant="secondary"
                 fullWidth
                 icon={<Mail className="h-[18px] w-[18px]" strokeWidth={1.75} />}
@@ -147,7 +174,7 @@ export default function SignInScreen() {
               <IconButton
                 label={t('common.back')}
                 onClick={() => {
-                  setMode('choose');
+                  setMode(mode === 'returning' ? 'choose' : 'returning');
                   setError(null);
                   setVerification(null);
                 }}

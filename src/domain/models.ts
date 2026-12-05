@@ -103,14 +103,15 @@ export type WorkoutLog = z.infer<typeof WorkoutLog>;
 export const Sex = z.enum(['male', 'female']);
 export const UserProfile = z.object({
   uid: z.string(),
-  name: z.string().trim().min(1).max(60),
-  birthYear: z.number().int().min(1900).max(2100),
+  /** Optional since guest onboarding (Dec 2026): every body detail can be skipped; targets then use general guides. */
+  name: z.string().trim().max(60),
+  birthYear: z.number().int().min(1900).max(2100).optional(),
   /** ISO yyyy-mm-dd (owner correction 1). birthYear is kept for older profiles and server summaries. */
   birthDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
-  sex: Sex,
-  heightCm: z.number().min(100).max(250),
-  weightKg: z.number().min(25).max(350),
-  targetWeightKg: z.number().min(25).max(350),
+  sex: Sex.optional(),
+  heightCm: z.number().min(100).max(250).optional(),
+  weightKg: z.number().min(25).max(350).optional(),
+  targetWeightKg: z.number().min(25).max(350).optional(),
   activity: z.enum(['sedentary', 'light', 'moderate', 'very', 'extra']),
   /** Calorie goal derived from the primary goal. */
   goal: z.enum(['lose', 'gain', 'maintain', 'build_muscle', 'improve_fitness', 'wellness', 'eating_habits']),
@@ -143,9 +144,10 @@ export const UserProfile = z.object({
   waterTargetMl: z.number().int().min(500).max(8000).optional(),
   stepTarget: z.number().int().min(1000).max(50000).optional(),
   targets: z.object({
-    bmi: z.number(),
-    bmr: z.number(),
-    tdee: z.number(),
+    /** Missing when the user skipped body details (targetsSource 'general'). */
+    bmi: z.number().optional(),
+    bmr: z.number().optional(),
+    tdee: z.number().optional(),
     calories: z.number(),
     proteinG: z.number(),
     fatG: z.number(),
@@ -153,6 +155,11 @@ export const UserProfile = z.object({
     fiberG: z.number(),
     waterMl: z.number(),
   }),
+  /** 'personal' = from the user's body details (Mifflin-St Jeor); 'general' = general adult reference values. */
+  targetsSource: z.enum(['personal', 'general']).optional(),
+  /** Optional contact email from onboarding. NOT a login and not verified (docs/FITME_AUTH_MIGRATION.md). */
+  contactEmail: z.string().email().max(254).nullable().optional(),
+  emailVerified: z.literal(false).optional(),
   onboardedAt: z.unknown().optional(),
   /** Profile photo (Storage users/{uid}/profile/...), shown by the shared Avatar. */
   photoURL: z.string().url().nullable().optional(),

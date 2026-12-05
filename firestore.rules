@@ -61,6 +61,14 @@ service cloud.firestore {
       return !request.resource.data.keys().hasAny(['role', 'roles', 'plan', 'entitlement', 'isAdmin', 'deletedAt']);
     }
 
+    // Optional contact email (guest onboarding): a plain address, never marked verified by the client.
+    function validContact() {
+      let d = request.resource.data;
+      return (!('contactEmail' in d) || d.contactEmail == null
+          || (d.contactEmail is string && d.contactEmail.size() <= 254 && d.contactEmail.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$')))
+        && (!('emailVerified' in d) || d.emailVerified == false);
+    }
+
     // Every health record carries id, uid, timestamps, local date, timezone, source and status.
     function validRecord(uid, docId) {
       let d = request.resource.data;
@@ -90,8 +98,8 @@ service cloud.firestore {
 
     match /users/{uid} {
       allow read, delete: if isOwner(uid);
-      allow create: if isOwner(uid) && request.resource.data.uid == uid && noServerFields() && validPhoto(uid);
-      allow update: if isOwner(uid) && request.resource.data.uid == uid && noServerFields() && validPhoto(uid);
+      allow create: if isOwner(uid) && request.resource.data.uid == uid && noServerFields() && validPhoto(uid) && validContact();
+      allow update: if isOwner(uid) && request.resource.data.uid == uid && noServerFields() && validPhoto(uid) && validContact();
 
       // Health and activity logs, plans, schedule, habits, reports.
       match /{collection}/{docId} {

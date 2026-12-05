@@ -152,7 +152,7 @@ export default function HomeScreen() {
   return (
     <div className="stagger grid grid-cols-1 gap-4 md:grid-cols-12 md:gap-5">
       <div className="card-enter md:col-span-12">
-        <h1 className="text-display text-ink">{t(greetingKey(nowMinutes()), { name: profile.name })}</h1>
+        <h1 className="text-display text-ink">{profile.name ? t(greetingKey(nowMinutes()), { name: profile.name }) : t(`${greetingKey(nowMinutes())}Plain`)}</h1>
         <p className="text-small text-muted">
           {new Intl.DateTimeFormat(lang, { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(
             new Date(`${today}T00:00:00Z`),
@@ -169,6 +169,17 @@ export default function HomeScreen() {
         <div className="contents" style={sec('announcements').style}>
           <Announcements />
         </div>
+      )}
+      {profile.targetsSource === 'general' && (
+        <Card id="home-general-targets" tone="subtle" className="flex flex-col gap-2 md:col-span-12">
+          <p className="text-body font-semibold text-ink">{t('home.generalTargetsTitle')}</p>
+          <p className="text-small text-muted">{t('home.generalTargetsBody')}</p>
+          <div>
+            <Button size="sm" onClick={() => navigate('/settings?edit=profile')}>
+              {t('home.generalTargetsAction')}
+            </Button>
+          </div>
+        </Card>
       )}
       {sec('access').show && <AccessStageCard compact />}
       <ReminderPrimerCard />
@@ -312,7 +323,7 @@ export default function HomeScreen() {
           icon={<Scale className="h-[18px] w-[18px]" strokeWidth={1.75} />}
           title={t('home.weightCard')}
           value={latestWeight ? wt(latestWeight.kg) : undefined}
-          sub={latestWeight ? `${t('weight.target')}: ${wt(profile.targetWeightKg)}` : t('home.noWeight')}
+          sub={latestWeight ? (profile.targetWeightKg != null ? `${t('weight.target')}: ${wt(profile.targetWeightKg)}` : undefined) : t('home.noWeight')}
           onPress={() => navigateWithTransition(() => navigate('/health/weight'))}
           vt="tile-weight"
         />
