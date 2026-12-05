@@ -199,8 +199,10 @@ jobs:
           service_account: ${{ env.DEPLOY_SERVICE_ACCOUNT }}
       - name: Upload the APK and update app_config/android
         env:
-          NOTES: ${{ inputs.notes || 'Reminders for water, meals, workouts and sleep. Progress photos, reports you can save as PDF, talk to Jai and Jaya, a live workout notification, planning ahead, and bug fixes.' }}
+          NOTES: ${{ inputs.notes }}
         run: |
+          # What is new: the run input, else android/release-notes.txt (updated with every version bump).
+          NOTES="${NOTES:-$(cat android/release-notes.txt)}"
           node scripts/publish-android-release.mjs "FitMe-v${{ needs.build.outputs.version }}.apk" \
             --version "${{ needs.build.outputs.version }}" --code "${{ needs.build.outputs.code }}" --min "${{ needs.build.outputs.code }}" \
             --notes "$NOTES" --project "$FIREBASE_PROJECT" --notify | tee publish.json
