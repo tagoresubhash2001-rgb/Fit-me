@@ -6,9 +6,11 @@ DEVICE VERIFIED, QA PASSED, QC PASSED, RELEASE READY, BLOCKED.
 
 ## Resume point
 
-- Current work (5 Dec 2026): **2.4.0 (Phase 2, timer)** is PR #8 (checks running) -> merge -> deploy -> live check.
-  **2.5.0 (Phase 3, exercise library)** is built and tested on `feature/phase-3-exercise-library` (contains Phase 2);
-  its PR opens after #8 merges. Next: **Phase 4 (yoga, 2.6.0)** on `feature/phase-4-yoga` from that branch.
+- Current work (5 Dec 2026): 2.3.0, 2.4.0 and 2.5.0 are merged (PRs #7, #8, #9). **2.6.0 (Phase 4, yoga)** is on
+  `feature/phase-4-yoga` (PR open, checks running) -> merge -> deploy -> live check. Next: **Phase 5 (steps, Health
+  Connect, wearables, 2.7.0)** on `feature/phase-5-health` from that branch.
+- Deploy note: pushing `main` and the deploy branch at the same commit starts two deploy runs; the later one cancels
+  the earlier (same concurrency group). Check that one "Deploy to Firebase" run for the commit finished.
 - **Billing is off on fit-me1 (5 Dec 2026)**: Cloud Functions do not run and cannot be deployed, and the Android
   release cannot read its signing key. Hosting, Firestore rules and Auth settings still deploy. See Blockers.
 - Branch flow: work on `feature/<phase>` from the latest `main` -> PR into `main` -> merge -> tag -> fast-forward the
@@ -22,9 +24,9 @@ DEVICE VERIFIED, QA PASSED, QC PASSED, RELEASE READY, BLOCKED.
 | 0 | Audit + guest sign-in + Google hidden | QC PASSED (web live); Android build BLOCKED (billing) | 2.2.0 | PR #5 merged, live 2.2.0 (3ff312c) |
 | 0b | Quick fixes from the audit | QC PASSED (web live); functions + Android BLOCKED (billing) | 2.2.1 | PR #6 merged, live 2.2.1 |
 | 1 | Data model, rules, App Check | QC PASSED (web live); functions + Android BLOCKED (billing) | 2.3.0 | PR #7 merged (3e8a914), live 2.3.0 |
-| 2 | Timer engine + walking, running, cycling | INTEGRATION VERIFIED (PR #8) | 2.4.0 | see below |
-| 3 | Exercise library | INTEGRATION VERIFIED (branch) | 2.5.0 | see below |
-| 4 | Yoga | NOT STARTED | 2.6.0 | |
+| 2 | Timer engine + walking, running, cycling | INTEGRATION VERIFIED; merged (PR #8); Android BLOCKED (billing) | 2.4.0 | see below |
+| 3 | Exercise library | INTEGRATION VERIFIED; merged (PR #9); staff editor needs functions (BLOCKED, billing) | 2.5.0 | see below |
+| 4 | Yoga | INTEGRATION VERIFIED (branch) | 2.6.0 | see below |
 | 5 | Steps, Health Connect, wearables, health dashboard | NOT STARTED | 2.7.0 | |
 | 6 | Diabetes, medication, reminders | NOT STARTED | 2.8.0 | |
 | 7 | Nutrition, scanner, meal plans, planning engine | NOT STARTED | 2.9.0 | |
@@ -137,6 +139,18 @@ web-app 5 sizes, guest-auth 6 of 6, features-21 9 of 9.
 | Personal bests from the user's own workouts (heaviest, most reps, longest, estimated 1-rep max) + "new personal best" message | INTEGRATION VERIFIED | `src/domain/personalBests.ts` (4 tests), e2e 4 of 4 |
 | Staff exercise editor (Admin > Content > Exercises): server-checked role, logged, hide instead of delete | BUILD VERIFIED | `exercises.save` action, schema tests; live check needs Cloud Functions (billing) |
 | Exercise pictures / videos | NOT STARTED | Only licensed or own media allowed; none added yet (text instructions only) |
+
+## Phase 4 details (2.6.0)
+
+| Item | Status | Evidence |
+|---|---|---|
+| Catalogue: 25 poses incl. all required asanas and the 12 Surya Namaskar positions, 4 breathing practices, 2 guided meditations; 14 sessions covering all 12 categories | BUILD VERIFIED | `src/domain/yoga.ts`, `docs/FITME_YOGA_CATALOGUE.md`, 10 unit tests |
+| Safety: private safety check, no caution / advanced sessions suggested to beginners or flagged users, warning to accept before advanced practice, no breath retention | INTEGRATION VERIFIED | `e2e/yoga.cjs`, rules test (owner-only `settings/yogaSafety`) |
+| Guided player on the timer engine (`sequence` mode): pose, side, breathing, next pose, voice guidance, survives reload | INTEGRATION VERIFIED | `e2e/yoga.cjs` reload step; timer `sequence` unit test |
+| Custom routine builder (`yogaRoutines`, owner-only) and yoga history (Estimated calories) | INTEGRATION VERIFIED | e2e 6 of 6; rules tests 67 of 67 |
+| Bug found and fixed: screen crashed for a moment after saving a session | IMPLEMENTED | `YogaPlayer` guard; e2e save step |
+| Telugu / local names, pictures and videos, review by a certified teacher | NOT STARTED | Only verified names and licensed media allowed |
+| Voice guidance in Indian languages | AWAITING HARDWARE VERIFICATION | Depends on the phone's text-to-speech voices |
 
 ## Open decisions for the owner (work continues with the default)
 
