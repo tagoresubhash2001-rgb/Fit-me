@@ -459,6 +459,22 @@ describe('glucose and medicines (Phase 6)', () => {
   });
 });
 
+describe('meal and fitness plans (Phase 7)', () => {
+  it('owner-only, bounded days, short clinician note', async () => {
+    const day = { date: '2026-12-07', meals: [] };
+    const m = doc(alice(), 'users/alice/mealPlans/p1');
+    await assertSucceeds(setDoc(m, record('alice', 'p1', { days: [day], calories: 1800, proteinG: 80 })));
+    await assertFails(getDoc(doc(bob(), 'users/alice/mealPlans/p1')));
+    await assertFails(setDoc(doc(alice(), 'users/alice/mealPlans/p2'), record('alice', 'p2', { days: Array(8).fill(day), calories: 1800 })));
+    await assertFails(setDoc(doc(alice(), 'users/alice/mealPlans/p3'), record('alice', 'p3', { days: [day], calories: 100 })));
+    const f = doc(alice(), 'users/alice/fitnessPlans/f1');
+    await assertSucceeds(setDoc(f, record('alice', 'f1', { days: Array(28).fill({ date: '2026-12-07', sessions: [] }), goal: 'diabetes', clinicianNote: 'No running' })));
+    await assertFails(getDoc(doc(bob(), 'users/alice/fitnessPlans/f1')));
+    await assertFails(setDoc(doc(alice(), 'users/alice/fitnessPlans/f2'), record('alice', 'f2', { days: [day], goal: 'superhuman' })));
+    await assertFails(setDoc(doc(alice(), 'users/alice/fitnessPlans/f3'), record('alice', 'f3', { days: [day], goal: 'lose', clinicianNote: 'x'.repeat(501) })));
+  });
+});
+
 describe('planner items (schedule)', () => {
   it('owner plans, completes and skips items', async () => {
     const ref = doc(alice(), 'users/alice/schedule/s1');

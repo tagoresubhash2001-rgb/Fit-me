@@ -1,3 +1,4 @@
+import { allergensOf, dietClass, planRole, planSlots, type DietClass, type PlanSlot } from './planTags';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { csvObjects, parseCsv } from './csv';
@@ -34,6 +35,10 @@ export interface CatalogFood {
   rank: number;
   reviewStatus: 'approved' | 'pending_review';
   license: string;
+  /** FitMe recipes only: tags derived from the ingredient list (foods/planTags.ts). */
+  diet?: DietClass;
+  allergens?: string[];
+  mealTypes?: PlanSlot[];
 }
 
 export type Per100 = CatalogFood['per100g'] & FoodMicrosDoc;
@@ -332,6 +337,9 @@ export function dishFoods(table: IngredientTable): CatalogFood[] {
       rank: 90,
       reviewStatus: 'pending_review' as const,
       license: 'FitMe curated recipe (Sindulis Innovative Solutions); ingredient values IFCT 2017 / USDA FoodData Central',
+      diet: dietClass(dish.recipe),
+      allergens: allergensOf(dish.recipe),
+      mealTypes: planSlots(dish.category, planRole(dish.category, dish.id) ?? 'full'),
     };
   });
 }

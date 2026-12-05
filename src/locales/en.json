@@ -1042,8 +1042,10 @@
       "locked": "Food photo scan is part of Premium.",
       "limit": "You have reached today's photo scan limit. It resets tomorrow.",
       "offline": "You are offline. Photo scan needs a connection.",
-      "failed": "The photo could not be analysed right now. Try again in a moment."
-    }
+      "failed": "The photo could not be analysed right now. Try again in a moment.",
+      "timeout": "The photo took too long to analyse. Check your connection and try again."
+    },
+    "lowConfidence": "Some items are uncertain. Please check their names and weights before adding them."
   },
   "devices": {
     "title": "Connected devices",
@@ -2341,5 +2343,157 @@
     "notesHint": "Copied from your prescription",
     "reminders": "Remind me",
     "remindersBody": "A notification at each time, even in quiet hours."
+  },
+  "planBuilder": {
+    "title": "Personal plans",
+    "subtitle": "Meal and fitness plans made from your profile. You can change every part.",
+    "open": "Create a plan",
+    "tabs": {
+      "meals": "Meals",
+      "fitness": "Fitness"
+    },
+    "none": "none",
+    "notGiven": "not given",
+    "changeInSettings": "Change in Settings",
+    "remake": "Make a new plan",
+    "newPlan": "Your new plan (not saved yet)",
+    "savedPlan": "Your saved plan",
+    "save": "Save plan",
+    "saved": "Plan saved",
+    "addToPlanner": "Add to planner",
+    "addedToPlanner": "{{count}} items added to your planner",
+    "less": "Less",
+    "more": "More",
+    "swap": "Swap for another dish",
+    "remove": "Remove",
+    "start": "Start",
+    "snack": "Snack",
+    "proteinShort": "{{g}} g protein",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "totals": {
+      "calories": "Calories",
+      "protein": "Protein",
+      "carbs": "Carbs",
+      "fiber": "Fibre"
+    },
+    "meals": {
+      "disclaimer": "This meal plan is general guidance from FitMe recipes. It is not a replacement for a clinical dietitian. If you have a medical condition, follow the diet your doctor or dietitian gave you.",
+      "formTitle": "Your meal plan",
+      "target": "Aim: about {{kcal}} kcal and {{protein}} g protein a day (from your profile)",
+      "profileLine": "Diet: {{diet}}. Allergies: {{allergies}}. Restrictions: {{restrictions}}.",
+      "length": "Plan length",
+      "days1": "1 day",
+      "days7": "7 days",
+      "cuisines": "Cuisines you like",
+      "have": "What you have at home",
+      "budget": "Budget-friendly",
+      "budgetHint": "Prefers everyday ingredients like dal, rice, roti and vegetables. Not based on shop prices.",
+      "diabetes": "I track my blood sugar",
+      "diabetesHint": "No sweet drinks, more fibre, fewer large fried snacks. Your doctor's plan always comes first.",
+      "create": "Create meal plan",
+      "empty": "No dishes match your diet and allergies. Change a choice and try again.",
+      "noneTitle": "No meal plan yet",
+      "noneBody": "Choose what you like and tap Create meal plan.",
+      "source": "Dishes are FitMe standard recipes. Nutrition is calculated from IFCT 2017 (NIN) and USDA ingredient values. A dietitian has not checked them yet.",
+      "emptyMeal": "Nothing planned for this meal.",
+      "log": "Log this meal",
+      "logged": "Added to your food diary"
+    },
+    "fitness": {
+      "disclaimer": "This plan is general activity guidance, not medical advice. If you have a health condition, are pregnant or have had recent surgery, ask your doctor before you start. Stop if you feel pain, dizziness or chest discomfort.",
+      "formTitle": "Your fitness plan",
+      "profileLine": "Level: {{level}}. Age: {{age}}. Equipment: {{equipment}}.",
+      "goal": "Main goal",
+      "length": "Plan length",
+      "week1": "1 week",
+      "week4": "4 weeks",
+      "weekN": "Week {{n}}",
+      "days": "Days you can train",
+      "sessionLength": "Time per session",
+      "limits": "Health limits",
+      "limitsHint": "Same answers as the yoga safety check. They only make the plan gentler.",
+      "note": "Instructions from your doctor or physiotherapist (optional)",
+      "noteHint": "Shown at the top of your plan. FitMe never overrides them.",
+      "create": "Create fitness plan",
+      "noneTitle": "No fitness plan yet",
+      "noneBody": "Choose your goal and days, then tap Create fitness plan.",
+      "nutrition": "Food for this plan: about {{kcal}} kcal and {{protein}} g protein a day.",
+      "removed": "Left out for your safety: {{list}}.",
+      "rest": "Rest day",
+      "weekMinutes": "{{min}} minutes planned this week",
+      "estimateNote": "Times and effort are a starting point. Change them to suit how you feel.",
+      "notices": {
+        "clinician": "Your doctor's instructions come first",
+        "limits": "Because of the health limits you chose, some activities are left out. Check this plan with your doctor before you start.",
+        "easyOnly": "All sessions are kept at easy effort. You should be able to talk while you exercise.",
+        "olderAdult": "Balance and strength work is included. Short interval sessions are left out.",
+        "diabetes": "Short walks after meals are included. If your doctor asked you to, check your blood sugar before and after exercise. Your care plan comes first."
+      }
+    },
+    "goals": {
+      "lose": "Lose weight",
+      "gain": "Gain weight",
+      "muscle": "Build muscle",
+      "fitness": "General fitness",
+      "endurance": "Endurance",
+      "flexibility": "Flexibility",
+      "healthy": "Healthy lifestyle",
+      "diabetes": "Diabetes lifestyle tracking"
+    },
+    "kinds": {
+      "walk": "Walk",
+      "run": "Run",
+      "cycle": "Cycling",
+      "strength": "Strength",
+      "intervals": "Intervals",
+      "yoga": "Yoga",
+      "rest": "Rest"
+    },
+    "intensity": {
+      "easy": "Easy",
+      "moderate": "Moderate",
+      "hard": "Hard"
+    },
+    "focus": {
+      "fullBody": "Full body",
+      "lowerBody": "Legs and hips",
+      "upperBody": "Arms, chest and back",
+      "core": "Core",
+      "afterMeals": "10 minutes after a meal"
+    },
+    "cuisine": {
+      "southIndian": "South Indian",
+      "andhra": "Andhra and Telangana",
+      "kerala": "Kerala",
+      "northIndian": "North Indian",
+      "punjabi": "Punjabi",
+      "gujarati": "Gujarati",
+      "indoChinese": "Indo-Chinese",
+      "global": "Global",
+      "italian": "Italian",
+      "american": "American",
+      "middleEastern": "Middle Eastern",
+      "indonesian": "Indonesian"
+    },
+    "ing": {
+      "rice": "Rice",
+      "atta": "Wheat flour (atta)",
+      "ragi": "Ragi",
+      "oats": "Oats",
+      "moongDal": "Moong dal",
+      "toorDal": "Toor dal",
+      "chanaDal": "Chana dal",
+      "rajma": "Rajma",
+      "chickpeas": "Chickpeas",
+      "paneer": "Paneer",
+      "curd": "Curd",
+      "egg": "Eggs",
+      "chicken": "Chicken",
+      "fish": "Fish",
+      "spinach": "Spinach",
+      "potato": "Potato"
+    },
+    "fitnessShort": "Fitness plan"
   }
 }

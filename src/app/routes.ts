@@ -12,6 +12,7 @@ export const routeLoaders = {
   glucose: () => import('../features/care/GlucoseScreen'),
   medicines: () => import('../features/care/MedicinesScreen'),
   planner: () => import('../features/planner/PlannerScreen'),
+  planBuilder: () => import('../features/planner/PlanBuilderScreen'),
   store: () => import('../features/store/StoreScreen'),
   settings: () => import('../features/settings/SettingsScreen'),
   plans: () => import('../features/plans/PlansScreen'),

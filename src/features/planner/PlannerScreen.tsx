@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Bot, CalendarDays, ChevronLeft, ChevronRight, Droplet, Dumbbell, Lock, Moon, Utensils } from 'lucide-react';
+import { Bot, CalendarDays, ClipboardList, ChevronLeft, ChevronRight, Droplet, Dumbbell, Lock, Moon, Utensils } from 'lucide-react';
 import { Button, Card, EmptyState, IconButton, Input, ListDetail, PlanBadge, Sheet, Skeleton, Tabs, cn, toast } from '../../components/ui';
 import { useCanUse, useSession } from '../../data/session';
 import { useRecords } from '../../data/useRecords';
@@ -270,6 +270,9 @@ export default function PlannerScreen() {
     <div className="stagger flex flex-col gap-4">
       <div className="card-enter flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-display text-ink">{t('planner.title')}</h1>
+        <Button size="sm" variant="secondary" id="open-plan-builder" icon={<ClipboardList className="h-4 w-4" strokeWidth={1.75} />} onClick={() => navigate('/planner/create')}>
+          {t('planBuilder.open')}
+        </Button>
         {canPlan && (
           <Button size="sm" variant="secondary" id="planner-ai" icon={<Bot className="h-4 w-4" strokeWidth={1.75} />} onClick={() => navigate('/ai')}>
             {t('planner.autoPlanner')}

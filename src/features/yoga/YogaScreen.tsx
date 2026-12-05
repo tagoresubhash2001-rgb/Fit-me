@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
 import { doc, onSnapshot, serverTimestamp, setDoc } from 'firebase/firestore';
 import { ArrowDown, ArrowUp, Plus, ShieldCheck, Trash2 } from 'lucide-react';
 import {
@@ -37,6 +38,7 @@ import {
   recommendedSequences,
   sequenceLengthSec,
   yogaItem,
+  yogaSequence,
   type SafetyFlag,
   type YogaCategory,
   type YogaItem,
@@ -78,7 +80,12 @@ export default function YogaScreen() {
   const [tab, setTab] = useState<'sessions' | 'poses' | 'mine' | 'history'>('sessions');
   const running = useTimer((s) => !!s.active?.meta.yoga);
   const [playerOpen, setPlayerOpen] = useState(running);
-  const [pending, setPending] = useState<Runnable | null>(null);
+  // ?session=<sequence id> (from a fitness plan) opens that session's start sheet with its safety notes.
+  const [params] = useSearchParams();
+  const [pending, setPending] = useState<Runnable | null>(() => {
+    const seq = yogaSequence(params.get('session') ?? '');
+    return seq ? { kind: 'sequence', id: seq.id, name: t(`yoga.sequences.${seq.id}.name`), restSec: seq.restSec, steps: seq.steps, level: seq.level } : null;
+  });
   const safety = useSafety();
   const start = useTimer((s) => s.start);
   const otherTimer = useTimer((s) => !!s.active && !s.active.meta.yoga);
