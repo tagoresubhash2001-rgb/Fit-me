@@ -23,7 +23,9 @@ fs.mkdirSync(OUT, { recursive: true });
   const page = await ctx.newPage();
   const shot = (name) => page.screenshot({ path: path.join(OUT, `web-${name}.png`) });
   const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
+  // WebKit reports Firestore streams cancelled by a page reload as page errors; same filter as web-app.cjs.
+  const navigationAbort = /google\.firestore\.v1\.Firestore\/(Listen|Write)\/channel.*access control checks|^TypeError: Importing a module script failed\.$/;
+  page.on('pageerror', (e) => !(ENGINE === 'webkit' && navigationAbort.test(e.message)) && errors.push(e.message));
   const results = [];
   const step = async (name, fn) => {
     try {
