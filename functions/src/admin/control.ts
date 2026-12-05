@@ -468,6 +468,46 @@ action('support.reply', 'support', z.object({ id: z.string().min(5).max(60), rep
   return { ok: true };
 });
 
+// Website contact form (public, no account): staff answer by email, then mark it handled.
+action('support.website', 'support', z.object({ status: z.enum(['new', 'handled', 'all']).default('new') }), async (_a, { status }) => {
+  let q: Query = db().collection('contact_messages');
+  if (status !== 'all') q = q.where('status', '==', status);
+  const snap = await q.orderBy('createdAt', 'desc').limit(100).get();
+  return { rows: snap.docs.map(plain) };
+});
+action('support.websiteStatus', 'support', z.object({ id: z.string().min(5).max(60), status: z.enum(['new', 'handled']) }), async (actor, { id, status }) => {
+  const ref = db().doc(`contact_messages/${id}`);
+  const s = await ref.get();
+  if (!s.exists) throw new HttpsError('not-found', 'not_found');
+  await ref.update({ status, handledBy: actor.uid, handledAt: FieldValue.serverTimestamp() });
+  await logAdmin(actor, 'support.website', { type: 'contactMessage', id }, { status: s.get('status') }, { status });
+  return { ok: true };
+});
+
+// Account deletion requests from the public /delete-account page (Google Play). Staff see whether an account exists
+// for the email; the deletion itself runs from Users (same deleteAccount path as in the app).
+action('support.deletions', 'support', z.object({ status: z.enum(['pending', 'done', 'rejected', 'all']).default('pending') }), async (_a, { status }) => {
+  let q: Query = db().collection('deletion_requests');
+  if (status !== 'all') q = q.where('status', '==', status);
+  const snap = await q.orderBy('requestedAt', 'desc').limit(100).get();
+  const rows = await Promise.all(
+    snap.docs.map(async (d) => {
+      const email = String(d.get('email') ?? '');
+      const user = email ? await adminAuth().getUserByEmail(email).catch(() => null) : null;
+      return { ...plain(d), accountUid: user?.uid ?? null };
+    }),
+  );
+  return { rows };
+});
+action('support.deletionStatus', 'support', z.object({ id: z.string().min(5).max(60), status: z.enum(['pending', 'done', 'rejected']), note: z.string().trim().max(500).nullish() }), async (actor, { id, status, note }) => {
+  const ref = db().doc(`deletion_requests/${id}`);
+  const s = await ref.get();
+  if (!s.exists) throw new HttpsError('not-found', 'not_found');
+  await ref.update({ status, note: note ?? null, handledBy: actor.uid, handledAt: FieldValue.serverTimestamp() });
+  await logAdmin(actor, 'support.deletion', { type: 'deletionRequest', id }, { status: s.get('status') }, { status });
+  return { ok: true };
+});
+
 // ================================================================== Audit log search
 action(
   'logs.search',

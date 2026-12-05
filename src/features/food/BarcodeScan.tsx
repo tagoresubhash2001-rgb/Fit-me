@@ -8,7 +8,7 @@ import { useCanUse } from '../../data/session';
 import type { FoodItem } from '../../domain/nutrition';
 import { useAskPermission } from '../permissions/PermissionPrimer';
 
-type Fail = 'not_found' | 'locked' | 'offline' | 'failed' | 'permission_denied' | 'no_camera' | 'invalid';
+type Fail = 'not_found' | 'locked' | 'offline' | 'failed' | 'permission_denied' | 'no_camera' | 'invalid' | 'limit';
 
 interface Detector {
   detect(source: HTMLVideoElement): Promise<{ rawValue: string }[]>;
@@ -42,7 +42,7 @@ export function BarcodeScan({ onFound, onManual }: { onFound: (f: FoodItem) => v
       else setError('not_found');
     } catch (e) {
       const k = (e as { code?: string })?.code ?? '';
-      setError(k === 'functions/permission-denied' ? 'locked' : !navigator.onLine || k === 'functions/unavailable' ? 'offline' : 'failed');
+      setError(k === 'functions/permission-denied' ? 'locked' : k === 'functions/resource-exhausted' ? 'limit' : !navigator.onLine || k === 'functions/unavailable' ? 'offline' : 'failed');
     } finally {
       setBusy(false);
     }

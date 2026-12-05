@@ -5,6 +5,9 @@ import { db } from '../lib/admin';
 import { callableOptions, requireAuth } from '../lib/callable';
 import { featureAllowed, requireFeature } from '../lib/entitlements';
 import { offFoods, type OffProduct } from './catalog';
+import { consume } from '../lib/rateLimit';
+
+export const BARCODE_DAILY_LIMIT = 200;
 
 const Input = z.object({ code: z.string().regex(/^\d{8,14}$/) });
 const FIELDS = 'code,product_name,brands,countries_tags,categories_tags,serving_size,serving_quantity,nutriments,image_front_small_url,unique_scans_n';
@@ -31,6 +34,8 @@ export const lookupBarcode = onCall(callableOptions({ timeoutSeconds: 20 }), asy
   if (!parsed.success) throw new HttpsError('invalid-argument', 'invalid_barcode');
   const { code } = parsed.data;
   await requireFeature(uid, 'barcodeScan');
+  // Daily cap per user (each lookup can call Open Food Facts and write foods/off-*): generous for real use.
+  await consume(uid, 'barcode', BARCODE_DAILY_LIMIT);
   const micros = await featureAllowed(uid, 'micronutrients');
 
   const doc = await db().doc(`foods/off-${code}`).get();

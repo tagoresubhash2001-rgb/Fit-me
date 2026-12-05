@@ -28,8 +28,8 @@ const path = window.location.pathname;
 const website = !isNative() && !isAppPath(path) && !/^\/(admin|vendor)(\/|$)/.test(path);
 const root = website
   ? import('./app/WebsiteApp').then((m) => m.default)
-  : Promise.all([import('./app/App'), import('./lib/firebase')]).then(([m, f]) => {
-      f.firebase();
+  : Promise.all([import('./app/App'), import('./lib/firebase')]).then(async ([m, f]) => {
+      await f.startFirebase();
       return m.default;
     });
 

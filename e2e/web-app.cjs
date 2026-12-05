@@ -83,6 +83,8 @@ const VIEWPORTS = (process.env.WIDTHS || '1440,1024,768,390,360').split(',').map
     if (await confirm.count()) await confirm.click();
     await page.getByRole('button', { name: 'Get started' }).waitFor({ timeout: 20000 });
     assert(page.url().includes('/app'), `${name}: signed-out screen should be the /app sign-in`);
+    // Audit S7: the signed-out user's offline cache is deleted (the restart clears the mark once it is done).
+    await page.waitForFunction(() => localStorage.getItem('fitme_clear_local_data') === null, null, { timeout: 10000 });
 
     // Overflow check on the main screens
     const sw = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

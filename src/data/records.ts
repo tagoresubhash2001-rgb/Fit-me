@@ -17,6 +17,20 @@ import { db } from '../lib/firebase';
 import { localDate, localMinutes } from '../domain/dates';
 import type { LogCollection } from '../domain/models';
 import { currentUid, useSession } from './session';
+import { reportError } from '../lib/errors';
+
+/**
+ * Offline writes stay queued and never fail here; a write fails only when the server rejects it (for example the
+ * data is not allowed by the Security Rules). Tell the user instead of losing the change silently (audit D3).
+ */
+export function writeFailed(context: string) {
+  return (e: unknown) => {
+    reportError(e, `write.${context}`);
+    void Promise.all([import('../components/ui/Toast'), import('../lib/i18n')]).then(([{ toast }, { default: i18n }]) =>
+      toast(i18n.t('errors.writeRejected'), 'error'),
+    );
+  };
+}
 
 export type RecordCollection = LogCollection | 'plans' | 'schedule' | 'habits' | 'savedMeals' | 'recipes' | 'customFoods' | 'healthDaily' | 'progressPhotos';
 type Source = 'manual' | 'ai' | 'device' | 'import';
@@ -52,7 +66,7 @@ export async function createRecord<T extends object>(
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   };
-  void setDoc(doc(db(), `users/${uid}/${c}/${id}`), rec);
+  setDoc(doc(db(), `users/${uid}/${c}/${id}`), rec).catch(writeFailed(c));
   return id;
 }
 
@@ -85,7 +99,7 @@ export async function upsertRecord<T extends object>(c: RecordCollection, id: st
 }
 
 export async function updateRecord(c: RecordCollection, id: string, patch: Record<string, unknown>) {
-  void updateDoc(doc(db(), `users/${currentUid()}/${c}/${id}`), { ...patch, updatedAt: serverTimestamp() });
+  updateDoc(doc(db(), `users/${currentUid()}/${c}/${id}`), { ...patch, updatedAt: serverTimestamp() }).catch(writeFailed(c));
 }
 
 /** Soft delete so it can be undone; deleted records are hidden everywhere. */
