@@ -338,17 +338,58 @@ export async function signOut() {
   if (import.meta.env.MODE !== 'test') window.location.reload();
 }
 
-/** Deletes every piece of the user's data on the server, then signs out locally. */
-export async function deleteAccount() {
-  await httpsCallable(functions(), 'deleteAccount')({});
-  await signOut().catch(() => undefined);
+/**
+ * Deletes every piece of the user's data, then signs out locally. The server function is used when it can be
+ * reached; otherwise the app deletes everything the Security Rules let the owner delete (src/data/offboarding.ts)
+ * and then the sign-in account itself.
+ */
+export async function deleteAccount(): Promise<{ via: 'server' | 'app'; authDeleted: boolean }> {
+  try {
+    await httpsCallable(functions(), 'deleteAccount')({});
+    await signOut().catch(() => undefined);
+    return { via: 'server', authDeleted: true };
+  } catch (e) {
+    if (!isServerUnavailable(e)) throw e;
+  }
+  const user = auth().currentUser;
+  if (!user) throw Object.assign(new Error('auth/no-user'), { code: 'auth/no-current-user' });
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) throw Object.assign(new Error('offline'), { code: 'auth/network-request-failed' });
+  closeSharedListeners();
+  const { deleteOwnData } = await import('./offboarding');
+  await deleteOwnData(user.uid);
+  let authDeleted = true;
+  try {
+    const { deleteUser } = await import('firebase/auth');
+    await deleteUser(user);
+  } catch (e) {
+    // A long-lived sign-in may need a fresh one before the account itself can go. The data is already deleted; the
+    // empty guest account is removed by the server clean-up of inactive guests.
+    authDeleted = false;
+    reportError(e, 'deleteAccount.app');
+  }
+  markLocalDataForClearing();
+  if (authDeleted) {
+    if (import.meta.env.MODE !== 'test') window.location.reload();
+  } else await signOut().catch(() => undefined);
+  return { via: 'app', authDeleted };
 }
 
+/** The user's data as JSON (server export when available, otherwise collected by the app with owner-only reads). */
 export async function exportData(): Promise<Blob> {
-  const res = await httpsCallable(functions(), 'exportData')({});
-  return new Blob([JSON.stringify(res.data, null, 2)], { type: 'application/json' });
+  return new Blob([JSON.stringify(await exportDataObject(), null, 2)], { type: 'application/json' });
 }
-
+export async function exportDataObject(): Promise<import('./offboarding').ExportData> {
+  try {
+    const res = await httpsCallable(functions(), 'exportData')({});
+    return res.data as import('./offboarding').ExportData;
+  } catch (e) {
+    if (!isServerUnavailable(e)) throw e;
+  }
+  const user = auth().currentUser;
+  if (!user) throw Object.assign(new Error('auth/no-user'), { code: 'auth/no-current-user' });
+  const { collectExport } = await import('./offboarding');
+  return collectExport(user.uid);
+}
 export async function saveProfile(profile: UserProfile, isNew: boolean) {
   const uid = useSession.getState().user!.uid;
   await setDoc(
