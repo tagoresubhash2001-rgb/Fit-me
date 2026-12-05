@@ -109,6 +109,13 @@ export async function startFirebase() {
   }
   if (marked) {
     try {
+      // Device-only copies of the signed-out user's in-progress activity.
+      localStorage.removeItem('fitme_active_timer');
+      localStorage.removeItem('fitme_active_route');
+    } catch {
+      /* storage blocked */
+    }
+    try {
       await clearIndexedDbPersistence(f.db);
       localStorage.removeItem(CLEAR_MARK);
     } catch {

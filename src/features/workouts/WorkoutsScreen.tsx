@@ -1,5 +1,7 @@
 import { useFeatures } from '../../data/appConfig';
-import { RouteTracker } from './RouteTracker';
+import { RouteTracker, hasSavedRoute } from './RouteTracker';
+import { TimerPanel } from './TimerPanel';
+import { useTimer } from './timerStore';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { collection, getDocs, limit, query } from 'firebase/firestore';
@@ -73,7 +75,10 @@ export default function WorkoutsScreen() {
   const features = useFeatures();
   const { t } = useTranslation();
   const [tab, setTab] = useState<'session' | 'library' | 'history'>('session');
-  const [routeOpen, setRouteOpen] = useState(false);
+  // A route saved before the app closed opens again at once (RouteTracker restores it, paused).
+  const [routeOpen, setRouteOpen] = useState(hasSavedRoute);
+  const timerRunning = useTimer((s) => !!s.active);
+  const [timerOpen, setTimerOpen] = useState(timerRunning);
   const active = useWorkoutSession((s) => s.active);
   // From 1024 px the active workout panel stays beside the library or history (master-detail).
   const split = useMediaQuery('(min-width: 1024px)');
@@ -87,17 +92,30 @@ export default function WorkoutsScreen() {
     <div className="stagger flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-display text-ink">{t('workouts.title')}</h1>
-        {features.routeTracking && (
+        <div className="flex flex-wrap gap-2">
           <Button
-            id="open-route"
+            id="open-timer"
             variant="secondary"
-            icon={<MapPin className="h-[18px] w-[18px]" strokeWidth={1.75} />}
-            onClick={() => setRouteOpen(true)}
+            icon={<Timer className="h-[18px] w-[18px]" strokeWidth={1.75} />}
+            onClick={() => setTimerOpen(true)}
           >
-            {t('route.track')}
+            {timerRunning ? t('workouts.inProgress') : t('timer.open')}
           </Button>
-        )}
+          {features.routeTracking && (
+            <Button
+              id="open-route"
+              variant="secondary"
+              icon={<MapPin className="h-[18px] w-[18px]" strokeWidth={1.75} />}
+              onClick={() => setRouteOpen(true)}
+            >
+              {t('route.track')}
+            </Button>
+          )}
+        </div>
       </div>
+      <Sheet open={timerOpen} onClose={() => setTimerOpen(false)} closeLabel={t('common.close')} title={t('timer.title')}>
+        {timerOpen && <TimerPanel onDone={() => setTimerOpen(false)} />}
+      </Sheet>
       <Sheet open={routeOpen} onClose={() => setRouteOpen(false)} closeLabel={t('common.close')} title={t('route.title')}>
         {routeOpen && <RouteTracker onDone={() => setRouteOpen(false)} />}
       </Sheet>

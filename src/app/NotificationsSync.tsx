@@ -127,7 +127,7 @@ export function NotificationsSync() {
       live.clear('workout');
       return;
     }
-    if (live.live?.kind === 'route') return;
+    if (live.live?.kind === 'route' || live.live?.kind === 'timer') return;
     live.publish(
       { kind: 'workout', title: active.name || t('workouts.title'), elapsedMs: elapsedMs(active), at: Date.now(), paused: !!active.pausedAt },
       {
@@ -152,7 +152,7 @@ export function NotificationsSync() {
       sent.current = '';
       return;
     }
-    const detail = live.distanceKm !== undefined ? t('live.distance', { km: n(live.distanceKm, 2) }) : '';
+    const detail = live.detail ?? (live.distanceKm !== undefined ? t('live.distance', { km: n(live.distanceKm, 2) }) : '');
     const key = `${live.title}|${live.paused}|${detail}|${live.kind}`;
     if (key === sent.current) return;
     sent.current = key;

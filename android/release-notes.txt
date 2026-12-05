@@ -1,1 +1,1 @@
-Health values now say where they come from: Measured, Device-derived, Estimated or Manual entry. Better protection against misuse of free AI features.
+New workout timer: intervals, countdown, sets with rest, and stopwatch, with sounds and voice. Timers and walks, runs and rides keep going if the app closes.

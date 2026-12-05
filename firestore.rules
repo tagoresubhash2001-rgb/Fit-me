@@ -121,7 +121,7 @@ service cloud.firestore {
 
       // Settings documents (consents, notification and reminder settings, device connections, photo privacy).
       match /settings/{docId} {
-        allow read, write: if isOwner(uid) && docId in ['consents', 'notifications', 'devices', 'privacy'];
+        allow read, write: if isOwner(uid) && docId in ['consents', 'notifications', 'devices', 'privacy', 'activeTimer'];
       }
 
       // AI chat threads: the user reads and can delete; messages are written only by the server

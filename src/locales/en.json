@@ -1270,7 +1270,9 @@
       "unavailable": "No GPS signal yet. Try outdoors with a clear view of the sky."
     },
     "noticeTitle": "FitMe is tracking your route",
-    "noticeBody": "Tap to return to your workout."
+    "noticeBody": "Tap to return to your workout.",
+    "recovered": "We kept your route from before the app closed. Tap Resume to continue or Finish to save it.",
+    "discard": "Discard"
   },
   "diagnostics": {
     "title": "Send diagnostics",
@@ -1622,5 +1624,72 @@
     "manual": "Manual entry",
     "withSource": "{{label}} · {{source}}",
     "caloriesFromMet": "calories from activity type, time and body weight"
+  },
+  "timer": {
+    "open": "Timer",
+    "title": "Workout timer",
+    "intro": "Pick a timer. It keeps the right time even if the screen turns off or the app closes.",
+    "presetsTitle": "Timers",
+    "presets": {
+      "walk30": "Walk 30 minutes",
+      "briskWalk": "Brisk walk intervals",
+      "runWalk": "Run and walk, 1 minute each",
+      "run20": "Run 20 minutes",
+      "cycleIntervals": "Cycling intervals",
+      "hiit2010": "HIIT 20 / 10",
+      "hiit4020": "HIIT 40 / 20",
+      "sets5": "5 sets with rest",
+      "stopwatch": "Stopwatch"
+    },
+    "custom": "Custom timer",
+    "customBody": "Set your own work, rest and rounds",
+    "modes": {
+      "intervals": "Intervals",
+      "countdown": "Countdown",
+      "sets": "Sets",
+      "stopwatch": "Stopwatch"
+    },
+    "fields": {
+      "workSec": "Work (seconds)",
+      "restSec": "Rest (seconds)",
+      "rounds": "Rounds",
+      "durationSec": "Length (seconds)",
+      "sets": "Sets",
+      "prepSec": "Get ready (seconds)"
+    },
+    "describe": {
+      "countdown": "{{min}} min",
+      "intervals": "{{rounds}} rounds: {{work}} work, {{rest}} rest",
+      "sets": "{{sets}} sets, {{rest}} rest between sets",
+      "stopwatch": "Counts up until you stop"
+    },
+    "phase": {
+      "prep": "Get ready",
+      "work": "Work",
+      "rest": "Rest",
+      "done": "Done"
+    },
+    "round": "Round {{round}} of {{total}}",
+    "workTotal": "Active time {{time}}",
+    "start": "Start timer",
+    "pause": "Pause",
+    "resume": "Resume",
+    "stop": "Stop",
+    "skipRest": "Skip rest",
+    "skipPrep": "Start now",
+    "setDone": "Set done",
+    "voiceOn": "Voice on",
+    "voiceOff": "Voice off",
+    "say": {
+      "work": "Round {{round}}. Go",
+      "rest": "Rest",
+      "done": "Well done. Timer finished"
+    },
+    "doneBody": "Finished. Active time {{time}}. Save it to your workouts?",
+    "tooShort": "This was shorter than 30 seconds, so there is nothing to save.",
+    "save": "Save workout",
+    "discard": "Discard",
+    "saved": "Saved: {{min}} min workout",
+    "backgroundNote": "Sounds play while FitMe is open. With the screen off, the time stays right and the notification shows it."
   }
 }

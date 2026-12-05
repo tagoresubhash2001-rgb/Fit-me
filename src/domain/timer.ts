@@ -78,7 +78,13 @@ export function normalizePlan(p: TimerPlan): TimerPlan {
     case 'countdown':
       return { mode: 'countdown', prepSec, durationSec: sec(p.durationSec, 1) };
     case 'intervals':
-      return { mode: 'intervals', prepSec, workSec: sec(p.workSec, 1, 3600), restSec: sec(p.restSec, 0, 3600), rounds: sec(p.rounds, 1, 100) };
+      return {
+        mode: 'intervals',
+        prepSec,
+        workSec: sec(p.workSec, 1, 3600),
+        restSec: sec(p.restSec, 0, 3600),
+        rounds: sec(p.rounds, 1, 100),
+      };
     case 'sets':
       return { mode: 'sets', prepSec, restSec: sec(p.restSec, 0, 3600), sets: sec(p.sets, 1, 50) };
     default:
@@ -161,12 +167,23 @@ export function timerState(run: TimerRun, now: number): TimerState {
   const elapsedMs = activeMsAt(run, t);
   const bs = blocks(run);
   const total = totalRounds(run.plan);
-  const workMs = bs.filter((b) => b.phase === 'work').reduce((sum, b) => sum + Math.max(0, Math.min(elapsedMs, b.end ?? elapsedMs) - b.start), 0);
+  const workMs = bs
+    .filter((b) => b.phase === 'work')
+    .reduce((sum, b) => sum + Math.max(0, Math.min(elapsedMs, b.end ?? elapsedMs) - b.start), 0);
   const current = bs.find((b) => elapsedMs >= b.start && (b.end === null || elapsedMs < b.end));
   const finishedByPlan = !current;
   if (finishedByPlan || run.stoppedAt !== undefined) {
     const last = bs[bs.length - 1];
-    return { phase: 'done', paused: false, round: last?.round ?? 0, totalRounds: total, elapsedMs, workMs, remainingMs: 0, blockElapsedMs: 0 };
+    return {
+      phase: 'done',
+      paused: false,
+      round: last?.round ?? 0,
+      totalRounds: total,
+      elapsedMs,
+      workMs,
+      remainingMs: 0,
+      blockElapsedMs: 0,
+    };
   }
   return {
     phase: current.phase,
@@ -267,10 +284,25 @@ export interface TimerPreset {
 
 export const TIMER_PRESETS: TimerPreset[] = [
   { id: 'walk-30', key: 'walk30', category: 'walking', plan: { mode: 'countdown', prepSec: 5, durationSec: 30 * 60 } },
-  { id: 'brisk-walk-intervals', key: 'briskWalk', category: 'walking', plan: { mode: 'intervals', prepSec: 5, workSec: 180, restSec: 120, rounds: 6 } },
-  { id: 'run-walk-1-1', key: 'runWalk', category: 'running', plan: { mode: 'intervals', prepSec: 10, workSec: 60, restSec: 60, rounds: 10 } },
+  {
+    id: 'brisk-walk-intervals',
+    key: 'briskWalk',
+    category: 'walking',
+    plan: { mode: 'intervals', prepSec: 5, workSec: 180, restSec: 120, rounds: 6 },
+  },
+  {
+    id: 'run-walk-1-1',
+    key: 'runWalk',
+    category: 'running',
+    plan: { mode: 'intervals', prepSec: 10, workSec: 60, restSec: 60, rounds: 10 },
+  },
   { id: 'run-20', key: 'run20', category: 'running', plan: { mode: 'countdown', prepSec: 5, durationSec: 20 * 60 } },
-  { id: 'cycle-intervals', key: 'cycleIntervals', category: 'cycling', plan: { mode: 'intervals', prepSec: 10, workSec: 120, restSec: 60, rounds: 8 } },
+  {
+    id: 'cycle-intervals',
+    key: 'cycleIntervals',
+    category: 'cycling',
+    plan: { mode: 'intervals', prepSec: 10, workSec: 120, restSec: 60, rounds: 8 },
+  },
   { id: 'hiit-20-10', key: 'hiit2010', category: 'hiit', plan: { mode: 'intervals', prepSec: 10, workSec: 20, restSec: 10, rounds: 8 } },
   { id: 'hiit-40-20', key: 'hiit4020', category: 'hiit', plan: { mode: 'intervals', prepSec: 10, workSec: 40, restSec: 20, rounds: 10 } },
   { id: 'sets-5x-90', key: 'sets5', category: 'strength', plan: { mode: 'sets', prepSec: 0, sets: 5, restSec: 90 } },

@@ -29,13 +29,15 @@ export const hasNativeNotify = () => isNative() && platform() === 'android';
  * activity publishes it with handlers, so Pause / Resume / Stop work the same from the pill and the notification.
  */
 export interface LiveActivity {
-  kind: 'workout' | 'route';
+  kind: 'workout' | 'route' | 'timer';
   title: string;
   /** Elapsed active time at `at` (ms). */
   elapsedMs: number;
   at: number;
   paused: boolean;
   distanceKm?: number;
+  /** Short text under the title (timer: phase and round). */
+  detail?: string;
 }
 /** `at`: when the user tapped (a notification tap may be handled a little later). */
 export interface LiveHandlers {
