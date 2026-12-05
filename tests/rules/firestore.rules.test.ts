@@ -108,6 +108,13 @@ describe('server-only collections', () => {
       await assertFails(setDoc(doc(alice(), `${c}/x`), { a: 1 }));
     }
   });
+  it('Phase 1: accountCountry, usage counters and App Check metrics are server-only', async () => {
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'accountCountry/alice'), { uid: 'alice', country: 'IN' }));
+    for (const p of ['accountCountry/alice', 'usage/alice_coachChat_20261205', 'metrics/appCheck_20261205']) {
+      await assertFails(getDoc(doc(alice(), p)));
+      await assertFails(setDoc(doc(alice(), p), { uid: 'alice', country: 'US' }));
+    }
+  });
   it('unknown top-level collections are denied', async () => {
     await assertFails(getDoc(doc(alice(), 'anything/x')));
     await assertFails(setDoc(doc(alice(), 'anything/x'), { a: 1 }));

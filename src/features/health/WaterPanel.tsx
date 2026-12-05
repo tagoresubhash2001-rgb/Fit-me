@@ -16,7 +16,9 @@ import {
   cn,
   haptic,
   toast,
+  ProvenanceTag,
 } from '../../components/ui';
+import { provenanceOf } from '../../domain/provenance';
 import { useSession } from '../../data/session';
 import { useRecords } from '../../data/useRecords';
 import { createRecord, restore, softDelete, updateRecord } from '../../data/records';
@@ -186,7 +188,10 @@ export function WaterPanel() {
                 menuLabel={t('common.moreActions')}
               >
                 <div className="flex items-center justify-between gap-3 py-2.5">
-                  <span className="text-body font-medium text-ink tabular-nums">{vol(l.ml)}</span>
+                  <span className="min-w-0">
+                    <span className="block text-body font-medium text-ink tabular-nums">{vol(l.ml)}</span>
+                    <ProvenanceTag kind={provenanceOf(l)} />
+                  </span>
                   {l.timeMinutes !== undefined && <span className="text-small text-muted">{formatMinutes(l.timeMinutes, lang)}</span>}
                 </div>
               </SwipeRow>

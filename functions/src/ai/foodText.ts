@@ -6,7 +6,7 @@ import { db } from '../lib/admin';
 import { requireEnabled } from '../lib/features';
 import { callableOptions, requireAuth } from '../lib/callable';
 import { requireFeature } from '../lib/entitlements';
-import { consume } from '../lib/rateLimit';
+import { consume, consumeGuestAi } from '../lib/rateLimit';
 import { dailyLimit } from '../lib/limits';
 import { provider, GEMINI_API_KEY } from './runtime';
 import { AIUnavailableError } from './provider';
@@ -88,6 +88,7 @@ export const analyzeFoodText = onCall(callableOptions({ secrets: [GEMINI_API_KEY
   if (!parsed.success) throw new HttpsError('invalid-argument', 'invalid_input');
   await requireEnabled('aiEstimate');
   const plan = await requireFeature(uid, 'foodTextAnalysis');
+  await consumeGuestAi(req);
   await consume(uid, 'foodTextAnalysis', await dailyLimit('foodTextAnalysis', plan));
 
   const system = [
