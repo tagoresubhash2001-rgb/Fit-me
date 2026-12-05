@@ -1,6 +1,7 @@
 package com.sindulis.fitmeai;
 
 import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 import com.getcapacitor.BridgeActivity;
 import com.sindulis.fitmeai.notify.Channels;
@@ -18,7 +19,23 @@ public class MainActivity extends BridgeActivity {
         boolean background = ReminderActions.handle(this, getIntent());
         super.onCreate(savedInstanceState);
         if (background) moveTaskToBack(true);
+        showPrivacyIfAsked(getIntent());
     }
+
+    /** Health Connect "why does this app need it" / permission usage links: show the privacy policy. */
+    private boolean showPrivacyIfAsked(Intent intent) {
+        String action = intent == null ? null : intent.getAction();
+        if (!"androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE".equals(action)
+            && !"android.intent.action.VIEW_PERMISSION_USAGE".equals(action)) return false;
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(PRIVACY_URL)));
+        } catch (Exception ignored) {
+            // No browser: the app opens normally and Settings has the privacy link.
+        }
+        return true;
+    }
+
+    private static final String PRIVACY_URL = "https://fit-me1.web.app/privacy";
 
     @Override
     protected void onNewIntent(Intent intent) {
@@ -28,5 +45,6 @@ public class MainActivity extends BridgeActivity {
             return;
         }
         super.onNewIntent(intent);
+        showPrivacyIfAsked(intent);
     }
 }

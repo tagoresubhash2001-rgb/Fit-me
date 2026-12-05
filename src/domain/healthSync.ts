@@ -90,3 +90,28 @@ export function sleepStageMinutes(segments: Array<{ startDate: string; endDate: 
   }
   return out;
 }
+
+/** Hourly totals per local day (24 numbers, index = local hour). Used for the "today by hour" step chart. */
+export function hourlyByLocalDay(samples: DaySample[], tz: string): Map<string, number[]> {
+  const out = new Map<string, number[]>();
+  for (const s of samples) {
+    if (!Number.isFinite(s.value) || s.value <= 0) continue;
+    const at = new Date(s.startDate).getTime();
+    const d = localDate(at, tz);
+    const h = Math.min(23, Math.floor(localMinutes(at, tz) / 60));
+    if (!out.has(d)) out.set(d, new Array<number>(24).fill(0));
+    out.get(d)![h] += Math.round(s.value);
+  }
+  return out;
+}
+
+/** One entry of the sync history kept with the connection (newest first, at most 10). */
+export interface SyncEntry {
+  at: number;
+  ok: boolean;
+  days?: number;
+  error?: string;
+}
+export function pushHistory(prev: SyncEntry[] | undefined, e: SyncEntry, max = 10): SyncEntry[] {
+  return [e, ...(prev ?? [])].slice(0, max);
+}

@@ -43,6 +43,8 @@ export interface ApplyInput {
   allowed: boolean;
   waterTodayMl: number;
   waterTargetMl: number;
+  stepsToday?: number;
+  stepGoal?: number;
   sleepStartMinutes: number;
   planned: PlannedItem[];
   t: TFunction;
@@ -55,7 +57,7 @@ const text = (t: TFunction, r: PlannedReminder) => ({ title: t(r.title, r.params
 
 /** (Re)schedules every reminder for the next 7 days. Cheap to call often: nothing changes when the plan is the same. */
 export async function applyReminders(input: ApplyInput): Promise<PlannedReminder[]> {
-  const list = input.allowed ? planReminders(input.settings, { nowMs: Date.now(), tz: userTz(), waterTodayMl: input.waterTodayMl, waterTargetMl: input.waterTargetMl, sleepStartMinutes: input.sleepStartMinutes, planned: input.planned }) : [];
+  const list = input.allowed ? planReminders(input.settings, { nowMs: Date.now(), tz: userTz(), waterTodayMl: input.waterTodayMl, waterTargetMl: input.waterTargetMl, stepsToday: input.stepsToday, stepGoal: input.stepGoal, sleepStartMinutes: input.sleepStartMinutes, planned: input.planned }) : [];
   const t = input.t;
   const signature = `${t('reminders.n.waterTitle')}|${input.settings.glassMl}|${list.map((r) => `${r.id}@${r.at}:${r.params.name ?? ''}`).join(',')}`;
   // Native also re-checks the exact-alarm setting (it can change in system settings), inside scheduleNative.

@@ -47,3 +47,55 @@ export function stepStats(steps: number, heightCm?: number | null, weightKg?: nu
   const kcal = Math.round(steps * 0.0005 * (weightKg && weightKg > 20 ? weightKg : 70));
   return { km: Math.round(km * 100) / 100, kcal };
 }
+
+/** The deduplicated count for each date (see pickDaily): one source per day, never a sum across sources. */
+export function dailySteps(rows: StepRow[], dates: string[]): Array<{ date: string; steps: number; source: StepSource | null }> {
+  return dates.map((date) => {
+    const p = pickDaily(rows, date);
+    return { date, steps: p.steps, source: p.source };
+  });
+}
+
+export interface StepSummary {
+  total: number;
+  /** Average over days that have a count (days with no data are not counted as zero). */
+  average: number;
+  best: { date: string; steps: number } | null;
+  daysWithData: number;
+  goalDays: number;
+  /** Consecutive days meeting the goal, ending today (or yesterday when today is not yet met). */
+  goalStreak: number;
+}
+
+export function stepSummary(days: Array<{ date: string; steps: number }>, goal: number): StepSummary {
+  const withData = days.filter((d) => d.steps > 0);
+  const total = withData.reduce((a, d) => a + d.steps, 0);
+  const best = withData.reduce<{ date: string; steps: number } | null>((b, d) => (!b || d.steps > b.steps ? { date: d.date, steps: d.steps } : b), null);
+  const sorted = [...days].sort((a, b) => a.date.localeCompare(b.date));
+  let i = sorted.length - 1;
+  if (i >= 0 && sorted[i].steps < goal) i--; // today is still in progress
+  let goalStreak = 0;
+  for (; i >= 0 && goal > 0 && sorted[i].steps >= goal; i--) goalStreak++;
+  return {
+    total,
+    average: withData.length ? Math.round(total / withData.length) : 0,
+    best,
+    daysWithData: withData.length,
+    goalDays: goal > 0 ? withData.filter((d) => d.steps >= goal).length : 0,
+    goalStreak,
+  };
+}
+
+/** The busiest hour of a 24-hour series, or null when there are no steps. */
+export function peakHour(hourly: number[] | undefined): number | null {
+  if (!hourly?.length) return null;
+  let best = -1;
+  let at: number | null = null;
+  hourly.forEach((v, h) => {
+    if (v > best && v > 0) {
+      best = v;
+      at = h;
+    }
+  });
+  return at;
+}

@@ -6,9 +6,9 @@ DEVICE VERIFIED, QA PASSED, QC PASSED, RELEASE READY, BLOCKED.
 
 ## Resume point
 
-- Current work (5 Dec 2026): 2.3.0, 2.4.0 and 2.5.0 are merged (PRs #7, #8, #9). **2.6.0 (Phase 4, yoga)** is on
-  `feature/phase-4-yoga` (PR open, checks running) -> merge -> deploy -> live check. Next: **Phase 5 (steps, Health
-  Connect, wearables, 2.7.0)** on `feature/phase-5-health` from that branch.
+- Current work (5 Dec 2026): 2.6.0 (Phase 4, yoga) is merged (PR #10) and deploying. **2.7.0 (Phase 5, steps,
+  health metrics, wearables)** is on `feature/phase-5-health` (PR open, checks running) -> merge -> deploy -> live
+  check. Next: **Phase 6 (diabetes, medication, reminders, 2.8.0)** on `feature/phase-6-diabetes` from `main`.
 - Deploy note: pushing `main` and the deploy branch at the same commit starts two deploy runs; the later one cancels
   the earlier (same concurrency group). Check that one "Deploy to Firebase" run for the commit finished.
 - **Billing is off on fit-me1 (5 Dec 2026)**: Cloud Functions do not run and cannot be deployed, and the Android
@@ -26,8 +26,8 @@ DEVICE VERIFIED, QA PASSED, QC PASSED, RELEASE READY, BLOCKED.
 | 1 | Data model, rules, App Check | QC PASSED (web live); functions + Android BLOCKED (billing) | 2.3.0 | PR #7 merged (3e8a914), live 2.3.0 |
 | 2 | Timer engine + walking, running, cycling | INTEGRATION VERIFIED; merged (PR #8); Android BLOCKED (billing) | 2.4.0 | see below |
 | 3 | Exercise library | INTEGRATION VERIFIED; merged (PR #9); staff editor needs functions (BLOCKED, billing) | 2.5.0 | see below |
-| 4 | Yoga | INTEGRATION VERIFIED (branch) | 2.6.0 | see below |
-| 5 | Steps, Health Connect, wearables, health dashboard | NOT STARTED | 2.7.0 | |
+| 4 | Yoga | INTEGRATION VERIFIED; merged (PR #10) | 2.6.0 | see below |
+| 5 | Steps, Health Connect, wearables, health dashboard | INTEGRATION VERIFIED on web (branch); every device path AWAITING HARDWARE VERIFICATION; cloud wearables BLOCKED | 2.7.0 | see below |
 | 6 | Diabetes, medication, reminders | NOT STARTED | 2.8.0 | |
 | 7 | Nutrition, scanner, meal plans, planning engine | NOT STARTED | 2.9.0 | |
 | 8 | Languages, journey, offboarding, responsive | NOT STARTED | 2.10.0 | |
@@ -140,6 +140,19 @@ web-app 5 sizes, guest-auth 6 of 6, features-21 9 of 9.
 | Staff exercise editor (Admin > Content > Exercises): server-checked role, logged, hide instead of delete | BUILD VERIFIED | `exercises.save` action, schema tests; live check needs Cloud Functions (billing) |
 | Exercise pictures / videos | NOT STARTED | Only licensed or own media allowed; none added yet (text instructions only) |
 
+### Release 2.4.0 and 2.5.0 evidence (5 Dec 2026)
+
+- PR #8 (2.4.0) and PR #9 (2.5.0): all checks green, merged (72471fe, 94c4d6e). The 2.4.0 deploy runs were cancelled
+  by the 2.5.0 push (same queue), so 2.4.0 reached the website together with 2.5.0.
+- Deploy 47479092177: Hosting, Firestore rules/indexes, Auth settings succeeded. Cloud Functions and the Android build
+  FAILED (billing off, expected).
+- Production exercise sync (add-only): before 102 exercises, library 117 -> created 15, new fields added to 102,
+  staff-edited skipped 0, deleted 0.
+- App Check registration: web reCAPTCHA key and Android Play Integrity BLOCKED (HTTP 403, needs billing / console);
+  Cloud Functions stay in monitor mode.
+- Live: Settings shows "Version 2.5.0 (94c4d6e)"; live search "bethak" finds Baithak, Sports filter shows Kabaddi; no
+  page errors (screenshot `docs/screenshots/phase-3/live-sports.png`). Console errors only from Cloud Functions (billing).
+
 ## Phase 4 details (2.6.0)
 
 | Item | Status | Evidence |
@@ -151,6 +164,26 @@ web-app 5 sizes, guest-auth 6 of 6, features-21 9 of 9.
 | Bug found and fixed: screen crashed for a moment after saving a session | IMPLEMENTED | `YogaPlayer` guard; e2e save step |
 | Telugu / local names, pictures and videos, review by a certified teacher | NOT STARTED | Only verified names and licensed media allowed |
 | Voice guidance in Indian languages | AWAITING HARDWARE VERIFICATION | Depends on the phone's text-to-speech voices |
+
+## Phase 5 details (2.7.0)
+
+| Item | Status | Evidence |
+|---|---|---|
+| Steps: one source per day by priority (health app > cloud > phone > manual), never summed | INTEGRATION VERIFIED | `src/domain/steps.ts` `pickDaily`/`dailySteps`, `heart.test.ts`, `e2e/health.cjs` |
+| Step trends: average, total, best day, days at goal, goal streak; distance (device or Estimated); active time; today by hour | INTEGRATION VERIFIED (web); hourly and device distance AWAITING HARDWARE VERIFICATION | `StepTrends.tsx`, screenshot `docs/screenshots/phase-5/web-steps.png` |
+| Manual entries labelled "Manual entry" | INTEGRATION VERIFIED | `e2e/health.cjs` step 1 |
+| Walk reminder (off by default, skipped once goal met); bedtime reminder already existed | INTEGRATION VERIFIED | `reminders.test.ts`, `e2e/health.cjs` step 4 |
+| Health sync: + breathing rate, body fat; iOS exercise minutes and wrist temperature; hourly steps; sync history | IMPLEMENTED; AWAITING HARDWARE VERIFICATION | `src/data/healthSync.ts` |
+| Android manifest: READ_RESPIRATORY_RATE, READ_BODY_FAT; rationale opens the privacy policy | IMPLEMENTED; AWAITING HARDWARE VERIFICATION | `AndroidManifest.xml`, `MainActivity.java` |
+| Wearable adapter interface (health platform, phone sensor) + `syncAll` | IMPLEMENTED | `src/data/wearables/index.ts` |
+| Capability matrix for 12 brands, credentials list | IMPLEMENTED | `docs/FITME_WEARABLE_INTEGRATION.md` |
+| "Which watches work with FitMe" list (all "Awaiting hardware check") | INTEGRATION VERIFIED | `SupportedWatches.tsx`, `e2e/health.cjs` step 3 |
+| Heart: HRV vs. your usual (no stress score) + breathing link, estimated zones | IMPLEMENTED; unit tested | `HeartRateCard.tsx`, `src/domain/heart.ts` |
+| Body and recovery card: "Not available from your device" when missing, labelled source otherwise | INTEGRATION VERIFIED (web, no device) | `e2e/health.cjs` step 2, `web-metrics.png` |
+| Live "current" heart rate, Wear OS app, BLE straps | NOT STARTED (no live source; stated in `FITME_HEALTH_TRACKING.md`) | |
+| Cloud wearables (Garmin, Fitbit, WHOOP, Oura ...) | BLOCKED: vendor credentials + Firebase billing | `FITME_WEARABLE_INTEGRATION.md` section 2 |
+| Apple HealthKit | BLOCKED: no iOS build (needs Mac + Apple Developer account) | `FITME_DEVICE_TEST_REPORT.md` |
+| Checks | lint clean, 257 unit tests pass, build OK, `e2e/health.cjs` 4/4 locally (chromium) | |
 
 ## Open decisions for the owner (work continues with the default)
 

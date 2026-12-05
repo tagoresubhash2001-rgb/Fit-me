@@ -76,3 +76,16 @@ export function isPlateau(points: Array<{ date: string; value: number }>, today:
 export function sleepMinutes(startMinutes: number, endMinutes: number): number {
   return (endMinutes - startMinutes + 24 * 60) % (24 * 60);
 }
+
+/**
+ * Bedtime consistency: the typical distance (minutes) of each bedtime from the average bedtime, handling times
+ * around midnight (23:30 and 00:30 are one hour apart). Needs at least 3 nights; lower is more regular.
+ */
+export function bedtimeSpread(startMinutes: number[]): number | null {
+  if (startMinutes.length < 3) return null;
+  // Shift so evening times and early-morning times sit on one line (noon = 0).
+  const shifted = startMinutes.map((m) => (((m - 720) % 1440) + 1440) % 1440);
+  const mean = shifted.reduce((a, b) => a + b, 0) / shifted.length;
+  const sd = Math.sqrt(shifted.reduce((a, m) => a + (m - mean) ** 2, 0) / shifted.length);
+  return Math.round(sd);
+}

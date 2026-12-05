@@ -5,14 +5,17 @@ import { isNative, platform } from '../lib/platform';
 import { upsertRecord, userTz } from './records';
 import { currentUid } from './session';
 import { addDays, localDate } from '../domain/dates';
-import { byLocalDay, deviceRecordId, sleepNights, sleepStageMinutes, workoutName } from '../domain/healthSync';
+import { byLocalDay, deviceRecordId, hourlyByLocalDay, pushHistory, sleepNights, sleepStageMinutes, workoutName, type SyncEntry } from '../domain/healthSync';
 
 /**
  * Apple Health (iOS, includes Apple Watch) and Health Connect (Android, includes Wear OS, Samsung Health,
  * Fitbit and other apps that write to it). Google Fit is not used: its APIs are deprecated and shutting down.
  * Browsers cannot read watch or health-platform data, so on the web this module reports "unavailable".
  */
-export const HEALTH_TYPES: HealthDataType[] = ['steps', 'distance', 'calories', 'totalCalories', 'heartRate', 'restingHeartRate', 'heartRateVariability', 'oxygenSaturation', 'sleep', 'workouts', 'weight'];
+const BASE_TYPES: HealthDataType[] = ['steps', 'distance', 'calories', 'totalCalories', 'heartRate', 'restingHeartRate', 'heartRateVariability', 'oxygenSaturation', 'respiratoryRate', 'sleep', 'workouts', 'weight', 'bodyFat'];
+/** Exercise minutes and sleeping wrist temperature exist only in Apple Health (Health Connect has no such records). */
+const IOS_TYPES: HealthDataType[] = ['exerciseTime', 'appleSleepingWristTemperature'];
+export const HEALTH_TYPES: HealthDataType[] = platform() === 'ios' ? [...BASE_TYPES, ...IOS_TYPES] : BASE_TYPES;
 
 export type HealthPlatform = 'healthKit' | 'healthConnect';
 export const healthAppName = (): HealthPlatform => (platform() === 'ios' ? 'healthKit' : 'healthConnect');
@@ -26,6 +29,8 @@ export interface HealthStatus {
   denied: HealthDataType[];
   lastSyncAt: number | null;
   lastSyncCounts?: Record<string, number>;
+  /** Newest first: when each sync ran and whether it worked. */
+  history?: SyncEntry[];
 }
 
 async function plugin() {
@@ -57,7 +62,7 @@ async function availability(): Promise<{ availability: HealthStatus['availabilit
 export async function healthStatus(): Promise<HealthStatus> {
   const a = await availability();
   const snap = await getDoc(settingsRef()).catch(() => null);
-  const stored = (snap?.get('health') ?? {}) as { connected?: boolean; lastSyncAt?: { toMillis(): number }; lastSyncCounts?: Record<string, number> };
+  const stored = (snap?.get('health') ?? {}) as { connected?: boolean; lastSyncAt?: { toMillis(): number }; lastSyncCounts?: Record<string, number>; history?: SyncEntry[] };
   let granted: HealthDataType[] = [];
   let denied: HealthDataType[] = [];
   if (a.availability === 'ready' && stored.connected) {
@@ -77,6 +82,7 @@ export async function healthStatus(): Promise<HealthStatus> {
     denied,
     lastSyncAt: stored.lastSyncAt?.toMillis?.() ?? null,
     lastSyncCounts: stored.lastSyncCounts,
+    history: Array.isArray(stored.history) ? stored.history : [],
   };
 }
 
@@ -111,6 +117,23 @@ export async function isHealthConnected(): Promise<boolean> {
  * weightLogs and workoutLogs by platform id.
  */
 export async function syncHealth(days = 7): Promise<Record<string, number>> {
+  try {
+    const counts = await runSync(days);
+    await recordSync({ at: Date.now(), ok: true, days: counts.days ?? 0 });
+    return counts;
+  } catch (e) {
+    await recordSync({ at: Date.now(), ok: false, error: String((e as { code?: string })?.code ?? 'failed').slice(0, 60) }).catch(() => undefined);
+    throw e;
+  }
+}
+
+async function recordSync(e: SyncEntry) {
+  const snap = await getDoc(settingsRef()).catch(() => null);
+  const prev = (snap?.get('health.history') ?? []) as SyncEntry[];
+  await setDoc(settingsRef(), { health: { history: pushHistory(Array.isArray(prev) ? prev : [], e) } }, { merge: true });
+}
+
+async function runSync(days: number): Promise<Record<string, number>> {
   const h = await plugin();
   const tz = userTz();
   const endDate = new Date().toISOString();
@@ -142,6 +165,18 @@ export async function syncHealth(days = 7): Promise<Record<string, number>> {
   const resting = await avgByDay('restingHeartRate');
   const hrv = await avgByDay('heartRateVariability');
   const spo2 = await avgByDay('oxygenSaturation');
+  const resp = await avgByDay('respiratoryRate');
+  const wristTemp = platform() === 'ios' ? await avgByDay('appleSleepingWristTemperature') : new Map<string, number>();
+  const exerciseMin = platform() === 'ios' ? await daily('exerciseTime') : new Map<string, number>();
+  // Steps by hour for the last two days (today's chart and yesterday's for comparison).
+  const hourStart = new Date(`${addDays(localDate(Date.now(), tz), -1)}T00:00:00`).toISOString();
+  const hourly = hourlyByLocalDay((await safe(() => h.queryAggregated({ dataType: 'steps', startDate: hourStart, endDate, bucket: 'hour', aggregation: 'sum' })))?.samples ?? [], tz);
+  const fat = (await safe(() => h.readSamples({ dataType: 'bodyFat', startDate, endDate, limit: 50 })))?.samples ?? [];
+  const fatByDay = new Map<string, number>();
+  for (const f of fat) {
+    const pct = f.value <= 1 ? f.value * 100 : f.value;
+    if (pct >= 2 && pct <= 75) fatByDay.set(localDate(new Date(f.startDate).getTime(), tz), Math.round(pct * 10) / 10);
+  }
 
   // Which apps and watches the steps came from (Samsung Health, Wear OS, Fitbit, Apple Watch ...), per day.
   const stepSamples = (await safe(() => h.readSamples({ dataType: 'steps', startDate, endDate, limit: 1000 })))?.samples ?? [];
@@ -154,7 +189,7 @@ export async function syncHealth(days = 7): Promise<Record<string, number>> {
   }
   const sourcesFor = (d: string) => [...(sourcesByDay.get(d) ?? [])].slice(0, 6);
 
-  const dates = new Set([...steps.keys(), ...distance.keys(), ...energy.keys(), ...hrByDay.keys(), ...resting.keys(), ...hrv.keys(), ...spo2.keys()]);
+  const dates = new Set([...steps.keys(), ...distance.keys(), ...energy.keys(), ...hrByDay.keys(), ...resting.keys(), ...hrv.keys(), ...spo2.keys(), ...resp.keys(), ...wristTemp.keys(), ...exerciseMin.keys(), ...fatByDay.keys(), ...hourly.keys()]);
   for (const date of dates) {
     const hrs = hrByDay.get(date) as { values?: Record<string, number>; value?: number } | undefined;
     const summary = {
@@ -169,6 +204,11 @@ export async function syncHealth(days = 7): Promise<Record<string, number>> {
       ...(hrv.has(date) ? { hrvMs: Math.round(hrv.get(date)! * 10) / 10 } : {}),
       // Health Connect reports SpO2 as a percentage, HealthKit as a fraction.
       ...(spo2.has(date) ? { spo2: Math.round((spo2.get(date)! <= 1 ? spo2.get(date)! * 100 : spo2.get(date)!) * 10) / 10 } : {}),
+      ...(resp.has(date) ? { respRate: Math.round(resp.get(date)! * 10) / 10 } : {}),
+      ...(wristTemp.has(date) ? { wristTempC: Math.round(wristTemp.get(date)! * 100) / 100 } : {}),
+      ...(exerciseMin.has(date) ? { activeMin: Math.round(exerciseMin.get(date)!) } : {}),
+      ...(fatByDay.has(date) ? { bodyFatPct: fatByDay.get(date)! } : {}),
+      ...(hourly.has(date) ? { hourlySteps: hourly.get(date)! } : {}),
     };
     await upsertRecord('healthDaily', `device-${date}`, summary, { date, source: 'device' });
     if (steps.has(date)) await upsertRecord('stepLogs', `device-${date}`, { steps: Math.min(200000, Math.round(steps.get(date)!)), deviceName, sources: sourcesFor(date) }, { date, source: 'device' });
@@ -209,9 +249,4 @@ export async function syncHealth(days = 7): Promise<Record<string, number>> {
 
   await saveState({ connected: true, lastSyncAt: serverTimestamp(), lastSyncCounts: counts });
   return counts;
-}
-
-/** Kept for the Health tab's step card. */
-export async function syncSteps(days = 7): Promise<number> {
-  return (await syncHealth(days)).days ?? 0;
 }

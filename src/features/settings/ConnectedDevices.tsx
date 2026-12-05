@@ -4,6 +4,7 @@ import { Check, RefreshCw, Smartphone, Watch, X } from 'lucide-react';
 import { Badge, Button, Card, CardHeader, Skeleton, toast } from '../../components/ui';
 import { OnDeviceSteps } from './OnDeviceSteps';
 import { CloudWearables } from './CloudWearables';
+import { SupportedWatches } from './SupportedWatches';
 import { useAskPermission } from '../permissions/PermissionPrimer';
 import { disconnectHealth, healthAppName, healthStatus, HEALTH_TYPES, openHealthSettings, syncHealth, type HealthStatus } from '../../data/healthSync';
 import { useAppSettings, useFeatures } from '../../data/appConfig';
@@ -148,9 +149,25 @@ export function ConnectedDevices() {
               </Button>
             )}
           </div>
+          {!!status.history?.length && (
+            <details id="devices-history">
+              <summary className="cursor-pointer text-small font-semibold text-ink">{t('devices.history')}</summary>
+              <ul className="mt-2 flex flex-col gap-1">
+                {status.history.map((h) => (
+                  <li key={h.at} className="flex justify-between gap-2 text-small">
+                    <span className="text-muted">{dateTime(h.at)}</span>
+                    <span className={h.ok ? 'text-ink' : 'text-danger-text'}>
+                      {h.ok ? t('devices.historyOk', { days: h.days ?? 0 }) : t('devices.historyFailed')}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
           <p className="text-caption text-muted">{t('devices.keepData')}</p>
         </div>
       )}
+      <SupportedWatches />
     </Card>
   );
 }

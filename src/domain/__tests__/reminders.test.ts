@@ -73,6 +73,15 @@ describe('planReminders', () => {
     expect(today).toContain('lunch');
   });
 
+  it('walk nudge is off by default and skipped today once the step goal is met', () => {
+    const now = at('2026-11-29', 0);
+    expect(planReminders(s, { ...base, nowMs: now, days: 2 }).some((r) => r.category === 'walk')).toBe(false);
+    const on = { ...s, walk: { on: true, time: 17 * 60 } };
+    const list = planReminders(on, { ...base, nowMs: now, days: 2, stepsToday: 9000, stepGoal: 8000 });
+    expect(list.filter((r) => r.category === 'walk').map((r) => r.date)).toEqual(['2026-11-30']);
+    expect(planReminders(on, { ...base, nowMs: now, days: 1, stepsToday: 100, stepGoal: 8000 }).some((r) => r.category === 'walk')).toBe(true);
+  });
+
   it('never schedules in quiet hours', () => {
     const list = planReminders({ ...s, quietStart: 12 * 60, quietEnd: 15 * 60 }, { ...base, nowMs: at('2026-11-29', 0), days: 3 });
     expect(list.some((r) => r.minutes >= 12 * 60 && r.minutes < 15 * 60)).toBe(false);

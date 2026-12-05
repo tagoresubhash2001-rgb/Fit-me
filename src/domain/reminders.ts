@@ -10,7 +10,7 @@
  */
 import { addDays, localDate, localMinutes, weekday } from './dates';
 
-export const REMINDER_CATEGORIES = ['water', 'breakfast', 'lunch', 'snacks', 'dinner', 'workout', 'sleep', 'weighIn', 'planner', 'summary'] as const;
+export const REMINDER_CATEGORIES = ['water', 'breakfast', 'lunch', 'snacks', 'dinner', 'workout', 'sleep', 'weighIn', 'planner', 'summary', 'walk'] as const;
 export type ReminderCategory = (typeof REMINDER_CATEGORIES)[number];
 export const MEAL_REMINDERS = ['breakfast', 'lunch', 'snacks', 'dinner'] as const;
 
@@ -38,6 +38,8 @@ export interface ReminderSettings {
   /** Planner tasks remind at the task's time, minus `leadMin`. */
   planner: { on: boolean; leadMin: number };
   summary: TimedReminder;
+  /** Afternoon walk nudge (phase 5). Off by default; skipped once today's step goal is reached. */
+  walk: TimedReminder;
   /** Default glass for "Add water" on the notification. */
   glassMl: number;
   /** Daily live notification (steps and calories left) outside workouts. The workout one is always shown. */
@@ -93,6 +95,7 @@ export function defaultReminderSettings(p: ReminderProfile): ReminderSettings {
     weighIn: { on: true, time: wrap(wake + 15), weekday: p.weekStart === 6 ? 6 : p.weekStart },
     planner: { on: true, leadMin: 0 },
     summary: { on: true, time: wrap(sleep - 90) },
+    walk: { on: false, time: wrap(wake + awake * 0.6) },
     glassMl: 250,
     liveDaily: false,
     customised: false,
@@ -170,6 +173,9 @@ export interface PlanContext {
   days?: number;
   waterTodayMl: number;
   waterTargetMl: number;
+  /** Today's steps and goal: the walk nudge is skipped once the goal is met. */
+  stepsToday?: number;
+  stepGoal?: number;
   sleepStartMinutes: number;
   planned: PlannedItem[];
 }
@@ -223,6 +229,8 @@ export function planReminders(s: ReminderSettings, ctx: PlanContext): PlannedRem
       for (const p of ctx.planned)
         if (p.date === date && p.status === 'planned' && p.timeMinutes !== null && p.kind !== 'workout')
           add('planner', date, p.timeMinutes - clamp(s.planner.leadMin, 0, 120), { title: 'reminders.n.plannerTitle', body: 'reminders.n.plannedBody', params: { name: p.title }, route: '/planner', actions: 'planner', extra: { scheduleId: p.id } }, p.id);
+    if (s.walk.on && !(date === today && ctx.stepGoal && (ctx.stepsToday ?? 0) >= ctx.stepGoal))
+      add('walk', date, s.walk.time, { title: 'reminders.n.walkTitle', body: 'reminders.n.walkBody', route: '/health/steps' });
     if (s.summary.on) add('summary', date, s.summary.time, { title: 'reminders.n.summaryTitle', body: 'reminders.n.summaryBody', route: '/' });
   }
   return out.sort((a, b) => a.at - b.at);
