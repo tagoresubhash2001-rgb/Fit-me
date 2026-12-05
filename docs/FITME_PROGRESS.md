@@ -140,6 +140,19 @@ web-app 5 sizes, guest-auth 6 of 6, features-21 9 of 9.
 | Staff exercise editor (Admin > Content > Exercises): server-checked role, logged, hide instead of delete | BUILD VERIFIED | `exercises.save` action, schema tests; live check needs Cloud Functions (billing) |
 | Exercise pictures / videos | NOT STARTED | Only licensed or own media allowed; none added yet (text instructions only) |
 
+### Release 2.4.0 and 2.5.0 evidence (5 Dec 2026)
+
+- PR #8 (2.4.0) and PR #9 (2.5.0): all checks green, merged (72471fe, 94c4d6e). The 2.4.0 deploy runs were cancelled
+  by the 2.5.0 push (same queue), so 2.4.0 reached the website together with 2.5.0.
+- Deploy 47479092177: Hosting, Firestore rules/indexes, Auth settings succeeded. Cloud Functions and the Android build
+  FAILED (billing off, expected).
+- Production exercise sync (add-only): before 102 exercises, library 117 -> created 15, new fields added to 102,
+  staff-edited skipped 0, deleted 0.
+- App Check registration: web reCAPTCHA key and Android Play Integrity BLOCKED (HTTP 403, needs billing / console);
+  Cloud Functions stay in monitor mode.
+- Live: Settings shows "Version 2.5.0 (94c4d6e)"; live search "bethak" finds Baithak, Sports filter shows Kabaddi; no
+  page errors (screenshot `docs/screenshots/phase-3/live-sports.png`). Console errors only from Cloud Functions (billing).
+
 ## Phase 4 details (2.6.0)
 
 | Item | Status | Evidence |

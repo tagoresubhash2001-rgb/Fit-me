@@ -16,10 +16,21 @@ export function beep(freq: number, ms: number) {
   }
 }
 
-export const canSpeak = () => typeof window !== 'undefined' && 'speechSynthesis' in window;
+import { isNative } from '../../lib/platform';
 
-/** Text-to-speech in the app language where the device has a voice for it. */
+export const canSpeak = () => isNative() || (typeof window !== 'undefined' && 'speechSynthesis' in window);
+
+/**
+ * Text-to-speech in the app language where the device has a voice for it. In the Android / iOS app the phone's own
+ * voices are used (the in-app browser view may have no speech support); on the web, the browser's.
+ */
 export function speak(text: string, lang: string) {
+  if (isNative()) {
+    void import('@capacitor-community/text-to-speech')
+      .then(({ TextToSpeech }) => TextToSpeech.speak({ text, lang, rate: 1, pitch: 1, volume: 1, queueStrategy: 1 }))
+      .catch(() => undefined);
+    return;
+  }
   if (!canSpeak()) return;
   const u = new SpeechSynthesisUtterance(text);
   u.lang = lang;
