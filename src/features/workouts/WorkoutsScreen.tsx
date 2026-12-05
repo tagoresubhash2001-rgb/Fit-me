@@ -33,7 +33,8 @@ import { useAllRecords } from '../../data/useRecords';
 import { createRecord, softDelete, restore, updateRecord } from '../../data/records';
 import { useFormat, useToday } from '../../lib/hooks';
 import { normalize } from '../../domain/nutrition';
-import { estimateSessionKcal, REFERENCE_WEIGHT_KG } from '../../domain/workouts';
+import { estimateKcalByMet, REFERENCE_WEIGHT_KG } from '../../domain/workouts';
+import { personalBests, newBests, type PbLog, type PersonalBest } from '../../domain/personalBests';
 import type { WorkoutLog } from '../../domain/models';
 import { useWorkoutSession, elapsedMs, formatClock } from './session';
 
@@ -48,6 +49,11 @@ export interface Exercise {
   instructions: string;
   instructionsI18n?: Record<string, string>;
   trackBy: 'reps' | 'time';
+  /** Typical effort (Compendium of Physical Activities); used for calorie ESTIMATES only. */
+  met?: number;
+  /** Other names people search for (English and regional, e.g. "dand", "baithak"). */
+  aliases?: string[];
+  searchTerms?: string[];
 }
 
 let cache: Exercise[] | null = null;
@@ -69,7 +75,7 @@ function useExercises() {
   return state;
 }
 
-const CATEGORIES = ['all', 'strength', 'bodyweight', 'cardio', 'hiit', 'walking', 'running', 'cycling', 'yoga', 'stretching'];
+const CATEGORIES = ['all', 'strength', 'bodyweight', 'cardio', 'hiit', 'indian', 'sports', 'walking', 'running', 'cycling', 'yoga', 'stretching'];
 
 export default function WorkoutsScreen() {
   const features = useFeatures();
@@ -164,7 +170,8 @@ function ExerciseList({ onPick, grid }: { onPick?: (e: Exercise) => void; grid?:
   const list = useMemo(() => {
     const nq = normalize(q);
     return rows.filter(
-      (e) => (cat === 'all' || e.category === cat) && (!nq || normalize([e.name, ...Object.values(e.names ?? {})].join(' ')).includes(nq)),
+      (e) => (cat === 'all' || e.category === cat) && (!nq ||
+          normalize([e.name, ...Object.values(e.names ?? {}), ...(e.aliases ?? []), ...(e.searchTerms ?? [])].join(' ')).includes(nq)),
     );
   }, [rows, q, cat]);
   if (loading) return <Skeleton className="h-40" />;
@@ -240,6 +247,12 @@ function ExerciseList({ onPick, grid }: { onPick?: (e: Exercise) => void; grid?:
               <Badge>{t(`experience.${detail.level}`, { defaultValue: detail.level })}</Badge>
               <Badge>{t(`equipment.${detail.equipment}`, { defaultValue: detail.equipment })}</Badge>
             </div>
+            {!!detail.aliases?.length && (
+              <p className="text-small text-muted" id="exercise-aliases">
+                {t('workouts.otherNames')}: {detail.aliases.join(', ')}
+              </p>
+            )}
+            <PersonalBestsView exerciseId={detail.id} />
             <p className="text-small font-medium text-ink">{t('workouts.muscles')}</p>
             <p className="text-small text-muted">{detail.muscles.join(', ')}</p>
             <p className="text-small font-medium text-ink">{t('workouts.howTo')}</p>
@@ -257,6 +270,38 @@ function ExerciseList({ onPick, grid }: { onPick?: (e: Exercise) => void; grid?:
           </div>
         )}
       </Sheet>
+    </div>
+  );
+}
+
+function PersonalBestsView({ exerciseId }: { exerciseId: string }) {
+  const { t } = useTranslation();
+  const { n } = useFormat();
+  const logs = useAllRecords<PbLog>('workoutLogs', 200);
+  const pb: PersonalBest | undefined = useMemo(() => personalBests(logs.rows)[exerciseId], [logs.rows, exerciseId]);
+  if (logs.loading) return null;
+  const rows = [
+    pb?.maxWeightKg !== undefined && [t('workouts.pb.maxWeight'), `${n(pb.maxWeightKg)} ${t('units.kg')}`],
+    pb?.bestE1rmKg !== undefined && [t('workouts.pb.e1rm'), `~${n(pb.bestE1rmKg)} ${t('units.kg')}`],
+    pb?.maxReps !== undefined && [t('workouts.pb.maxReps'), n(pb.maxReps)],
+    pb?.maxSeconds !== undefined && [t('workouts.pb.maxTime'), formatClock(pb.maxSeconds * 1000)],
+  ].filter(Boolean) as Array<[string, string]>;
+  return (
+    <div id="exercise-bests" className="rounded-input bg-raised px-3 py-2">
+      <p className="text-small font-medium text-ink">{t('workouts.pb.title')}</p>
+      {rows.length ? (
+        <dl className="mt-1 grid grid-cols-2 gap-x-3 gap-y-1">
+          {rows.map(([k, v]) => (
+            <React.Fragment key={k}>
+              <dt className="text-caption text-muted">{k}</dt>
+              <dd className="text-small text-ink tabular-nums">{v}</dd>
+            </React.Fragment>
+          ))}
+        </dl>
+      ) : (
+        <p className="text-caption text-muted">{t('workouts.pb.none')}</p>
+      )}
+      {pb?.bestE1rmKg !== undefined && <p className="mt-1 text-caption text-muted">{t('workouts.pb.e1rmNote')}</p>}
     </div>
   );
 }
@@ -310,6 +355,8 @@ function SessionPanel() {
   const navigate = useNavigate();
   const [picker, setPicker] = useState(false);
   const [name, setName] = useState('');
+  const history = useAllRecords<PbLog>('workoutLogs', 200);
+  const bests = useMemo(() => personalBests(history.rows), [history.rows]);
   const [, tick] = useState(0);
   useEffect(() => {
     if (!s.active) return;
@@ -359,9 +406,8 @@ function SessionPanel() {
 
   const a = s.active;
   const minutes = elapsedMs(a) / 60000;
-  const setsByCat: Record<string, number> = {};
-  for (const e of a.exercises) setsByCat[e.category] = (setsByCat[e.category] ?? 0) + e.sets.filter((x) => x.done).length;
-  const kcal = estimateSessionKcal(setsByCat, minutes, profile.weightKg ?? REFERENCE_WEIGHT_KG);
+  const parts = a.exercises.map((e) => ({ met: e.met, category: e.category, sets: e.sets.filter((x) => x.done).length }));
+  const kcal = estimateKcalByMet(parts, minutes, profile.weightKg ?? REFERENCE_WEIGHT_KG);
 
   const finish = async () => {
     const sets = a.exercises.flatMap((e) =>
@@ -380,6 +426,12 @@ function SessionPanel() {
     });
     s.end();
     toast(t('workouts.saved'));
+    // New personal records compared with the user's earlier saved workouts (nothing is celebrated on a first try).
+    const beaten = newBests(bests, sets);
+    if (beaten.length) {
+      const names = [...new Set(beaten.map((b) => a.exercises.find((e) => e.exerciseId === b.exerciseId)?.name ?? b.exerciseId))];
+      toast(t('workouts.newBest', { names: names.join(', ') }), 'success');
+    }
   };
 
   return (
@@ -494,7 +546,7 @@ function SessionPanel() {
       <ExercisePicker
         open={picker}
         onClose={() => setPicker(false)}
-        onPick={(e) => s.addExercise({ exerciseId: e.id, name: e.names?.[i18n.language] ?? e.name, category: e.category })}
+        onPick={(e) => s.addExercise({ exerciseId: e.id, name: e.names?.[i18n.language] ?? e.name, category: e.category, met: e.met })}
       />
     </>
   );

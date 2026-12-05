@@ -552,7 +552,18 @@
     "trainers": "Trainers are coming after launch.",
     "editEntry": "Edit workout",
     "emptyHint": "Start a workout or log one you already did.",
-    "generatorBody": "Jai builds a workout for your level, equipment and time."
+    "generatorBody": "Jai builds a workout for your level, equipment and time.",
+    "otherNames": "Also called",
+    "newBest": "New personal best: {{names}}",
+    "pb": {
+      "title": "Your personal bests",
+      "maxWeight": "Heaviest weight",
+      "e1rm": "Estimated 1-rep max",
+      "maxReps": "Most reps in a set",
+      "maxTime": "Longest set",
+      "none": "Finish a workout with this exercise to see your bests here.",
+      "e1rmNote": "The 1-rep max is an estimate (Epley formula) from your sets of 1 to 12 reps. Do not test it without a spotter."
+    }
   },
   "planner": {
     "title": "Planner",
@@ -841,6 +852,8 @@
     "bodyweight": "Bodyweight",
     "cardio": "Cardio",
     "hiit": "HIIT",
+    "indian": "Indian traditional",
+    "sports": "Sports",
     "walking": "Walking",
     "running": "Running",
     "cycling": "Cycling",
