@@ -10,7 +10,7 @@
  * - sets: `sets` x (work until the user taps "set done", then rest `restSec`); no rest after the last set.
  *   Used for reps-based exercises (the work part has no fixed length).
  */
-export type TimerMode = 'stopwatch' | 'countdown' | 'intervals' | 'sets';
+export type TimerMode = 'stopwatch' | 'countdown' | 'intervals' | 'sets' | 'sequence';
 
 export interface TimerPlan {
   mode: TimerMode;
@@ -24,6 +24,8 @@ export interface TimerPlan {
   rounds?: number;
   /** sets */
   sets?: number;
+  /** sequence: length of each step in seconds (e.g. yoga poses); `restSec` between steps. */
+  steps?: number[];
 }
 
 export interface Pause {
@@ -87,6 +89,10 @@ export function normalizePlan(p: TimerPlan): TimerPlan {
       };
     case 'sets':
       return { mode: 'sets', prepSec, restSec: sec(p.restSec, 0, 3600), sets: sec(p.sets, 1, 50) };
+    case 'sequence': {
+      const steps = (Array.isArray(p.steps) ? p.steps : []).slice(0, 100).map((v) => sec(v, 1, 1800));
+      return { mode: 'sequence', prepSec, restSec: sec(p.restSec, 0, 600), steps: steps.length ? steps : [30] };
+    }
     default:
       return { mode: 'stopwatch', prepSec };
   }
@@ -131,6 +137,12 @@ export function blocks(run: TimerRun): Block[] {
         if (r < plan.rounds! && plan.restSec) push('rest', r, plan.restSec * 1000);
       }
       break;
+    case 'sequence':
+      plan.steps!.forEach((len, i) => {
+        push('work', i + 1, len * 1000);
+        if (i < plan.steps!.length - 1 && plan.restSec) push('rest', i + 1, plan.restSec * 1000);
+      });
+      break;
     case 'sets': {
       const marks = run.marks.map((m) => activeMsAt(run, m)).sort((a, b) => a - b);
       for (let s = 1; s <= plan.sets!; s++) {
@@ -150,6 +162,7 @@ export function blocks(run: TimerRun): Block[] {
 
 export function totalRounds(plan: TimerPlan): number | null {
   const p = normalizePlan(plan);
+  if (p.mode === 'sequence') return p.steps!.length;
   return p.mode === 'intervals' ? p.rounds! : p.mode === 'sets' ? p.sets! : p.mode === 'countdown' ? 1 : null;
 }
 
@@ -158,6 +171,7 @@ export function planLengthSec(plan: TimerPlan): number | null {
   const p = normalizePlan(plan);
   if (p.mode === 'countdown') return p.prepSec! + p.durationSec!;
   if (p.mode === 'intervals') return p.prepSec! + p.rounds! * p.workSec! + (p.rounds! - 1) * p.restSec!;
+  if (p.mode === 'sequence') return p.prepSec! + p.steps!.reduce((a, b) => a + b, 0) + (p.steps!.length - 1) * p.restSec!;
   return null;
 }
 
