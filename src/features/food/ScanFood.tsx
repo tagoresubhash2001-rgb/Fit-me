@@ -159,6 +159,7 @@ export function ScanFood({ slot, date, onDone }: { slot: MealSlot; date: string;
       if (code === 'functions/permission-denied') return fail('locked');
       if (code === 'functions/resource-exhausted') return fail('limit');
       if (code === 'functions/invalid-argument') return fail('unsupported_format');
+      if (code === 'functions/deadline-exceeded') return fail('timeout');
       if (!navigator.onLine || /network|internal/i.test(code + msg)) return fail('offline');
       return fail('failed');
     }
@@ -287,6 +288,11 @@ export function ScanFood({ slot, date, onDone }: { slot: MealSlot; date: string;
           {preview && <img src={preview} alt={t('scan.yourPhoto')} className="max-h-48 w-full rounded-card object-cover" />}
           {result.quality !== 'good' && <p className="text-small text-accent">{t(`scan.quality.${result.quality}`)}</p>}
           <p className="text-small text-muted">{t('scan.reviewHint')}</p>
+          {rows.some((r) => r.keep && r.item.confidence === 'low') && (
+            <p id="scan-low-confidence" role="note" className="rounded-input bg-accent-subtle px-3 py-2 text-small text-ink">
+              {t('scan.lowConfidence')}
+            </p>
+          )}
           <ul className="flex flex-col gap-2" id="scan-items">
             {rows.map((r, i) => {
               const n = rowNutrients(r);

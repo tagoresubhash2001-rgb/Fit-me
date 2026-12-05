@@ -105,6 +105,18 @@ service cloud.firestore {
           || (d.outcome in ['taken', 'skipped', 'snoozed'] && d.medId is string && d.slot is int));
     }
 
+    // Meal and fitness plans (Phase 7): a bounded list of days; the clinician note is short text.
+    function validPlanRecord(collection) {
+      let d = request.resource.data;
+      return (collection != 'mealPlans'
+          || (d.days is list && d.days.size() >= 1 && d.days.size() <= 7
+              && d.calories is number && d.calories >= 800 && d.calories <= 6000))
+        && (collection != 'fitnessPlans'
+          || (d.days is list && d.days.size() >= 1 && d.days.size() <= 28
+              && d.goal in ['lose', 'gain', 'muscle', 'fitness', 'endurance', 'flexibility', 'healthy', 'diabetes']
+              && (!('clinicianNote' in d) || (d.clinicianNote is string && d.clinicianNote.size() <= 500))));
+    }
+
     // createdAt and uid cannot change after creation.
     function immutableOnUpdate() {
       return request.resource.data.uid == resource.data.uid
@@ -121,21 +133,23 @@ service cloud.firestore {
         allow read, delete: if isOwner(uid)
           && collection in ['foodLogs', 'waterLogs', 'workoutLogs', 'weightLogs', 'sleepLogs', 'stepLogs',
                             'plans', 'schedule', 'habits', 'reports', 'savedMeals', 'recipes', 'customFoods', 'healthDaily', 'progressPhotos',
-                            'yogaRoutines', 'glucoseLogs', 'medications', 'medicationDoses'];
+                            'yogaRoutines', 'glucoseLogs', 'medications', 'medicationDoses', 'mealPlans', 'fitnessPlans'];
         allow create: if isOwner(uid)
           && collection in ['foodLogs', 'waterLogs', 'workoutLogs', 'weightLogs', 'sleepLogs', 'stepLogs',
                             'plans', 'schedule', 'habits', 'reports', 'savedMeals', 'recipes', 'customFoods', 'healthDaily', 'progressPhotos',
-                            'yogaRoutines', 'glucoseLogs', 'medications', 'medicationDoses']
-          && validRecord(uid, docId)
-          && validPhotoRecord(uid, collection, docId)
-          && validCareRecord(collection);
-        allow update: if isOwner(uid)
-          && collection in ['foodLogs', 'waterLogs', 'workoutLogs', 'weightLogs', 'sleepLogs', 'stepLogs',
-                            'plans', 'schedule', 'habits', 'reports', 'savedMeals', 'recipes', 'customFoods', 'healthDaily', 'progressPhotos',
-                            'yogaRoutines', 'glucoseLogs', 'medications', 'medicationDoses']
+                            'yogaRoutines', 'glucoseLogs', 'medications', 'medicationDoses', 'mealPlans', 'fitnessPlans']
           && validRecord(uid, docId)
           && validPhotoRecord(uid, collection, docId)
           && validCareRecord(collection)
+          && validPlanRecord(collection);
+        allow update: if isOwner(uid)
+          && collection in ['foodLogs', 'waterLogs', 'workoutLogs', 'weightLogs', 'sleepLogs', 'stepLogs',
+                            'plans', 'schedule', 'habits', 'reports', 'savedMeals', 'recipes', 'customFoods', 'healthDaily', 'progressPhotos',
+                            'yogaRoutines', 'glucoseLogs', 'medications', 'medicationDoses', 'mealPlans', 'fitnessPlans']
+          && validRecord(uid, docId)
+          && validPhotoRecord(uid, collection, docId)
+          && validCareRecord(collection)
+          && validPlanRecord(collection)
           && immutableOnUpdate();
       }
 

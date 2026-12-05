@@ -43,7 +43,8 @@ function useCues(run: TimerRun | undefined, voice: boolean, say: (c: Cue) => str
 }
 
 /** Interval / countdown / stopwatch / sets timer (Phase 2). State comes from timestamps, so it survives restarts. */
-export function TimerPanel({ onDone }: { onDone?: () => void }) {
+/** `preset` preselects a timer preset (link from a fitness plan session). */
+export function TimerPanel({ onDone, preset }: { onDone?: () => void; preset?: string }) {
   const active = useTimer((s) => s.active);
   const restore = useTimer((s) => s.restoreFromCloud);
   useEffect(() => {
@@ -51,15 +52,15 @@ export function TimerPanel({ onDone }: { onDone?: () => void }) {
   }, [restore]);
   return (
     <div id="timer-panel">
-      {active?.meta.yoga ? <YogaPlayer onDone={onDone} /> : active ? <RunningTimer onDone={onDone} /> : <TimerSetup />}
+      {active?.meta.yoga ? <YogaPlayer onDone={onDone} /> : active ? <RunningTimer onDone={onDone} /> : <TimerSetup preset={preset} />}
     </div>
   );
 }
 
-function TimerSetup() {
+function TimerSetup({ preset }: { preset?: string }) {
   const { t } = useTranslation();
   const start = useTimer((s) => s.start);
-  const [picked, setPicked] = useState<string>(TIMER_PRESETS[0].id);
+  const [picked, setPicked] = useState<string>(TIMER_PRESETS.find((p) => p.id === preset)?.id ?? TIMER_PRESETS[0].id);
   const [mode, setMode] = useState<TimerMode>('intervals');
   const [custom, setCustom] = useState<TimerPlan>({
     mode: 'intervals',

@@ -58,6 +58,8 @@ async function main() {
       ...(f.cuisine ? { cuisine: f.cuisine } : {}),
       dataset: f.dataset,
       searchTokens,
+      // Add-only enrichment for FitMe recipes: diet, allergen and meal-type tags from the ingredient list.
+      ...(f.diet ? { diet: f.diet, allergens: f.allergens ?? [], mealTypes: f.mealTypes ?? [] } : {}),
     };
     if (existing.has(f.id)) {
       enriched++;

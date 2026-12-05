@@ -5,8 +5,8 @@ import { useTimer } from './timerStore';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { collection, getDocs, limit, query } from 'firebase/firestore';
-import { Play, Pause, Plus, Trash2, Timer, Search, Lock, Dumbbell, MapPin, Check, Bot, Flower2 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Bot, Check, ClipboardList, Dumbbell, Flower2, Lock, MapPin, Pause, Play, Plus, Search, Timer, Trash2 } from 'lucide-react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Button,
   Card,
@@ -90,7 +90,10 @@ export default function WorkoutsScreen() {
   // A route saved before the app closed opens again at once (RouteTracker restores it, paused).
   const [routeOpen, setRouteOpen] = useState(hasSavedRoute);
   const timerRunning = useTimer((s) => !!s.active);
-  const [timerOpen, setTimerOpen] = useState(timerRunning);
+  // ?timer=<preset id> (from a fitness plan) opens the timer with that preset picked.
+  const [params] = useSearchParams();
+  const presetParam = params.get('timer') ?? undefined;
+  const [timerOpen, setTimerOpen] = useState(timerRunning || !!presetParam);
   const active = useWorkoutSession((s) => s.active);
   // From 1024 px the active workout panel stays beside the library or history (master-detail).
   const split = useMediaQuery('(min-width: 1024px)');
@@ -107,6 +110,9 @@ export default function WorkoutsScreen() {
         <div className="flex flex-wrap gap-2">
           <Button id="open-yoga" variant="secondary" icon={<Flower2 className="h-[18px] w-[18px]" strokeWidth={1.75} />} onClick={() => navigate('/yoga')}>
             {t('yoga.open')}
+          </Button>
+          <Button id="open-fitness-plan" variant="secondary" icon={<ClipboardList className="h-[18px] w-[18px]" strokeWidth={1.75} />} onClick={() => navigate('/planner/create?tab=fitness')}>
+            {t('planBuilder.fitnessShort')}
           </Button>
           <Button
             id="open-timer"
@@ -129,7 +135,7 @@ export default function WorkoutsScreen() {
         </div>
       </div>
       <Sheet open={timerOpen} onClose={() => setTimerOpen(false)} closeLabel={t('common.close')} title={t('timer.title')}>
-        {timerOpen && <TimerPanel onDone={() => setTimerOpen(false)} />}
+        {timerOpen && <TimerPanel preset={presetParam} onDone={() => setTimerOpen(false)} />}
       </Sheet>
       <Sheet open={routeOpen} onClose={() => setRouteOpen(false)} closeLabel={t('common.close')} title={t('route.title')}>
         {routeOpen && <RouteTracker onDone={() => setRouteOpen(false)} />}
