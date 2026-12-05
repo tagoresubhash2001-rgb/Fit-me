@@ -1704,5 +1704,401 @@
     "discard": "Discard",
     "saved": "Saved: {{min}} min workout",
     "backgroundNote": "Sounds play while FitMe is open. With the screen off, the time stays right and the notification shows it."
+  },
+  "yoga": {
+    "title": "Yoga",
+    "open": "Yoga",
+    "subtitle": "Guided poses, breathing and meditation",
+    "tabs": {
+      "sessions": "Sessions",
+      "poses": "Poses",
+      "mine": "Routines",
+      "history": "History"
+    },
+    "recommended": "Suggested for you",
+    "all": "All sessions",
+    "categoryAll": "All",
+    "categories": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced",
+      "morning": "Morning",
+      "evening": "Evening",
+      "weight": "Weight management",
+      "flexibility": "Flexibility",
+      "relaxation": "Relaxation",
+      "meditation": "Meditation",
+      "breathing": "Breathing",
+      "chair": "Chair yoga",
+      "senior": "Senior-friendly"
+    },
+    "levels": {
+      "beginner": "Beginner",
+      "intermediate": "Intermediate",
+      "advanced": "Advanced"
+    },
+    "kinds": {
+      "asana": "Pose",
+      "breathing": "Breathing",
+      "meditation": "Meditation"
+    },
+    "minutes": "{{n}} min",
+    "poseCount": "{{n}} steps",
+    "start": "Start session",
+    "steps": "How to do it",
+    "breath": "Breathing",
+    "safety": "Safety",
+    "avoidIf": "Skip or ask your doctor first if you have",
+    "hold": "Hold {{s}}",
+    "perSide": "each side",
+    "side": {
+      "left": "Left side",
+      "right": "Right side"
+    },
+    "next": "Next: {{name}}",
+    "rest": "Rest",
+    "getReady": "Get ready",
+    "done": "Session complete",
+    "save": "Save session",
+    "discard": "Discard",
+    "saved": "Yoga session saved",
+    "tooShort": "Practise for at least 1 minute to save a session.",
+    "voice": "Voice guidance",
+    "voiceUnavailable": "Voice guidance is not available on this device.",
+    "cautionTitle": "Before you start",
+    "cautionBody": "This session has advanced practices. Do it only if you have learned them with a qualified teacher and have no condition that rules them out.",
+    "flagsBody": "Your safety check lists: {{list}}. Some poses in this session may not be right for you. Ask your doctor or a qualified teacher before doing it.",
+    "accept": "I understand, start",
+    "notRecommended": "Not suggested for you",
+    "disclaimer": "Yoga in FitMe is general wellness guidance, not medical advice or treatment. Stop if anything hurts, and talk to your doctor if you have a health condition, are pregnant or have recently had surgery.",
+    "safetyCheck": {
+      "title": "Yoga safety check",
+      "body": "Tell us about anything that changes which poses are safe for you. This stays private on your account and is only used to filter suggestions.",
+      "none": "None of these",
+      "saved": "Safety check saved",
+      "edit": "Safety check",
+      "summary": "{{n}} answers"
+    },
+    "flags": {
+      "pregnancy": "Pregnancy",
+      "highBp": "High blood pressure",
+      "heart": "Heart condition",
+      "back": "Back or spine problem",
+      "knee": "Knee problem",
+      "neck": "Neck problem",
+      "eyes": "Glaucoma or eye pressure problem",
+      "recentSurgery": "Surgery in the last 6 months",
+      "hernia": "Hernia",
+      "epilepsy": "Epilepsy",
+      "balance": "Poor balance or falls"
+    },
+    "builder": {
+      "title": "New routine",
+      "editTitle": "Edit routine",
+      "name": "Routine name",
+      "add": "Add pose",
+      "addStep": "Add",
+      "restSec": "Rest between poses (seconds)",
+      "seconds": "Seconds",
+      "remove": "Remove",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "save": "Save routine",
+      "saved": "Routine saved",
+      "deleted": "Routine deleted",
+      "empty": "Add at least one pose.",
+      "none": "You have no routines yet. Build one from the poses you like.",
+      "create": "Build a routine",
+      "start": "Start"
+    },
+    "historyEmpty": "No yoga sessions yet.",
+    "historyHint": "Finish a session and it shows here.",
+    "items": {
+      "tadasana": {
+        "name": "Mountain pose",
+        "steps": "Stand with feet together or hip-width apart, weight spread evenly. Lengthen the spine, relax the shoulders and let the arms hang by your sides.",
+        "breath": "Breathe slowly through the nose.",
+        "safety": "Stand near a wall if you feel unsteady."
+      },
+      "vrikshasana": {
+        "name": "Tree pose",
+        "steps": "Stand on one leg. Place the other foot on the inner calf or inner thigh, never on the knee. Bring the palms together at the chest. Change sides.",
+        "breath": "Breathe evenly; keep your gaze on one still point.",
+        "safety": "Keep a hand on a wall or chair if your balance is unsure."
+      },
+      "trikonasana": {
+        "name": "Triangle pose",
+        "steps": "Step the feet wide apart, turn the front foot out. Reach forward, then lower the front hand to the shin or a block and raise the other arm. Change sides.",
+        "breath": "Breathe in to lengthen, breathe out to reach.",
+        "safety": "Do not lock the front knee. Look down instead of up if your neck hurts."
+      },
+      "bhujangasana": {
+        "name": "Cobra pose",
+        "steps": "Lie on your front, hands under the shoulders. Press gently and lift the chest, keeping the hips and elbows close to the body.",
+        "breath": "Breathe in as you lift, breathe out as you lower.",
+        "safety": "Lift only as high as is comfortable for your lower back."
+      },
+      "adho-mukha-svanasana": {
+        "name": "Downward-facing dog",
+        "steps": "From hands and knees, lift the hips up and back into an upside-down V. Bend the knees if the back of the legs feels tight.",
+        "breath": "Breathe slowly and steadily.",
+        "safety": "Head is below the heart: skip it with high blood pressure, eye pressure problems or in later pregnancy."
+      },
+      "virabhadrasana-1": {
+        "name": "Warrior I",
+        "steps": "Step one foot back, back heel down at an angle. Bend the front knee over the ankle, square the hips forward and raise the arms. Change sides.",
+        "breath": "Breathe in to lift the arms, keep breathing as you hold.",
+        "safety": "Keep the front knee over the ankle. With high blood pressure or heart problems, keep the hands on the hips."
+      },
+      "virabhadrasana-2": {
+        "name": "Warrior II",
+        "steps": "Step the feet wide apart, turn the front foot out and bend the front knee over the ankle. Stretch the arms out to the sides and look over the front hand. Change sides.",
+        "breath": "Breathe steadily through the nose.",
+        "safety": "Do not let the front knee fall inward."
+      },
+      "setu-bandhasana": {
+        "name": "Bridge pose",
+        "steps": "Lie on your back, knees bent and feet flat, hip-width apart. Press into the feet and lift the hips. Do not turn the head while in the pose.",
+        "breath": "Breathe in to lift, breathe out to lower.",
+        "safety": "Skip with neck problems; keep the weight on the shoulders, not the neck."
+      },
+      "balasana": {
+        "name": "Child pose",
+        "steps": "Kneel, bring the big toes together and sit back toward the heels. Fold forward and rest the forehead on the floor or a cushion.",
+        "breath": "Breathe slowly into the back of the ribs.",
+        "safety": "Use a cushion under the knees or hips if they hurt. In pregnancy, keep the knees wide."
+      },
+      "vajrasana": {
+        "name": "Thunderbolt pose",
+        "steps": "Kneel and sit back on the heels with the spine upright and hands resting on the thighs.",
+        "breath": "Breathe gently through the nose.",
+        "safety": "Put a cushion between the heels and hips if the knees or ankles hurt. Skip with knee injuries."
+      },
+      "sukhasana": {
+        "name": "Easy seated pose",
+        "steps": "Sit cross-legged on the floor or a cushion with the spine tall and the hands resting on the knees.",
+        "breath": "Let the breath settle and slow down.",
+        "safety": "Sit on a higher cushion or on a chair if the hips or knees are uncomfortable."
+      },
+      "pawanmuktasana": {
+        "name": "Knees-to-chest pose",
+        "steps": "Lie on your back. Hug both knees toward the chest and gently rock side to side.",
+        "breath": "Breathe out as you draw the knees in.",
+        "safety": "Skip in pregnancy, after abdominal surgery or with a hernia."
+      },
+      "shavasana": {
+        "name": "Corpse pose (rest)",
+        "steps": "Lie on your back with the legs and arms relaxed, palms up. Close the eyes and let the whole body rest.",
+        "breath": "Breathe naturally; let each breath out be a little longer.",
+        "safety": "Bend the knees over a cushion if the lower back is uncomfortable. In later pregnancy, rest on your left side."
+      },
+      "marjariasana": {
+        "name": "Cat-cow",
+        "steps": "On hands and knees, breathe in and let the belly drop as you look up; breathe out and round the back, tucking the chin. Move slowly.",
+        "breath": "Breathe in for cow, breathe out for cat.",
+        "safety": "Pad the knees with a folded mat. Move only within a comfortable range."
+      },
+      "paschimottanasana": {
+        "name": "Seated forward bend",
+        "steps": "Sit with the legs straight in front. Lengthen the spine, then fold forward from the hips and hold the shins or feet. Bend the knees if needed.",
+        "breath": "Breathe in to lengthen, breathe out to fold a little deeper.",
+        "safety": "Do not force the stretch or round hard through the back. Skip with back injuries or a hernia."
+      },
+      "pranamasana": {
+        "name": "Prayer pose",
+        "steps": "Stand tall with the palms together at the chest.",
+        "breath": "Breathe out.",
+        "safety": "Keep the shoulders relaxed."
+      },
+      "hasta-uttanasana": {
+        "name": "Raised arms pose",
+        "steps": "Raise the arms overhead and lengthen up, with a small backward stretch only if comfortable.",
+        "breath": "Breathe in.",
+        "safety": "Keep the back bend small; skip it with back problems or poor balance."
+      },
+      "padahastasana": {
+        "name": "Standing forward bend",
+        "steps": "Fold forward from the hips and bring the hands toward the floor beside the feet. Bend the knees as much as you need.",
+        "breath": "Breathe out.",
+        "safety": "Head goes below the heart: rise slowly. Skip with high blood pressure or eye pressure problems."
+      },
+      "ashwa-sanchalanasana": {
+        "name": "Low lunge",
+        "steps": "Step one leg far back and lower the knee. Front knee over the ankle, chest lifted.",
+        "breath": "Breathe in.",
+        "safety": "Pad the back knee."
+      },
+      "phalakasana": {
+        "name": "Plank",
+        "steps": "Step back into a straight line from head to heels, hands under the shoulders.",
+        "breath": "Hold the breath out gently, or breathe normally.",
+        "safety": "Lower the knees to the floor to make it easier."
+      },
+      "ashtanga-namaskara": {
+        "name": "Eight-point salute",
+        "steps": "Lower the knees, chest and chin to the floor, hips slightly raised.",
+        "breath": "Breathe out.",
+        "safety": "Lower the whole body flat to the floor if this is hard."
+      },
+      "chair-cat-cow": {
+        "name": "Seated cat-cow",
+        "steps": "Sit near the front of a steady chair, hands on the knees. Breathe in and open the chest; breathe out and round the back.",
+        "breath": "Breathe in to open, breathe out to round.",
+        "safety": "Use a chair without wheels."
+      },
+      "chair-side-stretch": {
+        "name": "Seated side stretch",
+        "steps": "Sit tall, raise one arm and lean gently to the opposite side. Change sides.",
+        "breath": "Breathe in to reach up, breathe out to lean.",
+        "safety": "Keep both hips on the chair."
+      },
+      "chair-twist": {
+        "name": "Seated twist",
+        "steps": "Sit tall and turn the upper body gently to one side, holding the back of the chair. Change sides.",
+        "breath": "Breathe in to grow tall, breathe out to turn.",
+        "safety": "Twist gently; skip with back injuries or in pregnancy."
+      },
+      "chair-forward-bend": {
+        "name": "Seated forward bend",
+        "steps": "Sit with feet wide and fold forward slowly, letting the arms hang toward the floor. Rise slowly.",
+        "breath": "Breathe out as you fold.",
+        "safety": "Head goes below the heart: skip with high blood pressure or eye pressure problems."
+      },
+      "deep-breathing": {
+        "name": "Deep breathing",
+        "steps": "Sit or lie comfortably. Breathe in slowly into the belly, then the ribs, then the chest. Breathe out slowly in the same order.",
+        "breath": "In for about 4 counts, out for about 6 counts. Never strain.",
+        "safety": "Stop and breathe normally if you feel dizzy.",
+        "guide": {
+          "0": "Sit comfortably and close your eyes if you like.",
+          "1": "Breathe in slowly, filling the belly, then the ribs, then the chest.",
+          "2": "Breathe out slowly and completely.",
+          "3": "Keep the breath smooth and easy. Never strain."
+        }
+      },
+      "anulom-vilom": {
+        "name": "Alternate-nostril breathing",
+        "steps": "Sit tall. Close the right nostril with the thumb and breathe in through the left. Close the left nostril with the ring finger and breathe out through the right. Breathe in through the right, out through the left. Repeat.",
+        "breath": "Slow and even, no holding of the breath.",
+        "safety": "No breath holding in this version. Stop if you feel dizzy.",
+        "guide": {
+          "0": "Sit tall and relax the shoulders.",
+          "1": "Close the right nostril, breathe in through the left.",
+          "2": "Close the left nostril, breathe out through the right. Then in through the right.",
+          "3": "Close the right, breathe out through the left. Keep going at your own slow pace."
+        }
+      },
+      "bhramari": {
+        "name": "Humming bee breath",
+        "steps": "Sit tall, close the eyes. Breathe in through the nose and, as you breathe out, make a soft humming sound like a bee.",
+        "breath": "Long, gentle breath out with the hum.",
+        "safety": "Hum softly; stop if you feel dizzy.",
+        "guide": {
+          "0": "Sit tall and close your eyes.",
+          "1": "Breathe in through the nose. Breathe out with a soft, steady hum.",
+          "2": "Feel the hum in your face and head. Keep it gentle."
+        }
+      },
+      "kapalabhati": {
+        "name": "Skull-shining breath (advanced)",
+        "steps": "Sit tall. Breathe out short and strong through the nose by pulling the belly in; let the breath in happen by itself. Start slowly.",
+        "breath": "Short, active breaths out; passive breaths in. Rest with normal breathing between rounds.",
+        "safety": "Advanced practice. Do not do it if you are pregnant, have high blood pressure, heart disease, a hernia, epilepsy, eye pressure problems or recent surgery. Learn it first with a qualified teacher. Stop at once if you feel dizzy or unwell.",
+        "guide": {
+          "0": "Sit tall with the hands on the knees.",
+          "1": "Breathe out sharply through the nose, pulling the belly in. Let the breath in happen by itself.",
+          "2": "Keep a slow, steady pace. Stop and breathe normally if you feel dizzy."
+        }
+      },
+      "breath-awareness": {
+        "name": "Breath awareness meditation",
+        "steps": "Sit or lie comfortably and rest your attention on the natural breath.",
+        "breath": "Do not change the breath; just notice it.",
+        "safety": "If difficult memories or feelings come up, open your eyes and stop. Meditation is not a treatment for any condition.",
+        "guide": {
+          "0": "Find a comfortable position and close your eyes.",
+          "1": "Notice the breath coming in and going out through the nose.",
+          "2": "You do not need to change it. Just notice it.",
+          "3": "When the mind wanders, gently bring it back to the breath.",
+          "4": "Notice the small pause after each breath out.",
+          "5": "Slowly deepen the breath, move your fingers, and open your eyes when you are ready."
+        }
+      },
+      "body-scan": {
+        "name": "Body scan meditation",
+        "steps": "Lie down or sit comfortably and move your attention slowly through the body, from the feet to the head.",
+        "breath": "Breathe naturally.",
+        "safety": "If difficult memories or feelings come up, open your eyes and stop. Meditation is not a treatment for any condition.",
+        "guide": {
+          "0": "Lie down comfortably and close your eyes.",
+          "1": "Bring your attention to your feet. Notice any feeling there and let them relax.",
+          "2": "Move up to the legs and knees. Let them soften.",
+          "3": "Notice the hips and lower back. Let them be heavy.",
+          "4": "Bring your attention to the belly and chest, rising and falling with the breath.",
+          "5": "Notice the hands, arms and shoulders. Let them drop.",
+          "6": "Relax the neck, the jaw, the eyes and the forehead.",
+          "7": "Feel the whole body resting. When you are ready, move gently and open your eyes."
+        }
+      }
+    },
+    "sequences": {
+      "beginner-basics": {
+        "name": "Beginner basics",
+        "desc": "Six simple poses to learn the foundations."
+      },
+      "morning-energiser": {
+        "name": "Morning energiser",
+        "desc": "A gentle wake-up flow for the start of the day."
+      },
+      "evening-unwind": {
+        "name": "Evening unwind",
+        "desc": "Slow stretches and breathing to settle before sleep."
+      },
+      "surya-namaskar-3": {
+        "name": "Sun salutation, 3 rounds",
+        "desc": "Three rounds of Surya Namaskar, then rest."
+      },
+      "weight-flow": {
+        "name": "Active flow",
+        "desc": "Sun salutations and standing poses to keep you moving."
+      },
+      "flexibility": {
+        "name": "Flexibility",
+        "desc": "Longer holds for the hips, legs and back."
+      },
+      "advanced-flow": {
+        "name": "Advanced flow",
+        "desc": "Five fast sun salutations, long holds and kapalabhati. For experienced practitioners."
+      },
+      "relaxation": {
+        "name": "Deep relaxation",
+        "desc": "Gentle poses, slow breathing and a long rest."
+      },
+      "breathing-basics": {
+        "name": "Breathing basics",
+        "desc": "Deep breathing, alternate-nostril breathing and humming bee breath."
+      },
+      "breathing-advanced": {
+        "name": "Advanced breathing",
+        "desc": "Two rounds of kapalabhati with rest, then alternate-nostril breathing."
+      },
+      "meditation-breath": {
+        "name": "Breath meditation",
+        "desc": "Ten minutes of guided breath awareness."
+      },
+      "meditation-body-scan": {
+        "name": "Body scan",
+        "desc": "Ten minutes of guided relaxation from the feet to the head."
+      },
+      "chair-yoga": {
+        "name": "Chair yoga",
+        "desc": "Seated stretches you can do on a steady chair."
+      },
+      "senior-gentle": {
+        "name": "Gentle yoga for seniors",
+        "desc": "Supported standing, seated and kneeling poses with longer rests."
+      }
+    },
+    "timerBusy": "Another timer is running. Finish or discard it first."
   }
 }

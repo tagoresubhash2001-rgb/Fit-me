@@ -19,33 +19,8 @@ import { useLive } from '../../data/notify';
 import { useFormat } from '../../lib/hooks';
 import { formatClock } from './session';
 import { useTimer } from './timerStore';
-
-const VOICE_KEY = 'fitme_timer_voice';
-const readVoice = () => {
-  try {
-    return localStorage.getItem(VOICE_KEY) !== 'off';
-  } catch {
-    return true;
-  }
-};
-
-/** Short beep with Web Audio (no audio files). Silently does nothing where audio is not allowed. */
-let audio: AudioContext | null = null;
-function beep(freq: number, ms: number) {
-  try {
-    audio ??= new AudioContext();
-    const o = audio.createOscillator();
-    const g = audio.createGain();
-    o.frequency.value = freq;
-    g.gain.setValueAtTime(0.15, audio.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.0001, audio.currentTime + ms / 1000);
-    o.connect(g).connect(audio.destination);
-    o.start();
-    o.stop(audio.currentTime + ms / 1000);
-  } catch {
-    /* no audio */
-  }
-}
+import { beep, speak, readVoice, writeVoice } from './sound';
+import { YogaPlayer } from '../yoga/YogaPlayer';
 
 function useCues(run: TimerRun | undefined, voice: boolean, say: (c: Cue) => string, lang: string) {
   const last = useRef<number | null>(null);
@@ -62,11 +37,7 @@ function useCues(run: TimerRun | undefined, voice: boolean, say: (c: Cue) => str
       if (c.kind === 'countdown') beep(660, 120);
       else beep(c.kind === 'done' ? 990 : 880, 350);
       if ('vibrate' in navigator) navigator.vibrate?.(c.kind === 'countdown' ? 60 : 300);
-      if (voice && c.kind !== 'countdown' && 'speechSynthesis' in window) {
-        const u = new SpeechSynthesisUtterance(say(c));
-        u.lang = lang;
-        window.speechSynthesis.speak(u);
-      }
+      if (voice && c.kind !== 'countdown') speak(say(c), lang);
     }
   };
 }
@@ -78,7 +49,11 @@ export function TimerPanel({ onDone }: { onDone?: () => void }) {
   useEffect(() => {
     void restore();
   }, [restore]);
-  return <div id="timer-panel">{active ? <RunningTimer onDone={onDone} /> : <TimerSetup />}</div>;
+  return (
+    <div id="timer-panel">
+      {active?.meta.yoga ? <YogaPlayer onDone={onDone} /> : active ? <RunningTimer onDone={onDone} /> : <TimerSetup />}
+    </div>
+  );
 }
 
 function TimerSetup() {
@@ -234,11 +209,7 @@ function RunningTimer({ onDone }: { onDone?: () => void }) {
 
   const toggleVoice = () => {
     setVoice((v) => {
-      try {
-        localStorage.setItem(VOICE_KEY, v ? 'off' : 'on');
-      } catch {
-        /* ignore */
-      }
+      writeVoice(!v);
       return !v;
     });
   };

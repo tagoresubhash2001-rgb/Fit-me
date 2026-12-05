@@ -106,6 +106,21 @@ describe('timer engine: computed from timestamps only', () => {
     expect(pauseRun(pauseRun(r, s(12)), s(13)).pauses.length).toBe(2);
   });
 
+  it('sequence: steps of different lengths with rest between (yoga flows)', () => {
+    const r = startRun({ mode: 'sequence', steps: [30, 60, 20], restSec: 5, prepSec: 5 }, T0);
+    expect(planLengthSec(r.plan)).toBe(5 + 110 + 10);
+    expect(timerState(r, s(4))).toMatchObject({ phase: 'prep' });
+    expect(timerState(r, s(20))).toMatchObject({ phase: 'work', round: 1, totalRounds: 3, remainingMs: 15_000 });
+    expect(timerState(r, s(37))).toMatchObject({ phase: 'rest', round: 1 });
+    expect(timerState(r, s(41))).toMatchObject({ phase: 'work', round: 2, remainingMs: 59_000 });
+    expect(timerState(r, s(105))).toMatchObject({ phase: 'work', round: 3 });
+    const done = timerState(r, s(200));
+    expect(done.phase).toBe('done');
+    expect(done.workMs).toBe(110_000);
+    expect(normalizePlan({ mode: 'sequence', steps: [0, 99999] })).toEqual({ mode: 'sequence', prepSec: 0, restSec: 0, steps: [1, 1800] });
+    expect(normalizePlan({ mode: 'sequence' }).steps).toEqual([30]);
+  });
+
   it('normalizes bad plans', () => {
     expect(normalizePlan({ mode: 'intervals', workSec: -5, restSec: 99999, rounds: 0 })).toEqual({ mode: 'intervals', prepSec: 0, workSec: 1, restSec: 3600, rounds: 1 });
     expect(normalizePlan({ mode: 'bogus' as never })).toEqual({ mode: 'stopwatch', prepSec: 0 });

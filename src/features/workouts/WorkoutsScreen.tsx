@@ -5,7 +5,7 @@ import { useTimer } from './timerStore';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { collection, getDocs, limit, query } from 'firebase/firestore';
-import { Play, Pause, Plus, Trash2, Timer, Search, Lock, Dumbbell, MapPin, Check, Bot } from 'lucide-react';
+import { Play, Pause, Plus, Trash2, Timer, Search, Lock, Dumbbell, MapPin, Check, Bot, Flower2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import {
   Button,
@@ -85,6 +85,7 @@ const CATEGORIES = ['all', 'strength', 'bodyweight', 'cardio', 'hiit', 'indian',
 export default function WorkoutsScreen() {
   const features = useFeatures();
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const [tab, setTab] = useState<'session' | 'library' | 'history'>('session');
   // A route saved before the app closed opens again at once (RouteTracker restores it, paused).
   const [routeOpen, setRouteOpen] = useState(hasSavedRoute);
@@ -104,6 +105,9 @@ export default function WorkoutsScreen() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-display text-ink">{t('workouts.title')}</h1>
         <div className="flex flex-wrap gap-2">
+          <Button id="open-yoga" variant="secondary" icon={<Flower2 className="h-[18px] w-[18px]" strokeWidth={1.75} />} onClick={() => navigate('/yoga')}>
+            {t('yoga.open')}
+          </Button>
           <Button
             id="open-timer"
             variant="secondary"

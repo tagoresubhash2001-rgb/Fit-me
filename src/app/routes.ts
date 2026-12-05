@@ -8,6 +8,7 @@ export const routeLoaders = {
   food: () => import('../features/food/FoodScreen'),
   health: () => import('../features/health/HealthScreen'),
   workouts: () => import('../features/workouts/WorkoutsScreen'),
+  yoga: () => import('../features/yoga/YogaScreen'),
   planner: () => import('../features/planner/PlannerScreen'),
   store: () => import('../features/store/StoreScreen'),
   settings: () => import('../features/settings/SettingsScreen'),

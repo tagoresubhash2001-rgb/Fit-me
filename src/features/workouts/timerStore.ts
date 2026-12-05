@@ -4,6 +4,7 @@ import { db } from '../../lib/firebase';
 import { useSession } from '../../data/session';
 import { reportError } from '../../lib/errors';
 import { useLive } from '../../data/notify';
+import type { YogaStep } from '../../domain/yoga';
 import { markSet, pauseRun, resumeRun, skipBlock, startRun, stopRun, type TimerPlan, type TimerRun } from '../../domain/timer';
 
 /** What is being timed, so the finished run can be saved as a workout with the right name and calories. */
@@ -14,6 +15,8 @@ export interface TimerMeta {
   name: string;
   /** Workout category for the calorie estimate (MET table). */
   category: string;
+  /** Guided yoga session (Phase 4): the poses of each step, matched to the timer's rounds. */
+  yoga?: { kind: 'sequence' | 'routine'; id: string; steps: YogaStep[] };
 }
 
 export interface ActiveTimer {
