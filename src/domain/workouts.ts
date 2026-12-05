@@ -12,7 +12,7 @@ export const MET: Record<string, number> = {
   yoga: 2.5,
   stretching: 2.3,
   bodyweight: 3.8,
-  indian: 5.0,
+  indian: 6.0,
   sports: 6.0,
   other: 4.0,
 };

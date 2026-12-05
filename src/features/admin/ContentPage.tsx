@@ -18,6 +18,7 @@ const codes = (v: string) => v.toUpperCase().split(/[^A-Z]+/).filter((c) => c.le
 const StringsEditor = React.lazy(() => import('./StringsEditor'));
 const PagesEditor = React.lazy(() => import('./PagesEditor'));
 const MediaLibraryPage = React.lazy(() => import('./MediaLibrary'));
+const ExercisesEditor = React.lazy(() => import('./ExercisesEditor'));
 
 /** Tagline, home banners and the stories section (per language; empty fields fall back to the app's text). */
 function HomeContent() {
@@ -203,7 +204,7 @@ function HomeContent() {
 
 export default function ContentPage() {
   const { t } = useTranslation();
-  const [tab, setTab] = useState<'home' | 'texts' | 'pages' | 'media'>('home');
+  const [tab, setTab] = useState<'home' | 'texts' | 'pages' | 'media' | 'exercises'>('home');
   return (
     <div className="flex flex-col gap-4">
       <Tabs
@@ -215,6 +216,7 @@ export default function ContentPage() {
           { id: 'texts', label: t('admin.content.tabTexts') },
           { id: 'pages', label: t('admin.content.tabPages') },
           { id: 'media', label: t('admin.content.tabMedia') },
+          { id: 'exercises', label: t('admin.exercises.title') },
         ]}
       />
       <React.Suspense fallback={<Skeleton className="h-40" />}>
@@ -222,6 +224,7 @@ export default function ContentPage() {
         {tab === 'texts' && <StringsEditor />}
         {tab === 'pages' && <PagesEditor />}
         {tab === 'media' && <MediaLibraryPage />}
+        {tab === 'exercises' && <ExercisesEditor />}
       </React.Suspense>
     </div>
   );

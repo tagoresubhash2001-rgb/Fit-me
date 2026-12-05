@@ -54,6 +54,8 @@ export interface Exercise {
   /** Other names people search for (English and regional, e.g. "dand", "baithak"). */
   aliases?: string[];
   searchTerms?: string[];
+  /** Staff can hide an exercise (never deleted). */
+  status?: 'active' | 'hidden';
 }
 
 let cache: Exercise[] | null = null;
@@ -67,7 +69,10 @@ function useExercises() {
     if (cache) return;
     getDocs(query(collection(db(), 'exercises'), limit(500)))
       .then((s) => {
-        cache = s.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Exercise, 'id'>) })).sort((a, b) => a.name.localeCompare(b.name));
+        cache = s.docs
+          .map((d) => ({ id: d.id, ...(d.data() as Omit<Exercise, 'id'>) }))
+          .filter((e) => e.status !== 'hidden')
+          .sort((a, b) => a.name.localeCompare(b.name));
         setState({ rows: cache, loading: false, error: false });
       })
       .catch(() => setState({ rows: [], loading: false, error: true }));
@@ -281,8 +286,8 @@ function PersonalBestsView({ exerciseId }: { exerciseId: string }) {
   const pb: PersonalBest | undefined = useMemo(() => personalBests(logs.rows)[exerciseId], [logs.rows, exerciseId]);
   if (logs.loading) return null;
   const rows = [
-    pb?.maxWeightKg !== undefined && [t('workouts.pb.maxWeight'), `${n(pb.maxWeightKg)} ${t('units.kg')}`],
-    pb?.bestE1rmKg !== undefined && [t('workouts.pb.e1rm'), `~${n(pb.bestE1rmKg)} ${t('units.kg')}`],
+    pb?.maxWeightKg !== undefined && [t('workouts.pb.maxWeight'), `${n(pb.maxWeightKg, 1)} ${t('units.kg')}`],
+    pb?.bestE1rmKg !== undefined && [t('workouts.pb.e1rm'), `~${n(pb.bestE1rmKg, 1)} ${t('units.kg')}`],
     pb?.maxReps !== undefined && [t('workouts.pb.maxReps'), n(pb.maxReps)],
     pb?.maxSeconds !== undefined && [t('workouts.pb.maxTime'), formatClock(pb.maxSeconds * 1000)],
   ].filter(Boolean) as Array<[string, string]>;
