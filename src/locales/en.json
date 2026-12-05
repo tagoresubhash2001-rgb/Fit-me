@@ -473,7 +473,21 @@
       "cloud": "From your watch",
       "phone": "From this phone",
       "manual": "Added by you"
-    }
+    },
+    "phoneSource": "This phone",
+    "summary": "Step trends",
+    "avgDay": "Daily average",
+    "total": "Total",
+    "best": "Best day",
+    "goalDays": "Days at goal",
+    "streak": "Goal streak (days)",
+    "distanceToday": "Distance today",
+    "activeToday": "Active time today",
+    "km": "km",
+    "mi": "mi",
+    "byHour": "Today by hour",
+    "byHourNone": "Steps by hour come from Health Connect or Apple Health in the phone app.",
+    "peak": "Most active hour: {{hour}}"
   },
   "health": {
     "title": "Health",
@@ -1066,7 +1080,11 @@
       "totalCalories": "Total energy",
       "restingHeartRate": "Resting heart rate",
       "heartRateVariability": "Heart rate variability",
-      "oxygenSaturation": "Blood oxygen"
+      "oxygenSaturation": "Blood oxygen",
+      "respiratoryRate": "Breathing rate",
+      "bodyFat": "Body fat",
+      "exerciseTime": "Exercise minutes",
+      "appleSleepingWristTemperature": "Sleeping wrist temperature"
     },
     "iosPrivacy": "Apple Health does not tell apps which data you chose to share. If something is missing, check FitMe in the Health app under Sharing.",
     "syncNow": "Sync now",
@@ -1084,7 +1102,10 @@
     "cloudBody": "Connect a wearable that syncs through its own app and cloud.",
     "cloudSoon": "Garmin, Oura, WHOOP, Polar, Suunto, Strava, Fitbit and Withings will connect here once their developer accounts are set up.",
     "notAvailableYet": "Not available yet",
-    "connectShort": "Connect"
+    "connectShort": "Connect",
+    "history": "Sync history",
+    "historyOk": "Synced {{days}} days",
+    "historyFailed": "Did not sync"
   },
   "access": {
     "title": "Your free access",
@@ -1372,7 +1393,25 @@
     "bpm": "bpm",
     "trend": "Resting heart rate, last 7 days",
     "emptyTitle": "No heart rate yet",
-    "emptyBody": "Connect Health Connect or Apple Health in the phone app and your heart rate appears here."
+    "emptyBody": "Connect Health Connect or Apple Health in the phone app and your heart rate appears here.",
+    "hrv": "Heart rate variability (HRV)",
+    "hrvTrend": {
+      "lower": "Lower than your usual. Rest, sleep, illness, alcohol and stress can all lower it.",
+      "usual": "About your usual.",
+      "higher": "Higher than your usual."
+    },
+    "hrvNeedDays": "FitMe compares HRV with your own usual after 5 days of data.",
+    "breathe": "Try a calm breathing session",
+    "hrvNote": "HRV is a measure from your watch. FitMe does not give a stress score or a diagnosis.",
+    "zones": "Heart rate zones",
+    "zone": {
+      "1": "Zone 1 · very light",
+      "2": "Zone 2 · light",
+      "3": "Zone 3 · moderate",
+      "4": "Zone 4 · hard",
+      "5": "Zone 5 · maximum"
+    },
+    "zonesNote": "Based on your age (208 − 0.7 × age). Your real maximum can differ. Check with a doctor before hard exercise if you have a heart condition."
   },
   "updater": {
     "availableTitle": "Update available",
@@ -1417,7 +1456,9 @@
       "planner": "Planner tasks",
       "plannerBody": "At the time of each planned task.",
       "summary": "Evening summary",
-      "summaryBody": "A short look at your day."
+      "summaryBody": "A short look at your day.",
+      "walk": "Walk",
+      "walkBody": "A nudge to move. Skipped once you reach today's step goal."
     },
     "every": "How often",
     "everyHours_one": "Every hour",
@@ -1470,7 +1511,9 @@
       "weighInBody": "Step on the scale and log your weight.",
       "plannerTitle": "Planned now",
       "summaryTitle": "Your day",
-      "summaryBody": "Tap to see how today went."
+      "summaryBody": "Tap to see how today went.",
+      "walkTitle": "Time for a short walk",
+      "walkBody": "A few minutes of walking helps you reach your step goal."
     },
     "primerTitle": "Gentle reminders for your day",
     "primerBody": "FitMe can remind you to drink water, log meals, move and wind down for bed, at times that fit your routine. You choose which ones in Settings."
@@ -2100,5 +2143,44 @@
       }
     },
     "timerBusy": "Another timer is running. Finish or discard it first."
+  },
+  "metrics": {
+    "title": "Body and recovery",
+    "restingHr": "Resting heart rate",
+    "hrvMs": "Heart rate variability",
+    "spo2": "Blood oxygen (SpO2)",
+    "respRate": "Breathing rate",
+    "wristTempC": "Sleeping wrist temperature",
+    "activeKcal": "Active energy",
+    "activeMin": "Exercise minutes",
+    "sleepMin": "Sleep",
+    "bodyFatPct": "Body fat",
+    "weight": "Weight",
+    "bmi": "BMI",
+    "ms": "ms",
+    "perMin": "/ min",
+    "min": "min",
+    "notAvailable": "Not available from your device",
+    "noData": "No entry yet",
+    "connectHint": "Connect Health Connect or Apple Health to see these from your watch or phone.",
+    "disclaimer": "For general wellness only, not a medical device. Talk to a doctor about any reading that worries you."
+  },
+  "watches": {
+    "title": "Which watches work with FitMe",
+    "intro": "FitMe reads your watch through Health Connect (Android) or Apple Health (iPhone). Your watch's own app must share its data there first.",
+    "android": "Android",
+    "ios": "iPhone",
+    "route": {
+      "platform": "Through the health app",
+      "unconfirmed": "Not confirmed yet",
+      "none": "Not possible"
+    },
+    "verification": {
+      "awaitingHardware": "Awaiting hardware check",
+      "deviceVerified": "Tested on a device"
+    },
+    "howTo": "Open {{app}}, turn on sharing with {{hub}}, then connect {{hub}} above.",
+    "tryIt": "{{app}} may share with {{hub}}. Turn it on in {{app}} if you see the option, then connect {{hub}} above.",
+    "cloudPending": "A direct connection to this brand's account is planned and needs FitMe's developer access first."
   }
 }

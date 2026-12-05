@@ -197,6 +197,11 @@ export function ReminderSettingsCard() {
             </section>
 
             <section className="flex flex-col gap-2 border-t border-line pt-3">
+              <Switch id="rem-walk" label={t('reminders.cat.walk')} description={t('reminders.cat.walkBody')} checked={s.walk.on} onChange={(v) => patch('walk', { on: v })} />
+              {s.walk.on && <TimeField label={t('reminders.time')} minutes={s.walk.time} onChange={(time) => patch('walk', { time })} />}
+            </section>
+
+            <section className="flex flex-col gap-2 border-t border-line pt-3">
               <Switch id="rem-summary" label={t('reminders.cat.summary')} description={t('reminders.cat.summaryBody')} checked={s.summary.on} onChange={(v) => patch('summary', { on: v })} />
               {s.summary.on && <TimeField label={t('reminders.time')} minutes={s.summary.time} onChange={(time) => patch('summary', { time })} />}
             </section>

@@ -1,4 +1,6 @@
 import { HeartRateCard } from './HeartRateCard';
+import { HealthMetricsCard } from './HealthMetricsCard';
+import { StepTrends } from './StepTrends';
 import { ProgressPhotos } from './ProgressPhotos';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -22,12 +24,14 @@ import {
   ProvenanceTag,
 } from '../../components/ui';
 import { provenanceOf } from '../../domain/provenance';
+import { pickDaily } from '../../domain/steps';
 import { useSession } from '../../data/session';
 import { useRecords } from '../../data/useRecords';
 import { createRecord, restore, softDelete, updateRecord } from '../../data/records';
 import { updateProfileFields } from '../../data/auth';
 import { Link } from 'react-router-dom';
-import { connectHealth, healthAvailable, healthAppName, isHealthConnected, syncSteps } from '../../data/healthSync';
+import { connectHealth, healthAvailable, healthAppName, isHealthConnected } from '../../data/healthSync';
+import { syncAll } from '../../data/wearables';
 import { useToday, useFormat } from '../../lib/hooks';
 import { addDays, formatMinutes } from '../../domain/dates';
 import { rangeStart, seriesFor } from '../../domain/series';
@@ -460,9 +464,11 @@ export function StepsPanel() {
       .then(setConnected)
       .catch(() => setConnected(false));
   }, []);
-  const byDay = (d: string) => logs.rows.filter((l) => l.date === d).reduce((a, l) => Math.max(a, l.steps), 0);
-  const todaySteps = byDay(today);
-  const todaySource = logs.rows.filter((l) => l.date === today).sort((a, b) => b.steps - a.steps)[0];
+  // One count per day from the most reliable source; sources are never added together (domain/steps.ts).
+  const byDay = (d: string) => pickDaily(logs.rows, d).steps;
+  const todayPick = pickDaily(logs.rows, today);
+  const todaySteps = todayPick.steps;
+  const todaySource = todayPick.row;
 
   const sync = async () => {
     setBusy(true);
@@ -475,7 +481,8 @@ export function StepsPanel() {
         }
         setConnected(true);
       }
-      await syncSteps(7);
+      // Health app and this phone's own counter, each stored as its own source.
+      if ((await syncAll(7)).healthPlatform === 'failed') throw new Error('sync');
       toast(t('steps.synced'));
     } catch {
       toast(t('common.error'), 'error');
@@ -497,7 +504,13 @@ export function StepsPanel() {
             </span>
           </ProgressRing>
         )}
-        {todaySource && <Badge>{t('steps.source', { source: todaySource.deviceName ?? t('steps.manualSource') })}</Badge>}
+        {todaySource && (
+          <Badge>
+            {t('steps.source', {
+              source: todaySource.deviceName ?? (todayPick.source === 'phone' ? t('steps.phoneSource') : t('steps.manualSource')),
+            })}
+          </Badge>
+        )}
         {available === false ? (
           <p data-screenshot-hide className="text-center text-small text-muted">
             {t('steps.webOnly')}{' '}
@@ -522,7 +535,9 @@ export function StepsPanel() {
           </Button>
         )}
       </Card>
+      <StepTrends rows={logs.rows} from={from} today={today} goal={goal} loading={logs.loading} />
       <HeartRateCard />
+      <HealthMetricsCard />
       <Card>
         <CardHeader title={t('steps.title')} />
         <BarChart

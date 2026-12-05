@@ -12,6 +12,7 @@ import { isNative } from '../lib/platform';
 import { noteError } from '../lib/diagnostics';
 import { addDays } from '../domain/dates';
 import { sumNutrients } from '../domain/nutrition';
+import { pickDaily } from '../domain/steps';
 import type { FoodLog, ScheduleItem, StepLog, WaterLog } from '../domain/models';
 import { elapsedMs, useWorkoutSession } from '../features/workouts/session';
 
@@ -37,6 +38,7 @@ export function NotificationsSync() {
   const steps = useRecords<StepLog>('stepLogs', today, today);
   const waterTarget = profile.waterTargetMl ?? profile.targets.waterMl;
   const waterToday = water.rows.reduce((s, r) => s + r.ml, 0);
+  const stepsToday = pickDaily(steps.rows, today).steps;
 
   // 1. Schedule (debounced: a burst of edits schedules once).
   // Bumped when the app comes back to the foreground: past reminders drop out and the day may have changed.
@@ -55,6 +57,8 @@ export function NotificationsSync() {
         allowed,
         waterTodayMl: waterToday,
         waterTargetMl: waterTarget,
+        stepsToday,
+        stepGoal: profile.stepTarget ?? 8000,
         sleepStartMinutes: profile.sleepStartMinutes,
         planned: planned.rows.map((p) => ({ id: p.id, date: p.date, timeMinutes: p.timeMinutes, title: p.title, kind: p.kind, status: p.status })),
         t,
@@ -62,7 +66,7 @@ export function NotificationsSync() {
     }, 1200);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- t changes with the language (listed)
-  }, [settings, allowed, waterToday, waterTarget, profile.sleepStartMinutes, profile.timezone, planned.rows, planned.loading, water.loading, i18n.language, resumed]);
+  }, [settings, allowed, waterToday, waterTarget, profile.sleepStartMinutes, profile.timezone, profile.stepTarget, stepsToday >= (profile.stepTarget ?? 8000), planned.rows, planned.loading, water.loading, i18n.language, resumed]);
 
   // 2. Notification taps and buttons.
   useEffect(() => {
@@ -167,7 +171,6 @@ export function NotificationsSync() {
   }, [live, t, n]);
 
   // 5. Optional daily live notification: today's steps and calories left, outside workouts.
-  const stepsToday = steps.rows.reduce((m, r) => Math.max(m, r.steps), 0);
   const kcalLeft = Math.round(profile.targets.calories - sumNutrients(food.rows.map((r) => r.nutrients)).calories);
   const daily = !!settings?.liveDaily && !live;
   useEffect(() => {
