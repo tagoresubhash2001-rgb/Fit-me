@@ -6,10 +6,10 @@ DEVICE VERIFIED, QA PASSED, QC PASSED, RELEASE READY, BLOCKED.
 
 ## Resume point
 
-- Current work (5 Dec 2026): 2.7.0 (Phase 5) is merged (PR #11) and deployed. **2.8.0 (Phase 6, glucose,
-  medicines, reminders)** is on `feature/phase-6-diabetes` (PR open, checks running) -> merge -> deploy -> live
-  check. Next: **Phase 7 (nutrition, scanner, meal plans, planning engine, 2.9.0)** on `feature/phase-7-nutrition`
-  from `main`.
+- Current work (5 Dec 2026): 2.8.0 (Phase 6) is merged (PR #12) and deploying. **2.9.0 (Phase 7, meal plans,
+  fitness plan engine, scanner checks)** is on `feature/phase-7-nutrition` (PR open, checks running) -> merge ->
+  deploy -> live check. Next: **Phase 8 (languages, user journey, offboarding, responsive, 2.10.0)** on
+  `feature/phase-8-journey` from `main`.
 - Deploy note: pushing `main` and the deploy branch at the same commit starts two deploy runs; the later one cancels
   the earlier (same concurrency group). Check that one "Deploy to Firebase" run for the commit finished.
 - **Billing is off on fit-me1 (5 Dec 2026)**: Cloud Functions do not run and cannot be deployed, and the Android
@@ -28,9 +28,9 @@ DEVICE VERIFIED, QA PASSED, QC PASSED, RELEASE READY, BLOCKED.
 | 2 | Timer engine + walking, running, cycling | INTEGRATION VERIFIED; merged (PR #8); Android BLOCKED (billing) | 2.4.0 | see below |
 | 3 | Exercise library | INTEGRATION VERIFIED; merged (PR #9); staff editor needs functions (BLOCKED, billing) | 2.5.0 | see below |
 | 4 | Yoga | INTEGRATION VERIFIED; merged (PR #10) | 2.6.0 | see below |
-| 5 | Steps, Health Connect, wearables, health dashboard | INTEGRATION VERIFIED on web; merged (PR #11); every device path AWAITING HARDWARE VERIFICATION; cloud wearables BLOCKED | 2.7.0 | see below |
-| 6 | Diabetes, medication, reminders | INTEGRATION VERIFIED on web (branch); CGM and reboot AWAITING HARDWARE VERIFICATION; Dexcom/Libre BLOCKED | 2.8.0 | see below |
-| 7 | Nutrition, scanner, meal plans, planning engine | NOT STARTED | 2.9.0 | |
+| 5 | Steps, Health Connect, wearables, health dashboard | QC PASSED (web live 2.7.0); merged (PR #11); every device path AWAITING HARDWARE VERIFICATION; cloud wearables BLOCKED | 2.7.0 | see below |
+| 6 | Diabetes, medication, reminders | INTEGRATION VERIFIED on web; merged (PR #12); CGM and reboot AWAITING HARDWARE VERIFICATION; Dexcom/Libre BLOCKED | 2.8.0 | see below |
+| 7 | Nutrition, scanner, meal plans, planning engine | INTEGRATION VERIFIED on web (branch); live scan BLOCKED (billing); nutritionist review NOT STARTED | 2.9.0 | see below |
 | 8 | Languages, journey, offboarding, responsive | NOT STARTED | 2.10.0 | |
 | 9 | Admin RBAC | NOT STARTED | 2.11.0 | |
 | 10 | QA/QC, performance, release readiness | NOT STARTED | 3.0.0 | |
@@ -204,7 +204,21 @@ web-app 5 sizes, guest-auth 6 of 6, features-21 9 of 9.
 | Firestore rules: glucoseLogs, medications, medicationDoses owner-only with shape checks | INTEGRATION VERIFIED | rules tests 68/68 (emulator) |
 | Checks | lint clean, 272 unit tests pass, build OK, `e2e/care.cjs` 6/6 locally (chromium) | |
 
+## Phase 7 details (2.9.0)
+
+| Item | Status | Evidence |
+|---|---|---|
+| Food database: IFCT 2017, USDA, Open Food Facts, 294 FitMe recipes computed from ingredients, household units, names in en/te/hi/ta, source per food | IMPLEMENTED (from earlier releases); nutritionist review NOT STARTED | `FITME_NUTRITION_SYSTEM.md` section A |
+| Diet, allergen, budget, jain and meal-type tags from each recipe's ingredients | IMPLEMENTED; unit tested; written to `foods` on the next catalogue seed (BLOCKED: seeding needs admin credentials) | `functions/src/foods/planTags.ts`, `functions/test/planTags.test.ts` |
+| Food scanner: camera / gallery -> function (key server-side) -> items with ranges and confidence -> user confirms -> diary | IMPLEMENTED; low-confidence "please check" note and timeout message added; live BLOCKED (Cloud Functions need billing) | `ScanFood.tsx`, `FITME_NUTRITION_SYSTEM.md` section B |
+| Meal plans: diet, allergies, restrictions, cuisines, budget, ingredients at home, blood-sugar option; calories and protein near target; edit (servings, swap), save, log a meal, add to planner; dietitian disclaimer | INTEGRATION VERIFIED | `src/domain/mealPlan.ts`, `plans-engine.test.ts`, `e2e/plans.cjs` |
+| Fitness plan engine: 8 goals, 1 or 4 weeks, chosen days, minutes; health limits and age / level filters before showing; clinician note first and never overridden; diabetes after-meal walks; edit, save, add to planner; Start opens the timer or yoga session | INTEGRATION VERIFIED | `src/domain/fitnessPlan.ts`, `plans-engine.test.ts`, `e2e/plans.cjs` |
+| Firestore rules: mealPlans, fitnessPlans owner-only with bounded days | INTEGRATION VERIFIED | rules tests 69/69 (emulator) |
+| Checks | lint clean, 287 unit tests + 102 functions tests pass, rules 69/69, build OK, `e2e/plans.cjs` 5/5 locally (chromium) | |
+
 ## Open decisions for the owner (work continues with the default)
+
+- Rules-based meal and fitness plans (not AI) are open to every plan; only "Add to planner" follows the planner's plan gate. Change in Admin if they should be Pro.
 
 1. Guests and the free Welcome Unlock / trial (default: same as today, plus AI limits in Phase 1).
 2. Re-enable Google sign-in after the console fixes (default: hidden).

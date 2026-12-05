@@ -1,1 +1,1 @@
-New: blood glucose log with your own targets and exports, and medicines with dose reminders, taken or skipped, refills and a monthly report.
+New: personal meal plans from FitMe recipes and fitness plans that respect your health limits and your doctor's instructions.
