@@ -4,7 +4,8 @@ import { db } from '../lib/firebase';
 import { isNative, platform } from '../lib/platform';
 import { upsertRecord, userTz } from './records';
 import { currentUid } from './session';
-import { addDays, localDate } from '../domain/dates';
+import { addDays, localDate, localMinutes } from '../domain/dates';
+import { validMgdl } from '../domain/glucose';
 import { byLocalDay, deviceRecordId, hourlyByLocalDay, pushHistory, sleepNights, sleepStageMinutes, workoutName, type SyncEntry } from '../domain/healthSync';
 
 /**
@@ -12,7 +13,7 @@ import { byLocalDay, deviceRecordId, hourlyByLocalDay, pushHistory, sleepNights,
  * Fitbit and other apps that write to it). Google Fit is not used: its APIs are deprecated and shutting down.
  * Browsers cannot read watch or health-platform data, so on the web this module reports "unavailable".
  */
-const BASE_TYPES: HealthDataType[] = ['steps', 'distance', 'calories', 'totalCalories', 'heartRate', 'restingHeartRate', 'heartRateVariability', 'oxygenSaturation', 'respiratoryRate', 'sleep', 'workouts', 'weight', 'bodyFat'];
+const BASE_TYPES: HealthDataType[] = ['steps', 'distance', 'calories', 'totalCalories', 'heartRate', 'restingHeartRate', 'heartRateVariability', 'oxygenSaturation', 'respiratoryRate', 'sleep', 'workouts', 'weight', 'bodyFat', 'bloodGlucose'];
 /** Exercise minutes and sleeping wrist temperature exist only in Apple Health (Health Connect has no such records). */
 const IOS_TYPES: HealthDataType[] = ['exerciseTime', 'appleSleepingWristTemperature'];
 export const HEALTH_TYPES: HealthDataType[] = platform() === 'ios' ? [...BASE_TYPES, ...IOS_TYPES] : BASE_TYPES;
@@ -246,6 +247,23 @@ async function runSync(days: number): Promise<Record<string, number>> {
     );
   }
   counts.workouts = workouts.length;
+
+  // Blood glucose written by a meter or CGM app to Health Connect / Apple Health (mg/dL on both). Each sample is
+  // its own record (stable id), labelled as from the device; context is unknown, so it is stored as "random".
+  const glucose = (await safe(() => h.readSamples({ dataType: 'bloodGlucose', startDate, endDate, limit: 500 })))?.samples ?? [];
+  let glucoseCount = 0;
+  for (const g of glucose) {
+    if (!validMgdl(g.value)) continue;
+    const at = new Date(g.startDate).getTime();
+    await upsertRecord(
+      'glucoseLogs',
+      deviceRecordId('glucose', g.platformId, g.startDate),
+      { mgdl: Math.round(g.value * 10) / 10, context: 'random', minutes: Math.min(1439, Math.floor(localMinutes(at, tz))), deviceName: g.sourceName ? String(g.sourceName).slice(0, 40) : deviceName },
+      { date: localDate(at, tz), source: 'device' },
+    );
+    glucoseCount++;
+  }
+  counts.glucose = glucoseCount;
 
   await saveState({ connected: true, lastSyncAt: serverTimestamp(), lastSyncCounts: counts });
   return counts;

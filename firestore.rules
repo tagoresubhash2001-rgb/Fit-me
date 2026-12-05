@@ -90,6 +90,21 @@ service cloud.firestore {
             && request.resource.data.pose in ['front', 'side', 'back']);
     }
 
+    // Glucose readings, medicines and dose answers (Phase 6): the fields the app relies on have the right shape.
+    function validCareRecord(collection) {
+      let d = request.resource.data;
+      return (collection != 'glucoseLogs'
+          || (d.mgdl is number && d.mgdl >= 10 && d.mgdl <= 1000
+              && d.context in ['fasting', 'beforeMeal', 'afterMeal', 'random', 'bedtime']
+              && d.minutes is int && d.minutes >= 0 && d.minutes < 1440))
+        && (collection != 'medications'
+          || (d.name is string && d.name.size() > 0 && d.name.size() <= 80
+              && d.dosage is string && d.dosage.size() > 0 && d.dosage.size() <= 80
+              && d.frequency in ['daily', 'days', 'asNeeded'] && d.times is list && d.times.size() <= 12))
+        && (collection != 'medicationDoses'
+          || (d.outcome in ['taken', 'skipped', 'snoozed'] && d.medId is string && d.slot is int));
+    }
+
     // createdAt and uid cannot change after creation.
     function immutableOnUpdate() {
       return request.resource.data.uid == resource.data.uid
@@ -106,25 +121,27 @@ service cloud.firestore {
         allow read, delete: if isOwner(uid)
           && collection in ['foodLogs', 'waterLogs', 'workoutLogs', 'weightLogs', 'sleepLogs', 'stepLogs',
                             'plans', 'schedule', 'habits', 'reports', 'savedMeals', 'recipes', 'customFoods', 'healthDaily', 'progressPhotos',
-                            'yogaRoutines'];
+                            'yogaRoutines', 'glucoseLogs', 'medications', 'medicationDoses'];
         allow create: if isOwner(uid)
           && collection in ['foodLogs', 'waterLogs', 'workoutLogs', 'weightLogs', 'sleepLogs', 'stepLogs',
                             'plans', 'schedule', 'habits', 'reports', 'savedMeals', 'recipes', 'customFoods', 'healthDaily', 'progressPhotos',
-                            'yogaRoutines']
+                            'yogaRoutines', 'glucoseLogs', 'medications', 'medicationDoses']
           && validRecord(uid, docId)
-          && validPhotoRecord(uid, collection, docId);
+          && validPhotoRecord(uid, collection, docId)
+          && validCareRecord(collection);
         allow update: if isOwner(uid)
           && collection in ['foodLogs', 'waterLogs', 'workoutLogs', 'weightLogs', 'sleepLogs', 'stepLogs',
                             'plans', 'schedule', 'habits', 'reports', 'savedMeals', 'recipes', 'customFoods', 'healthDaily', 'progressPhotos',
-                            'yogaRoutines']
+                            'yogaRoutines', 'glucoseLogs', 'medications', 'medicationDoses']
           && validRecord(uid, docId)
           && validPhotoRecord(uid, collection, docId)
+          && validCareRecord(collection)
           && immutableOnUpdate();
       }
 
       // Settings documents (consents, notification and reminder settings, device connections, photo privacy).
       match /settings/{docId} {
-        allow read, write: if isOwner(uid) && docId in ['consents', 'notifications', 'devices', 'privacy', 'activeTimer', 'yogaSafety'];
+        allow read, write: if isOwner(uid) && docId in ['consents', 'notifications', 'devices', 'privacy', 'activeTimer', 'yogaSafety', 'glucose'];
       }
 
       // AI chat threads: the user reads and can delete; messages are written only by the server

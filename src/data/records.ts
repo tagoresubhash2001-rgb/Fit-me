@@ -32,7 +32,7 @@ export function writeFailed(context: string) {
   };
 }
 
-export type RecordCollection = LogCollection | 'plans' | 'schedule' | 'habits' | 'savedMeals' | 'recipes' | 'customFoods' | 'healthDaily' | 'progressPhotos' | 'yogaRoutines';
+export type RecordCollection = LogCollection | 'plans' | 'schedule' | 'habits' | 'savedMeals' | 'recipes' | 'customFoods' | 'healthDaily' | 'progressPhotos' | 'yogaRoutines' | 'glucoseLogs' | 'medications' | 'medicationDoses';
 type Source = 'manual' | 'ai' | 'device' | 'import';
 
 export const userTz = () => useSession.getState().profile?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';

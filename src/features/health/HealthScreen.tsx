@@ -2,8 +2,8 @@ import { WebDeviceNotice } from './WebDeviceNotice';
 import React, { useMemo } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Award, Lock } from 'lucide-react';
-import { Card, CardHeader, Skeleton, Tabs } from '../../components/ui';
+import { Activity, Award, Lock, Pill } from 'lucide-react';
+import { Button, Card, CardHeader, Skeleton, Tabs } from '../../components/ui';
 import { useSession } from '../../data/session';
 import { useRecords } from '../../data/useRecords';
 import { useToday, useFormat } from '../../lib/hooks';
@@ -28,7 +28,17 @@ export default function HealthScreen() {
   const tab = (TABS.includes(params.tab as Tab) ? params.tab : 'water') as Tab;
   return (
     <div className="stagger flex flex-col gap-4">
-      <h1 className="card-enter text-display text-ink">{t('health.title')}</h1>
+      <div className="card-enter flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-display text-ink">{t('health.title')}</h1>
+        <div className="flex flex-wrap gap-2">
+          <Button id="open-glucose" variant="secondary" icon={<Activity className="h-[18px] w-[18px]" strokeWidth={1.75} />} onClick={() => navigate('/glucose')}>
+            {t('glucose.open')}
+          </Button>
+          <Button id="open-medicines" variant="secondary" icon={<Pill className="h-[18px] w-[18px]" strokeWidth={1.75} />} onClick={() => navigate('/medicines')}>
+            {t('meds.open')}
+          </Button>
+        </div>
+      </div>
       <WebDeviceNotice />
       <div className="card-enter flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <Tabs

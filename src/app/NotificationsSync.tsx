@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { toast } from '../components/ui';
 import { useCanUse, useSession } from '../data/session';
-import { useRecords } from '../data/useRecords';
+import { useAllRecords, useRecords } from '../data/useRecords';
 import { NOTIFICATIONS_PERMISSION_EVENT } from '../data/permissions';
 import { applyReminders, drainNativeActions, handleReminderAction, useReminderSettings } from '../data/reminders';
 import { NativeNotify, hasNativeNotify, liveElapsed, useLive, type PendingAction } from '../data/notify';
@@ -13,6 +13,7 @@ import { noteError } from '../lib/diagnostics';
 import { addDays } from '../domain/dates';
 import { sumNutrients } from '../domain/nutrition';
 import { pickDaily } from '../domain/steps';
+import type { DoseEvent, Medication } from '../domain/medication';
 import type { FoodLog, ScheduleItem, StepLog, WaterLog } from '../domain/models';
 import { elapsedMs, useWorkoutSession } from '../features/workouts/session';
 
@@ -36,6 +37,8 @@ export function NotificationsSync() {
   const planned = useRecords<ScheduleItem>('schedule', today, addDays(today, 7));
   const food = useRecords<FoodLog>('foodLogs', today, today);
   const steps = useRecords<StepLog>('stepLogs', today, today);
+  const meds = useAllRecords<Medication>('medications', 100);
+  const doses = useRecords<DoseEvent>('medicationDoses', today, addDays(today, 7));
   const waterTarget = profile.waterTargetMl ?? profile.targets.waterMl;
   const waterToday = water.rows.reduce((s, r) => s + r.ml, 0);
   const stepsToday = pickDaily(steps.rows, today).steps;
@@ -50,7 +53,7 @@ export function NotificationsSync() {
     return () => window.removeEventListener(NOTIFICATIONS_PERMISSION_EVENT, bump);
   }, []);
   useEffect(() => {
-    if (!settings || water.loading || planned.loading) return;
+    if (!settings || water.loading || planned.loading || meds.loading) return;
     const id = setTimeout(() => {
       void applyReminders({
         settings,
@@ -59,6 +62,8 @@ export function NotificationsSync() {
         waterTargetMl: waterTarget,
         stepsToday,
         stepGoal: profile.stepTarget ?? 8000,
+        medications: meds.rows.filter((m) => m.status !== 'deleted'),
+        doses: doses.rows,
         sleepStartMinutes: profile.sleepStartMinutes,
         planned: planned.rows.map((p) => ({ id: p.id, date: p.date, timeMinutes: p.timeMinutes, title: p.title, kind: p.kind, status: p.status })),
         t,
@@ -66,7 +71,7 @@ export function NotificationsSync() {
     }, 1200);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- t changes with the language (listed)
-  }, [settings, allowed, waterToday, waterTarget, profile.sleepStartMinutes, profile.timezone, profile.stepTarget, stepsToday >= (profile.stepTarget ?? 8000), planned.rows, planned.loading, water.loading, i18n.language, resumed]);
+  }, [settings, allowed, waterToday, waterTarget, profile.sleepStartMinutes, profile.timezone, profile.stepTarget, stepsToday >= (profile.stepTarget ?? 8000), meds.rows, meds.loading, doses.rows, planned.rows, planned.loading, water.loading, i18n.language, resumed]);
 
   // 2. Notification taps and buttons.
   useEffect(() => {

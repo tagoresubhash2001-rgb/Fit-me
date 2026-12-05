@@ -6,9 +6,10 @@ DEVICE VERIFIED, QA PASSED, QC PASSED, RELEASE READY, BLOCKED.
 
 ## Resume point
 
-- Current work (5 Dec 2026): 2.6.0 (Phase 4, yoga) is merged (PR #10) and deploying. **2.7.0 (Phase 5, steps,
-  health metrics, wearables)** is on `feature/phase-5-health` (PR open, checks running) -> merge -> deploy -> live
-  check. Next: **Phase 6 (diabetes, medication, reminders, 2.8.0)** on `feature/phase-6-diabetes` from `main`.
+- Current work (5 Dec 2026): 2.7.0 (Phase 5) is merged (PR #11) and deployed. **2.8.0 (Phase 6, glucose,
+  medicines, reminders)** is on `feature/phase-6-diabetes` (PR open, checks running) -> merge -> deploy -> live
+  check. Next: **Phase 7 (nutrition, scanner, meal plans, planning engine, 2.9.0)** on `feature/phase-7-nutrition`
+  from `main`.
 - Deploy note: pushing `main` and the deploy branch at the same commit starts two deploy runs; the later one cancels
   the earlier (same concurrency group). Check that one "Deploy to Firebase" run for the commit finished.
 - **Billing is off on fit-me1 (5 Dec 2026)**: Cloud Functions do not run and cannot be deployed, and the Android
@@ -27,8 +28,8 @@ DEVICE VERIFIED, QA PASSED, QC PASSED, RELEASE READY, BLOCKED.
 | 2 | Timer engine + walking, running, cycling | INTEGRATION VERIFIED; merged (PR #8); Android BLOCKED (billing) | 2.4.0 | see below |
 | 3 | Exercise library | INTEGRATION VERIFIED; merged (PR #9); staff editor needs functions (BLOCKED, billing) | 2.5.0 | see below |
 | 4 | Yoga | INTEGRATION VERIFIED; merged (PR #10) | 2.6.0 | see below |
-| 5 | Steps, Health Connect, wearables, health dashboard | INTEGRATION VERIFIED on web (branch); every device path AWAITING HARDWARE VERIFICATION; cloud wearables BLOCKED | 2.7.0 | see below |
-| 6 | Diabetes, medication, reminders | NOT STARTED | 2.8.0 | |
+| 5 | Steps, Health Connect, wearables, health dashboard | INTEGRATION VERIFIED on web; merged (PR #11); every device path AWAITING HARDWARE VERIFICATION; cloud wearables BLOCKED | 2.7.0 | see below |
+| 6 | Diabetes, medication, reminders | INTEGRATION VERIFIED on web (branch); CGM and reboot AWAITING HARDWARE VERIFICATION; Dexcom/Libre BLOCKED | 2.8.0 | see below |
 | 7 | Nutrition, scanner, meal plans, planning engine | NOT STARTED | 2.9.0 | |
 | 8 | Languages, journey, offboarding, responsive | NOT STARTED | 2.10.0 | |
 | 9 | Admin RBAC | NOT STARTED | 2.11.0 | |
@@ -184,6 +185,24 @@ web-app 5 sizes, guest-auth 6 of 6, features-21 9 of 9.
 | Cloud wearables (Garmin, Fitbit, WHOOP, Oura ...) | BLOCKED: vendor credentials + Firebase billing | `FITME_WEARABLE_INTEGRATION.md` section 2 |
 | Apple HealthKit | BLOCKED: no iOS build (needs Mac + Apple Developer account) | `FITME_DEVICE_TEST_REPORT.md` |
 | Checks | lint clean, 257 unit tests pass, build OK, `e2e/health.cjs` 4/4 locally (chromium) | |
+
+## Phase 6 details (2.8.0)
+
+| Item | Status | Evidence |
+|---|---|---|
+| Glucose: manual entry in mg/dL or mmol/L, context, date, time, notes; edit, delete with undo | INTEGRATION VERIFIED | `GlucoseScreen.tsx`, `e2e/care.cjs` |
+| Glucose: history with source labels, 7/30/90-day chart and summary (no zero-filled days) | INTEGRATION VERIFIED | `src/domain/glucose.ts`, unit tests |
+| Personal targets per context; "No target" when not set (FitMe never decides what is high) | INTEGRATION VERIFIED | `e2e/care.cjs` |
+| Urgent guidance (< 54 or >= 300 mg/dL) with the country's emergency number, no dose words | INTEGRATION VERIFIED | `e2e/care.cjs` |
+| CSV and PDF export (share sheet on phone, download on web) | INTEGRATION VERIFIED (web); phone share AWAITING HARDWARE VERIFICATION | `e2e/care.cjs` |
+| Glucose from Health Connect / Apple Health (meter or CGM app), labelled Device-derived | IMPLEMENTED; AWAITING HARDWARE VERIFICATION | `src/data/healthSync.ts`, `READ_BLOOD_GLUCOSE` |
+| Dexcom / Abbott Libre direct | BLOCKED (Dexcom partner credentials; Abbott has no open API) | `FITME_DIABETES_MODULE.md` |
+| Medicines: fields, schedule, Taken / Skipped / Snoozed / Missed, history, undo restores stock | INTEGRATION VERIFIED | `MedicinesScreen.tsx`, `src/domain/medication.ts`, `e2e/care.cjs` |
+| Adherence (7 days, month), refill warning, monthly PDF report; never changes a dose | INTEGRATION VERIFIED | unit tests, `e2e/care.cjs` |
+| Reminders: one fixed id per dose (no duplicates), snooze, refill, medicines ring in quiet hours; yoga and glucose categories | IMPLEMENTED; unit tested | `reminders.test.ts` |
+| Reminders survive restart (rescheduled on open) and reboot (plugin boot receiver) | IMPLEMENTED; reboot AWAITING HARDWARE VERIFICATION | `FITME_MEDICATION_MODULE.md` |
+| Firestore rules: glucoseLogs, medications, medicationDoses owner-only with shape checks | INTEGRATION VERIFIED | rules tests 68/68 (emulator) |
+| Checks | lint clean, 272 unit tests pass, build OK, `e2e/care.cjs` 6/6 locally (chromium) | |
 
 ## Open decisions for the owner (work continues with the default)
 

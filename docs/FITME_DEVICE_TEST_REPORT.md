@@ -44,3 +44,6 @@ Nothing here has been tested on hardware yet. The build environment has no phone
 | WHOOP via WHOOP app | WHOOP band | AWAITING HARDWARE VERIFICATION | - | |
 | Oura via Oura app | Oura Ring | AWAITING HARDWARE VERIFICATION | - | |
 | Cloud APIs (Garmin, Fitbit, WHOOP, Oura, Polar, Suunto, Withings) | - | BLOCKED | - | Vendor credentials and Firebase billing needed |
+| Blood glucose from Health Connect (meter or CGM app) | Android phone + glucose app | AWAITING HARDWARE VERIFICATION | - | `READ_BLOOD_GLUCOSE` declared; stored as Device-derived |
+| CGM (Dexcom, Abbott Libre) direct | - | BLOCKED | - | Dexcom needs developer/partner credentials; Abbott has no open official API |
+| Medicine reminders survive a phone reboot | Android phone | AWAITING HARDWARE VERIFICATION | - | Plugin restore receiver on BOOT_COMPLETED; exact alarms only when allowed |
