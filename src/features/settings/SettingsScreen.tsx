@@ -253,6 +253,7 @@ export default function SettingsScreen() {
           <div className="grid gap-2 sm:grid-cols-2">
             <Button
               id="export-json"
+              className="min-w-0"
               variant="secondary"
               loading={exporting === 'json'}
               disabled={!!exporting}
@@ -263,6 +264,7 @@ export default function SettingsScreen() {
             </Button>
             <Button
               id="export-csv"
+              className="min-w-0"
               variant="secondary"
               loading={exporting === 'csv'}
               disabled={!!exporting}

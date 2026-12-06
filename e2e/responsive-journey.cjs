@@ -35,11 +35,20 @@ const SIZES = [
   await page.locator('#onboarding-skip').click();
   await page.locator('#home-general-targets').waitFor({ timeout: 30000 });
 
+  // Change the language the way a person does: Settings > Language (also saved to the profile).
+  const setLang = async (lang) => {
+    await page.goto(`${BASE}/app/settings`, { waitUntil: 'load' });
+    const select = page.locator('select:has(option[value="kn"])').first();
+    await select.waitFor({ timeout: 20000 });
+    await select.selectOption(lang);
+    await page.waitForFunction((l) => document.documentElement.lang === l, lang, { timeout: 15000 });
+    await page.waitForTimeout(1500); // profile write reaches the emulator
+  };
   const problems = [];
   const smallTargets = new Map();
   let checked = 0;
   for (const lang of LANGS) {
-    await page.evaluate((l) => localStorage.setItem('fit_me_language', l), lang);
+    await setLang(lang);
     for (const [size, viewport, scale] of SIZES) {
       await page.setViewportSize(viewport);
       for (const route of ROUTES) {
@@ -63,9 +72,24 @@ const SIZES = [
             }
             return false;
           };
+          // The part of an element a person can see: clipped by every ancestor that hides overflow.
+          const shown = (el) => {
+            let r = el.getBoundingClientRect();
+            let left = r.left;
+            let right = r.right;
+            for (let p = el.parentElement; p && p !== document.documentElement; p = p.parentElement) {
+              if (/(hidden|clip|auto|scroll)/.test(getComputedStyle(p).overflowX)) {
+                const q = p.getBoundingClientRect();
+                left = Math.max(left, q.left);
+                right = Math.min(right, q.right);
+              }
+            }
+            return { left, right, width: r.width, height: r.height };
+          };
           for (const el of document.querySelectorAll('main *, nav *, header *')) {
-            if (!visible(el)) continue;
-            const b = el.getBoundingClientRect();
+            if (!visible(el) || el.closest('[aria-hidden="true"]')) continue;
+            const b = shown(el);
+            if (b.right <= b.left) continue;
             if (b.width === 0 || b.height === 0) continue;
             if ((b.right > vw + 1 || b.left < -1) && !inScroller(el) && getComputedStyle(el).position !== 'fixed') {
               out.offEdge.push(`${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''} "${(el.textContent || '').trim().slice(0, 40)}" ${Math.round(b.left)}..${Math.round(b.right)}`);
@@ -94,7 +118,8 @@ const SIZES = [
     }
   }
   for (const [lang, size] of [['te', '390'], ['kn', '390'], ['ml', '320'], ['ar', '1280']]) {
-    await page.evaluate((l) => localStorage.setItem('fit_me_language', l), lang);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await setLang(lang);
     const v = SIZES.find((s) => s[0] === size)[1];
     await page.setViewportSize(v);
     await page.goto(`${BASE}/app/settings#privacy`, { waitUntil: 'load' });

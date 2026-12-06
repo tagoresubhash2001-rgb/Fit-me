@@ -830,7 +830,7 @@
     "contactEmail": "Contact email",
     "contactEmailNone": "No contact email",
     "exportHint": "Get a copy of everything FitMe holds about you: your profile, logs, plans, medicines, settings and messages.",
-    "exportCsv": "Download as spreadsheet (CSV)",
+    "exportCsv": "Download as CSV",
     "deletedDataOnly": "Your data was deleted. Please close the app.",
     "leaving": {
       "title": "Leaving FitMe",
