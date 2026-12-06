@@ -24,7 +24,7 @@ const arg = (n: string) => {
 };
 const project = arg('project') ?? 'fit-me1';
 const APPLY = process.argv.includes('--apply');
-if (!getApps().length) initializeApp({ projectId: project });
+if (!getApps().length) initializeApp({ projectId: project, storageBucket: arg('bucket') ?? `${project}.firebasestorage.app` });
 
 /** Emails made by e2e/*.cjs live runs only. example.com is reserved (RFC 2606): no real person can own it. */
 export const AUTOMATED_TEST_EMAIL = /^((fitme-[a-z0-9 _.()-]+|live-check)-\d{12,}|qa-android(-f21)?-\d{9,}(-\d{2})?)@example\.com$/i;
