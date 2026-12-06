@@ -68,3 +68,38 @@ Version 1, Phase 0 (5 December 2026, code 2.2.0). Updated in Phase 1 (data model
    "missing", so Functions enforcement for Android waits until the app is on Google Play (or uses a custom provider).
 4. Enforce, one service at a time, when at least 98% of calls from current app versions are verified for 7 days:
    Cloud Functions (`ENFORCE_APP_CHECK = true`), then Firestore, then Storage. Roll back by switching it off again.
+
+## 6. Final check (Phase 10, 6 December 2026, version 2.11.x)
+
+### Summary in simple words
+
+- Health data is still private to each person. Staff, including the new nutritionist and coach roles, cannot read
+  it directly. They only see it through the server, after the person agrees, and every look is written down.
+- No secret keys in the app or in GitHub (checked again).
+- Deleting an account now removes the person's records everywhere on the server, not only their own folder.
+- Still open: App Check is in "count only" mode, and server protections cannot run live until billing is fixed.
+
+### Results
+
+| Area | Check | Status |
+|---|---|---|
+| Rules | Firestore and Storage rules, 82 emulator tests, including all 8 staff roles against health data, consent and care records | INTEGRATION VERIFIED (CI `emulator-tests`) |
+| Auth boundaries | Guests, users and staff isolated; roles only from custom claims set by a Super Admin through the server | INTEGRATION VERIFIED (rules tests, `care-team.cjs`, `admin-v4.cjs`) |
+| Roles | Each role opens only its sections; the server checks the section for every action (`requireSection`); app and server use the same role table (mirror test) | INTEGRATION VERIFIED |
+| Consent | Care staff need assignment AND the person's consent; switching consent off stops access at once | INTEGRATION VERIFIED (`care-team.cjs` 9/9 in Chrome, Firefox, Safari engines) |
+| Logs | Staff changes in `adminLogs` (no client writes); every care view in `careAccessLogs` (who, whom, which record types, when; no health values) | INTEGRATION VERIFIED |
+| Secrets | Pattern scan of every tracked file and the built web app (Google API keys, private keys, service-account JSON, Stripe / RevenueCat / Cashfree / GitHub tokens). Only hits: the public Firebase web and Android config (not secret by design) and the header *names* in the Cashfree code (values come from Secret Manager) | QA PASSED (6 Dec 2026) |
+| Rate limits | AI: daily limits per plan (`limitDefaults.ts`, overridable in `appConfig/limits`); guests share a per-network AI pool; barcode 200 a day | IMPLEMENTED; live BLOCKED (functions need billing) |
+| App Check | Monitor mode: calls are counted, nothing is refused (`ENFORCE_APP_CHECK = false`). Provider registration (reCAPTCHA Enterprise, Play Integrity) BLOCKED by billing | BLOCKED (billing), then owner decision to enforce |
+| Export | Server export and in-app export (works without functions) include profile, all records, settings, care team and notes | INTEGRATION VERIFIED; live in-app export QC PASSED (2.10.1) |
+| Deletion (D1) | Phase 10 closes the gap. The server now also deletes access, grants, deactivation flag, wearable links, care assignment, care notes, testimonials (taken off the website first), support messages, diagnostics, AI usage and usage counters, plus files under `users/{uid}/` and `testimonials/{uid}/`. Kept on purpose, with no health data: payment records (law), the trial hash (stops repeat free trials), admin and care access logs (audit). A test fails if a new per-user server record is added without a decision | IMPLEMENTED; unit tested (`functions/test/deletion.test.ts`); live BLOCKED (functions need billing). The in-app delete without functions removes all of the person's own data |
+| Website deletion requests (M2) | Listed for staff with status changes logged | IMPLEMENTED; processing uses the same server delete (BLOCKED live) |
+
+### Open risks after Phase 10
+
+| ID | Risk | Status |
+|---|---|---|
+| S1 | App Check not enforced | BLOCKED (billing to register providers; then 7 days of counts before enforcing) |
+| S3 | Free stages repeatable with new guest accounts | Reduced (trial hash, shared guest AI pool); owner decision 1 still open |
+| S5 | Public create-only forms can be spammed | Shape checks only until App Check is on |
+| B1 | No server-side protection runs live while Cloud Functions cannot deploy | BLOCKED (billing) |

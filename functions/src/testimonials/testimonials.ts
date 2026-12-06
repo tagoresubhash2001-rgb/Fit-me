@@ -103,7 +103,8 @@ export const submitTestimonial = onCall(callableOptions(), async (req) => {
   return { status: 'pending' as const };
 });
 
-async function unpublish(id: string) {
+/** Takes a testimonial off the website: the public copy and its public photos. */
+export async function unpublishTestimonial(id: string) {
   await db().doc(`publicTestimonials/${id}`).delete();
   await Promise.all((['before', 'after'] as const).map((w) => bucket().file(publicPhotoPath(id, w)).delete({ ignoreNotFound: true })));
 }
@@ -117,7 +118,7 @@ export const withdrawTestimonial = onCall(callableOptions(), async (req) => {
   const snap = await ref.get();
   if (!snap.exists || snap.get('uid') !== uid) throw new HttpsError('not-found', 'not_found');
   if (!canTransition(snap.get('status'), 'withdrawn', 'user')) throw new HttpsError('failed-precondition', 'already_withdrawn');
-  await unpublish(id.data);
+  await unpublishTestimonial(id.data);
   await ref.update({ status: 'withdrawn', consent: false, consentWithdrawnAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
   return { status: 'withdrawn' as const };
 });
@@ -172,7 +173,7 @@ export const reviewTestimonial = onCall(callableOptions({ timeoutSeconds: 60 }),
     }
     await db().doc(`publicTestimonials/${id}`).set(published);
   } else {
-    await unpublish(id);
+    await unpublishTestimonial(id);
   }
   const after = { status: to, adminNote: note ?? null, ...(edits ? { edits } : {}) };
   await ref.update({ ...after, reviewedBy: actor.uid, reviewedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() });
