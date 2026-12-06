@@ -6,10 +6,9 @@ DEVICE VERIFIED, QA PASSED, QC PASSED, RELEASE READY, BLOCKED.
 
 ## Resume point
 
-- Current work (6 Dec 2026): Phases 0-9 merged and live on the web (Phase 9 = PR #16, 2.11.0). **Phase 10 (QA/QC,
-  2.12.0)** on `feature/phase-10-qa` -> PR -> merge -> deploy -> live check -> final report. All 10 phases are then
-  done as far as possible without billing and hardware; the remaining work is in Blockers and
-  `FITME_DEVICE_TEST_REPORT.md`.
+- Current state (6 Dec 2026): **all phases 0-10 merged and live on the web, version 2.12.0** (PR #17, d55040a).
+  Live check 15/15 PASS. Everything left needs the owner: billing (Blockers), a real phone and watch
+  (`FITME_DEVICE_TEST_REPORT.md`), store accounts and console forms (`FITME_RELEASE_READINESS.md`).
 - Firebase checks and clean-ups run through `.github/workflows/firebase-ops.yml` (change `.github/ops/request.json`
   on a feature branch and push). This session has no Firebase login of its own.
 - Deploy note: pushing `main` and the deploy branch at the same commit starts two deploy runs; the later one cancels
@@ -35,7 +34,7 @@ DEVICE VERIFIED, QA PASSED, QC PASSED, RELEASE READY, BLOCKED.
 | 7 | Nutrition, scanner, meal plans, planning engine | INTEGRATION VERIFIED on web (branch); live scan BLOCKED (billing); nutritionist review NOT STARTED | 2.9.0 | see below |
 | 8 | Languages, journey, offboarding, responsive | QC PASSED (web live 2.10.0; live 2.10.1 14/14 including export / delete); guestCleanup deploy BLOCKED (billing); translations need native review | 2.10.0, 2.10.1 | PR #14 merged (b58f98a); see below |
 | 9 | Admin RBAC | INTEGRATION VERIFIED (emulator, all roles, 3 browser engines); merged (PR #16); live care actions BLOCKED (billing) | 2.11.0 | see below, `FITME_ADMIN_RBAC.md` |
-| 10 | QA/QC, performance, release readiness | QA PASSED (plan and reports written; web checks run); phone checks AWAITING HARDWARE VERIFICATION; server checks BLOCKED (billing) | 2.12.0 | see below |
+| 10 | QA/QC, performance, release readiness | QC PASSED on the web (live 2.12.0 15/15); phone checks AWAITING HARDWARE VERIFICATION; server checks BLOCKED (billing) | 2.12.0 | PR #17 merged (d55040a); see below |
 
 ## Phase 0 details
 
@@ -266,6 +265,7 @@ web-app 5 sizes, guest-auth 6 of 6, features-21 9 of 9.
 | Performance: Lighthouse before (live 2.10.1), bundle sizes, code splitting, caching, offline | IMPLEMENTED (doc); one experiment measured and not kept | `FITME_PERFORMANCE_REPORT.md` |
 | Security final check: rules, roles, consent, logs, secrets scan, rate limits, export, deletion, App Check | QA PASSED for the code; App Check and live server checks BLOCKED (billing) | `FITME_SECURITY_AUDIT.md` section 6 |
 | Release readiness with Google Play and App Store checklists | IMPLEMENTED (doc) | `FITME_RELEASE_READINESS.md` |
+| Release 2.11.0 and 2.12.0: hosting, Firestore rules and indexes deployed; live checks 15/15 each; Lighthouse after = before (no speed changes); Android debug build passes in CI; functions deploy and signed Android BLOCKED (billing); tags refused by the proxy | QC PASSED (web) | PR #16, PR #17 |
 
 ## Open decisions for the owner (work continues with the default)
 

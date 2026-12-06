@@ -57,6 +57,13 @@ The emulator test passes. **Live check of 2.10.1 (6 Dec 2026, new guest, phone s
 CSV export (60 CSV rows) and deleting the guest account. The only console errors are the Cloud Functions calls that
 fail while billing is off (getAccess, exportData, deleteAccount); the app falls back correctly.
 
+## Live check of 2.12.0 (6 Dec 2026, new guest, phone size)
+
+**15 of 15 PASS**: welcome without a Google button, guest onboarding, "Version 2.12.0 (d55040a)" in Settings, timer,
+yoga, steps, blood sugar, medicines, meal plan, fitness plan, food diary, JSON + CSV export, Care team card,
+Kannada and back, delete account. Console errors: only the Cloud Functions calls blocked by billing. No failed
+images or files.
+
 ## Before a public launch
 
 1. Fix billing on fit-me1 (owner). Then deploy functions, set the secrets, test scan, barcode, AI, export, delete.
