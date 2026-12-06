@@ -6,7 +6,8 @@
  *    copied to the backup bucket, the copy is checked (size and MD5), then the original is deleted.
  * 2. Storage users/{uid}/...: files whose owner no longer exists in Firebase Auth (orphaned) are backed up and
  *    deleted the same way. Files of existing accounts are never touched.
- * 3. Auth: accounts created by the automated live tests (fitme-*-<time>@example.com, live-check-<time>@example.com,
+ * 3. Auth: accounts created by the automated live tests (fitme-*-<time>, live-check-<time> and the Android release
+ *    robot qa-android-<run>@example.com,
  *    a reserved test domain) are deleted with all their data, after a JSON backup of their Firestore documents.
  * Usage: node lib/scripts/ops-cleanup.js --project fit-me1 --bucket fit-me1.firebasestorage.app
  *        --backup-bucket fit-me1-backups --backup-prefix storage-cleanup-20261206 [--apply]
@@ -26,7 +27,7 @@ const APPLY = process.argv.includes('--apply');
 if (!getApps().length) initializeApp({ projectId: project });
 
 /** Emails made by e2e/*.cjs live runs only. example.com is reserved (RFC 2606): no real person can own it. */
-export const AUTOMATED_TEST_EMAIL = /^(fitme-[a-z0-9 _.()-]+|live-check)-\d{12,}@example\.com$/i;
+export const AUTOMATED_TEST_EMAIL = /^((fitme-[a-z0-9 _.()-]+|live-check)-\d{12,}|qa-android(-f21)?-\d{9,}(-\d{2})?)@example\.com$/i;
 /** Letters to a/A and digits to 9, so the log shows the shape of an address but not the address. */
 const shape = (e: string) => e.replace(/[a-z]/g, 'a').replace(/[A-Z]/g, 'A').replace(/\d/g, '9');
 
