@@ -1,7 +1,7 @@
 /** Country, currency, units, language and time zone detection (PRD section 4). Pure; unit tested. */
 import type { UnitSystem } from './units';
 
-export const SUPPORTED_LANGUAGES = ['en', 'hi', 'te', 'ta', 'es', 'pt', 'fr', 'de', 'ar', 'id'] as const;
+export const SUPPORTED_LANGUAGES = ['en', 'hi', 'te', 'ta', 'kn', 'ml', 'es', 'pt', 'fr', 'de', 'ar', 'id'] as const;
 export type Language = (typeof SUPPORTED_LANGUAGES)[number];
 export const RTL_LANGUAGES: Language[] = ['ar'];
 
@@ -10,6 +10,8 @@ export const LANGUAGE_LABELS: Record<Language, string> = {
   hi: 'हिन्दी',
   te: 'తెలుగు',
   ta: 'தமிழ்',
+  kn: 'ಕನ್ನಡ',
+  ml: 'മലയാളം',
   es: 'Español',
   pt: 'Português',
   fr: 'Français',

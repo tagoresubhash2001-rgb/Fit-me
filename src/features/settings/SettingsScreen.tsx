@@ -2,7 +2,7 @@ import { SITE_ORIGIN } from '../website/meta';
 import { isNative } from '../../lib/platform';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Download, LogOut, Trash2, User, ShieldCheck } from 'lucide-react';
+import { Download, FileSpreadsheet, LogOut, Trash2, User, ShieldCheck } from 'lucide-react';
 import { ConnectedDevices } from './ConnectedDevices';
 import { SupportCards } from './SupportCards';
 import { ProfilePhoto } from './ProfilePhoto';
@@ -12,7 +12,7 @@ import { useFeatures } from '../../data/appConfig';
 import { Badge, Button, Card, CardHeader, Choice, Input, Select, Sheet, Tabs, cn, toast } from '../../components/ui';
 import { useSession } from '../../data/session';
 import { ReminderSettingsCard } from './ReminderSettings';
-import { deleteAccount, exportData, updateProfileFields, authErrorKey, isServerUnavailable, isGuestUser } from '../../data/auth';
+import { deleteAccount, exportDataObject, updateProfileFields, authErrorKey, isServerUnavailable, isGuestUser } from '../../data/auth';
 import { requestSignOut } from '../auth/GuestSignOut';
 import { useThemeStore, type VisualTheme } from '../../stores/theme.store';
 import { LanguagePicker } from './LanguagePicker';
@@ -44,22 +44,29 @@ export default function SettingsScreen() {
   const theme = useThemeStore((s) => s.theme);
   const setTheme = useThemeStore((s) => s.setTheme);
   const [editing, setEditing] = useState(() => new URLSearchParams(window.location.search).get('edit') === 'profile');
-  const [exporting, setExporting] = useState(false);
+  const [exporting, setExporting] = useState<false | 'json' | 'csv'>(false);
   const [deleting, setDeleting] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirmText, setConfirmText] = useState('');
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
-  const doExport = async () => {
-    setExporting(true);
+  const download = (blob: Blob, ext: string) => {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `fitme-data-${new Date().toISOString().slice(0, 10)}.${ext}`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+  const doExport = async (format: 'json' | 'csv') => {
+    setExporting(format);
     try {
-      const blob = await exportData();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `fitmeai-data-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
+      const data = await exportDataObject();
+      if (format === 'json') download(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }), 'json');
+      else {
+        const { exportToCsv } = await import('../../data/offboarding');
+        download(new Blob(['\uFEFF' + exportToCsv(data)], { type: 'text/csv;charset=utf-8' }), 'csv');
+      }
       toast(t('settings.exported'));
     } catch (e) {
       toast(t(isServerUnavailable(e) ? 'common.serverUnavailable' : 'common.error'), 'error');
@@ -72,8 +79,8 @@ export default function SettingsScreen() {
     setDeleting(true);
     setDeleteError(null);
     try {
-      await deleteAccount();
-      toast(t('settings.deleted'));
+      const r = await deleteAccount();
+      toast(t(r.authDeleted ? 'settings.deleted' : 'settings.deletedDataOnly'));
     } catch (e) {
       setDeleteError(t(authErrorKey(e)));
       setDeleting(false);
@@ -242,14 +249,46 @@ export default function SettingsScreen() {
 
         <Card id="privacy" className="flex scroll-mt-24 flex-col gap-3">
           <CardHeader title={t('settings.privacy')} icon={<ShieldCheck className="h-5 w-5" strokeWidth={1.75} />} />
-          <Button
-            variant="secondary"
-            loading={exporting}
-            icon={<Download className="h-[18px] w-[18px]" strokeWidth={1.75} />}
-            onClick={() => void doExport()}
-          >
-            {exporting ? t('settings.exporting') : t('settings.export')}
-          </Button>
+          <p className="text-small text-muted">{t('settings.exportHint')}</p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <Button
+              id="export-json"
+              className="min-w-0"
+              variant="secondary"
+              loading={exporting === 'json'}
+              disabled={!!exporting}
+              icon={<Download className="h-[18px] w-[18px]" strokeWidth={1.75} />}
+              onClick={() => void doExport('json')}
+            >
+              {exporting === 'json' ? t('settings.exporting') : t('settings.export')}
+            </Button>
+            <Button
+              id="export-csv"
+              className="min-w-0"
+              variant="secondary"
+              loading={exporting === 'csv'}
+              disabled={!!exporting}
+              icon={<FileSpreadsheet className="h-[18px] w-[18px]" strokeWidth={1.75} />}
+              onClick={() => void doExport('csv')}
+            >
+              {exporting === 'csv' ? t('settings.exporting') : t('settings.exportCsv')}
+            </Button>
+          </div>
+          <div id="leaving" className="rounded-2xl border border-card-border p-3">
+            <p className="text-body font-semibold text-ink">{t('settings.leaving.title')}</p>
+            <ol className="mt-2 flex list-decimal flex-col gap-1.5 ps-5 text-small text-ink">
+              <li>{t('settings.leaving.export')}</li>
+              <li>
+                <a href="#devices" className="font-semibold text-primary-text hover:underline">{t('settings.leaving.devices')}</a>
+              </li>
+              <li>
+                <a href="#permissions" className="font-semibold text-primary-text hover:underline">{t('settings.leaving.permissions')}</a>
+              </li>
+              <li>{t('settings.leaving.subscription')}</li>
+              <li>{t('settings.leaving.delete')}</li>
+            </ol>
+            {isGuestUser(user) && <p id="guest-lifecycle" className="mt-2 text-caption text-muted">{t('settings.leaving.guest')}</p>}
+          </div>
           <Button
             variant="destructive"
             icon={<Trash2 className="h-[18px] w-[18px]" strokeWidth={1.75} />}

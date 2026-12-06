@@ -185,9 +185,9 @@ function BottomBar() {
   return (
     <nav
       aria-label={t('nav.main')}
-      className="glass glass-strong fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-50 mx-auto max-w-lg rounded-[2rem] border p-1.5 shadow-soft land:hidden xl:hidden"
+      className="glass glass-strong fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-50 mx-auto max-w-lg rounded-[2rem] border p-1.5 shadow-soft max-[359px]:inset-x-2 max-[359px]:p-1 land:hidden xl:hidden"
     >
-      <ul ref={list} className="relative flex items-stretch justify-between gap-1">
+      <ul ref={list} className="relative flex items-stretch justify-between gap-1 max-[359px]:gap-0">
         <SlidingPill container={list} selector='[aria-current="page"] [data-pill]' watch={pathname} className="rounded-full bg-gradient-to-br from-brand-soft/25 to-brand/20 ring-1 ring-brand/20" />
         {tabs.map(({ to, key, icon: Icon, ...rest }) => (
           <li key={key} className="relative z-10 min-w-0 flex-1">

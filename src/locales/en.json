@@ -828,7 +828,19 @@
     "guestSignOutConfirm": "Sign out and lose access",
     "stayIn": "Stay signed in",
     "contactEmail": "Contact email",
-    "contactEmailNone": "No contact email"
+    "contactEmailNone": "No contact email",
+    "exportHint": "Get a copy of everything FitMe holds about you: your profile, logs, plans, medicines, settings and messages.",
+    "exportCsv": "Download as CSV",
+    "deletedDataOnly": "Your data was deleted. Please close the app.",
+    "leaving": {
+      "title": "Leaving FitMe",
+      "export": "Download your data first if you want to keep it.",
+      "devices": "Disconnect your watches and health apps.",
+      "permissions": "Turn off permissions (camera, notifications, health data).",
+      "subscription": "If you bought a plan in Google Play or the App Store, cancel it there. Deleting your account does not cancel a store subscription.",
+      "delete": "Delete your account. This deletes your profile, logs, photos and messages, and cannot be undone.",
+      "guest": "You are using FitMe as a guest. Guest data stays only in this guest account. If a guest account is not used for 6 months, it and all its data are deleted."
+    }
   },
   "units": {
     "metric": "Metric",

@@ -5,6 +5,8 @@ const LANGUAGE_NAMES: Record<string, string> = {
   hi: 'Hindi',
   te: 'Telugu',
   ta: 'Tamil',
+  kn: 'Kannada',
+  ml: 'Malayalam',
   es: 'Spanish',
   pt: 'Portuguese',
   fr: 'French',

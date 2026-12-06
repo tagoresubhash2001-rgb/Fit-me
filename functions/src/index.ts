@@ -12,10 +12,14 @@ export { startTrial, manageSubscription, createCashfreeCheckout, verifyCashfreeP
 export { createWebLink, redeemWebLink } from './account/webLink';
 export { revenuecatWebhook, cashfreeWebhook } from './billing/webhooks';
 import { trialReminders } from './billing/reminders';
+import { guestCleanup } from './account/guestCleanup';
 
 // Scheduled functions need the deploy account to manage Cloud Scheduler jobs. The deploy workflow sets
 // SCHEDULED_FUNCTIONS=off until the owner grants that role (docs/DEPLOY.md, "Scheduled functions").
-if (process.env.SCHEDULED_FUNCTIONS !== 'off') exports.trialReminders = trialReminders;
+if (process.env.SCHEDULED_FUNCTIONS !== 'off') {
+  exports.trialReminders = trialReminders;
+  exports.guestCleanup = guestCleanup;
+}
 export { submitTestimonial, withdrawTestimonial, reviewTestimonial } from './testimonials/testimonials';
 export {
   adminOverview,

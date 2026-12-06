@@ -159,7 +159,7 @@
 }
 
 @theme inline {
-  --font-sans: "Inter Variable", "Inter", "Noto Sans Telugu", "Noto Sans Devanagari", "Noto Sans Tamil",
+  --font-sans: "Inter Variable", "Inter", "Noto Sans Telugu", "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Kannada", "Noto Sans Malayalam",
     "Noto Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --color-canvas: var(--canvas);

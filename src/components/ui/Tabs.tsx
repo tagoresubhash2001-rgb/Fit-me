@@ -83,7 +83,7 @@ export function Tabs<T extends string>({
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(item.id)}
             className={cn(
-              'flex min-h-10 flex-1 items-center justify-center gap-1.5 rounded-[10px] px-2 text-small font-medium transition-colors duration-200 active:scale-[0.97]',
+              'flex min-h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[10px] px-2 text-small font-medium transition-colors duration-200 active:scale-[0.97]',
               active ? 'text-ink' : 'text-muted hover:text-ink',
               !pill && active && 'bg-surface shadow-card',
             )}

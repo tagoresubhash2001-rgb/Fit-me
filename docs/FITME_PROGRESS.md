@@ -6,13 +6,14 @@ DEVICE VERIFIED, QA PASSED, QC PASSED, RELEASE READY, BLOCKED.
 
 ## Resume point
 
-- Current work (5 Dec 2026): 2.8.0 (Phase 6) is merged (PR #12) and deploying. **2.9.0 (Phase 7, meal plans,
-  fitness plan engine, scanner checks)** is on `feature/phase-7-nutrition` (PR open, checks running) -> merge ->
-  deploy -> live check. Next: **Phase 8 (languages, user journey, offboarding, responsive, 2.10.0)** on
-  `feature/phase-8-journey` from `main`.
+- Current work (6 Dec 2026): **2.10.0 (Phase 8)** on `feature/phase-8-journey` -> PR -> merge -> deploy -> live
+  check. Firebase audit and clean-up done (see `FITME_FIREBASE_STATUS.md`, `FITME_STORAGE_CLEANUP.md`). Next:
+  **Phase 9 (admin RBAC, 2.11.0)** on `feature/phase-9-admin` from `main`.
+- Firebase checks and clean-ups run through `.github/workflows/firebase-ops.yml` (change `.github/ops/request.json`
+  on a feature branch and push). This session has no Firebase login of its own.
 - Deploy note: pushing `main` and the deploy branch at the same commit starts two deploy runs; the later one cancels
   the earlier (same concurrency group). Check that one "Deploy to Firebase" run for the commit finished.
-- **Billing is off on fit-me1 (5 Dec 2026)**: Cloud Functions do not run and cannot be deployed, and the Android
+- **Billing is off on fit-me1 (5 Dec 2026; on 6 Dec Google reports the linked account as "delinquent")**: Cloud Functions do not run and cannot be deployed, and the Android
   release cannot read its signing key. Hosting, Firestore rules and Auth settings still deploy. See Blockers.
 - Branch flow: work on `feature/<phase>` from the latest `main` -> PR into `main` -> merge -> tag -> fast-forward the
   deploy branch `ccr-e653337b-g4rwtg` to `main` (its push runs the Firebase deploy to fit-me1 and, when
@@ -31,7 +32,7 @@ DEVICE VERIFIED, QA PASSED, QC PASSED, RELEASE READY, BLOCKED.
 | 5 | Steps, Health Connect, wearables, health dashboard | QC PASSED (web live 2.7.0); merged (PR #11); every device path AWAITING HARDWARE VERIFICATION; cloud wearables BLOCKED | 2.7.0 | see below |
 | 6 | Diabetes, medication, reminders | INTEGRATION VERIFIED on web; merged (PR #12); CGM and reboot AWAITING HARDWARE VERIFICATION; Dexcom/Libre BLOCKED | 2.8.0 | see below |
 | 7 | Nutrition, scanner, meal plans, planning engine | INTEGRATION VERIFIED on web (branch); live scan BLOCKED (billing); nutritionist review NOT STARTED | 2.9.0 | see below |
-| 8 | Languages, journey, offboarding, responsive | NOT STARTED | 2.10.0 | |
+| 8 | Languages, journey, offboarding, responsive | INTEGRATION VERIFIED on web (branch); guestCleanup deploy BLOCKED (billing); translations need native review | 2.10.0 | see below |
 | 9 | Admin RBAC | NOT STARTED | 2.11.0 | |
 | 10 | QA/QC, performance, release readiness | NOT STARTED | 3.0.0 | |
 
@@ -216,13 +217,31 @@ web-app 5 sizes, guest-auth 6 of 6, features-21 9 of 9.
 | Firestore rules: mealPlans, fitnessPlans owner-only with bounded days | INTEGRATION VERIFIED | rules tests 69/69 (emulator) |
 | Checks | lint clean, 287 unit tests + 102 functions tests pass, rules 69/69, build OK, `e2e/plans.cjs` 5/5 locally (chromium) | |
 
+## Phase 8 details (2.10.0)
+
+| Item | Status | Evidence |
+|---|---|---|
+| User journey A to Z (first launch, onboarding, permissions with reasons, personalisation, daily use, reminders, offboarding, languages) | IMPLEMENTED (doc) | `FITME_USER_JOURNEY.md` |
+| Kannada and Malayalam added (home, settings, buttons, messages, goals, diet, errors; 11 % of app text); Telugu, Hindi, Tamil up to 54 %; Noto Sans Kannada / Malayalam fonts; coach language | IMPLEMENTED; machine translation, native review NOT STARTED | `src/locales/kn.json`, `ml.json` (`_meta`) |
+| Export without functions: JSON (same shape as the server) and CSV (one row per field) | INTEGRATION VERIFIED | `src/data/offboarding.ts`, `e2e/offboarding.cjs` 4/4 (chromium; firefox and webkit in CI) |
+| Delete account without functions: every owner-only document, own files, then the profile and the sign-in account | INTEGRATION VERIFIED (emulator) | same; checked through the Firestore emulator |
+| "Leaving FitMe" checklist (export, devices, permissions, store subscription, delete) and guest notice (6 months) | INTEGRATION VERIFIED | `SettingsScreen.tsx`, `e2e/offboarding.cjs` |
+| Guest clean-up job: guests unused for 180 days (minimum 90), never staff, paid or signed-in accounts; max 200 a day; report-only until `appConfig/guestCleanup.enabled` | IMPLEMENTED; unit tested (5 tests); deploy BLOCKED (billing) | `functions/src/account/guestCleanup.ts` |
+| Storage rules: no new food photo uploads (scanner keeps no photos), no SVG in admin media | INTEGRATION VERIFIED | rules tests 69/69 (emulator) |
+| Screen size and language check: 12 screens x 5 languages (en, te, kn, ml, ar) x 5 sizes (320, 390, 390 at 130 % text, 768, 1280) = 300 views | QC PASSED for overflow: no sideways scrolling, no clipped text, no broken images, no page errors | `e2e/responsive-journey.cjs`, screenshots in `docs/screenshots/phase-8/` |
+| Fixes from that check: settings export buttons and health tabs at 320 px; bottom bar under 360 px; planner day buttons now have a 40 x 40 px tap area (they were 21 x 19) with the same look | QC PASSED (rerun: planner buttons no longer listed) | `Shell.tsx`, `Tabs.tsx`, `PlannerScreen.tsx` |
+| Known, not fixed: standard 36 px buttons are under the 40 px tap target the check uses (about 200 places). Changing them is a design change, so it is left for the owner. About 1 in 60 views did not finish loading in 20 s in the local dev server (a different screen each run); not seen on the built site. | Reported | `e2e/responsive-journey.cjs` output |
+| Firebase audit and clean-up (8 robot test accounts deleted after backup, 10 preview channels deleted, live keeps 5 releases; old APKs BLOCKED by billing) | Done; see the two docs | `FITME_FIREBASE_STATUS.md`, `FITME_STORAGE_CLEANUP.md` |
+| Checks | lint clean; 292 unit tests and 107 functions tests pass; rules 69/69 | |
+
 ## Open decisions for the owner (work continues with the default)
 
 - Rules-based meal and fitness plans (not AI) are open to every plan; only "Add to planner" follows the planner's plan gate. Change in Admin if they should be Pro.
 
 1. Guests and the free Welcome Unlock / trial (default: same as today, plus AI limits in Phase 1).
 2. Re-enable Google sign-in after the console fixes (default: hidden).
-3. Delete inactive guests after 180 days (default: yes, Phase 8, dry run first).
+3. Delete inactive guests after 180 days (default: yes; built in Phase 8, report-only until an admin turns it on).
+4. Standard buttons are 36 px tall; the accessibility target used by the check is 40 px. Default: keep the approved design.
 
 ## Blockers (need the owner)
 
@@ -231,5 +250,6 @@ web-app 5 sizes, guest-auth 6 of 6, features-21 9 of 9.
 | Google sign-in on the website | Needs the app's own domain as auth domain and a redirect URI on the Google OAuth client | Google Cloud console steps in `FITME_AUTH_MIGRATION.md` section 2 (can be done together later) |
 | Google sign-in from Google Play installs | Play's app signing key fingerprint must be added | Play Console > App integrity, once the app is on Play |
 | Cashfree test payment, Phone OTP test number, Token Creator role | Carried over from 2.1 | `docs/TEST-RESULTS-2.1.md` |
-| **Billing switched off on fit-me1** (found 5 Dec 2026) | Google Cloud answers "This API method requires billing to be enabled". All Cloud Functions answer with an error (food search, AI, plans, admin), functions cannot be deployed, the Android release cannot read its signing key, reCAPTCHA Enterprise cannot be set up. | Open https://console.cloud.google.com/billing/linkedaccount?project=fit-me1 and link an active billing account (or fix the payment method). Tell Claude when done; the next deploy re-deploys everything. |
+| **Billing switched off on fit-me1** (found 5 Dec 2026; 6 Dec: billing account "delinquent", Secret Manager and Storage copies also refused) | Google Cloud answers "This API method requires billing to be enabled". All Cloud Functions answer with an error (food search, AI, plans, admin), functions cannot be deployed, the Android release cannot read its signing key, reCAPTCHA Enterprise cannot be set up. | Open https://console.cloud.google.com/billing/linkedaccount?project=fit-me1 and link an active billing account (or fix the payment method). Tell Claude when done; the next deploy re-deploys everything. |
+| Old feature branches on GitHub | This session cannot delete branches (refused by the proxy). Phase 0-7 branches are fully merged and safe to delete. `release/fitme-v2.0.1` has one unmerged commit (Windows script quoting, small landing/terms tweaks) and is kept. | GitHub > Branches > delete the merged `feature/...` branches |
 | Release tags on GitHub | This session cannot create git tags | GitHub > Releases > Draft a new release > choose tag `v2.2.0` (create on `main`) > Publish. Same for later versions (listed in this file). |
