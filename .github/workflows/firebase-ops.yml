@@ -49,7 +49,14 @@ jobs:
         run: |
           npm ci --ignore-scripts
           (cd functions && npm ci && npm run build)
+      - name: Read request
+        id: req
+        run: |
+          echo "mode=$(jq -r '.mode // "audit"' .github/ops/request.json)" >> "$GITHUB_OUTPUT"
+          echo "apply=$(jq -r '.apply // false' .github/ops/request.json)" >> "$GITHUB_OUTPUT"
+          echo "prefix=$(jq -r '.backupPrefix // "storage-cleanup"' .github/ops/request.json)" >> "$GITHUB_OUTPUT"
       - name: Access, billing and services
+        if: steps.req.outputs.mode == 'audit'
         continue-on-error: true
         run: |
           mask() { sed -E 's/([A-Za-z0-9])[A-Za-z0-9._%+-]*@([A-Za-z0-9.-]+)/\1***@\2/g'; }
@@ -79,6 +86,7 @@ jobs:
           gcloud storage buckets list --project "$PROJECT" --format='value(name,location,storage_class)' 2>&1 | tee /tmp/buckets.txt
           curl -s "${H[@]}" "https://firebasestorage.googleapis.com/v1beta/projects/$PROJECT/buckets" | jq -c '[.buckets[]?.name], .error.message'
       - name: Functions, Hosting, indexes
+        if: steps.req.outputs.mode == 'audit'
         continue-on-error: true
         run: |
           echo "## Deployed Cloud Functions"
@@ -99,6 +107,7 @@ jobs:
             for (const x of ds) if(!fs.has(x)) console.log("  deployed only:", x);
             for (const x of fs) if(!ds.has(x)) console.log("  file only:", x);' 2>&1 || true
       - name: Auth, Storage and Firestore totals
+        if: steps.req.outputs.mode == 'audit'
         continue-on-error: true
         env:
           GCLOUD_PROJECT: fit-me1
@@ -107,3 +116,29 @@ jobs:
           B=$(awk '{print $1}' /tmp/buckets.txt 2>/dev/null | sed 's#gs://##;s#/$##' | grep -v ERROR | paste -sd, -)
           [ -z "$B" ] && B="fit-me1.firebasestorage.app,fit-me1.appspot.com"
           cd functions && node lib/scripts/ops-audit.js --project "$PROJECT" --buckets "$B"
+      - name: Clean-up (dry run unless apply is true)
+        if: steps.req.outputs.mode == 'cleanup'
+        env:
+          GCLOUD_PROJECT: fit-me1
+          GOOGLE_CLOUD_PROJECT: fit-me1
+          APPLY: ${{ steps.req.outputs.apply }}
+          PREFIX: ${{ steps.req.outputs.prefix }}
+        run: |
+          FLAG=""; [ "$APPLY" = "true" ] && FLAG="--apply"
+          (cd functions && node lib/scripts/ops-cleanup.js --project "$PROJECT" --bucket fit-me1.firebasestorage.app \
+            --backup-bucket fit-me1-backups --backup-prefix "$PREFIX" $FLAG)
+          echo "## Hosting preview channels"
+          TOKEN=$(gcloud auth print-access-token)
+          API="https://firebasehosting.googleapis.com/v1beta1/sites/$PROJECT/channels"
+          for ch in $(curl -s -H "Authorization: Bearer $TOKEN" "$API?pageSize=100" | jq -r '.channels[]?.name | split("/") | last' | grep -v '^live$'); do
+            if [ "$APPLY" = "true" ]; then
+              curl -s -o /dev/null -w "deleted channel $ch: HTTP %{http_code}\n" -X DELETE -H "Authorization: Bearer $TOKEN" "$API/$ch"
+            else echo "would delete channel $ch"; fi
+          done
+          echo "## Live channel: keep the last 5 releases for rollback"
+          if [ "$APPLY" = "true" ]; then
+            curl -s -X PATCH -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" \
+              "$API/live?updateMask=retainedReleaseCount" -d '{"retainedReleaseCount": 5}' | jq -c '{retainedReleaseCount, error: .error.message}'
+          else
+            curl -s -H "Authorization: Bearer $TOKEN" "$API/live" | jq -c '{retainedReleaseCount}'
+          fi
