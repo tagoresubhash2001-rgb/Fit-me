@@ -19,7 +19,6 @@ network ("mobile") and a desktop profile. Raw JSON results were kept outside the
 | Website `/` (before, 2.10.1) | desktop | 100 | 99 | 100 | 100 | - | 0.5 s | 0 ms | 0.001 |
 | App `/app/` (before, 2.10.1) | mobile | 84 | 100 | 96 | 66 (noindex on purpose) | 1.8 s | 4.5 s | 9 ms | 0 |
 | App `/app/` (before, 2.10.1) | desktop | 99 | 100 | 96 | 66 (noindex on purpose) | - | 1.0 s | 0 ms | 0 |
-| After (2.12.0) | | see section "After" | | | | | | | |
 
 ### Where the 4.5 s comes from (app, mobile)
 
@@ -97,6 +96,15 @@ The service worker precaches the app shell, so the app opens offline.
 | Memory and battery on a phone | AWAITING HARDWARE VERIFICATION (needs a real phone with Android Studio profiler) |
 | GPS walk battery use with the screen locked | AWAITING HARDWARE VERIFICATION |
 
-## After (2.12.0)
+## After (2.12.0, live, 6 December 2026)
 
-Filled in after the 2.12.0 deploy, see below.
+| Page | Profile | Performance | Accessibility | Best practices | SEO | FCP | LCP | Blocking time | Layout shift |
+|---|---|---|---|---|---|---|---|---|---|
+| Website `/` | mobile | 98 | 99 | 100 | 100 | 1.7 s | 2.0 s | 11 ms | 0.018 |
+| Website `/` | desktop | 100 | 99 | 100 | 100 | 0.4 s | 0.5 s | 0 ms | 0.001 |
+| App `/app/` (3 runs) | mobile | 83, 84, 83 | 100 | 96 | 66 (noindex on purpose) | 1.8 s | 4.4 to 4.5 s | 0 to 28 ms | 0 |
+| App `/app/` | desktop | 99 | 100 | 96 | 66 (noindex on purpose) | 0.5 s | 0.9 s | 0 ms | 0 |
+
+**Before vs after:** the same within normal run-to-run noise. Phases 9 and 10 added features and tests but no speed
+changes, and nothing got slower. The app's slow-phone first screen (about 4.5 s) is the main open speed item; the
+next candidates are listed above.
