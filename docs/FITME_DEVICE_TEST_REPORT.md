@@ -47,3 +47,38 @@ Nothing here has been tested on hardware yet. The build environment has no phone
 | Blood glucose from Health Connect (meter or CGM app) | Android phone + glucose app | AWAITING HARDWARE VERIFICATION | - | `READ_BLOOD_GLUCOSE` declared; stored as Device-derived |
 | CGM (Dexcom, Abbott Libre) direct | - | BLOCKED | - | Dexcom needs developer/partner credentials; Abbott has no open official API |
 | Medicine reminders survive a phone reboot | Android phone | AWAITING HARDWARE VERIFICATION | - | Plugin restore receiver on BOOT_COMPLETED; exact alarms only when allowed |
+| Walk 20 min and 30 min with the screen locked (GPS keeps recording, live notification) | Android phone | AWAITING HARDWARE VERIFICATION | - | Browser test with a fake clock passes (`qc-walks.cjs`); a locked phone needs the real foreground service |
+| Close the app during a walk and open it again: the walk comes back | Android phone | AWAITING HARDWARE VERIFICATION | - | Browser test passes after the 2.11.0 fix (saves every 10 s) |
+| Medicine reminder rings at the set time | Android phone | AWAITING HARDWARE VERIFICATION | - | |
+| Notification permission asked with FitMe's explanation first (Android 13+) | Android phone | AWAITING HARDWARE VERIFICATION | - | Browser version passes (`care.cjs`) |
+| Guest stays signed in after the app is closed and the phone restarted | Android phone | AWAITING HARDWARE VERIFICATION | - | Browser version passes (`guest-auth.cjs`) |
+| Food photo with the camera and from the gallery | Android phone | BLOCKED | - | The AI runs in Cloud Functions, which need billing; the honest error is checked in `qc-scan.cjs` |
+
+## Phone checklist for the owner (about 1 hour)
+
+You need: an Android phone, the FitMe APK (Download page or the link in the release report), and a watch if you have
+one. Write what you see in the table above, with the date, the phone model and the Android version.
+
+1. **Install and open.** Install the APK. Open FitMe. Tap **Get started**. You should not see a Google button.
+2. **Guest stays.** Finish or skip the profile. Close the app fully (swipe it away). Restart the phone. Open FitMe:
+   you should be on Home, not on the welcome screen.
+3. **Notifications.** Go to Health → Medicines. Add a medicine with a reminder 3 minutes from now. FitMe should
+   explain why it needs notifications **before** Android asks. Allow it. Lock the phone. The reminder should ring.
+4. **Walk with the screen locked.** Go to Workouts → GPS walk. Tap **Start**. Lock the phone and walk for 20
+   minutes. Unlock: the time should be about 20 minutes and the map should show your route. Tap **Finish**.
+5. **Pause.** Start another walk. After 5 minutes tap **Pause**, wait 5 minutes, tap **Resume**, walk 5 more
+   minutes. The time should be about 10 minutes, not 15.
+6. **Close in the middle.** Start a walk, walk 5 minutes, then swipe the app away. Open it again and go to the GPS
+   walk: it should say the walk was recovered. Tap **Resume**, then **Finish**.
+7. **30 minute walk.** Walk 30 minutes with the screen locked, then finish. Check Workouts → history: one walk of
+   about 30 minutes, labelled "Estimated" for calories.
+8. **Steps and watch.** Settings → Connected devices → connect Health Connect. Allow all. Walk about 500 steps. Tap
+   **Sync now**. Health → Steps should match the watch or Google Fit / Samsung Health total for today. Sync again:
+   the number must not double.
+9. **Heart rate.** If your watch measures heart rate, Health → Heart should show values with a time and the source.
+10. **Blood sugar.** Health → Glucose → add a reading by hand. It shows "Manual entry". Add a very low test value
+    (for example 50 mg/dL): FitMe must show the urgent-care message. Delete the test reading afterwards.
+11. **Food photo.** Food → Add → Scan food. Take a photo of a plate and also pick one from the gallery. Today this
+    shows "could not be analysed" until billing is on. After billing is on, the items must appear for you to check
+    before anything is saved.
+12. **Language.** Settings → Language → pick Telugu, then Kannada, then English. Text must not be cut off.

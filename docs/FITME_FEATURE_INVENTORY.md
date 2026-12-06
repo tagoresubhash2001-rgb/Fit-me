@@ -38,6 +38,33 @@ because no independent QA/QC sign-off record exists.
 | P0-6 | Rules: guest A cannot read or write guest B; contact email never verified by the client | INTEGRATION VERIFIED | `tests/rules/firestore.rules.test.ts` "guest (anonymous) accounts" (4 tests; 65 of 65 rules tests pass) |
 | P0-7 | Anonymous sign-in switched on in fit-me1 | see `docs/FITME_PROGRESS.md` | Deploy job "Auth settings (guest sign-in)" runs `functions/src/scripts/auth-setup.ts` |
 
+## Current status after Phases 1-10 (6 December 2026, version 2.12.0)
+
+The table in section 2 is the Phase 0 baseline. These rows replace it where the status has changed. Evidence for
+each row is in `FITME_PROGRESS.md` (phase details) and `FITME_QC_REPORT.md`.
+
+| ID | Feature | Status now |
+|---|---|---|
+| A5 | Guest entry, Google hidden | QC PASSED (web live 2.10.1); Android AWAITING HARDWARE VERIFICATION |
+| E3 | Health Connect / HealthKit sync | Health Connect: AWAITING HARDWARE VERIFICATION. HealthKit: BLOCKED (no iOS build) |
+| E-new | Steps screen with sources, hourly steps, honest "not available" for device metrics | QC PASSED (web live) |
+| F1 | Workout timer (intervals, pause, reload, finish, saved as Estimated) | QC PASSED (web live); 3 browser engines in CI |
+| F2 | GPS walks, runs, rides | INTEGRATION VERIFIED (20 and 30 min, pause, reopen; bug fixed in 2.11.0); phone with locked screen AWAITING HARDWARE VERIFICATION |
+| F5 | Exercise library (regional names, filters, personal bests) | QC PASSED (web live); staff editor BLOCKED (billing) |
+| F6 | Yoga (suggestions, safety check, guided player, history) | QC PASSED (web live) |
+| G-new | Blood sugar (manual, own target, urgent-care guidance, mmol/L, CSV/PDF) | QC PASSED (web live); CGM direct BLOCKED; Health Connect glucose AWAITING HARDWARE VERIFICATION |
+| G-new | Medicines (exactly as prescribed, doses taken, adherence, PDF, reminders) | INTEGRATION VERIFIED; reminder ringing on a phone AWAITING HARDWARE VERIFICATION |
+| H-new | Meal plans and fitness plans | QC PASSED (web live); nutritionist review NOT STARTED |
+| C-scan | Food photo scan, AI analysis | Honest failure INTEGRATION VERIFIED (`qc-scan.cjs`); real AI BLOCKED (billing) |
+| K2 | Admin roles | INTEGRATION VERIFIED, now 8 roles including nutritionist and fitness coach (Phase 9) |
+| K3 | Website contact messages for staff | IMPLEMENTED (Admin > Support lists them); live BLOCKED (billing) |
+| K4 | Website account-deletion requests | IMPLEMENTED (Admin > Support lists them, status changes logged); live BLOCKED (billing) |
+| K5 | Care team: assignment, user consent, least-privilege view, access log, notes | INTEGRATION VERIFIED (emulator, 3 engines); live BLOCKED (billing) |
+| N1 | Languages: 12 including Kannada and Malayalam | QC PASSED for layout (300 views); native review NOT STARTED |
+| O2 | Data export (in-app JSON and CSV without functions; server export adds care data) | QC PASSED (web live 2.10.1) |
+| O3 | Delete account (in-app without functions; server delete covers every per-user record since 2.12.0) | In-app QC PASSED (web live 2.10.1); server delete IMPLEMENTED, live BLOCKED (billing) |
+| I-all | Payments, AI coach, push from the server | BLOCKED (billing; paid plans not on sale) |
+
 ## 1. Store / order module: the clear answer
 
 **FitMe has NO real store, NO physical products, NO orders, NO cart, NO shipping and NO inventory.**

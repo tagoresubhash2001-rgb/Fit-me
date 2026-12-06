@@ -1,2 +1,2 @@
-New: you can share your food or workout records with a FitMe nutritionist or fitness coach, only if you choose to (Settings, Care team). You can stop sharing at any time.
-Fixed: if the app closes during a walk, run or ride, no walking time is lost.
+Improved: deleting your account now also removes your support messages, stories and app reports from FitMe servers.
+Improved: more automatic checks for long walks and food photos.

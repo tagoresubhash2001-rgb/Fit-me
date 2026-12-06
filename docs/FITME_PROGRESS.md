@@ -6,9 +6,10 @@ DEVICE VERIFIED, QA PASSED, QC PASSED, RELEASE READY, BLOCKED.
 
 ## Resume point
 
-- Current work (6 Dec 2026): 2.10.0 (Phase 8) merged (PR #14) and live. **2.10.1** (fast export / delete without
-  functions, Android debug build in CI) on `feature/release-2.10-docs` -> PR -> merge -> deploy -> live check. Firebase audit and clean-up done (see `FITME_FIREBASE_STATUS.md`, `FITME_STORAGE_CLEANUP.md`). Next:
-  **Phase 9 (admin RBAC, 2.11.0)** on `feature/phase-9-admin` from `main`.
+- Current work (6 Dec 2026): Phases 0-9 merged and live on the web (Phase 9 = PR #16, 2.11.0). **Phase 10 (QA/QC,
+  2.12.0)** on `feature/phase-10-qa` -> PR -> merge -> deploy -> live check -> final report. All 10 phases are then
+  done as far as possible without billing and hardware; the remaining work is in Blockers and
+  `FITME_DEVICE_TEST_REPORT.md`.
 - Firebase checks and clean-ups run through `.github/workflows/firebase-ops.yml` (change `.github/ops/request.json`
   on a feature branch and push). This session has no Firebase login of its own.
 - Deploy note: pushing `main` and the deploy branch at the same commit starts two deploy runs; the later one cancels
@@ -33,8 +34,8 @@ DEVICE VERIFIED, QA PASSED, QC PASSED, RELEASE READY, BLOCKED.
 | 6 | Diabetes, medication, reminders | INTEGRATION VERIFIED on web; merged (PR #12); CGM and reboot AWAITING HARDWARE VERIFICATION; Dexcom/Libre BLOCKED | 2.8.0 | see below |
 | 7 | Nutrition, scanner, meal plans, planning engine | INTEGRATION VERIFIED on web (branch); live scan BLOCKED (billing); nutritionist review NOT STARTED | 2.9.0 | see below |
 | 8 | Languages, journey, offboarding, responsive | QC PASSED (web live 2.10.0; live 2.10.1 14/14 including export / delete); guestCleanup deploy BLOCKED (billing); translations need native review | 2.10.0, 2.10.1 | PR #14 merged (b58f98a); see below |
-| 9 | Admin RBAC | INTEGRATION VERIFIED (emulator, all roles); live care actions BLOCKED (billing) | 2.11.0 | see below, `FITME_ADMIN_RBAC.md` |
-| 10 | QA/QC, performance, release readiness | NOT STARTED | 3.0.0 | |
+| 9 | Admin RBAC | INTEGRATION VERIFIED (emulator, all roles, 3 browser engines); merged (PR #16); live care actions BLOCKED (billing) | 2.11.0 | see below, `FITME_ADMIN_RBAC.md` |
+| 10 | QA/QC, performance, release readiness | QA PASSED (plan and reports written; web checks run); phone checks AWAITING HARDWARE VERIFICATION; server checks BLOCKED (billing) | 2.12.0 | see below |
 
 ## Phase 0 details
 
@@ -251,6 +252,20 @@ web-app 5 sizes, guest-auth 6 of 6, features-21 9 of 9.
 | Operations / shipping | NOT STARTED on purpose: no store or order module exists (Store is "Coming soon") | `FITME_ADMIN_RBAC.md` |
 | Live use of care actions | BLOCKED (Cloud Functions need billing) | |
 | Fix found by Phase 10 QC: a walk now saves its moving time every 10 s, so closing the app while standing still no longer loses minutes | INTEGRATION VERIFIED | `RouteTracker.tsx`, `e2e/qc-walks.cjs` 5/5 (20 min walk with pause and reopen, 30 min with another tab in front) |
+
+## Phase 10 details (2.12.0)
+
+| Item | Status | Evidence |
+|---|---|---|
+| QA test plan: every layer and feature, where the test is, when it runs | IMPLEMENTED (doc) | `FITME_QA_TEST_PLAN.md` |
+| QC run of the 18 required checks | Web checks INTEGRATION VERIFIED or QC PASSED; phone checks AWAITING HARDWARE VERIFICATION; food scan AI BLOCKED (billing) | `FITME_QC_REPORT.md` |
+| New QC tests: 20 and 30 min walks with pause, reopen and a tab in front (`qc-walks.cjs`); gallery photo honesty (`qc-scan.cjs`) | INTEGRATION VERIFIED (walks in 3 engines on CI; scan locally, in CI from 2.12.0) | CI run for PR #16 |
+| Bug found: walk time lost if the app closed while standing still | Fixed in 2.11.0 | `RouteTracker.tsx` |
+| Bug found: server account delete left support messages, stories, diagnostics, AI usage, access, grants and private story photos | IMPLEMENTED (2.12.0), unit tested; live BLOCKED (billing) | `deleteAccount.ts`, `functions/test/deletion.test.ts` |
+| Phone checklist for the owner (12 steps) | IMPLEMENTED (doc) | `FITME_DEVICE_TEST_REPORT.md` |
+| Performance: Lighthouse before (live 2.10.1), bundle sizes, code splitting, caching, offline | IMPLEMENTED (doc); one experiment measured and not kept | `FITME_PERFORMANCE_REPORT.md` |
+| Security final check: rules, roles, consent, logs, secrets scan, rate limits, export, deletion, App Check | QA PASSED for the code; App Check and live server checks BLOCKED (billing) | `FITME_SECURITY_AUDIT.md` section 6 |
+| Release readiness with Google Play and App Store checklists | IMPLEMENTED (doc) | `FITME_RELEASE_READINESS.md` |
 
 ## Open decisions for the owner (work continues with the default)
 
