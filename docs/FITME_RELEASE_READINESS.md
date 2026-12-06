@@ -21,7 +21,7 @@ the signed Android release) cannot run until billing is fixed. See `FITME_FIREBA
 | Steps, Health Connect, watches | Web steps screen QC PASSED (live) | AWAITING HARDWARE VERIFICATION | AWAITING HARDWARE VERIFICATION | Never shows invented values |
 | Blood sugar, medicines, reminders | QC PASSED (live) | AWAITING HARDWARE VERIFICATION (reminders after a reboot) | NOT STARTED | No dosing advice; urgent-care guidance for dangerous readings |
 | Meal plans, fitness plans, planner | QC PASSED (live) | BUILD VERIFIED | NOT STARTED | Nutritionist review NOT STARTED |
-| Export (JSON, CSV) and delete account | Works live without functions; 2.10.1 makes it fast (see below) | BUILD VERIFIED | NOT STARTED | |
+| Export (JSON, CSV) and delete account | Works live without functions; fast since 2.10.1 (see below) | QC PASSED (live 2.10.1) | NOT STARTED | |
 | Languages (12) | QC PASSED for layout (300 views) | | | Translations other than English need native review |
 | Food photo scan, server barcode lookup | BLOCKED (billing) | BLOCKED (billing) | | Code ready and unit tested |
 | AI coach (Jai and Jaya) | BLOCKED (billing) | BLOCKED (billing) | | |
@@ -52,7 +52,9 @@ the signed Android release) cannot run until billing is fixed. See `FITME_FIREBA
 
 **Cause of the slow export and delete:** with functions off, the app reads 30 kinds of records one after another,
 and each read waits for the network. **Fix in 2.10.1:** the reads run at the same time and the deletes go in batches.
-The emulator test passes; the live result is recorded in `FITME_PROGRESS.md` after the 2.10.1 deploy.
+The emulator test passes. **Live check of 2.10.1 (6 Dec 2026, new guest, phone size): 14 of 14 PASS**, including JSON +
+CSV export (60 CSV rows) and deleting the guest account. The only console errors are the Cloud Functions calls that
+fail while billing is off (getAccess, exportData, deleteAccount); the app falls back correctly.
 
 ## Before a public launch
 
