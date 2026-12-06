@@ -7,7 +7,7 @@
  * documents, and their own files in Storage. Server-only records (entitlements, billing, usage counters) cannot be
  * deleted from the app; they hold no health data and are removed by the server clean-up when functions run.
  */
-import { collection, deleteDoc, doc, getDoc, getDocs, Timestamp } from 'firebase/firestore';
+import { collection, doc, getDoc, getDocs, Timestamp, writeBatch } from 'firebase/firestore';
 import { db, storage } from '../lib/firebase';
 
 /** Every owner-only collection under users/{uid} (must match firestore.rules). */
@@ -46,17 +46,25 @@ async function readOne(path: string): Promise<unknown> {
 /** Collects everything the user can read about themselves, in the same shape as the server export. */
 export async function collectExport(uid: string): Promise<ExportData> {
   const out: ExportData = { exportedAt: new Date().toISOString(), uid, exportedBy: 'app' };
-  out.profile = await readOne(`users/${uid}`);
-  for (const c of USER_COLLECTIONS) out[c] = await readAll(uid, c);
-  const settings: Row = {};
-  for (const s of SETTINGS_DOCS) settings[s] = await readOne(`users/${uid}/settings/${s}`);
-  out.settings = settings;
-  const threads = await readAll(uid, 'aiThreads').catch(() => [] as Row[]);
+  // All reads at once: one after another takes minutes on a slow connection.
+  const [profile, lists, settingsList, threads, entitlement, storeWaitlist, planInterest] = await Promise.all([
+    readOne(`users/${uid}`),
+    Promise.all(USER_COLLECTIONS.map((c) => readAll(uid, c))),
+    Promise.all(SETTINGS_DOCS.map((s) => readOne(`users/${uid}/settings/${s}`))),
+    readAll(uid, 'aiThreads').catch(() => [] as Row[]),
+    readOne(`entitlements/${uid}`),
+    readOne(`storeWaitlist/${uid}`),
+    readOne(`planInterest/${uid}`),
+  ]);
+  out.profile = profile;
+  USER_COLLECTIONS.forEach((c, i) => (out[c] = lists[i]));
+  out.settings = Object.fromEntries(SETTINGS_DOCS.map((s, i) => [s, settingsList[i]]));
   out.aiThreads = threads;
-  for (const t of threads) out[`aiThreads/${t.id}/messages`] = await readAll(uid, `aiThreads/${t.id}/messages`).catch(() => []);
-  out.entitlement = await readOne(`entitlements/${uid}`);
-  out.storeWaitlist = await readOne(`storeWaitlist/${uid}`);
-  out.planInterest = await readOne(`planInterest/${uid}`);
+  const messages = await Promise.all(threads.map((t) => readAll(uid, `aiThreads/${t.id}/messages`).catch(() => [] as Row[])));
+  threads.forEach((t, i) => (out[`aiThreads/${t.id}/messages`] = messages[i]));
+  out.entitlement = entitlement;
+  out.storeWaitlist = storeWaitlist;
+  out.planInterest = planInterest;
   return out;
 }
 
@@ -96,44 +104,58 @@ export interface DeleteProgress {
 /**
  * Deletes every document and file the user owns that the app is allowed to delete. Order: records, settings, AI
  * threads, own top-level documents, files, and the profile last (so a failure part-way leaves a profile that can be
- * deleted again). Throws on the first failure; running it again continues where it stopped.
+ * deleted again). Reads run in parallel and deletes go in batches of 400. Throws on the first failure; running it
+ * again continues where it stopped.
  */
 export async function deleteOwnData(uid: string, onProgress?: (p: DeleteProgress) => void): Promise<DeleteProgress> {
   const p: DeleteProgress = { deleted: 0 };
-  const del = async (path: string) => {
-    await deleteDoc(doc(db(), path));
-    p.deleted++;
-    onProgress?.(p);
+  // Deletes in batches (each delete is still checked by the Security Rules); one by one is very slow on a weak network.
+  const delAll = async (paths: string[]) => {
+    for (let i = 0; i < paths.length; i += 400) {
+      const batch = writeBatch(db());
+      const part = paths.slice(i, i + 400);
+      for (const path of part) batch.delete(doc(db(), path));
+      await batch.commit();
+      p.deleted += part.length;
+      onProgress?.(p);
+    }
   };
   const filePaths: string[] = [];
-  for (const c of USER_COLLECTIONS) {
-    const snap = await getDocs(collection(db(), `users/${uid}/${c}`));
-    for (const d of snap.docs) {
+  const [snaps, threads, profile] = await Promise.all([
+    Promise.all(USER_COLLECTIONS.map((c) => getDocs(collection(db(), `users/${uid}/${c}`)))),
+    getDocs(collection(db(), `users/${uid}/aiThreads`)),
+    getDoc(doc(db(), `users/${uid}`)),
+  ]);
+  const paths: string[] = [];
+  USER_COLLECTIONS.forEach((c, i) => {
+    for (const d of snaps[i].docs) {
       const path = (d.data() as { path?: unknown }).path;
       if (c === 'progressPhotos' && typeof path === 'string' && path.startsWith(`users/${uid}/`)) filePaths.push(path);
-      await del(d.ref.path);
+      paths.push(d.ref.path);
     }
-  }
-  for (const s of SETTINGS_DOCS) await del(`users/${uid}/settings/${s}`);
-  const threads = await getDocs(collection(db(), `users/${uid}/aiThreads`));
-  for (const t of threads.docs) {
-    const msgs = await getDocs(collection(db(), `${t.ref.path}/messages`));
-    for (const m of msgs.docs) await del(m.ref.path);
-    await del(t.ref.path);
-  }
-  for (const c of ['storeWaitlist', 'planInterest']) await del(`${c}/${uid}`).catch(() => undefined);
-  const profile = await getDoc(doc(db(), `users/${uid}`));
+  });
+  for (const s of SETTINGS_DOCS) paths.push(`users/${uid}/settings/${s}`);
+  const msgs = await Promise.all(threads.docs.map((t) => getDocs(collection(db(), `${t.ref.path}/messages`))));
+  msgs.forEach((m, i) => {
+    for (const d of m.docs) paths.push(d.ref.path);
+    paths.push(threads.docs[i].ref.path);
+  });
+  await delAll(paths);
+  // Own top-level documents: may not exist, and a failure here must not stop the rest.
+  for (const c of ['storeWaitlist', 'planInterest']) await delAll([`${c}/${uid}`]).catch(() => undefined);
   const photoPath = (profile.data() as { photoPath?: unknown } | undefined)?.photoPath;
   if (typeof photoPath === 'string' && photoPath.startsWith(`users/${uid}/`)) filePaths.push(photoPath);
   if (filePaths.length) {
     const { ref, deleteObject } = await import('firebase/storage');
     const s = await storage();
-    for (const f of filePaths) {
-      await deleteObject(ref(s, f)).catch((e: { code?: string }) => {
-        if (e?.code !== 'storage/object-not-found') throw e;
-      });
-    }
+    await Promise.all(
+      filePaths.map((f) =>
+        deleteObject(ref(s, f)).catch((e: { code?: string }) => {
+          if (e?.code !== 'storage/object-not-found') throw e;
+        }),
+      ),
+    );
   }
-  if (profile.exists()) await del(`users/${uid}`);
+  if (profile.exists()) await delAll([`users/${uid}`]);
   return p;
 }

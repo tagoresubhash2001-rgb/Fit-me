@@ -6,8 +6,8 @@ DEVICE VERIFIED, QA PASSED, QC PASSED, RELEASE READY, BLOCKED.
 
 ## Resume point
 
-- Current work (6 Dec 2026): **2.10.0 (Phase 8)** on `feature/phase-8-journey` -> PR -> merge -> deploy -> live
-  check. Firebase audit and clean-up done (see `FITME_FIREBASE_STATUS.md`, `FITME_STORAGE_CLEANUP.md`). Next:
+- Current work (6 Dec 2026): 2.10.0 (Phase 8) merged (PR #14) and live. **2.10.1** (fast export / delete without
+  functions, Android debug build in CI) on `feature/release-2.10-docs` -> PR -> merge -> deploy -> live check. Firebase audit and clean-up done (see `FITME_FIREBASE_STATUS.md`, `FITME_STORAGE_CLEANUP.md`). Next:
   **Phase 9 (admin RBAC, 2.11.0)** on `feature/phase-9-admin` from `main`.
 - Firebase checks and clean-ups run through `.github/workflows/firebase-ops.yml` (change `.github/ops/request.json`
   on a feature branch and push). This session has no Firebase login of its own.
@@ -32,7 +32,7 @@ DEVICE VERIFIED, QA PASSED, QC PASSED, RELEASE READY, BLOCKED.
 | 5 | Steps, Health Connect, wearables, health dashboard | QC PASSED (web live 2.7.0); merged (PR #11); every device path AWAITING HARDWARE VERIFICATION; cloud wearables BLOCKED | 2.7.0 | see below |
 | 6 | Diabetes, medication, reminders | INTEGRATION VERIFIED on web; merged (PR #12); CGM and reboot AWAITING HARDWARE VERIFICATION; Dexcom/Libre BLOCKED | 2.8.0 | see below |
 | 7 | Nutrition, scanner, meal plans, planning engine | INTEGRATION VERIFIED on web (branch); live scan BLOCKED (billing); nutritionist review NOT STARTED | 2.9.0 | see below |
-| 8 | Languages, journey, offboarding, responsive | INTEGRATION VERIFIED on web (branch); guestCleanup deploy BLOCKED (billing); translations need native review | 2.10.0 | see below |
+| 8 | Languages, journey, offboarding, responsive | QC PASSED (web live 2.10.0, except slow export / delete fixed in 2.10.1); guestCleanup deploy BLOCKED (billing); translations need native review | 2.10.0, 2.10.1 | PR #14 merged (b58f98a); see below |
 | 9 | Admin RBAC | NOT STARTED | 2.11.0 | |
 | 10 | QA/QC, performance, release readiness | NOT STARTED | 3.0.0 | |
 
@@ -232,7 +232,9 @@ web-app 5 sizes, guest-auth 6 of 6, features-21 9 of 9.
 | Fixes from that check: settings export buttons and health tabs at 320 px; bottom bar under 360 px; planner day buttons now have a 40 x 40 px tap area (they were 21 x 19) with the same look | QC PASSED (rerun: planner buttons no longer listed) | `Shell.tsx`, `Tabs.tsx`, `PlannerScreen.tsx` |
 | Known, not fixed: standard 36 px buttons are under the 40 px tap target the check uses (about 200 places). Changing them is a design change, so it is left for the owner. About 1 in 60 views did not finish loading in 20 s in the local dev server (a different screen each run); not seen on the built site. | Reported | `e2e/responsive-journey.cjs` output |
 | Firebase audit and clean-up (8 robot test accounts deleted after backup, 10 preview channels deleted, live keeps 5 releases; old APKs BLOCKED by billing) | Done; see the two docs | `FITME_FIREBASE_STATUS.md`, `FITME_STORAGE_CLEANUP.md` |
-| Checks | lint clean; 292 unit tests and 107 functions tests pass; rules 69/69 | |
+| Checks | lint clean; 292 unit tests and 107 functions tests pass; rules 69/69; CI chromium, firefox, webkit pass | PR #14 |
+| Live check 2.10.0 (new guest, 390 px) | 12 of 14 PASS. Export took about 100 s and delete did not finish in 60 s (reads one after another over a slow network). | `FITME_RELEASE_READINESS.md` |
+| 2.10.1: export reads in parallel, deletes in batches of 400; unsigned Android debug APK built in CI | INTEGRATION VERIFIED (emulator e2e 4/4) | `src/data/offboarding.ts`, `.github/workflows/ci.yml` job `android-debug` |
 
 ## Open decisions for the owner (work continues with the default)
 
