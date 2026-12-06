@@ -1,6 +1,7 @@
 rules_version = '2';
 
-// FitMe Storage rules: food photos and progress photos are private to the owner.
+// FitMe Storage rules: everything under users/{uid}/ is private to its owner; catalogue and app media are written only
+// by admins or Cloud Functions; every other path is denied.
 service firebase.storage {
   match /b/{bucket}/o {
     function isOwner(uid) {
@@ -14,11 +15,9 @@ service firebase.storage {
     }
 
     match /users/{uid}/{folder}/{fileName} {
+      // foodPhotos: the scanner no longer stores meal photos (data minimisation). Older files stay readable and
+      // deletable by their owner (export, delete account); no new uploads.
       allow read, delete: if isOwner(uid) && folder in ['foodPhotos', 'progressPhotos'];
-      allow create, update: if isOwner(uid)
-        && folder == 'foodPhotos'
-        && request.resource.size < 10 * 1024 * 1024
-        && request.resource.contentType.matches('image/(jpeg|png|webp|heic)');
       // Progress photos: one compressed JPEG per record (the app resizes to 1600 px), never readable by anyone else.
       allow create: if isOwner(uid)
         && folder == 'progressPhotos'
@@ -56,7 +55,7 @@ service firebase.storage {
     match /public/media/{fileName} {
       allow read: if true;
       allow create, update, delete: if isContentEditor()
-        && (request.resource == null || (request.resource.size < 5 * 1024 * 1024 && request.resource.contentType.matches('image/(jpeg|png|webp|svg[+]xml)')));
+        && (request.resource == null || (request.resource.size < 5 * 1024 * 1024 && request.resource.contentType.matches('image/(jpeg|png|webp)')));
     }
 
     // Public APK releases: public read, staff upload

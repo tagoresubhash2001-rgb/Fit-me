@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, describe, it } from 'vitest';
 import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
-import { ref, uploadBytes, getBytes } from 'firebase/storage';
+import { ref, uploadBytes, getBytes, deleteObject } from 'firebase/storage';
 
 let env: RulesTestEnvironment;
 const png = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
@@ -15,21 +15,29 @@ beforeAll(async () => {
 afterAll(async () => env.cleanup());
 
 describe('storage', () => {
-  it('owner can upload and read own food photo', async () => {
+  it('food photos: no new uploads; the owner can still read and delete older ones, others cannot', async () => {
+    await env.withSecurityRulesDisabled(async (c) => {
+      await uploadBytes(ref(c.storage(), 'users/alice/foodPhotos/a.png'), png, { contentType: 'image/png' });
+      await uploadBytes(ref(c.storage(), 'users/alice/foodPhotos/old.png'), png, { contentType: 'image/png' });
+    });
     const s = env.authenticatedContext('alice').storage();
-    await assertSucceeds(uploadBytes(ref(s, 'users/alice/foodPhotos/a.png'), png, { contentType: 'image/png' }));
+    await assertFails(uploadBytes(ref(s, 'users/alice/foodPhotos/new.png'), png, { contentType: 'image/png' }));
     await assertSucceeds(getBytes(ref(s, 'users/alice/foodPhotos/a.png')));
+    await assertSucceeds(deleteObject(ref(s, 'users/alice/foodPhotos/old.png')));
   });
   it('others cannot read or write my photos', async () => {
     const s = env.authenticatedContext('bob').storage();
     await assertFails(getBytes(ref(s, 'users/alice/foodPhotos/a.png')));
     await assertFails(uploadBytes(ref(s, 'users/alice/foodPhotos/b.png'), png, { contentType: 'image/png' }));
+    await assertFails(deleteObject(ref(s, 'users/alice/foodPhotos/a.png')));
   });
   it('rejects non-images and unknown folders', async () => {
     const s = env.authenticatedContext('alice').storage();
     await assertFails(uploadBytes(ref(s, 'users/alice/foodPhotos/a.txt'), png, { contentType: 'text/plain' }));
     await assertFails(uploadBytes(ref(s, 'users/alice/other/a.png'), png, { contentType: 'image/png' }));
     await assertFails(uploadBytes(ref(s, 'public/a.png'), png, { contentType: 'image/png' }));
+    await assertFails(uploadBytes(ref(s, 'catalog/foods-index.json.gz'), png, { contentType: 'application/gzip' }));
+    await assertFails(getBytes(ref(env.unauthenticatedContext().storage(), 'catalog/foods-index.json.gz')));
   });
 });
 
@@ -79,6 +87,7 @@ describe('admin media library', () => {
     await assertFails(uploadBytes(ref(finance, 'public/media/x.jpg'), img, { contentType: 'image/jpeg' }));
     await assertFails(uploadBytes(ref(env.authenticatedContext('alice').storage(), 'public/media/y.jpg'), img, { contentType: 'image/jpeg' }));
     await assertFails(uploadBytes(ref(editor, 'public/media/page.html'), img, { contentType: 'text/html' }));
+    await assertFails(uploadBytes(ref(editor, 'public/media/logo.svg'), img, { contentType: 'image/svg+xml' }));
     await assertSucceeds(getBytes(ref(env.unauthenticatedContext().storage(), 'public/media/banner.jpg')));
   });
 });
