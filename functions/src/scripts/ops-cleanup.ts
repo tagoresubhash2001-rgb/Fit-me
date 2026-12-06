@@ -26,7 +26,9 @@ const APPLY = process.argv.includes('--apply');
 if (!getApps().length) initializeApp({ projectId: project });
 
 /** Emails made by e2e/*.cjs live runs only. example.com is reserved (RFC 2606): no real person can own it. */
-export const AUTOMATED_TEST_EMAIL = /^(fitme-[a-z0-9-]+|live-check)-\d{10,}@example\.com$/;
+export const AUTOMATED_TEST_EMAIL = /^(fitme-[a-z0-9 _.()-]+|live-check)-\d{12,}@example\.com$/i;
+/** Letters to a/A and digits to 9, so the log shows the shape of an address but not the address. */
+const shape = (e: string) => e.replace(/[a-z]/g, 'a').replace(/[A-Z]/g, 'A').replace(/\d/g, '9');
 
 const mb = (b: number) => `${(b / 1024 / 1024).toFixed(2)} MB`;
 
@@ -78,12 +80,14 @@ const plain = (v: unknown): unknown =>
   // Auth accounts (needed for orphan detection).
   const uids = new Set<string>();
   const testUids: string[] = [];
+  const otherExample: string[] = [];
   let token: string | undefined;
   do {
     const page = await getAuth().listUsers(1000, token);
     for (const u of page.users) {
       uids.add(u.uid);
       if (u.email && AUTOMATED_TEST_EMAIL.test(u.email)) testUids.push(u.uid);
+      else if (u.email && /@example\.(com|org|net)$/i.test(u.email)) otherExample.push(shape(u.email.split('@')[0]));
     }
     token = page.pageToken;
   } while (token);
@@ -117,6 +121,7 @@ const plain = (v: unknown): unknown =>
 
   // 3. Automated test accounts.
   console.log(`\n## automated test accounts (@example.com from e2e runs): ${testUids.length}`);
+  if (otherExample.length) console.log(`other @example.* accounts (not touched), address shapes: ${otherExample.join(' | ')}`);
   let deletedAccounts = 0;
   for (const uid of testUids) {
     try {
