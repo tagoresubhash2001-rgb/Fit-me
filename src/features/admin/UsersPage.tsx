@@ -220,6 +220,49 @@ function MessageUser({ uid }: { uid: string }) {
   );
 }
 
+/** Care team: assign a nutritionist or fitness coach. The user decides in their Settings what they may see. */
+function CareTeam({ uid }: { uid: string }) {
+  const { t } = useTranslation();
+  const staff = useAction<{ rows: Array<{ uid: string; email: string | null; role: 'nutritionist' | 'coach' }> }>('care.staff', {});
+  const cur = useAction<{ nutritionistUid: string | null; coachUid: string | null; consent: { nutritionist: boolean; coach: boolean } }>('care.assignment', { uid }, [uid]);
+  const [busy, setBusy] = useState(false);
+  const assign = async (role: 'nutritionist' | 'coach', staffUid: string) => {
+    setBusy(true);
+    try {
+      await act('care.assign', { uid, role, staffUid: staffUid || null, reason: t('admin.care.assignReason') });
+      toast(t('admin.saved'), 'success');
+      cur.reload();
+    } catch (e) {
+      toast(errorCode(e), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <fieldset className="flex flex-col gap-2 rounded-input border border-line p-3" id="user-care">
+      <legend className="px-1 text-small font-semibold text-ink">{t('admin.care.team')}</legend>
+      <p className="text-caption text-muted">{t('admin.care.teamHint')}</p>
+      {!cur.data || !staff.data ? (
+        cur.error || staff.error ? <p className="text-small text-danger-text">{cur.error ?? staff.error}</p> : <Skeleton className="h-10" />
+      ) : (
+        (['nutritionist', 'coach'] as const).map((role) => {
+          const value = (role === 'nutritionist' ? cur.data!.nutritionistUid : cur.data!.coachUid) ?? '';
+          return (
+            <Field key={role} label={t(`admin.roles.${role}`)} hint={value ? t(cur.data!.consent[role] ? 'admin.care.consentYes' : 'admin.care.consentNo') : undefined}>
+              <select id={`care-assign-${role}`} className={inputCls} value={value} disabled={busy} onChange={(e) => void assign(role, e.target.value)}>
+                <option value="">{t('admin.care.nobody')}</option>
+                {staff.data!.rows.filter((s) => s.role === role).map((s) => (
+                  <option key={s.uid} value={s.uid}>{s.email ?? s.uid}</option>
+                ))}
+              </select>
+            </Field>
+          );
+        })
+      )}
+    </fieldset>
+  );
+}
+
 function UserDetail({
   uid,
   canEdit,
@@ -311,6 +354,7 @@ function UserDetail({
           <UserDevices uid={d.uid} />
           {canEdit && <GrantAccess uid={d.uid} onDone={load} />}
           {canTrials && <TrialAdjust uid={d.uid} onDone={load} />}
+          {canEdit && <CareTeam uid={d.uid} />}
           <MessageUser uid={d.uid} />
           <Diagnostics uid={d.uid} />
           <Confirm

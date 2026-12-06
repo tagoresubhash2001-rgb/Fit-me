@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { collection, getDocs, limit, orderBy, query, startAfter, where, type QueryDocumentSnapshot } from 'firebase/firestore';
 import { Button, Card, EmptyState, PageHeader, Skeleton } from '../../components/ui';
 import { db } from '../../lib/firebase';
-import { downloadCsv, fmtDate } from './api';
+import { downloadCsv, fmtDate, useAction } from './api';
 import { Field, FilterBar, Table, Td, inputCls } from './ui';
 
 interface Log {
@@ -19,6 +19,36 @@ interface Log {
   at: { toMillis(): number } | null;
 }
 const PAGE = 50;
+
+/** Who opened which client's health data (care team views, written by the server on every view). */
+function CareAccessLog() {
+  const { t, i18n } = useTranslation();
+  const r = useAction<{ rows: Array<{ id: string; staffUid: string; role: string; clientUid: string; scopes: string[]; at: number | null }> }>('care.accessLog', { limit: 100 });
+  return (
+    <Card id="care-access-log" className="flex flex-col gap-3">
+      <div>
+        <p className="text-body font-semibold text-ink">{t('admin.care.accessLog')}</p>
+        <p className="text-small text-muted">{t('admin.care.accessLogHint')}</p>
+      </div>
+      {!r.data ? (
+        r.error ? <p className="text-small text-danger-text">{r.error}</p> : <Skeleton className="h-16" />
+      ) : r.data.rows.length === 0 ? (
+        <EmptyState title={t('admin.care.noAccess')} />
+      ) : (
+        <Table label={t('admin.care.accessLog')} head={[t('admin.logs.when'), t('admin.logs.who'), t('admin.care.client'), t('admin.care.what')]}>
+          {r.data.rows.map((x) => (
+            <tr key={x.id}>
+              <Td>{fmtDate(x.at, i18n.language)}</Td>
+              <Td>{`${t(`admin.roles.${x.role}`)} ${x.staffUid.slice(-6)}`}</Td>
+              <Td>{x.clientUid.slice(-6)}</Td>
+              <Td>{x.scopes.map((s) => t(`settings.care.scope.${s}`)).join(', ')}</Td>
+            </tr>
+          ))}
+        </Table>
+      )}
+    </Card>
+  );
+}
 
 /** Immutable activity log (read-only for staff; written only by Cloud Functions). */
 export default function LogsPage() {
@@ -174,6 +204,7 @@ export default function LogsPage() {
           </Button>
         )}
       </Card>
+      <CareAccessLog />
     </div>
   );
 }

@@ -28,7 +28,10 @@ export async function requireSection(req: CallableRequest<unknown>, section: Adm
 
 /** Any staff role (for actions on the caller's own staff session). */
 export async function requireAnyStaff(req: CallableRequest<unknown>): Promise<Actor> {
-  return requireSection(req, 'overview');
+  const uid = await requireAuth(req);
+  const role = roleOf(req.auth?.token as Record<string, unknown>);
+  if (!role) throw new HttpsError('permission-denied', 'staff_only');
+  return { uid, role, email: (req.auth?.token.email as string | undefined) ?? null };
 }
 
 /**

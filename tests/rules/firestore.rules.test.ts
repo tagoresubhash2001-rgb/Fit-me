@@ -546,3 +546,63 @@ describe('guest (anonymous) accounts', () => {
     await assertFails(setDoc(doc(g, 'access/guestA'), { eligible: true }));
   });
 });
+
+describe('care team (Phase 9): every role, allowed and denied', () => {
+  const ROLES = ['superAdmin', 'admin', 'finance', 'content', 'support', 'moderator', 'nutritionist', 'coach'];
+  const seed = async () =>
+    env.withSecurityRulesDisabled(async (c) => {
+      const db = c.firestore();
+      await setDoc(doc(db, 'users/alice'), { uid: 'alice', displayName: 'Alice' });
+      await setDoc(doc(db, 'users/alice/foodLogs/f1'), record('alice', 'f1'));
+      await setDoc(doc(db, 'users/alice/workoutLogs/w1'), record('alice', 'w1'));
+      await setDoc(doc(db, 'users/alice/glucoseLogs/g1'), record('alice', 'g1', { mgdl: 110 }));
+      await setDoc(doc(db, 'users/alice/settings/careConsent'), { nutritionist: { allowed: true, at: now }, coach: { allowed: true, at: now } });
+      await setDoc(doc(db, 'careAssignments/alice'), { uid: 'alice', nutritionistUid: 'nut1', coachUid: 'coach1' });
+      await setDoc(doc(db, 'careNotes/n1'), { clientUid: 'alice', staffUid: 'nut1', role: 'nutritionist', text: 'note' });
+      await setDoc(doc(db, 'careAccessLogs/l1'), { clientUid: 'alice', staffUid: 'nut1', role: 'nutritionist' });
+    });
+
+  it('the user saves and changes their own consent per role', async () => {
+    await assertSucceeds(setDoc(doc(alice(), 'users/alice/settings/careConsent'), { nutritionist: { allowed: true, at: now }, updatedAt: now }));
+    await assertSucceeds(setDoc(doc(alice(), 'users/alice/settings/careConsent'), { nutritionist: { allowed: false, at: now }, coach: { allowed: true, at: now }, updatedAt: now }));
+    await assertSucceeds(getDoc(doc(alice(), 'users/alice/settings/careConsent')));
+    await assertSucceeds(deleteDoc(doc(alice(), 'users/alice/settings/careConsent')));
+  });
+  it('consent must have the right shape', async () => {
+    await assertFails(setDoc(doc(alice(), 'users/alice/settings/careConsent'), { nutritionist: { allowed: 'yes', at: now } }));
+    await assertFails(setDoc(doc(alice(), 'users/alice/settings/careConsent'), { admin: { allowed: true, at: now } }));
+    await assertFails(setDoc(doc(alice(), 'users/alice/settings/careConsent'), { coach: { allowed: true, at: now, scopes: ['all'] } }));
+  });
+  it('another user cannot read or write someone else\'s consent', async () => {
+    await seed();
+    await assertFails(getDoc(doc(bob(), 'users/alice/settings/careConsent')));
+    await assertFails(setDoc(doc(bob(), 'users/alice/settings/careConsent'), { coach: { allowed: true, at: now } }));
+  });
+  it('the user reads their care team but cannot assign anyone', async () => {
+    await seed();
+    await assertSucceeds(getDoc(doc(alice(), 'careAssignments/alice')));
+    await assertFails(setDoc(doc(alice(), 'careAssignments/alice'), { uid: 'alice', nutritionistUid: 'bob' }));
+    await assertFails(getDoc(doc(bob(), 'careAssignments/alice')));
+  });
+  for (const role of ROLES) {
+    it(`${role}: no direct access to a user's health data, consent, care records or notes (server only, logged)`, async () => {
+      await seed();
+      const s = staffCtx(role === 'nutritionist' ? 'nut1' : role === 'coach' ? 'coach1' : `staff-${role}`, role);
+      for (const p of ['users/alice', 'users/alice/foodLogs/f1', 'users/alice/workoutLogs/w1', 'users/alice/glucoseLogs/g1', 'users/alice/settings/careConsent', 'careAssignments/alice', 'careNotes/n1', 'careAccessLogs/l1']) {
+        await assertFails(getDoc(doc(s, p)));
+      }
+      await assertFails(getDocs(collection(s, 'users/alice/foodLogs')));
+      await assertFails(getDocs(collection(s, 'careNotes')));
+      await assertFails(setDoc(doc(s, 'careAssignments/alice'), { uid: 'alice', nutritionistUid: 'x' }));
+      await assertFails(addDoc(collection(s, 'careNotes'), { clientUid: 'alice', text: 'x' }));
+      await assertFails(addDoc(collection(s, 'careAccessLogs'), { clientUid: 'alice' }));
+      await assertFails(setDoc(doc(s, 'users/alice/settings/careConsent'), { nutritionist: { allowed: true, at: now } }));
+    });
+  }
+  it('care roles do not get the business staff reads (testimonials, admin logs)', async () => {
+    for (const role of ['nutritionist', 'coach']) {
+      await assertFails(getDocs(collection(staffCtx('c1', role), 'adminLogs')));
+      await assertFails(getDocs(collection(staffCtx('c1', role), 'testimonials')));
+    }
+  });
+});

@@ -24,6 +24,7 @@ import {
   Smartphone,
   ToggleRight,
   Users,
+  HeartHandshake,
 } from 'lucide-react';
 import { BrandLogo, Button, Card, Input, Skeleton } from '../../components/ui';
 import { cn } from '../../components/ui/cn';
@@ -53,6 +54,7 @@ const SettingsPage = lazy(() => import('./SettingsPage'));
 const AdminsPage = lazy(() => import('./AdminsPage'));
 const ReleasesPage = lazy(() => import('./ReleasesPage'));
 const LogsPage = lazy(() => import('./LogsPage'));
+const ClientsPage = lazy(() => import('./ClientsPage'));
 
 const NAV: Array<{ to: string; key: AdminSection; icon: React.ComponentType<{ className?: string; strokeWidth?: number }> }> = [
   { to: '', key: 'overview', icon: LayoutDashboard },
@@ -72,6 +74,7 @@ const NAV: Array<{ to: string; key: AdminSection; icon: React.ComponentType<{ cl
   { to: 'releases', key: 'releases', icon: Smartphone },
   { to: 'admins', key: 'admins', icon: Shield },
   { to: 'logs', key: 'logs', icon: Activity },
+  { to: 'clients', key: 'clients', icon: HeartHandshake },
 ];
 
 function AdminLogin() {
@@ -339,7 +342,9 @@ export default function AdminApp() {
         <main className="w-full max-w-6xl flex-1 px-4 py-6 md:px-6">
           <Suspense fallback={<Skeleton className="h-40" />}>
             <Routes>
-              <Route index element={<Overview />} />
+              {/* Care roles have no business overview: they land on their clients. */}
+              <Route index element={canOpen(role, 'overview') ? <Overview /> : <Navigate to="clients" replace />} />
+              {canOpen(role, 'clients') && <Route path="clients" element={<ClientsPage />} />}
               {canOpen(role, 'users') && <Route path="users" element={<UsersPage role={role} />} />}
               {canOpen(role, 'finance') && <Route path="finance" element={<FinancePage />} />}
               {canOpen(role, 'plans') && <Route path="plans" element={<PlansAccessPage />} />}

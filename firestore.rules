@@ -57,6 +57,10 @@ service cloud.firestore {
     }
 
     // Fields a client may never set on its own profile.
+    function validCareChoice(c) {
+      return c == null || (c is map && c.keys().hasOnly(['allowed', 'at']) && c.allowed is bool && c.at is timestamp);
+    }
+
     function noServerFields() {
       return !request.resource.data.keys().hasAny(['role', 'roles', 'plan', 'entitlement', 'isAdmin', 'deletedAt']);
     }
@@ -156,6 +160,13 @@ service cloud.firestore {
       // Settings documents (consents, notification and reminder settings, device connections, photo privacy).
       match /settings/{docId} {
         allow read, write: if isOwner(uid) && docId in ['consents', 'notifications', 'devices', 'privacy', 'activeTimer', 'yogaSafety', 'glucose'];
+        // Care team consent (Phase 9): only the user can say yes or no, per role. Staff never read this directly;
+        // the server checks it before showing any health data to an assigned nutritionist or coach.
+        allow read, delete: if isOwner(uid) && docId == 'careConsent';
+        allow create, update: if isOwner(uid) && docId == 'careConsent'
+          && request.resource.data.keys().hasOnly(['nutritionist', 'coach', 'updatedAt'])
+          && validCareChoice(request.resource.data.get('nutritionist', null))
+          && validCareChoice(request.resource.data.get('coach', null));
       }
 
       // AI chat threads: the user reads and can delete; messages are written only by the server
@@ -181,6 +192,20 @@ service cloud.firestore {
     match /access/{uid} {
       allow read: if isOwner(uid);
       allow write: if false;
+    }
+
+    // Care team (Phase 9). Who is assigned is written only by Cloud Functions (admin); the user can see it.
+    // Notes and the access log are server-only: staff read them through Cloud Functions, which check the role,
+    // the assignment and the user's consent, and log every view.
+    match /careAssignments/{uid} {
+      allow read: if isOwner(uid);
+      allow write: if false;
+    }
+    match /careNotes/{id} {
+      allow read, write: if false;
+    }
+    match /careAccessLogs/{id} {
+      allow read, write: if false;
     }
 
     // Plan entitlements: written only by Cloud Functions (RevenueCat / Cashfree webhooks).

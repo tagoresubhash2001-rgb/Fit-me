@@ -17,7 +17,7 @@ export const USER_COLLECTIONS = [
   'yogaRoutines', 'glucoseLogs', 'medications', 'medicationDoses', 'mealPlans', 'fitnessPlans', 'inbox',
 ] as const;
 /** Settings documents under users/{uid}/settings (must match firestore.rules). */
-export const SETTINGS_DOCS = ['consents', 'notifications', 'devices', 'privacy', 'activeTimer', 'yogaSafety', 'glucose'] as const;
+export const SETTINGS_DOCS = ['consents', 'notifications', 'devices', 'privacy', 'activeTimer', 'yogaSafety', 'glucose', 'careConsent'] as const;
 
 /** Firestore values to plain JSON (timestamps to ISO strings). */
 export function toPlain(v: unknown): unknown {
@@ -47,7 +47,7 @@ async function readOne(path: string): Promise<unknown> {
 export async function collectExport(uid: string): Promise<ExportData> {
   const out: ExportData = { exportedAt: new Date().toISOString(), uid, exportedBy: 'app' };
   // All reads at once: one after another takes minutes on a slow connection.
-  const [profile, lists, settingsList, threads, entitlement, storeWaitlist, planInterest] = await Promise.all([
+  const [profile, lists, settingsList, threads, entitlement, storeWaitlist, planInterest, careTeam] = await Promise.all([
     readOne(`users/${uid}`),
     Promise.all(USER_COLLECTIONS.map((c) => readAll(uid, c))),
     Promise.all(SETTINGS_DOCS.map((s) => readOne(`users/${uid}/settings/${s}`))),
@@ -55,6 +55,7 @@ export async function collectExport(uid: string): Promise<ExportData> {
     readOne(`entitlements/${uid}`),
     readOne(`storeWaitlist/${uid}`),
     readOne(`planInterest/${uid}`),
+    readOne(`careAssignments/${uid}`),
   ]);
   out.profile = profile;
   USER_COLLECTIONS.forEach((c, i) => (out[c] = lists[i]));
@@ -65,6 +66,7 @@ export async function collectExport(uid: string): Promise<ExportData> {
   out.entitlement = entitlement;
   out.storeWaitlist = storeWaitlist;
   out.planInterest = planInterest;
+  out.careTeam = careTeam;
   return out;
 }
 

@@ -18,6 +18,7 @@ import { SECRET_NAMES, secretStatus, setSecret, testSecret, type SecretName } fr
 import { deliverNotification, NotificationInput } from './notify';
 import { announceRelease } from '../releases/announce';
 import { getMessaging } from 'firebase-admin/messaging';
+import { registerCareActions } from './care';
 
 /**
  * Every newer admin control goes through this one callable (one Cloud Run service instead of thirty, which keeps
@@ -555,5 +556,8 @@ action('exercises.save', 'content', ExerciseInput, async (actor, { reason, ...e 
   await logAdmin(actor, before ? 'exercise.update' : 'exercise.create', { type: 'exercise', id }, before, e, reason);
   return { id };
 });
+
+// ================================================================== Care team (nutritionists, coaches)
+registerCareActions(action);
 
 export const _actionNames = () => Object.keys(actions);
