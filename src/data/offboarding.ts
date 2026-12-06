@@ -80,7 +80,9 @@ export function exportToCsv(data: ExportData): string {
   for (const [key, val] of Object.entries(data)) {
     if (Array.isArray(val)) val.forEach((r: Row, i) => add(key, String(r.id ?? i), r.date, r));
     else if (val && typeof val === 'object') {
-      if (key === 'settings') for (const [s, v] of Object.entries(val as Row)) v && add('settings', s, '', v as Row);
+      if (key === 'settings') {
+        for (const [s, v] of Object.entries(val as Row)) if (v) add('settings', s, '', v as Row);
+      }
       else add(key, data.uid, '', val as Row);
     }
   }

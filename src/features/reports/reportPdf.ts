@@ -40,7 +40,7 @@ function palette() {
   };
 }
 let C = palette();
-const FONT = 'Inter, "Noto Sans Telugu", "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Arabic", system-ui, sans-serif';
+const FONT = 'Inter, "Noto Sans Telugu", "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Kannada", "Noto Sans Malayalam", "Noto Sans Arabic", system-ui, sans-serif';
 
 function loadLogo(): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
