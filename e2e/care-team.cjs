@@ -7,7 +7,8 @@
  *  - the client switches sharing off and the nutritionist is refused again;
  *  - a coach who is not assigned sees no clients; the nutritionist has no Users, Finance or Logs sections.
  */
-const { chromium } = require('playwright');
+const playwright = require('playwright');
+const ENGINE = process.env.BROWSER || 'chromium';
 const assert = require('assert');
 const fs = require('fs');
 const { signUp, onboard, signIn, path } = require('./helpers.cjs');
@@ -33,7 +34,7 @@ const step = async (name, fn) => {
 };
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await playwright[ENGINE].launch();
   const errors = [];
   const stamp = Date.now();
   const ctxOpts = { viewport: { width: 1280, height: 900 }, locale: 'en-IN', timezoneId: 'Asia/Kolkata' };
