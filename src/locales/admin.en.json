@@ -44,7 +44,8 @@
       "notifications": "Notifications",
       "integrations": "API keys",
       "support": "Support",
-      "releases": "App releases"
+      "releases": "App releases",
+      "clients": "My clients"
     },
     "roles": {
       "superAdmin": "Super admin",
@@ -52,7 +53,9 @@
       "moderator": "Moderator",
       "finance": "Finance",
       "content": "Content editor",
-      "support": "Support"
+      "support": "Support",
+      "nutritionist": "Nutritionist",
+      "coach": "Fitness coach"
     },
     "stages": {
       "welcome": "Welcome Unlock",
@@ -824,6 +827,77 @@
       "idHint": "ID: {{id}}",
       "edited": "Edited",
       "saved": "Exercise saved"
+    },
+    "care": {
+      "subtitle": "People assigned to you. You can open someone's records only after they say yes in their Settings. Every view is recorded.",
+      "noClients": "No clients are assigned to you yet.",
+      "waiting": "Waiting for their consent",
+      "open": "Open",
+      "back": "Back to my clients",
+      "noConsent": "This person has not agreed to share their records with you, or is no longer assigned to you.",
+      "logged": "Last {{days}} days. This view is recorded in the access log.",
+      "records_one": "{{count}} record",
+      "records_other": "{{count}} records",
+      "notes": "Notes and follow-ups",
+      "notesHint": "Only you and other staff in your role can read these notes. The person can download them with their data.",
+      "kind": "Type",
+      "due": "Follow-up date (optional)",
+      "noteText": "Note",
+      "addNote": "Add note",
+      "noNotes": "No notes yet.",
+      "dueOn": "Follow up on {{date}}",
+      "done": "Done",
+      "markDone": "Mark as done",
+      "reopen": "Open again",
+      "kinds": {
+        "consultation": "Consultation",
+        "followUp": "Follow-up",
+        "coaching": "Coaching note",
+        "session": "Session"
+      },
+      "fields": {
+        "age": "Age",
+        "sex": "Sex",
+        "heightCm": "Height (cm)",
+        "weightKg": "Weight (kg)",
+        "goal": "Goal",
+        "country": "Country",
+        "targetWeightKg": "Target weight (kg)",
+        "activity": "Activity",
+        "dietType": "Diet",
+        "allergies": "Allergies"
+      },
+      "cols": {
+        "date": "Date",
+        "slot": "Meal",
+        "name": "Name",
+        "calories": "kcal",
+        "ml": "ml",
+        "kg": "kg",
+        "mgdl": "mg/dL",
+        "context": "When",
+        "days": "Days",
+        "createdAt": "Created",
+        "steps": "Steps",
+        "quality": "Quality",
+        "goal": "Goal",
+        "proteinG": "Protein (g)",
+        "carbsG": "Carbs (g)",
+        "fatG": "Fat (g)",
+        "durationMin": "Minutes",
+        "caloriesEst": "kcal (estimated)"
+      },
+      "team": "Care team",
+      "teamHint": "Assign a nutritionist or fitness coach. They see nothing until the person says yes in their Settings.",
+      "nobody": "Nobody",
+      "consentYes": "The person agreed to share.",
+      "consentNo": "Waiting for the person to agree.",
+      "assignReason": "Care team change from the user page",
+      "accessLog": "Care team access log",
+      "accessLogHint": "Every time a nutritionist or coach opened a client's records.",
+      "noAccess": "Nobody has opened a client's records yet.",
+      "client": "Client",
+      "what": "Records seen"
     }
   }
 }

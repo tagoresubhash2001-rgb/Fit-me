@@ -13,6 +13,11 @@ export async function deleteUserData(uid: string) {
   const firestore = db();
   await firestore.recursiveDelete(firestore.doc(`users/${uid}`));
   await Promise.all([firestore.doc(`entitlements/${uid}`).delete(), firestore.doc(`storeWaitlist/${uid}`).delete(), firestore.doc(`planInterest/${uid}`).delete(), firestore.doc(`accountCountry/${uid}`).delete(), firestore.recursiveDelete(firestore.doc(`billing/${uid}`))]);
+  // Care team: the assignment and every note about this person go too. The access log keeps only who looked and
+  // when (no health data) and stays as the audit record.
+  await firestore.doc(`careAssignments/${uid}`).delete();
+  const notes = await firestore.collection('careNotes').where('clientUid', '==', uid).get();
+  await Promise.all(notes.docs.map((d) => d.ref.delete()));
   const usage = await firestore.collection('usage').where('uid', '==', uid).get();
   await Promise.all(usage.docs.map((d) => d.ref.delete()));
   try {

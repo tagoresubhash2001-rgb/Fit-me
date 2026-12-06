@@ -45,5 +45,10 @@ export const exportData = onCall(callableOptions({ timeoutSeconds: 120 }), async
     const d = await db().doc(`${c}/${uid}`).get();
     out[c] = d.exists ? toPlain(d.data()) : null;
   }
+  // Care team: who is assigned, and the notes they wrote about this person (DPDP / GDPR right of access).
+  const care = await db().doc(`careAssignments/${uid}`).get();
+  out.careTeam = care.exists ? toPlain(care.data()) : null;
+  const notes = await db().collection('careNotes').where('clientUid', '==', uid).get();
+  out.careNotes = notes.docs.map((d) => ({ id: d.id, ...(toPlain(d.data()) as Record<string, unknown>) }));
   return out;
 });

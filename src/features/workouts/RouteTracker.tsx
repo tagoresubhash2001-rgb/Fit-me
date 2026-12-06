@@ -113,12 +113,14 @@ export function RouteTracker({ onDone }: { onDone: () => void }) {
   const stop = useRef<Stop | null>(null);
   const moving = useRef({ ms: saved?.movingMs ?? 0, since: 0 });
 
-  // Save after each new point and each pause / resume (the moving time while tracking is added at save time).
+  // Save after each new point, each pause / resume, and every 10 s while tracking (so the moving time survives the
+  // app being closed even when no new GPS point came in, e.g. while standing at a crossing).
+  const saveTick = state === 'tracking' ? Math.floor(now / 10_000) : 0;
   useEffect(() => {
     if (state === 'idle' || state === 'saving') return;
     const ms = moving.current.ms + (state === 'tracking' ? Date.now() - moving.current.since : 0);
     writeSavedRoute({ activity, points, movingMs: ms, savedAt: Date.now() });
-  }, [points, state, activity]);
+  }, [points, state, activity, saveTick]);
 
   useEffect(() => {
     return () => stop.current?.();

@@ -32,8 +32,8 @@ DEVICE VERIFIED, QA PASSED, QC PASSED, RELEASE READY, BLOCKED.
 | 5 | Steps, Health Connect, wearables, health dashboard | QC PASSED (web live 2.7.0); merged (PR #11); every device path AWAITING HARDWARE VERIFICATION; cloud wearables BLOCKED | 2.7.0 | see below |
 | 6 | Diabetes, medication, reminders | INTEGRATION VERIFIED on web; merged (PR #12); CGM and reboot AWAITING HARDWARE VERIFICATION; Dexcom/Libre BLOCKED | 2.8.0 | see below |
 | 7 | Nutrition, scanner, meal plans, planning engine | INTEGRATION VERIFIED on web (branch); live scan BLOCKED (billing); nutritionist review NOT STARTED | 2.9.0 | see below |
-| 8 | Languages, journey, offboarding, responsive | QC PASSED (web live 2.10.0, except slow export / delete fixed in 2.10.1); guestCleanup deploy BLOCKED (billing); translations need native review | 2.10.0, 2.10.1 | PR #14 merged (b58f98a); see below |
-| 9 | Admin RBAC | NOT STARTED | 2.11.0 | |
+| 8 | Languages, journey, offboarding, responsive | QC PASSED (web live 2.10.0; live 2.10.1 14/14 including export / delete); guestCleanup deploy BLOCKED (billing); translations need native review | 2.10.0, 2.10.1 | PR #14 merged (b58f98a); see below |
+| 9 | Admin RBAC | INTEGRATION VERIFIED (emulator, all roles); live care actions BLOCKED (billing) | 2.11.0 | see below, `FITME_ADMIN_RBAC.md` |
 | 10 | QA/QC, performance, release readiness | NOT STARTED | 3.0.0 | |
 
 ## Phase 0 details
@@ -234,7 +234,23 @@ web-app 5 sizes, guest-auth 6 of 6, features-21 9 of 9.
 | Firebase audit and clean-up (8 robot test accounts deleted after backup, 10 preview channels deleted, live keeps 5 releases; old APKs BLOCKED by billing) | Done; see the two docs | `FITME_FIREBASE_STATUS.md`, `FITME_STORAGE_CLEANUP.md` |
 | Checks | lint clean; 292 unit tests and 107 functions tests pass; rules 69/69; CI chromium, firefox, webkit pass | PR #14 |
 | Live check 2.10.0 (new guest, 390 px) | 12 of 14 PASS. Export took about 100 s and delete did not finish in 60 s (reads one after another over a slow network). | `FITME_RELEASE_READINESS.md` |
-| 2.10.1: export reads in parallel, deletes in batches of 400; unsigned Android debug APK built in CI | INTEGRATION VERIFIED (emulator e2e 4/4) | `src/data/offboarding.ts`, `.github/workflows/ci.yml` job `android-debug` |
+| 2.10.1: export reads in parallel, deletes in batches of 400; unsigned Android debug APK built in CI | QC PASSED (emulator e2e 4/4; live 2.10.1 check 14/14 PASS on 6 Dec 2026, export and delete included) | `src/data/offboarding.ts`, `.github/workflows/ci.yml` job `android-debug` |
+
+## Phase 9 details (2.11.0)
+
+| Item | Status | Evidence |
+|---|---|---|
+| Audit of the existing admin panel (one panel, `/admin`; roles in custom claims set only by a Super Admin; section matrix shared by app and server; immutable admin log) | DISCOVERED | `FITME_ADMIN_RBAC.md` |
+| New roles: nutritionist and fitness coach, with only a "My clients" section (no business data) | INTEGRATION VERIFIED | `src/domain/adminRoles.ts`, `careTeam.test.ts` |
+| Care team: admin assigns, the user consents per role in Settings, data shown only with both, least-privilege record types, every view logged | INTEGRATION VERIFIED | `functions/src/admin/care.ts`, `CareTeamCard.tsx`, `ClientsPage.tsx`, `e2e/care-team.cjs` 9/9 |
+| Notes: consultation, follow-up with date (done / open again), coaching, session | INTEGRATION VERIFIED | same |
+| Care team access log for Super Admin / Admin | INTEGRATION VERIFIED | `LogsPage.tsx` |
+| Security Rules for every role (allowed and denied) | INTEGRATION VERIFIED | rules tests 82/82 (emulator) |
+| Care data in the server export and deleted with the account | IMPLEMENTED | `exportData.ts`, `deleteAccount.ts` |
+| Support escalation and a separate issue tracker | NOT STARTED | `FITME_ADMIN_RBAC.md` |
+| Operations / shipping | NOT STARTED on purpose: no store or order module exists (Store is "Coming soon") | `FITME_ADMIN_RBAC.md` |
+| Live use of care actions | BLOCKED (Cloud Functions need billing) | |
+| Fix found by Phase 10 QC: a walk now saves its moving time every 10 s, so closing the app while standing still no longer loses minutes | INTEGRATION VERIFIED | `RouteTracker.tsx`, `e2e/qc-walks.cjs` 5/5 (20 min walk with pause and reopen, 30 min with another tab in front) |
 
 ## Open decisions for the owner (work continues with the default)
 
@@ -243,6 +259,7 @@ web-app 5 sizes, guest-auth 6 of 6, features-21 9 of 9.
 1. Guests and the free Welcome Unlock / trial (default: same as today, plus AI limits in Phase 1).
 2. Re-enable Google sign-in after the console fixes (default: hidden).
 3. Delete inactive guests after 180 days (default: yes; built in Phase 8, report-only until an admin turns it on).
+5. Who can be a nutritionist or coach (qualifications to check before giving the role) and whether they may write plans into a user's account (today: notes only). Default: notes only.
 4. Standard buttons are 36 px tall; the accessibility target used by the check is 40 px. Default: keep the approved design.
 
 ## Blockers (need the owner)

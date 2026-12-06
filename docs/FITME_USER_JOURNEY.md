@@ -59,6 +59,9 @@ Settings → Permissions.
 - Fitness plans follow goal, level, age, free days and the health limits the person entered.
 - Yoga suggestions follow level and the safety check (`settings/yogaSafety`).
 - Language, units, date and number formats, and week start follow the person's settings.
+- **Care team (2.11.0).** If FitMe assigns a nutritionist or fitness coach, the person decides in Settings → Care
+  team whether they may see their records. Nothing is shared until they say yes, and they can stop at any time. Every
+  view is logged. See `FITME_ADMIN_RBAC.md`.
 
 ## 5. Daily use
 

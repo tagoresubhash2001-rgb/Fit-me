@@ -12,6 +12,7 @@ import { useFeatures } from '../../data/appConfig';
 import { Badge, Button, Card, CardHeader, Choice, Input, Select, Sheet, Tabs, cn, toast } from '../../components/ui';
 import { useSession } from '../../data/session';
 import { ReminderSettingsCard } from './ReminderSettings';
+import { CareTeamCard } from './CareTeamCard';
 import { deleteAccount, exportDataObject, updateProfileFields, authErrorKey, isServerUnavailable, isGuestUser } from '../../data/auth';
 import { requestSignOut } from '../auth/GuestSignOut';
 import { useThemeStore, type VisualTheme } from '../../stores/theme.store';
@@ -246,6 +247,8 @@ export default function SettingsScreen() {
         </Card>
 
         {features.reminders && <ReminderSettingsCard />}
+
+        <CareTeamCard />
 
         <Card id="privacy" className="flex scroll-mt-24 flex-col gap-3">
           <CardHeader title={t('settings.privacy')} icon={<ShieldCheck className="h-5 w-5" strokeWidth={1.75} />} />
