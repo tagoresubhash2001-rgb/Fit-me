@@ -63,7 +63,7 @@ const docs = async (path) => {
     });
     await page.locator('#leaving').waitFor({ timeout: 20000 });
     assert.strictEqual(await page.locator('#leaving li').count(), 5);
-    await page.locator('#guest-lifecycle').getByText(/12 months/).waitFor();
+    await page.locator('#guest-lifecycle').getByText(/6 months/).waitFor();
     await page.locator('#privacy').scrollIntoViewIfNeeded();
     await page.screenshot({ path: `${OUT}/web-leaving.png` });
   });

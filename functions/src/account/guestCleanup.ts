@@ -6,7 +6,7 @@ import { deleteUserData } from './deleteAccount';
 
 /**
  * Guest data lifecycle (Phase 8, DPDP storage limitation). A guest (anonymous) account that has not been used for
- * `inactiveDays` (default 365) is deleted with all its data, exactly like "Delete account".
+ * `inactiveDays` (default 180) is deleted with all its data, exactly like "Delete account".
  *
  * Safe by default: it only COUNTS and logs matching guests until an admin sets appConfig/guestCleanup.enabled = true.
  * Never touches an account with any linked sign-in method (email, Google, phone), any staff role, or any paid or
@@ -17,7 +17,7 @@ export interface GuestCleanupConfig {
   inactiveDays: number;
   maxPerRun: number;
 }
-export const DEFAULT_GUEST_CLEANUP: GuestCleanupConfig = { enabled: false, inactiveDays: 365, maxPerRun: 200 };
+export const DEFAULT_GUEST_CLEANUP: GuestCleanupConfig = { enabled: false, inactiveDays: 180, maxPerRun: 200 };
 const DAY = 24 * 3600 * 1000;
 
 export function readGuestCleanupConfig(raw: unknown): GuestCleanupConfig {

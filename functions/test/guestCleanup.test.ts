@@ -8,7 +8,7 @@ const guest = (last: number, extra: Record<string, unknown> = {}) =>
 
 describe('guest clean-up', () => {
   it('is off by default and never shorter than 90 days', () => {
-    expect(readGuestCleanupConfig(undefined)).toEqual({ enabled: false, inactiveDays: 365, maxPerRun: 200 });
+    expect(readGuestCleanupConfig(undefined)).toEqual({ enabled: false, inactiveDays: 180, maxPerRun: 200 });
     expect(readGuestCleanupConfig({ enabled: 'yes', inactiveDays: 5 })).toMatchObject({ enabled: false, inactiveDays: 90 });
     expect(readGuestCleanupConfig({ enabled: true, maxPerRun: 99999 })).toMatchObject({ enabled: true, maxPerRun: 1000 });
   });
