@@ -124,7 +124,7 @@ const plain = (v: unknown): unknown =>
   console.log(`\n## automated test accounts (@example.com from e2e runs): ${testUids.length}`);
   if (otherExample.length) console.log(`other @example.* accounts (not touched), address shapes: ${otherExample.join(' | ')}`);
   let deletedAccounts = 0;
-  for (const uid of testUids) {
+  for (const [n, uid] of testUids.entries()) {
     try {
     const out: Record<string, unknown> = {};
     await dumpDoc(getFirestore().doc(`users/${uid}`), out);
@@ -134,7 +134,7 @@ const plain = (v: unknown): unknown =>
     }
     const [userFiles] = await getStorage().bucket(bucket).getFiles({ prefix: `users/${uid}/` });
     const testFiles = await getStorage().bucket(bucket).getFiles({ prefix: `testimonials/${uid}/` }).then(([f]) => f);
-    console.log(`  account ${deletedAccounts + 1}: ${Object.keys(out).length} documents, ${userFiles.length + testFiles.length} files`);
+    console.log(`  account ${n + 1}: ${Object.keys(out).length} documents, ${userFiles.length + testFiles.length} files`);
     if (!APPLY) continue;
     const json = JSON.stringify(plain(out));
     try {
