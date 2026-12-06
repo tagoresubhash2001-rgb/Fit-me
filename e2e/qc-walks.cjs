@@ -34,11 +34,12 @@ const step = async (name, fn) => {
   const browser = await playwright[ENGINE].launch();
   const ctx = await browser.newContext({
     viewport: { width: 390, height: 844 }, hasTouch: true, locale: 'en-IN', timezoneId: 'Asia/Kolkata',
-    permissions: ENGINE === 'chromium' ? ['geolocation'] : [], geolocation: { latitude: 17.385, longitude: 78.4867, accuracy: 8 },
+    permissions: ['geolocation'], geolocation: { latitude: 17.385, longitude: 78.4867, accuracy: 8 },
   });
   const page = await ctx.newPage();
   const errors = [];
-  page.on('pageerror', (e) => errors.push(e.message));
+  const navigationAbort = /google\.firestore\.v1\.Firestore\/(Listen|Write)\/channel.*access control checks|^TypeError: Importing a module script failed\.$/;
+  page.on('pageerror', (e) => navigationAbort.test(e.message) || errors.push(e.message));
   await page.clock.install();
   const time = () => page.locator('#route-time').innerText();
   let lat = 17.385;

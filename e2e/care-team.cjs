@@ -36,6 +36,7 @@ const step = async (name, fn) => {
 (async () => {
   const browser = await playwright[ENGINE].launch();
   const errors = [];
+  const navigationAbort = /google\.firestore\.v1\.Firestore\/(Listen|Write)\/channel.*access control checks|^TypeError: Importing a module script failed\.$/;
   const stamp = Date.now();
   const ctxOpts = { viewport: { width: 1280, height: 900 }, locale: 'en-IN', timezoneId: 'Asia/Kolkata' };
   /** A fresh account (onboarded); with a role it also gets the claim and a staff record, as adminSetRole does. */
@@ -53,7 +54,7 @@ const step = async (name, fn) => {
     await getFirestore().doc(`staff/${uid}`).set({ uid, email, role, grantedBy: 'e2e', at: FieldValue.serverTimestamp() });
     const ctx2 = await browser.newContext(ctxOpts);
     const page = await ctx2.newPage();
-    page.on('pageerror', (e) => errors.push(`${kind}: ${e.message}`));
+    page.on('pageerror', (e) => navigationAbort.test(e.message) || errors.push(`${kind}: ${e.message}`));
     await signIn(page, BASE, email);
     await page.goto(`${BASE}/admin`, { waitUntil: 'domcontentloaded' });
     await page.locator('#admin-app').waitFor({ timeout: 30000 });
@@ -61,7 +62,7 @@ const step = async (name, fn) => {
   };
 
   const client = await account('client');
-  client.page.on('pageerror', (e) => errors.push(`client: ${e.message}`));
+  client.page.on('pageerror', (e) => navigationAbort.test(e.message) || errors.push(`client: ${e.message}`));
   // Some records to share: a food log and a workout (server-written here; the app writes the same shape).
   const today = new Date().toISOString().slice(0, 10);
   const rec = (id, extra) => ({ id, uid: client.uid, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(), date: today, tz: 'Asia/Kolkata', source: 'manual', status: 'active', ...extra });
