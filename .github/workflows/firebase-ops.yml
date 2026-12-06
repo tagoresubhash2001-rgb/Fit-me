@@ -1,0 +1,109 @@
+# Read-only Firebase audit of fit-me1 with the deploy service account (same sign-in as deploy.yml).
+# The repository is public: every step prints totals and masked emails only (no user ids, emails or user file names).
+# Runs when .github/ops/request.json changes on a feature branch, or by hand.
+name: Firebase audit
+on:
+  push:
+    branches: ['feature/**']
+    paths: ['.github/ops/request.json']
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  id-token: write
+env:
+  WIF_PROVIDER: projects/216212194424/locations/global/workloadIdentityPools/github/providers/fit-me
+  DEPLOY_SERVICE_ACCOUNT: firebase-adminsdk-fbsvc@fit-me1.iam.gserviceaccount.com
+  PROJECT: fit-me1
+concurrency:
+  group: firebase-audit
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    if: ${{ github.repository == 'tagoresubhash2001-rgb/Fit-me' }}
+    env:
+      HAS_SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            functions/package-lock.json
+      - name: Authenticate (service-account key fallback)
+        if: env.HAS_SA_KEY == 'true'
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      - name: Authenticate (Workload Identity Federation)
+        if: env.HAS_SA_KEY != 'true'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.DEPLOY_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - name: Install
+        run: |
+          npm ci --ignore-scripts
+          (cd functions && npm ci && npm run build)
+      - name: Access, billing and services
+        continue-on-error: true
+        run: |
+          mask() { sed -E 's/([A-Za-z0-9])[A-Za-z0-9._%+-]*@([A-Za-z0-9.-]+)/\1***@\2/g'; }
+          echo "## Signed in as"; gcloud auth list --format='value(account)' 2>&1 | mask
+          echo "## IAM roles on $PROJECT (members masked)"
+          gcloud projects get-iam-policy "$PROJECT" --format=json 2>&1 \
+            | jq -r '.bindings[]? | select(.role|test("owner|editor|firebase.admin|storage.admin")) | "\(.role): \(.members|join(", "))"' | mask \
+            || echo "cannot read IAM policy"
+          echo "## Billing"
+          gcloud billing projects describe "$PROJECT" --format='value(billingEnabled,billingAccountName)' 2>&1 | sed -E 's/billingAccounts\/[A-Z0-9-]+/billingAccounts\/(hidden)/' | head -5
+          echo "## Enabled services (relevant)"
+          gcloud services list --enabled --project "$PROJECT" --format='value(config.name)' 2>&1 \
+            | grep -E 'firebase|firestore|identitytoolkit|storage|cloudfunctions|run\.|cloudbuild|artifactregistry|secretmanager|appcheck|cloudbilling|cloudscheduler|eventarc|pubsub|recaptcha|^error|ERROR' | sort
+          TOKEN=$(gcloud auth print-access-token)
+          H=(-H "Authorization: Bearer $TOKEN" -H "x-goog-user-project: $PROJECT")
+          echo "## Auth sign-in methods"
+          curl -s "${H[@]}" "https://identitytoolkit.googleapis.com/admin/v2/projects/$PROJECT/config" \
+            | jq -c '{anonymous: .signIn.anonymous.enabled, email: .signIn.email.enabled, emailLink: (.signIn.email.passwordRequired == false), phone: .signIn.phoneNumber.enabled, error: .error.message}'
+          curl -s "${H[@]}" "https://identitytoolkit.googleapis.com/admin/v2/projects/$PROJECT/defaultSupportedIdpConfigs" \
+            | jq -c '[.defaultSupportedIdpConfigs[]? | {idp: (.name|split("/")|last), enabled}]'
+          echo "## App Check enforcement"
+          curl -s "${H[@]}" "https://firebaseappcheck.googleapis.com/v1/projects/$PROJECT/services" | jq -c '[.services[]? | {service: (.name|split("/")|last), mode: .enforcementMode}], .error.message'
+          curl -s "${H[@]}" "https://firebaseappcheck.googleapis.com/v1/projects/$PROJECT/apps/-/playIntegrityConfig" >/dev/null 2>&1 || true
+          echo "## Secret Manager (names only)"
+          gcloud secrets list --project "$PROJECT" --format='value(name)' 2>&1 | head -20
+          echo "## Storage buckets"
+          gcloud storage buckets list --project "$PROJECT" --format='value(name,location,storage_class)' 2>&1 | tee /tmp/buckets.txt
+          curl -s "${H[@]}" "https://firebasestorage.googleapis.com/v1beta/projects/$PROJECT/buckets" | jq -c '[.buckets[]?.name], .error.message'
+      - name: Functions, Hosting, indexes
+        continue-on-error: true
+        run: |
+          echo "## Deployed Cloud Functions"
+          gcloud functions list --project "$PROJECT" --format='value(name,state,environment)' 2>&1 | sed 's#projects/[^ ]*/functions/##' | sort
+          echo "## Hosting sites and channels"
+          npx firebase hosting:sites:list --project "$PROJECT" 2>&1 | tail -6
+          npx firebase hosting:channel:list --project "$PROJECT" 2>&1 | tail -20
+          TOKEN=$(gcloud auth print-access-token)
+          curl -s -H "Authorization: Bearer $TOKEN" "https://firebasehosting.googleapis.com/v1beta1/sites/$PROJECT/channels/live/releases?pageSize=100" \
+            | jq -r '"releases on live: \(.releases|length)", (.releases[0:3][]? | "  \(.releaseTime) \(.version.labels // {} | tostring)")'
+          echo "## Firestore indexes (deployed vs firestore.indexes.json)"
+          npx firebase firestore:indexes --project "$PROJECT" > /tmp/deployed-indexes.json 2>/dev/null || echo "cannot read indexes"
+          node -e '
+            const norm=(i)=>i.collectionGroup+"|"+(i.queryScope||"COLLECTION")+"|"+i.fields.map(f=>f.fieldPath+":"+(f.order||f.arrayConfig||f.vectorConfig&&"vector")).join(",");
+            const d=require("/tmp/deployed-indexes.json"), f=require("./firestore.indexes.json");
+            const ds=new Set((d.indexes||[]).map(norm)), fs=new Set((f.indexes||[]).map(norm));
+            console.log("deployed", ds.size, "in file", fs.size);
+            for (const x of ds) if(!fs.has(x)) console.log("  deployed only:", x);
+            for (const x of fs) if(!ds.has(x)) console.log("  file only:", x);' 2>&1 || true
+      - name: Auth, Storage and Firestore totals
+        continue-on-error: true
+        env:
+          GCLOUD_PROJECT: fit-me1
+          GOOGLE_CLOUD_PROJECT: fit-me1
+        run: |
+          B=$(awk '{print $1}' /tmp/buckets.txt 2>/dev/null | sed 's#gs://##;s#/$##' | grep -v ERROR | paste -sd, -)
+          [ -z "$B" ] && B="fit-me1.firebasestorage.app,fit-me1.appspot.com"
+          cd functions && node lib/scripts/ops-audit.js --project "$PROJECT" --buckets "$B"

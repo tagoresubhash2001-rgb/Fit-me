@@ -181,12 +181,12 @@ export default function PlannerScreen() {
                     disabled={future && !canPlan}
                     onClick={() => setSelected(d)}
                     aria-label={date(d, { weekday: 'long', day: 'numeric', month: 'long' })}
-                    className={cn(
-                      'self-start rounded-full px-1.5 text-small font-semibold tabular-nums',
-                      d === today ? 'bg-primary text-on-primary' : 'text-ink',
-                    )}
+                    // 40 x 40 px tap area; the negative margin keeps the visible date pill where it was.
+                    className="-m-2.5 flex min-h-10 min-w-10 items-start justify-start self-start p-2.5"
                   >
-                    {date(d, { day: 'numeric' })}
+                    <span className={cn('rounded-full px-1.5 text-small font-semibold tabular-nums', d === today ? 'bg-primary text-on-primary' : 'text-ink')}>
+                      {date(d, { day: 'numeric' })}
+                    </span>
                   </button>
                   {canPlan && planned.some((p) => p.date === d && p.status === 'planned') && (
                     <span className="mt-1 h-1.5 w-1.5 rounded-full bg-accent" aria-label={t('planner.items.hasPlanned')} />
