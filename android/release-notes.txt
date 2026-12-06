@@ -1,1 +1,1 @@
-New: Kannada and Malayalam, download your data as a spreadsheet, and a clear guide for leaving FitMe that works even when our servers are busy.
+New: Kannada and Malayalam, download your data as a spreadsheet, and a clear guide for leaving FitMe. Downloading or deleting your data is now much faster when our servers are busy.
