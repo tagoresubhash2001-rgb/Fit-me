@@ -58,6 +58,14 @@ async function dumpDoc(ref: DocumentReference, out: Record<string, unknown>) {
   }
 }
 
+async function section(name: string, fn: () => Promise<void>) {
+  try {
+    await fn();
+  } catch (e) {
+    console.log(`${name}: BLOCKED - ${(e as Error).message.slice(0, 200)}`);
+  }
+}
+
 const plain = (v: unknown): unknown =>
   v instanceof Timestamp ? v.toDate().toISOString() : Array.isArray(v) ? v.map(plain) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, plain(x)])) : v;
 
@@ -92,18 +100,26 @@ const plain = (v: unknown): unknown =>
   console.log(`apkUrl in app_config/android points to: ${apkUrl ? apkUrl.replace(/\?.*$/, '').split('/').pop() : '(not set)'}`);
   for (const a of apks) console.log(`- ${a.name} ${mb(Number(a.metadata.size ?? 0))} ${String(a.metadata.updated ?? '').slice(0, 10)} ${keepApk.has(a.name) ? 'KEEP' : 'UNUSED'}`);
   const oldApks = apks.filter((a) => !keepApk.has(a.name)).map((a) => a.name);
-  const r1 = await backupAndDelete(bucket, oldApks, backupBucket, prefix);
-  console.log(`old APKs: ${r1.files} files, ${mb(r1.bytes)}, deleted ${r1.deleted}`);
+  await section('old APKs', async () => {
+    const r1 = await backupAndDelete(bucket, oldApks, backupBucket, prefix);
+    console.log(`old APKs: ${r1.files} files, ${mb(r1.bytes)}, deleted ${r1.deleted}`);
+  });
 
   // 2. Orphaned user files.
   const orphaned = files.filter((f) => f.name.startsWith('users/') && f.name.split('/').length >= 3 && !uids.has(f.name.split('/')[1])).map((f) => f.name);
-  const r2 = await backupAndDelete(bucket, orphaned, backupBucket, prefix);
-  console.log(`\n## orphaned users/ files: ${r2.files} files, ${mb(r2.bytes)}, deleted ${r2.deleted}`);
+  console.log(`\n## orphaned users/ files: ${orphaned.length}`);
+  if (orphaned.length) {
+    await section('orphaned files', async () => {
+      const r2 = await backupAndDelete(bucket, orphaned, backupBucket, prefix);
+      console.log(`orphaned users/ files: ${r2.files} files, ${mb(r2.bytes)}, deleted ${r2.deleted}`);
+    });
+  }
 
   // 3. Automated test accounts.
   console.log(`\n## automated test accounts (@example.com from e2e runs): ${testUids.length}`);
   let deletedAccounts = 0;
   for (const uid of testUids) {
+    try {
     const out: Record<string, unknown> = {};
     await dumpDoc(getFirestore().doc(`users/${uid}`), out);
     for (const c of ['access', 'entitlements', 'storeWaitlist', 'planInterest', 'accountCountry', 'staff']) {
@@ -114,14 +130,22 @@ const plain = (v: unknown): unknown =>
     const testFiles = await getStorage().bucket(bucket).getFiles({ prefix: `testimonials/${uid}/` }).then(([f]) => f);
     console.log(`  account ${deletedAccounts + 1}: ${Object.keys(out).length} documents, ${userFiles.length + testFiles.length} files`);
     if (!APPLY) continue;
-    await getStorage()
-      .bucket(backupBucket)
-      .file(`${prefix}/auth-test-accounts/${uid}.json`)
-      .save(JSON.stringify(plain(out), null, 2), { contentType: 'application/json' });
-    await backupAndDelete(bucket, [...userFiles, ...testFiles].map((f) => f.name), backupBucket, prefix);
+    const json = JSON.stringify(plain(out));
+    try {
+      await getStorage().bucket(backupBucket).file(`${prefix}/auth-test-accounts/${uid}.json`).save(json, { contentType: 'application/json' });
+    } catch {
+      // Storage writes can be blocked (for example billing): keep the backup in a server-only Firestore collection instead.
+      if (json.length > 900_000) throw new Error('backup too large for Firestore; account skipped');
+      await getFirestore().doc(`opsBackups/${prefix}/testAccounts/${uid}`).set({ json, savedAt: new Date().toISOString() });
+      console.log('  backup saved to Firestore opsBackups (Storage not writable)');
+    }
+    if (userFiles.length + testFiles.length) await backupAndDelete(bucket, [...userFiles, ...testFiles].map((f) => f.name), backupBucket, prefix);
     for (const c of ['access', 'staff']) await getFirestore().doc(`${c}/${uid}`).delete();
     await deleteUserData(uid);
     deletedAccounts++;
+    } catch (e) {
+      console.log(`  account skipped: ${(e as Error).message.slice(0, 160)}`);
+    }
   }
   console.log(`test accounts deleted: ${deletedAccounts}`);
 
