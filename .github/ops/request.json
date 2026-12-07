@@ -1,1 +1,1 @@
-{ "mode": "audit", "apply": false, "backupPrefix": "storage-cleanup-20261206", "requestedAt": "2026-12-06T07:05" }
+{ "mode": "cleanup", "apply": true, "backupPrefix": "storage-cleanup-20261207", "requestedAt": "2026-12-07T00:00" }
