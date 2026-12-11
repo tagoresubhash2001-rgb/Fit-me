@@ -22,6 +22,7 @@ const TermsPage = lazy(() => import('../features/pages/TermsPage'));
 const RefundPage = lazy(() => import('../features/pages/RefundPage'));
 const DeleteAccountPage = lazy(() => import('../features/pages/DeleteAccountPage'));
 const PageView = lazy(() => import('../features/pages/PageView'));
+const AuthActionPage = lazy(() => import('../features/auth/AuthActionPage'));
 
 /** Old member-app paths (/food, /health/water ...) now live under /app. */
 function LegacyAppRedirect() {
@@ -56,6 +57,7 @@ export default function WebsiteApp() {
           <Route path="terms" element={<TermsPage />} />
           <Route path="refund" element={<RefundPage />} />
           <Route path="delete-account" element={<DeleteAccountPage />} />
+          <Route path="auth/action" element={<AuthActionPage />} />
           <Route path="p/:slug" element={<PageView />} />
           {LEGACY_APP_PATHS.map((p) => (
             <Route key={p} path={`${p}/*`} element={<LegacyAppRedirect />} />

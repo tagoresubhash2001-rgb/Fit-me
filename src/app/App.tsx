@@ -27,6 +27,7 @@ const PlansScreen = lazy(routeLoaders.plans);
 const TestimonialsScreen = lazy(routeLoaders.stories);
 import { PermissionProvider } from '../features/permissions/PermissionPrimer';
 const AdminApp = lazy(() => import('../features/admin/AdminApp'));
+const AuthActionPage = lazy(() => import('../features/auth/AuthActionPage'));
 const PageView = lazy(() => import('../features/pages/PageView'));
 const HelpScreen = lazy(() => import('../features/pages/HelpScreen'));
 const AiHubScreen = lazy(() => import('../features/ai/AiHubScreen'));
@@ -117,6 +118,7 @@ function WebsiteGate() {
         <Route path="terms" element={<TermsPage />} />
         <Route path="refund" element={<RefundPage />} />
         <Route path="delete-account" element={<DeleteAccountPage />} />
+        <Route path="auth/action" element={<AuthActionPage />} />
         <Route path="p/:slug" element={<PageView />} />
         {LEGACY_APP_PATHS.map((p) => (
           <Route key={p} path={`${p}/*`} element={<LegacyAppRedirect />} />
@@ -142,6 +144,14 @@ function MemberGate() {
   }, [user, profile]);
 
   if (!authReady) return <FullScreenLoader />;
+
+  // Email action links (reset password, verify email) work regardless of sign-in state.
+  if (pathname === '/auth/action')
+    return (
+      <Suspense fallback={<FullScreenLoader />}>
+        <AuthActionPage />
+      </Suspense>
+    );
 
   // Published pages (terms, privacy, help, tips) are public.
   if (pathname.startsWith('/p/'))

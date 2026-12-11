@@ -28,7 +28,8 @@ vi.mock('../../../data/auth', async () => {
     signInWithEmail: async () => calls.push('email'),
     signUpWithEmail: async () => calls.push('signup'),
     resetPassword: async () => undefined,
-    startPhoneSignIn: async () => ({ confirm: async () => undefined }),
+    startPhoneSignIn: async () => ({ confirm: async () => undefined, cancel: () => undefined }),
+    consumeRedirectError: () => null,
   };
 });
 vi.mock('../../settings/LanguagePicker', () => ({ LanguagePicker: () => null }));

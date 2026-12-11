@@ -14,6 +14,9 @@ import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   sendPasswordResetEmail,
+  verifyPasswordResetCode,
+  confirmPasswordReset,
+  applyActionCode,
   signOut as fbSignOut,
   RecaptchaVerifier,
   signInWithPhoneNumber,
@@ -26,7 +29,7 @@ import { httpsCallable } from 'firebase/functions';
 import { auth, db, functions, flushPendingWrites, markLocalDataForClearing } from '../lib/firebase';
 import { writeFailed } from './records';
 import { isNative, platform } from '../lib/platform';
-import { singleFlight, withTimeout } from '../lib/capabilities';
+import { CapabilityTimeoutError, singleFlight, withTimeout } from '../lib/capabilities';
 import { reportError } from '../lib/errors';
 import { useSession } from './session';
 import { closeSharedListeners } from './useRecords';
@@ -65,12 +68,21 @@ const tsMs = (v: unknown) =>
 /** Starts listening to auth, the user's profile document and their entitlement. Call once at startup. */
 /** Web: finish a redirect sign-in (used when the browser blocked the popup). */
 let redirectChecked = false;
+let lastRedirectError: unknown = null;
+export function consumeRedirectError(): unknown {
+  const err = lastRedirectError;
+  lastRedirectError = null;
+  return err;
+}
 export function completeRedirectSignIn(): Promise<void> {
   if (isNative() || redirectChecked) return Promise.resolve();
   redirectChecked = true;
-  return getRedirectResult(auth(), browserPopupRedirectResolver).then(
+  return withTimeout(getRedirectResult(auth(), browserPopupRedirectResolver), 10000, 'auth_redirect_result').then(
     () => undefined,
-    (e) => reportError(e, 'auth.redirect'),
+    (e) => {
+      if (!(e instanceof CapabilityTimeoutError)) lastRedirectError = e;
+      reportError(e, 'auth.redirect');
+    },
   );
 }
 
@@ -237,11 +249,12 @@ export async function signInWithGoogle() {
   });
 }
 
-/** Popup first; when the browser blocks popups (mobile Safari, some in-app browsers) use a full-page redirect. */
+/** Popup first; bounded by timeout so COOP or stalled windows never keep the sign-in button spinning forever. */
 async function popupOrRedirect(provider: GoogleAuthProvider | OAuthProvider) {
   try {
-    return await signInWithPopup(auth(), provider, browserPopupRedirectResolver);
+    return await withTimeout(signInWithPopup(auth(), provider, browserPopupRedirectResolver), 60000, 'auth_popup');
   } catch (e) {
+    if (e instanceof CapabilityTimeoutError) throw Object.assign(new Error('auth/popup-blocked'), { code: 'auth/popup-blocked' });
     const code = (e as { code?: string })?.code ?? '';
     if (
       code === 'auth/popup-blocked' ||
@@ -302,22 +315,41 @@ export async function signUpWithEmail(email: string, password: string, name?: st
   return cred;
 }
 
-export const resetPassword = (email: string) => sendPasswordResetEmail(auth(), email.trim());
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_E164_RE = /^\+[1-9]\d{6,14}$/;
+
+export function resetPassword(email: string) {
+  const clean = email.trim();
+  if (!EMAIL_RE.test(clean)) return Promise.reject(Object.assign(new Error('auth/invalid-email'), { code: 'auth/invalid-email' }));
+  const url = isNative() || typeof window === 'undefined' ? 'https://fit-me1.web.app/app' : `${window.location.origin}/app`;
+  return withTimeout(sendPasswordResetEmail(auth(), clean, { url, handleCodeInApp: false }), 20000, 'auth_reset_email');
+}
+
+export const verifyResetCode = (oobCode: string) => withTimeout(verifyPasswordResetCode(auth(), oobCode), 15000, 'auth_verify_reset');
+export const confirmResetPassword = (oobCode: string, newPassword: string) =>
+  withTimeout(confirmPasswordReset(auth(), oobCode, newPassword), 15000, 'auth_confirm_reset');
+export const applyEmailActionCode = (oobCode: string) => withTimeout(applyActionCode(auth(), oobCode), 15000, 'auth_apply_action');
 
 export interface PhoneVerification {
   confirm: (code: string) => Promise<unknown>;
+  cancel: () => void;
 }
 
-/** Sends an SMS code. On web, an invisible reCAPTCHA is attached to `recaptchaContainerId`. */
+/** Sends an SMS code. On web, an invisible reCAPTCHA is attached to `recaptchaContainerId` with bounded timeout and error recovery. */
 export async function startPhoneSignIn(phoneE164: string, recaptchaContainerId: string): Promise<PhoneVerification> {
+  const cleanPhone = phoneE164.replace(/[\s()-]/g, '').trim();
+  if (!PHONE_E164_RE.test(cleanPhone)) throw Object.assign(new Error('auth/invalid-phone-number'), { code: 'auth/invalid-phone-number' });
+
   if (isNative()) {
     const FA = await nativeAuth();
     let codeSentSub: { remove(): Promise<void> } | null = null;
     let failedSub: { remove(): Promise<void> } | null = null;
     let completedSub: { remove(): Promise<void> } | null = null;
+    let rejectPending: ((e: unknown) => void) | null = null;
     try {
       const verificationId = await withTimeout(
         new Promise<string>((resolve, reject) => {
+          rejectPending = reject;
           void FA.addListener('phoneCodeSent', (e) => resolve(e.verificationId)).then((h) => {
             codeSentSub = h;
           });
@@ -329,40 +361,68 @@ export async function startPhoneSignIn(phoneE164: string, recaptchaContainerId: 
           }).then((h) => {
             completedSub = h;
           });
-          FA.signInWithPhoneNumber({ phoneNumber: phoneE164, skipNativeAuth: true }).catch(reject);
+          FA.signInWithPhoneNumber({ phoneNumber: cleanPhone, skipNativeAuth: true }).catch(reject);
         }),
         45000,
         'auth_phone_start',
       );
-      return { confirm: (code) => signInWithCredential(auth(), PhoneAuthProvider.credential(verificationId, code)) };
+      return {
+        confirm: (code) => signInWithCredential(auth(), PhoneAuthProvider.credential(verificationId, code)),
+        cancel: () => rejectPending?.(Object.assign(new Error('auth/cancelled'), { code: 'auth/cancelled' })),
+      };
     } finally {
       void codeSentSub?.remove();
       void failedSub?.remove();
       void completedSub?.remove();
     }
   }
-  const verifier = new RecaptchaVerifier(auth(), recaptchaContainerId, { size: 'invisible' });
-  try {
-    const result: ConfirmationResult = await signInWithPhoneNumber(auth(), phoneE164, verifier);
-    return {
-      confirm: async (code) => {
-        try {
-          return await result.confirm(code);
-        } finally {
-          try {
-            verifier.clear();
-          } catch {
-            /* ignore */
-          }
-        }
-      },
-    };
-  } catch (e) {
+
+  const host = document.getElementById(recaptchaContainerId);
+  if (host) host.replaceChildren();
+
+  let rejectWidget!: (e: unknown) => void;
+  const widgetFailed = new Promise<never>((_, reject) => {
+    rejectWidget = reject;
+  });
+
+  const verifier = new RecaptchaVerifier(auth(), recaptchaContainerId, {
+    size: 'invisible',
+    'expired-callback': () => rejectWidget(Object.assign(new Error('auth/captcha-check-failed'), { code: 'auth/captcha-check-failed' })),
+    'error-callback': () => rejectWidget(Object.assign(new Error('auth/captcha-check-failed'), { code: 'auth/captcha-check-failed' })),
+  });
+  const clearVerifier = () => {
     try {
       verifier.clear();
     } catch {
       /* ignore */
     }
+    const el = document.getElementById(recaptchaContainerId);
+    if (el) el.replaceChildren();
+  };
+
+  try {
+    await withTimeout(verifier.render(), 15000, 'recaptcha_render');
+    const result: ConfirmationResult = await withTimeout(
+      Promise.race([signInWithPhoneNumber(auth(), cleanPhone, verifier), widgetFailed]),
+      60000,
+      'phone_send_code',
+    );
+    return {
+      confirm: async (code) => {
+        try {
+          return await withTimeout(result.confirm(code), 20000, 'phone_verify_code');
+        } finally {
+          clearVerifier();
+        }
+      },
+      cancel: () => {
+        rejectWidget(Object.assign(new Error('auth/cancelled'), { code: 'auth/cancelled' }));
+        clearVerifier();
+      },
+    };
+  } catch (e) {
+    clearVerifier();
+    if (e instanceof CapabilityTimeoutError) throw Object.assign(new Error('auth/captcha-timeout'), { code: 'auth/captcha-timeout' });
     throw e;
   }
 }
@@ -497,6 +557,11 @@ export function authErrorKey(e: unknown): string {
     'auth/too-many-requests': 'auth.errors.tooMany',
     'auth/network-request-failed': 'auth.errors.network',
     'auth/requires-recent-login': 'auth.errors.recentLogin',
+    'auth/user-token-expired': 'auth.errors.sessionExpired',
+    'auth/expired-action-code': 'auth.errors.actionExpired',
+    'auth/invalid-action-code': 'auth.errors.actionInvalid',
+    'auth/captcha-timeout': 'auth.errors.captchaTimeout',
+    'auth/timeout': 'auth.errors.network',
     'auth/configuration-not-found': 'auth.notConfigured',
     'auth/operation-not-allowed': 'auth.notConfigured',
     'auth/unauthorized-domain': 'auth.notConfigured',
@@ -510,7 +575,7 @@ export function authErrorKey(e: unknown): string {
     'auth/missing-phone-number': 'auth.errors.invalidPhone',
     'auth/code-expired': 'auth.errors.codeExpired',
     'auth/quota-exceeded': 'auth.errors.tooMany',
-    'auth/captcha-check-failed': 'auth.errors.generic',
+    'auth/captcha-check-failed': 'auth.errors.captchaFailed',
     'auth/internal-error': 'auth.errors.generic',
     // Guest sign-in switched off in the Firebase project (Authentication > Sign-in method > Anonymous).
     'auth/admin-restricted-operation': 'auth.errors.guestUnavailable',

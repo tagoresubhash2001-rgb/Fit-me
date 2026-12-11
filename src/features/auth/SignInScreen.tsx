@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Mail, Phone, ArrowLeft, ArrowRight } from 'lucide-react';
+import { Mail, Phone, ArrowLeft, ArrowRight, Eye, EyeOff } from 'lucide-react';
 import { useContent, useFeatures } from '../../data/appConfig';
 import { localized } from '../../domain/appConfig';
 import { BrandLogo, Button, Card, Input, IconButton } from '../../components/ui';
@@ -14,6 +14,7 @@ import {
   signUpWithEmail,
   resetPassword,
   startPhoneSignIn,
+  consumeRedirectError,
   authErrorKey,
   type PhoneVerification,
 } from '../../data/auth';
@@ -57,6 +58,22 @@ export default function SignInScreen() {
   const [phone, setPhone] = useState('');
   const [code, setCode] = useState('');
   const [verification, setVerification] = useState<PhoneVerification | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const [resendSec, setResendSec] = useState(0);
+
+  useEffect(() => {
+    const redirErr = consumeRedirectError();
+    if (redirErr) {
+      setMode('returning');
+      setError(t(authErrorKey(redirErr)));
+    }
+  }, [t]);
+
+  useEffect(() => {
+    if (resendSec <= 0) return;
+    const id = setTimeout(() => setResendSec((s) => Math.max(0, s - 1)), 1000);
+    return () => clearTimeout(id);
+  }, [resendSec]);
 
   const run = async (key: string, fn: () => Promise<unknown>) => {
     setBusy(key);
@@ -174,8 +191,12 @@ export default function SignInScreen() {
               <IconButton
                 label={t('common.back')}
                 onClick={() => {
+                  verification?.cancel?.();
                   setMode(mode === 'returning' ? 'choose' : 'returning');
                   setError(null);
+                  setInfo(null);
+                  setBusy(null);
+                  setCode('');
                   setVerification(null);
                 }}
               >
@@ -202,33 +223,57 @@ export default function SignInScreen() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
-              <Input
-                label={t('auth.passwordLabel')}
-                type="password"
-                autoComplete={isSignUp ? 'new-password' : 'current-password'}
-                required
-                minLength={8}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
+              <div className="relative">
+                <Input
+                  label={t('auth.passwordLabel')}
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete={isSignUp ? 'new-password' : 'current-password'}
+                  required
+                  minLength={8}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+                <button
+                  type="button"
+                  aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="absolute right-2.5 top-[34px] flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:text-ink"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" aria-hidden /> : <Eye className="h-4 w-4" aria-hidden />}
+                </button>
+              </div>
               <Button type="submit" fullWidth loading={busy === 'email'}>
                 {isSignUp ? t('auth.signUp') : t('auth.signIn')}
               </Button>
               <div className="flex flex-wrap justify-between gap-2">
-                <Button variant="ghost" size="sm" onClick={() => setIsSignUp((v) => !v)}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setIsSignUp((v) => !v);
+                    setError(null);
+                    setInfo(null);
+                  }}
+                >
                   {isSignUp ? t('auth.haveAccount') : t('auth.noAccount')}
                 </Button>
                 {!isSignUp && (
                   <Button
                     variant="ghost"
                     size="sm"
-                    disabled={!email}
-                    onClick={() =>
-                      run('reset', async () => {
+                    loading={busy === 'reset'}
+                    disabled={!!busy && busy !== 'reset'}
+                    onClick={() => {
+                      if (!email.trim()) {
+                        setInfo(null);
+                        setError(t('auth.forgotNeedEmail'));
+                        return;
+                      }
+                      void run('reset', async () => {
                         await resetPassword(email);
-                        setInfo(t('auth.resetSent', { email }));
-                      })
-                    }
+                        setInfo(t('auth.resetSent', { email: email.trim() }));
+                      });
+                    }}
                   >
                     {t('auth.forgot')}
                   </Button>
@@ -243,9 +288,11 @@ export default function SignInScreen() {
               onSubmit={(e) => {
                 e.preventDefault();
                 if (!verification)
-                  void run('phone', async () =>
-                    setVerification(await startPhoneSignIn(phone.replace(/[\s-]/g, ''), 'recaptcha-container')),
-                  );
+                  void run('phone', async () => {
+                    const v = await startPhoneSignIn(phone.replace(/[\s()-]/g, ''), 'recaptcha-container');
+                    setVerification(v);
+                    setResendSec(30);
+                  });
                 else void run('code', () => verification.confirm(code.trim()));
               }}
             >
@@ -257,7 +304,7 @@ export default function SignInScreen() {
                 autoComplete="tel"
                 required
                 value={phone}
-                disabled={!!verification}
+                disabled={!!verification || busy === 'phone'}
                 onChange={(e) => setPhone(e.target.value)}
               />
               {verification && (
@@ -274,9 +321,55 @@ export default function SignInScreen() {
                   />
                 </>
               )}
-              <Button type="submit" fullWidth loading={busy === 'phone' || busy === 'code'}>
+              <Button type="submit" fullWidth loading={busy === 'phone' || busy === 'code'} disabled={!!busy && busy !== 'phone' && busy !== 'code'}>
                 {verification ? t('auth.verify') : t('auth.sendCode')}
               </Button>
+              {verification && (
+                <div className="flex flex-wrap justify-between gap-2">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    disabled={resendSec > 0 || !!busy}
+                    onClick={() =>
+                      void run('phone', async () => {
+                        verification.cancel?.();
+                        const v = await startPhoneSignIn(phone.replace(/[\s()-]/g, ''), 'recaptcha-container');
+                        setVerification(v);
+                        setResendSec(30);
+                      })
+                    }
+                  >
+                    {resendSec > 0 ? t('auth.resendWait', { sec: resendSec }) : t('auth.resendCode')}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      verification.cancel?.();
+                      setVerification(null);
+                      setCode('');
+                      setError(null);
+                      setBusy(null);
+                    }}
+                  >
+                    {t('auth.changeNumber')}
+                  </Button>
+                </div>
+              )}
+              {busy === 'phone' && !verification && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setBusy(null);
+                    setError(t('auth.errors.cancelled'));
+                    const host = document.getElementById('recaptcha-container');
+                    if (host) host.replaceChildren();
+                  }}
+                >
+                  {t('auth.cancel')}
+                </Button>
+              )}
               <div id="recaptcha-container" />
             </form>
           )}
