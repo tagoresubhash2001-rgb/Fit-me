@@ -130,6 +130,11 @@ export default defineConfig(() => {
         '@': path.resolve(__dirname, '.'),
       },
     },
+    css: {
+      postcss: {
+        plugins: [],
+      },
+    },
     build: {
       // Flag SVGs are tiny; keep them as separate cached files instead of base64 inside the main bundle.
       assetsInlineLimit: (file: string) => (file.includes('flag-icons') ? false : undefined),

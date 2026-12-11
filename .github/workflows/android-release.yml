@@ -114,10 +114,10 @@ jobs:
           if grep -q "$hash" android/app/google-services.json; then echo "google-services.json has an OAuth client for this key: Google sign-in will work."
           else echo "::warning::google-services.json has no OAuth client for this key yet; Google sign-in shows the friendly setup message until Firebase adds it."; fi
 
-      - name: Assemble the signed release APK
+      - name: Assemble the signed release APK and App Bundle (AAB for Google Play)
         working-directory: android
         # Maven Central sometimes answers 429 (too many requests) to shared runners: wait and try once more.
-        run: ./gradlew --no-daemon assembleRelease || { sleep 90; ./gradlew --no-daemon --refresh-dependencies assembleRelease; }
+        run: ./gradlew --no-daemon assembleRelease bundleRelease || { sleep 90; ./gradlew --no-daemon --refresh-dependencies assembleRelease bundleRelease; }
       - name: Verify the signature
         run: |
           APK=android/app/build/outputs/apk/release/app-release.apk
@@ -125,6 +125,9 @@ jobs:
           "$BT/apksigner" verify --print-certs "$APK" | tee signature.txt
           grep -qi "$(echo '${{ steps.key.outputs.sha256 }}' | tr -d ':' | tr 'A-F' 'a-f')" <(tr -d ':' < signature.txt | tr 'A-F' 'a-f') || { echo "::error::APK is not signed with the upload key"; exit 1; }
           cp "$APK" "FitMe-v${{ steps.ver.outputs.version }}.apk"
+          AAB=android/app/build/outputs/bundle/release/app-release.aab
+          jarsigner -verify "$AAB" > /dev/null || { echo "::error::AAB is not signed"; exit 1; }
+          cp "$AAB" "FitMe-v${{ steps.ver.outputs.version }}.aab"
           rm -f "$FITME_KEYSTORE_PATH"
           {
             echo "### FitMe ${{ steps.ver.outputs.version }} (${{ steps.ver.outputs.code }})"
@@ -135,6 +138,11 @@ jobs:
         with:
           name: apk
           path: FitMe-v*.apk
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aab
+          path: FitMe-v*.aab
           retention-days: 14
 
   emulator:

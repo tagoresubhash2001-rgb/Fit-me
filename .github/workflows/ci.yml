@@ -51,6 +51,12 @@ jobs:
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
       - run: ls -l android/app/build/outputs/apk/debug/
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk "FitMe-v$(node -p "require('./package.json').version")-debug.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-debug-apk
+          path: FitMe-v*-debug.apk
+          retention-days: 30
 
   emulator-tests:
     runs-on: ubuntu-latest
