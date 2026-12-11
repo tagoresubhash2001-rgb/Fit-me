@@ -1,4 +1,5 @@
 import { isNative } from './platform';
+import { withTimeout } from './capabilities';
 
 /** Images users pick or take, before compression. Larger files are refused with a clear message. */
 export const MAX_IMAGE_INPUT_BYTES = 20 * 1024 * 1024;
@@ -104,17 +105,21 @@ export async function pickNativePhoto(source: 'camera' | 'photos'): Promise<Blob
   if (!isNative()) throw new ImageInputError('no_camera');
   const { Camera, CameraResultType, CameraSource } = await import('@capacitor/camera');
   try {
-    const perm = await Camera.requestPermissions({ permissions: [source === 'camera' ? 'camera' : 'photos'] });
+    const perm = await withTimeout(Camera.requestPermissions({ permissions: [source === 'camera' ? 'camera' : 'photos'] }), 20000, 'camera_perm');
     const state = source === 'camera' ? perm.camera : perm.photos;
     if (state === 'denied') throw new ImageInputError('permission_denied');
-    const photo = await Camera.getPhoto({
-      source: source === 'camera' ? CameraSource.Camera : CameraSource.Photos,
-      resultType: CameraResultType.DataUrl,
-      quality: 85,
-      width: 1600,
-      correctOrientation: true,
-      saveToGallery: false,
-    });
+    const photo = await withTimeout(
+      Camera.getPhoto({
+        source: source === 'camera' ? CameraSource.Camera : CameraSource.Photos,
+        resultType: CameraResultType.DataUrl,
+        quality: 85,
+        width: 1600,
+        correctOrientation: true,
+        saveToGallery: false,
+      }),
+      120000,
+      'camera_get_photo',
+    );
     if (!photo.dataUrl) return null;
     return await (await fetch(photo.dataUrl)).blob();
   } catch (e) {

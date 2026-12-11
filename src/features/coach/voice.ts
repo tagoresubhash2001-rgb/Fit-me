@@ -1,4 +1,5 @@
 import { isNative } from '../../lib/platform';
+import { withTimeout } from '../../lib/capabilities';
 
 /**
  * Voice for Jai and Jaya (PRD section 8). Speech to text: the phone's speech recogniser (Android, through
@@ -35,7 +36,7 @@ export async function canListen(): Promise<boolean> {
   if (isNative()) {
     try {
       const { SpeechRecognition } = await import('@capacitor-community/speech-recognition');
-      return (await SpeechRecognition.available()).available;
+      return (await withTimeout(SpeechRecognition.available(), 3500, 'speech_available')).available;
     } catch {
       return false;
     }
@@ -46,12 +47,16 @@ export async function canListen(): Promise<boolean> {
 export type MicState = 'granted' | 'prompt' | 'denied';
 export async function micPermission(): Promise<MicState> {
   if (isNative()) {
-    const { SpeechRecognition } = await import('@capacitor-community/speech-recognition');
-    const p = await SpeechRecognition.checkPermissions();
-    return p.speechRecognition === 'granted' ? 'granted' : p.speechRecognition === 'denied' ? 'denied' : 'prompt';
+    try {
+      const { SpeechRecognition } = await import('@capacitor-community/speech-recognition');
+      const p = await withTimeout(SpeechRecognition.checkPermissions(), 3500, 'speech_check_perm');
+      return p.speechRecognition === 'granted' ? 'granted' : p.speechRecognition === 'denied' ? 'denied' : 'prompt';
+    } catch {
+      return 'prompt';
+    }
   }
   try {
-    const r = await navigator.permissions.query({ name: 'microphone' as PermissionName });
+    const r = await withTimeout(navigator.permissions.query({ name: 'microphone' as PermissionName }), 3000, 'web_mic_perm');
     return r.state === 'granted' ? 'granted' : r.state === 'denied' ? 'denied' : 'prompt';
   } catch {
     return 'prompt';
@@ -60,12 +65,16 @@ export async function micPermission(): Promise<MicState> {
 
 export async function requestMic(): Promise<MicState> {
   if (isNative()) {
-    const { SpeechRecognition } = await import('@capacitor-community/speech-recognition');
-    const p = await SpeechRecognition.requestPermissions();
-    return p.speechRecognition === 'granted' ? 'granted' : 'denied';
+    try {
+      const { SpeechRecognition } = await import('@capacitor-community/speech-recognition');
+      const p = await withTimeout(SpeechRecognition.requestPermissions(), 30000, 'speech_req_perm');
+      return p.speechRecognition === 'granted' ? 'granted' : 'denied';
+    } catch {
+      return 'denied';
+    }
   }
   try {
-    const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const s = await withTimeout(navigator.mediaDevices.getUserMedia({ audio: true }), 30000, 'web_mic_req');
     s.getTracks().forEach((t) => t.stop());
     return 'granted';
   } catch {
@@ -84,22 +93,49 @@ export async function listen(lang: string, onText: (t: string) => void, onEnd: (
   if (isNative()) {
     const { SpeechRecognition } = await import('@capacitor-community/speech-recognition');
     let text = '';
-    const sub = await SpeechRecognition.addListener('partialResults', (d: { matches?: string[] }) => {
-      text = d.matches?.[0] ?? text;
-      onText(text);
+    let finished = false;
+    const partialSub = await SpeechRecognition.addListener('partialResults', (d: { matches?: string[] }) => {
+      if (finished) return;
+      const next = d.matches?.[0];
+      if (next) {
+        text = next;
+        onText(text);
+      }
     });
-    void SpeechRecognition.start({ language: lang, partialResults: true, popup: false, maxResults: 1 })
-      .catch((e: Error) => onEnd(text, String(e?.message ?? 'error')))
-      .finally(() => void sub.remove());
+    const stateSub = await SpeechRecognition.addListener('listeningState', (d: { status?: string }) => {
+      if (d.status === 'stopped' && !finished) {
+        finished = true;
+        void partialSub.remove();
+        void stateSub.remove();
+        onEnd(text);
+      }
+    });
+    const cleanup = () => {
+      void partialSub.remove();
+      void stateSub.remove();
+    };
+    try {
+      await withTimeout(SpeechRecognition.start({ language: lang, partialResults: true, popup: false, maxResults: 1 }), 8000, 'speech_start');
+    } catch (e) {
+      finished = true;
+      cleanup();
+      throw e;
+    }
     return {
       stop: async () => {
-        await SpeechRecognition.stop().catch(() => undefined);
-        void sub.remove();
+        if (!finished) {
+          finished = true;
+          // SpeechRecognition.stop() on Android does not resolve its PluginCall; bound with timeout.
+          await withTimeout(SpeechRecognition.stop(), 1500, 'speech_stop').catch(() => undefined);
+          cleanup();
+        }
         return text;
       },
       cancel: () => {
-        void SpeechRecognition.stop().catch(() => undefined);
-        void sub.remove();
+        if (finished) return;
+        finished = true;
+        void withTimeout(SpeechRecognition.stop(), 1500, 'speech_cancel').catch(() => undefined);
+        cleanup();
       },
     };
   }
@@ -111,7 +147,15 @@ export async function listen(lang: string, onText: (t: string) => void, onEnd: (
   r.continuous = true;
   let finalText = '';
   let interim = '';
+  let finished = false;
   let done: ((t: string) => void) | null = null;
+  const settle = (err?: string) => {
+    if (finished) return;
+    finished = true;
+    const t = `${finalText}${interim}`.trim();
+    if (done) done(t);
+    else onEnd(t, err);
+  };
   r.onresult = (e) => {
     finalText = '';
     interim = '';
@@ -122,20 +166,32 @@ export async function listen(lang: string, onText: (t: string) => void, onEnd: (
     }
     onText(`${finalText}${interim}`.trim());
   };
-  r.onerror = (e) => onEnd(`${finalText}${interim}`.trim(), e.error);
-  r.onend = () => {
-    const t = `${finalText}${interim}`.trim();
-    if (done) done(t);
-    else onEnd(t);
-  };
+  r.onerror = (e) => settle(e.error);
+  r.onend = () => settle();
   r.start();
   return {
     stop: () =>
       new Promise((resolve) => {
-        done = resolve;
-        r.stop();
+        if (finished) return resolve(`${finalText}${interim}`.trim());
+        const timer = setTimeout(() => settle(), 2000);
+        done = (t) => {
+          clearTimeout(timer);
+          resolve(t);
+        };
+        try {
+          r.stop();
+        } catch {
+          settle();
+        }
       }),
-    cancel: () => r.abort(),
+    cancel: () => {
+      finished = true;
+      try {
+        r.abort();
+      } catch {
+        /* ignore */
+      }
+    },
   };
 }
 
@@ -147,7 +203,7 @@ export async function speak(text: string, o: { lang: string; coach: 'jai' | 'jay
   if (!clean) return;
   if (isNative()) {
     const { TextToSpeech } = await import('@capacitor-community/text-to-speech');
-    await TextToSpeech.speak({ text: clean, lang: o.lang, pitch: PITCH[o.coach], rate: 1, volume: 1 });
+    await withTimeout(TextToSpeech.speak({ text: clean, lang: o.lang, pitch: PITCH[o.coach], rate: 1, volume: 1 }), 45000, 'tts_speak');
     return;
   }
   if (!('speechSynthesis' in window)) throw new Error('unsupported');
@@ -157,9 +213,22 @@ export async function speak(text: string, o: { lang: string; coach: 'jai' | 'jay
   u.pitch = PITCH[o.coach];
   if (voices.length) u.voice = voices[o.coach === 'jai' ? 0 : Math.min(1, voices.length - 1)];
   speechSynthesis.cancel();
+  const maxMs = Math.min(45000, Math.max(8000, clean.length * 140));
   await new Promise<void>((resolve) => {
-    u.onend = () => resolve();
-    u.onerror = () => resolve();
+    const timer = setTimeout(() => {
+      try {
+        speechSynthesis.cancel();
+      } catch {
+        /* ignore */
+      }
+      resolve();
+    }, maxMs);
+    const finish = () => {
+      clearTimeout(timer);
+      resolve();
+    };
+    u.onend = finish;
+    u.onerror = finish;
     speechSynthesis.speak(u);
   });
 }

@@ -104,21 +104,27 @@ function Player({ active, onDone }: { active: ActiveTimer; onDone?: () => void }
   }, [st.phase, st.paused, st.round, detail]);
 
   const save = async () => {
+    if (saving) return;
     setSaving(true);
-    const minutes = Math.max(1, Math.round(st.workMs / 60000));
-    const y = active.meta.yoga!;
-    await createRecord('workoutLogs', {
-      name: active.meta.name,
-      durationMin: minutes,
-      sets: [],
-      category: 'yoga',
-      caloriesEst: yogaKcal({ steps }, st.workMs / 1000, profile?.weightKg ?? REFERENCE_WEIGHT_KG),
-      yoga: { kind: y.kind, id: y.id, stepsDone: Math.min(st.round, steps.length), stepsTotal: steps.length, workSec: Math.round(st.workMs / 1000) },
-    });
-    toast(t('yoga.saved'), 'success');
-    discard();
-    setSaving(false);
-    onDone?.();
+    try {
+      const minutes = Math.max(1, Math.round(st.workMs / 60000));
+      const y = active.meta.yoga!;
+      await createRecord('workoutLogs', {
+        name: active.meta.name,
+        durationMin: minutes,
+        sets: [],
+        category: 'yoga',
+        caloriesEst: yogaKcal({ steps }, st.workMs / 1000, profile?.weightKg ?? REFERENCE_WEIGHT_KG),
+        yoga: { kind: y.kind, id: y.id, stepsDone: Math.min(st.round, steps.length), stepsTotal: steps.length, workSec: Math.round(st.workMs / 1000) },
+      });
+      toast(t('yoga.saved'), 'success');
+      discard();
+      onDone?.();
+    } catch {
+      toast(t('errors.saveFailed'), 'error');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const ringMax = st.remainingMs !== null ? st.remainingMs + st.blockElapsedMs : 1;

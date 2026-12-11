@@ -1,6 +1,7 @@
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 import type { HealthDataType } from '@capgo/capacitor-health';
 import { db } from '../lib/firebase';
+import { singleFlight, withTimeout } from '../lib/capabilities';
 import { isNative, platform } from '../lib/platform';
 import { upsertRecord, userTz } from './records';
 import { currentUid } from './session';
@@ -52,7 +53,7 @@ export async function healthAvailable(): Promise<boolean> {
 async function availability(): Promise<{ availability: HealthStatus['availability']; reason?: string }> {
   if (!isNative()) return { availability: 'web' };
   try {
-    const r = await (await plugin()).isAvailable();
+    const r = await withTimeout((await plugin()).isAvailable(), 4000, 'health_is_available');
     return r.available ? { availability: 'ready' } : { availability: 'missing', reason: r.reason };
   } catch (e) {
     return { availability: 'missing', reason: String((e as Error)?.message ?? e) };
@@ -61,14 +62,13 @@ async function availability(): Promise<{ availability: HealthStatus['availabilit
 
 /** Current connection state: stored choice plus what the platform says is granted right now (revocation aware). */
 export async function healthStatus(): Promise<HealthStatus> {
-  const a = await availability();
-  const snap = await getDoc(settingsRef()).catch(() => null);
+  const [a, snap] = await Promise.all([availability(), withTimeout(getDoc(settingsRef()), 5000, 'health_settings').catch(() => null)]);
   const stored = (snap?.get('health') ?? {}) as { connected?: boolean; lastSyncAt?: { toMillis(): number }; lastSyncCounts?: Record<string, number>; history?: SyncEntry[] };
   let granted: HealthDataType[] = [];
   let denied: HealthDataType[] = [];
   if (a.availability === 'ready' && stored.connected) {
     try {
-      const s = await (await plugin()).checkAuthorization({ read: HEALTH_TYPES });
+      const s = await withTimeout((await plugin()).checkAuthorization({ read: HEALTH_TYPES }), 5000, 'health_check_auth');
       granted = s.readAuthorized;
       denied = s.readDenied;
     } catch {
@@ -88,12 +88,14 @@ export async function healthStatus(): Promise<HealthStatus> {
 }
 
 export async function connectHealth(): Promise<'granted' | 'denied' | 'unavailable'> {
-  if (!(await healthAvailable())) return 'unavailable';
-  const res = await (await plugin()).requestAuthorization({ read: HEALTH_TYPES });
-  // iOS does not reveal whether reading was allowed, so treat the completed request as connected.
-  const ok = platform() === 'ios' || res.readAuthorized.length > 0;
-  await saveState({ connected: ok, grantedTypes: res.readAuthorized, connectedAt: serverTimestamp() });
-  return ok ? 'granted' : 'denied';
+  return singleFlight('connect_health', async () => {
+    if (!(await healthAvailable())) return 'unavailable';
+    const res = await withTimeout((await plugin()).requestAuthorization({ read: HEALTH_TYPES }), 45000, 'health_request_auth');
+    // iOS does not reveal whether reading was allowed, so treat the completed request as connected.
+    const ok = platform() === 'ios' || res.readAuthorized.length > 0;
+    await saveState({ connected: ok, grantedTypes: res.readAuthorized, connectedAt: serverTimestamp() });
+    return ok ? 'granted' : 'denied';
+  });
 }
 
 /** Stops syncing. Already synced records stay (the user can delete them); the platform keeps its own permission. */
@@ -104,7 +106,7 @@ export async function disconnectHealth(): Promise<void> {
 /** Opens the platform screen where the user changes FitMe's health permissions. */
 export async function openHealthSettings(): Promise<void> {
   const h = await plugin();
-  if (platform() === 'android') await h.openHealthConnectSettings();
+  if (platform() === 'android') await withTimeout(h.openHealthConnectSettings(), 5000, 'health_open_settings');
   else window.open('x-apple-health://', '_system');
 }
 
@@ -118,14 +120,16 @@ export async function isHealthConnected(): Promise<boolean> {
  * weightLogs and workoutLogs by platform id.
  */
 export async function syncHealth(days = 7): Promise<Record<string, number>> {
-  try {
-    const counts = await runSync(days);
-    await recordSync({ at: Date.now(), ok: true, days: counts.days ?? 0 });
-    return counts;
-  } catch (e) {
-    await recordSync({ at: Date.now(), ok: false, error: String((e as { code?: string })?.code ?? 'failed').slice(0, 60) }).catch(() => undefined);
-    throw e;
-  }
+  return singleFlight('sync_health', async () => {
+    try {
+      const counts = await runSync(days);
+      await recordSync({ at: Date.now(), ok: true, days: counts.days ?? 0 });
+      return counts;
+    } catch (e) {
+      await recordSync({ at: Date.now(), ok: false, error: String((e as { code?: string })?.code ?? 'failed').slice(0, 60) }).catch(() => undefined);
+      throw e;
+    }
+  });
 }
 
 async function recordSync(e: SyncEntry) {
@@ -144,35 +148,41 @@ async function runSync(days: number): Promise<Record<string, number>> {
   const counts: Record<string, number> = {};
   const safe = async <T>(fn: () => Promise<T>): Promise<T | null> => {
     try {
-      return await fn();
+      return await withTimeout(fn(), 12000, 'health_query');
     } catch {
-      return null; // not granted or not supported on this device: skip that type
+      return null; // not granted, timed out, or not supported on this device: skip that type
     }
   };
   const daily = async (dataType: HealthDataType) =>
     byLocalDay((await safe(() => h.queryAggregated({ dataType, startDate, endDate, bucket: 'day', aggregation: 'sum' })))?.samples ?? [], tz);
-
-  const steps = await daily('steps');
-  const distance = await daily('distance');
-  const energy = await daily('calories');
-  const hr = (await safe(() => h.queryAggregated({ dataType: 'heartRate', startDate, endDate, bucket: 'day', aggregation: ['average', 'min', 'max'] })))?.samples ?? [];
-  const hrByDay = new Map(hr.map((s) => [localDate(new Date(s.startDate).getTime(), tz), s]));
-
-  const totalEnergy = await daily('totalCalories');
   const avgByDay = async (dataType: HealthDataType) => {
     const r = (await safe(() => h.queryAggregated({ dataType, startDate, endDate, bucket: 'day', aggregation: 'average' })))?.samples ?? [];
     return new Map(r.filter((x) => Number.isFinite(x.value) && x.value > 0).map((x) => [localDate(new Date(x.startDate).getTime(), tz), x.value]));
   };
-  const resting = await avgByDay('restingHeartRate');
-  const hrv = await avgByDay('heartRateVariability');
-  const spo2 = await avgByDay('oxygenSaturation');
-  const resp = await avgByDay('respiratoryRate');
-  const wristTemp = platform() === 'ios' ? await avgByDay('appleSleepingWristTemperature') : new Map<string, number>();
-  const exerciseMin = platform() === 'ios' ? await daily('exerciseTime') : new Map<string, number>();
-  // Steps by hour for the last two days (today's chart and yesterday's for comparison).
   const hourStart = new Date(`${addDays(localDate(Date.now(), tz), -1)}T00:00:00`).toISOString();
-  const hourly = hourlyByLocalDay((await safe(() => h.queryAggregated({ dataType: 'steps', startDate: hourStart, endDate, bucket: 'hour', aggregation: 'sum' })))?.samples ?? [], tz);
-  const fat = (await safe(() => h.readSamples({ dataType: 'bodyFat', startDate, endDate, limit: 50 })))?.samples ?? [];
+
+  const [steps, distance, energy, totalEnergy, hrRes, resting, hrv, spo2, resp, wristTemp, exerciseMin, hourlyRes, fatRes, stepSamplesRes] =
+    await Promise.all([
+      daily('steps'),
+      daily('distance'),
+      daily('calories'),
+      daily('totalCalories'),
+      safe(() => h.queryAggregated({ dataType: 'heartRate', startDate, endDate, bucket: 'day', aggregation: ['average', 'min', 'max'] })),
+      avgByDay('restingHeartRate'),
+      avgByDay('heartRateVariability'),
+      avgByDay('oxygenSaturation'),
+      avgByDay('respiratoryRate'),
+      platform() === 'ios' ? avgByDay('appleSleepingWristTemperature') : Promise.resolve(new Map<string, number>()),
+      platform() === 'ios' ? daily('exerciseTime') : Promise.resolve(new Map<string, number>()),
+      safe(() => h.queryAggregated({ dataType: 'steps', startDate: hourStart, endDate, bucket: 'hour', aggregation: 'sum' })),
+      safe(() => h.readSamples({ dataType: 'bodyFat', startDate, endDate, limit: 50 })),
+      safe(() => h.readSamples({ dataType: 'steps', startDate, endDate, limit: 1000 })),
+    ]);
+
+  const hrByDay = new Map((hrRes?.samples ?? []).map((s) => [localDate(new Date(s.startDate).getTime(), tz), s]));
+  // Steps by hour for the last two days (today's chart and yesterday's for comparison).
+  const hourly = hourlyByLocalDay(hourlyRes?.samples ?? [], tz);
+  const fat = fatRes?.samples ?? [];
   const fatByDay = new Map<string, number>();
   for (const f of fat) {
     const pct = f.value <= 1 ? f.value * 100 : f.value;
@@ -180,7 +190,7 @@ async function runSync(days: number): Promise<Record<string, number>> {
   }
 
   // Which apps and watches the steps came from (Samsung Health, Wear OS, Fitbit, Apple Watch ...), per day.
-  const stepSamples = (await safe(() => h.readSamples({ dataType: 'steps', startDate, endDate, limit: 1000 })))?.samples ?? [];
+  const stepSamples = stepSamplesRes?.samples ?? [];
   const sourcesByDay = new Map<string, Set<string>>();
   for (const x of stepSamples) {
     if (!x.sourceName) continue;

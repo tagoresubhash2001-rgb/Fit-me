@@ -109,14 +109,17 @@ public class StepsPlugin extends Plugin implements SensorEventListener {
         if (recordingApiAvailable()) {
             FitnessLocal.getLocalRecordingClient(getContext())
                 .subscribe(LocalDataType.TYPE_STEP_COUNT_DELTA)
-                .addOnSuccessListener(v -> call.resolve(source("recordingApi")))
+                .addOnSuccessListener(v -> {
+                    if (StepSampler.hasSensor(getContext())) StepSampleWorker.schedule(getContext());
+                    call.resolve(source("recordingApi"));
+                })
                 .addOnFailureListener(e -> {
-                    StepSampleWorker.schedule(getContext());
+                    if (StepSampler.hasSensor(getContext())) StepSampleWorker.schedule(getContext());
                     call.resolve(source("sensor"));
                 });
         } else if (StepSampler.hasSensor(getContext())) {
             StepSampleWorker.schedule(getContext());
-            StepSampler.sampleOnce(getContext(), 3000);
+            Executors.newSingleThreadExecutor().execute(() -> StepSampler.sampleOnce(getContext(), 3000));
             call.resolve(source("sensor"));
         } else call.reject("unavailable", "UNAVAILABLE");
     }
@@ -153,22 +156,32 @@ public class StepsPlugin extends Plugin implements SensorEventListener {
                 .readData(req)
                 .addOnSuccessListener(resp -> {
                     JSArray out = new JSArray();
+                    long totalSteps = 0;
                     for (LocalBucket b : resp.getBuckets()) {
                         long steps = 0;
                         for (LocalDataSet ds : b.getDataSets())
                             for (LocalDataPoint dp : ds.getDataPoints()) steps += dp.getValue(LocalField.FIELD_STEPS).asInt();
+                        totalSteps += steps;
                         JSObject d = new JSObject();
                         d.put("date", StepCounterStore.day(b.getStartTime(TimeUnit.MILLISECONDS), zone));
                         d.put("steps", steps);
                         d.put("source", "recordingApi");
                         out.put(d);
                     }
+                    if (totalSteps == 0 && StepSampler.hasSensor(getContext())) {
+                        resolveFromStoreAsync(call, days, zone);
+                        return;
+                    }
                     JSObject r = new JSObject();
                     r.put("days", out);
                     call.resolve(r);
                 })
-                .addOnFailureListener(e -> call.resolve(fromStore(days, zone)));
-        } else call.resolve(fromStore(days, zone));
+                .addOnFailureListener(e -> resolveFromStoreAsync(call, days, zone));
+        } else resolveFromStoreAsync(call, days, zone);
+    }
+
+    private void resolveFromStoreAsync(PluginCall call, int days, ZoneId zone) {
+        Executors.newSingleThreadExecutor().execute(() -> call.resolve(fromStore(days, zone)));
     }
 
     private JSObject fromStore(int days, ZoneId zone) {
@@ -335,7 +348,11 @@ public class StepsPlugin extends Plugin implements SensorEventListener {
                 intent.setComponent(new android.content.ComponentName("com.coloros.safecenter", "com.coloros.safecenter.permission.startup.StartupAppListActivity"));
                 getContext().startActivity(intent);
                 launched = true;
-            } else if (m.contains("vivo")) {
+            } else if (m.contains("oneplus")) {
+                intent.setComponent(new android.content.ComponentName("com.oneplus.security", "com.oneplus.security.chainlaunch.view.ChainLaunchAppListActivity"));
+                getContext().startActivity(intent);
+                launched = true;
+            } else if (m.contains("vivo") || m.contains("iqoo")) {
                 intent.setComponent(new android.content.ComponentName("com.vivo.permissionmanager", "com.vivo.permissionmanager.activity.BgStartUpManagerActivity"));
                 getContext().startActivity(intent);
                 launched = true;

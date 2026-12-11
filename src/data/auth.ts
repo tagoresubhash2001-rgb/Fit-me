@@ -26,6 +26,7 @@ import { httpsCallable } from 'firebase/functions';
 import { auth, db, functions, flushPendingWrites, markLocalDataForClearing } from '../lib/firebase';
 import { writeFailed } from './records';
 import { isNative, platform } from '../lib/platform';
+import { singleFlight, withTimeout } from '../lib/capabilities';
 import { reportError } from '../lib/errors';
 import { useSession } from './session';
 import { closeSharedListeners } from './useRecords';
@@ -225,13 +226,15 @@ async function withLinking<T extends { user?: User } | null>(p: Promise<T>, from
 export const hasPendingLink = () => pendingLink !== null;
 
 export async function signInWithGoogle() {
-  if (isNative()) {
-    const FA = await nativeAuth();
-    const r = await FA.signInWithGoogle({ skipNativeAuth: true });
-    if (!r.credential?.idToken) throw new Error('auth/cancelled');
-    return withLinking(signInWithCredential(auth(), GoogleAuthProvider.credential(r.credential.idToken, r.credential.accessToken)), 'google');
-  }
-  return withLinking(popupOrRedirect(new GoogleAuthProvider()), 'google');
+  return singleFlight('auth_google', async () => {
+    if (isNative()) {
+      const FA = await nativeAuth();
+      const r = await withTimeout(FA.signInWithGoogle({ skipNativeAuth: true }), 60000, 'auth_google_native');
+      if (!r.credential?.idToken) throw new Error('auth/cancelled');
+      return withLinking(signInWithCredential(auth(), GoogleAuthProvider.credential(r.credential.idToken, r.credential.accessToken)), 'google');
+    }
+    return withLinking(popupOrRedirect(new GoogleAuthProvider()), 'google');
+  });
 }
 
 /** Popup first; when the browser blocks popups (mobile Safari, some in-app browsers) use a full-page redirect. */
@@ -259,17 +262,19 @@ async function popupOrRedirect(provider: GoogleAuthProvider | OAuthProvider) {
 export const appleSignInAvailable = () => (isNative() ? platform() === 'ios' : import.meta.env.VITE_APPLE_SIGN_IN === 'true');
 
 export async function signInWithApple() {
-  if (isNative() && platform() === 'ios') {
-    const FA = await nativeAuth();
-    const r = await FA.signInWithApple({ skipNativeAuth: true });
-    if (!r.credential?.idToken) throw new Error('auth/cancelled');
-    const cred = new OAuthProvider('apple.com').credential({ idToken: r.credential.idToken, rawNonce: r.credential.nonce });
-    return withLinking(signInWithCredential(auth(), cred), 'apple');
-  }
-  const provider = new OAuthProvider('apple.com');
-  provider.addScope('email');
-  provider.addScope('name');
-  return withLinking(popupOrRedirect(provider), 'apple');
+  return singleFlight('auth_apple', async () => {
+    if (isNative() && platform() === 'ios') {
+      const FA = await nativeAuth();
+      const r = await withTimeout(FA.signInWithApple({ skipNativeAuth: true }), 60000, 'auth_apple_native');
+      if (!r.credential?.idToken) throw new Error('auth/cancelled');
+      const cred = new OAuthProvider('apple.com').credential({ idToken: r.credential.idToken, rawNonce: r.credential.nonce });
+      return withLinking(signInWithCredential(auth(), cred), 'apple');
+    }
+    const provider = new OAuthProvider('apple.com');
+    provider.addScope('email');
+    provider.addScope('name');
+    return withLinking(popupOrRedirect(provider), 'apple');
+  });
 }
 
 /**
@@ -277,7 +282,7 @@ export async function signInWithApple() {
  * restarts (IndexedDB persistence on the web and in the Android WebView). Rules keep each guest's data to their UID.
  * Later the guest account can be upgraded with linkWithCredential (docs/FITME_AUTH_MIGRATION.md), keeping the data.
  */
-export const signInAsGuest = () => signInAnonymously(auth());
+export const signInAsGuest = () => singleFlight('auth_guest', () => signInAnonymously(auth()));
 
 /** True for a guest (anonymous) account: signing out would lose access to its data. */
 export const isGuestUser = (u: Pick<User, 'isAnonymous'> | null | undefined) => !!u?.isAnonymous;
@@ -307,16 +312,59 @@ export interface PhoneVerification {
 export async function startPhoneSignIn(phoneE164: string, recaptchaContainerId: string): Promise<PhoneVerification> {
   if (isNative()) {
     const FA = await nativeAuth();
-    const verificationId = await new Promise<string>((resolve, reject) => {
-      FA.addListener('phoneCodeSent', (e) => resolve(e.verificationId));
-      FA.addListener('phoneVerificationFailed', (e) => reject(new Error(e.message)));
-      FA.signInWithPhoneNumber({ phoneNumber: phoneE164, skipNativeAuth: true }).catch(reject);
-    });
-    return { confirm: (code) => signInWithCredential(auth(), PhoneAuthProvider.credential(verificationId, code)) };
+    let codeSentSub: { remove(): Promise<void> } | null = null;
+    let failedSub: { remove(): Promise<void> } | null = null;
+    let completedSub: { remove(): Promise<void> } | null = null;
+    try {
+      const verificationId = await withTimeout(
+        new Promise<string>((resolve, reject) => {
+          void FA.addListener('phoneCodeSent', (e) => resolve(e.verificationId)).then((h) => {
+            codeSentSub = h;
+          });
+          void FA.addListener('phoneVerificationFailed', (e) => reject(Object.assign(new Error(e.message), { code: e.code ?? 'auth/phone-failed' }))).then((h) => {
+            failedSub = h;
+          });
+          void FA.addListener('phoneVerificationCompleted', (e) => {
+            if (!e.verificationCode) reject(new Error('auth/phone-auto-verified-unsupported'));
+          }).then((h) => {
+            completedSub = h;
+          });
+          FA.signInWithPhoneNumber({ phoneNumber: phoneE164, skipNativeAuth: true }).catch(reject);
+        }),
+        45000,
+        'auth_phone_start',
+      );
+      return { confirm: (code) => signInWithCredential(auth(), PhoneAuthProvider.credential(verificationId, code)) };
+    } finally {
+      void codeSentSub?.remove();
+      void failedSub?.remove();
+      void completedSub?.remove();
+    }
   }
   const verifier = new RecaptchaVerifier(auth(), recaptchaContainerId, { size: 'invisible' });
-  const result: ConfirmationResult = await signInWithPhoneNumber(auth(), phoneE164, verifier);
-  return { confirm: (code) => result.confirm(code) };
+  try {
+    const result: ConfirmationResult = await signInWithPhoneNumber(auth(), phoneE164, verifier);
+    return {
+      confirm: async (code) => {
+        try {
+          return await result.confirm(code);
+        } finally {
+          try {
+            verifier.clear();
+          } catch {
+            /* ignore */
+          }
+        }
+      },
+    };
+  } catch (e) {
+    try {
+      verifier.clear();
+    } catch {
+      /* ignore */
+    }
+    throw e;
+  }
 }
 
 export async function signOut() {

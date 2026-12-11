@@ -216,20 +216,26 @@ function RunningTimer({ onDone }: { onDone?: () => void }) {
   };
 
   const save = async () => {
+    if (saving) return;
     setSaving(true);
-    const minutes = Math.max(1, Math.round(st.workMs / 60000));
-    await createRecord('workoutLogs', {
-      name: active.meta.name,
-      durationMin: minutes,
-      sets: [],
-      category: active.meta.category,
-      caloriesEst: estimateWorkoutKcal(active.meta.category, minutes, profile?.weightKg ?? REFERENCE_WEIGHT_KG),
-      timer: { presetId: active.meta.presetId, plan: active.run.plan, rounds: st.round, workSec: Math.round(st.workMs / 1000) },
-    });
-    toast(t('timer.saved', { min: n(minutes) }), 'success');
-    discard();
-    setSaving(false);
-    onDone?.();
+    try {
+      const minutes = Math.max(1, Math.round(st.workMs / 60000));
+      await createRecord('workoutLogs', {
+        name: active.meta.name,
+        durationMin: minutes,
+        sets: [],
+        category: active.meta.category,
+        caloriesEst: estimateWorkoutKcal(active.meta.category, minutes, profile?.weightKg ?? REFERENCE_WEIGHT_KG),
+        timer: { presetId: active.meta.presetId, plan: active.run.plan, rounds: st.round, workSec: Math.round(st.workMs / 1000) },
+      });
+      toast(t('timer.saved', { min: n(minutes) }), 'success');
+      discard();
+      onDone?.();
+    } catch {
+      toast(t('errors.saveFailed'), 'error');
+    } finally {
+      setSaving(false);
+    }
   };
 
   const ringMax = st.remainingMs !== null ? st.remainingMs + st.blockElapsedMs : 1;

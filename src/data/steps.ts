@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { registerPlugin, type PluginListenerHandle } from '@capacitor/core';
 import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
 import { db } from '../lib/firebase';
+import { singleFlight, withTimeout } from '../lib/capabilities';
 import { isNative } from '../lib/platform';
 import { upsertRecord, userTz } from './records';
 import { currentUid } from './session';
@@ -39,9 +40,9 @@ const ref = () => doc(db(), `users/${currentUid()}/settings/devices`);
 export async function phoneStepsStatus(): Promise<PhoneStepsStatus> {
   if (!isNative()) return { supported: false, permission: 'unsupported', enabled: false, lastSyncAt: null };
   const [avail, perm, snap] = await Promise.all([
-    Native.isAvailable().catch(() => ({ available: false })),
-    Native.checkPermissions().catch(() => ({ activity: 'denied' as Perm })),
-    getDoc(ref()).catch(() => null),
+    withTimeout(Native.isAvailable(), 4000, 'steps_avail').catch(() => ({ available: false })),
+    withTimeout(Native.checkPermissions(), 4000, 'steps_perm').catch(() => ({ activity: 'denied' as Perm })),
+    withTimeout(getDoc(ref()), 5000, 'steps_settings_doc').catch(() => null),
   ]);
   const p = (snap?.get('phoneSteps') ?? {}) as { enabled?: boolean; lastSyncAt?: { toMillis(): number } };
   return { supported: avail.available, permission: avail.available ? perm.activity : 'unsupported', enabled: !!p.enabled && perm.activity === 'granted', lastSyncAt: p.lastSyncAt?.toMillis?.() ?? null };
@@ -49,32 +50,37 @@ export async function phoneStepsStatus(): Promise<PhoneStepsStatus> {
 
 /** Asks for motion permission (after the in-app explanation) and starts background counting. */
 export async function enablePhoneSteps(): Promise<'granted' | 'denied' | 'unavailable'> {
-  if (!isNative() || !(await Native.isAvailable()).available) return 'unavailable';
-  let perm = (await Native.checkPermissions()).activity;
-  if (perm !== 'granted') perm = (await Native.requestPermissions()).activity;
-  if (perm !== 'granted') return 'denied';
-  await Native.start({ timeZone: userTz() });
-  await setDoc(ref(), { phoneSteps: { enabled: true, updatedAt: serverTimestamp() } }, { merge: true });
-  await syncPhoneSteps(7);
-  return 'granted';
+  return singleFlight('enable_phone_steps', async () => {
+    if (!isNative() || !(await withTimeout(Native.isAvailable(), 4000, 'steps_avail')).available) return 'unavailable';
+    let perm = (await withTimeout(Native.checkPermissions(), 4000, 'steps_perm')).activity;
+    if (perm !== 'granted') perm = (await withTimeout(Native.requestPermissions(), 30000, 'steps_req_perm')).activity;
+    if (perm !== 'granted') return 'denied';
+    await withTimeout(Native.start({ timeZone: userTz() }), 6000, 'steps_start');
+    await setDoc(ref(), { phoneSteps: { enabled: true, updatedAt: serverTimestamp() } }, { merge: true });
+    await syncPhoneSteps(7);
+    return 'granted';
+  });
 }
 
 export async function disablePhoneSteps(): Promise<void> {
-  if (isNative()) await Native.stop().catch(() => undefined);
+  if (isNative()) await withTimeout(Native.stop(), 4000, 'steps_stop').catch(() => undefined);
   await setDoc(ref(), { phoneSteps: { enabled: false, updatedAt: serverTimestamp() } }, { merge: true });
 }
 
 /** Stores the phone's daily totals (stable ids: a re-sync updates, never duplicates). */
 export async function syncPhoneSteps(days = 7): Promise<number> {
   if (!isNative()) return 0;
-  await Native.start({ timeZone: userTz() }).catch(() => undefined);
-  const { days: list } = await Native.getDailySteps({ days });
-  for (const d of list) {
-    if (!(d.steps > 0)) continue;
-    await upsertRecord('stepLogs', `phone-${d.date}`, { steps: Math.min(200000, Math.round(d.steps)), deviceName: 'This phone' }, { date: d.date, source: 'device' });
-  }
-  await setDoc(ref(), { phoneSteps: { enabled: true, lastSyncAt: serverTimestamp() } }, { merge: true });
-  return list.length;
+  return singleFlight('sync_phone_steps', async () => {
+    await withTimeout(Native.start({ timeZone: userTz() }), 6000, 'steps_start').catch(() => undefined);
+    const { days: list } = await withTimeout(Native.getDailySteps({ days }), 8000, 'steps_daily');
+    await Promise.all(
+      list
+        .filter((d) => d.steps > 0)
+        .map((d) => upsertRecord('stepLogs', `phone-${d.date}`, { steps: Math.min(200000, Math.round(d.steps)), deviceName: 'This phone' }, { date: d.date, source: 'device' })),
+    );
+    await setDoc(ref(), { phoneSteps: { enabled: true, lastSyncAt: serverTimestamp() } }, { merge: true });
+    return list.length;
+  });
 }
 
 /** Live count from the phone while the app is open (null on web or when not enabled). */

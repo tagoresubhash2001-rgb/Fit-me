@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Pause, Play, Square } from 'lucide-react';
 import { Button, Card, Tabs, toast } from '../../components/ui';
 import { isNative } from '../../lib/platform';
+import { withTimeout } from '../../lib/capabilities';
 import { createRecord } from '../../data/records';
 import { useSession } from '../../data/session';
 import { useAskPermission } from '../permissions/PermissionPrimer';
@@ -53,14 +54,20 @@ async function watch(onFix: (f: Fix) => void, onError: (code: string) => void, n
       addWatcher(o: Record<string, unknown>, cb: (l?: Loc, e?: { code?: string }) => void): Promise<string>;
       removeWatcher(o: { id: string }): Promise<void>;
     }>('BackgroundGeolocation');
-    const id = await BG.addWatcher(
-      { backgroundTitle: notice.title, backgroundMessage: notice.message, requestPermissions: false, stale: false, distanceFilter: 3 },
-      (l, err) => {
-        if (err || !l) return onError(err?.code === 'NOT_AUTHORIZED' ? 'denied' : 'unavailable');
-        onFix({ lat: l.latitude, lng: l.longitude, accuracy: l.accuracy, t: l.time ?? Date.now() });
-      },
+    const id = await withTimeout(
+      BG.addWatcher(
+        { backgroundTitle: notice.title, backgroundMessage: notice.message, requestPermissions: false, stale: false, distanceFilter: 3 },
+        (l, err) => {
+          if (err || !l) return onError(err?.code === 'NOT_AUTHORIZED' ? 'denied' : 'unavailable');
+          onFix({ lat: l.latitude, lng: l.longitude, accuracy: l.accuracy, t: l.time ?? Date.now() });
+        },
+      ),
+      8000,
+      'bg_geo_add_watcher',
     );
-    return () => void BG.removeWatcher({ id });
+    return () => {
+      void withTimeout(BG.removeWatcher({ id }), 4000, 'bg_geo_remove_watcher').catch(() => undefined);
+    };
   }
   if (!('geolocation' in navigator)) {
     onError('unsupported');
@@ -141,41 +148,55 @@ export function RouteTracker({ onDone }: { onDone: () => void }) {
     setRecovered(false);
     const s = await ask('location');
     if (s !== 'granted' && s !== 'limited') return setError(s === 'unsupported' ? 'unsupported' : 'denied');
-    stop.current = await watch(
-      (f) => {
-        setAccuracy(Math.round(f.accuracy));
-        setPoints((ps) => (acceptFix(ps[ps.length - 1] ?? null, f, activity) ? [...ps, f] : ps));
-      },
-      (code) => setError(code),
-      { title: t('route.noticeTitle'), message: t('route.noticeBody') },
-    );
-    moving.current.since = Date.now();
-    setNow(Date.now());
-    setState('tracking');
+    try {
+      stop.current?.();
+      stop.current = await watch(
+        (f) => {
+          setError(null);
+          setAccuracy(Math.round(f.accuracy));
+          setPoints((ps) => (acceptFix(ps[ps.length - 1] ?? null, f, activity) ? [...ps, f] : ps));
+        },
+        (code) => setError(code),
+        { title: t('route.noticeTitle'), message: t('route.noticeBody') },
+      );
+      moving.current.since = Date.now();
+      setNow(Date.now());
+      setState('tracking');
+    } catch (e) {
+      const msg = String((e as Error)?.message ?? e).toLowerCase();
+      setError(msg.includes('authorized') || msg.includes('denied') || msg.includes('permission') ? 'denied' : 'unavailable');
+    }
   };
   const pause = () => {
     stop.current?.();
     stop.current = null;
-    moving.current.ms += Date.now() - moving.current.since;
+    if (moving.current.since > 0) moving.current.ms += Date.now() - moving.current.since;
+    moving.current.since = 0;
     setState('paused');
   };
   const finish = async () => {
+    if (state === 'saving') return;
     if (state === 'tracking') pause();
     setState('saving');
-    const ms = moving.current.ms;
-    const route = thin(points, 400).map((p) => ({ lat: Math.round(p.lat * 1e6) / 1e6, lng: Math.round(p.lng * 1e6) / 1e6 }));
-    await createRecord('workoutLogs', {
-      name: t(`route.activity.${activity}`),
-      durationMin: Math.max(1, Math.round(ms / 60000)),
-      sets: [],
-      caloriesEst: routeCalories(activity, ms, weight),
-      activity,
-      distanceKm: Math.round(meters) / 1000,
-      route,
-    });
-    writeSavedRoute(null);
-    toast(t('route.saved', { km: n(meters / 1000, 2) }), 'success');
-    onDone();
+    try {
+      const ms = moving.current.ms;
+      const route = thin(points, 400).map((p) => ({ lat: Math.round(p.lat * 1e6) / 1e6, lng: Math.round(p.lng * 1e6) / 1e6 }));
+      await createRecord('workoutLogs', {
+        name: t(`route.activity.${activity}`),
+        durationMin: Math.max(1, Math.round(ms / 60000)),
+        sets: [],
+        caloriesEst: routeCalories(activity, ms, weight),
+        activity,
+        distanceKm: Math.round(meters) / 1000,
+        route,
+      });
+      writeSavedRoute(null);
+      toast(t('route.saved', { km: n(meters / 1000, 2) }), 'success');
+      onDone();
+    } catch {
+      toast(t('errors.saveFailed'), 'error');
+      setState('paused');
+    }
   };
   // Nova Bar and the Android live notification: timer, distance, and Pause / Resume / Stop that act here.
   const actions = useRef({ pause, begin, finish });

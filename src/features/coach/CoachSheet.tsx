@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { Button, EmptyState, IconButton, Sheet, Tabs, cn } from '../../components/ui';
 import { COACH_MAX, COACH_MIN, useUi } from '../../stores/ui.store';
 import { db, functions } from '../../lib/firebase';
+import { withTimeout } from '../../lib/capabilities';
 import { useCanUse, useSession } from '../../data/session';
 import { useAskPermission } from '../permissions/PermissionPrimer';
 import { canListen, canSpeak, listen, speak, speechLang, stopSpeaking, type Listening } from './voice';
@@ -86,14 +87,18 @@ function CoachConversation({ open, onClose }: { open: boolean; onClose: () => vo
   const stopListening = async () => {
     const l = listening;
     setListening(null);
-    await l?.stop();
+    if (l) await withTimeout(l.stop(), 3000, 'coach_stop_listening').catch(() => undefined);
   };
 
   useEffect(() => {
     if (!open || !user || !isPro) return;
     const q = query(collection(db(), `users/${user.uid}/aiThreads/${coach}/messages`), orderBy('createdAt'), limit(100));
-    return onSnapshot(q, (s) => setMsgs(s.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Msg, 'id'>) }))));
-  }, [open, user, coach, isPro]);
+    return onSnapshot(
+      q,
+      (s) => setMsgs(s.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Msg, 'id'>) }))),
+      () => setError(t('coach.unavailable')),
+    );
+  }, [open, user, coach, isPro, t]);
   // Braces matter: scrollIntoView returns a Promise in recent browsers, and an effect may only return a cleanup function.
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: 'end' });
@@ -107,7 +112,7 @@ function CoachConversation({ open, onClose }: { open: boolean; onClose: () => vo
     setError(null);
     setText('');
     try {
-      await httpsCallable(functions(), 'coachChat')({ threadId: coach, coach, message: m });
+      await withTimeout(httpsCallable(functions(), 'coachChat', { timeout: 45000 })({ threadId: coach, coach, message: m }), 48000, 'coach_chat');
     } catch (e) {
       const code = (e as { code?: string }).code;
       setError(code === 'functions/resource-exhausted' ? t('coach.limit') : t('coach.unavailable'));
