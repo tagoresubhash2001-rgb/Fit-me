@@ -124,7 +124,19 @@ export default function SignInScreen() {
               >
                 {t('auth.getStarted')}
               </Button>
-              <p className="text-small text-muted">{t('auth.guestNote')}</p>
+              {showGoogle && (
+                <Button
+                  id="auth-google"
+                  variant="secondary"
+                  fullWidth
+                  icon={<GoogleMark />}
+                  loading={busy === 'google'}
+                  disabled={!configured || !!busy}
+                  onClick={() => run('google', signInWithGoogle)}
+                >
+                  {t('auth.google')}
+                </Button>
+              )}              <p className="text-small text-muted">{t('auth.guestNote')}</p>
               <div className="flex items-center gap-3 py-1 text-caption text-muted">
                 <span className="h-px flex-1 bg-line" />
                 {t('auth.or')}
