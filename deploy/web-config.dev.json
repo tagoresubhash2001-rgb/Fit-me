@@ -1,6 +1,7 @@
 {
   "_comment": "Public Firebase web config for the dev environment (Firebase project fit-me1). It ships inside the website by design and is not a secret. GitHub environment variables with the same VITE_ names override these values.",
   "VITE_ENV": "dev",
+  "VITE_AUTH_GOOGLE_ENABLED": "true",
   "VITE_FUNCTIONS_REGION": "asia-south1",
   "VITE_FIREBASE_API_KEY": "AIzaSyBsiyt0JBQkS79jgP5jkjq9mSymiLybb5I",
   "VITE_FIREBASE_AUTH_DOMAIN": "fit-me1.firebaseapp.com",

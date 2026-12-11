@@ -46,7 +46,7 @@ beforeEach(() => {
 });
 
 describe('Sign-in screen (guest entry, Google hidden)', () => {
-  it('"Get started" starts a guest session; no Google button anywhere', async () => {
+  it('Google is hidden when its feature is off', async () => {
     const u = userEvent.setup();
     render(<SignInScreen />);
     expect(screen.queryByText('Continue with Google')).toBeNull();

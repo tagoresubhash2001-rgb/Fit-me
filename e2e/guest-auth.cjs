@@ -1,6 +1,6 @@
 /**
  * Phase 0 (Dec 2026): guest entry with Firebase Anonymous Auth, end to end in a browser against the Emulator Suite
- * (same setup as e2e/web-app.cjs). Checks: no Google button, "Get started" makes a guest, welcome -> optional email
+ * (same setup as e2e/web-app.cjs). Checks: Google sign-in is available, "Get started" makes a guest, welcome -> optional email
  * -> consent -> skip profile, general targets on Home, contact email in Settings (not verified, not a login), the
  * guest session survives a reload, signing out warns first, and returning users still find email sign-in.
  * Screenshots: docs/screenshots/phase-0/web-*.png.
@@ -38,14 +38,14 @@ fs.mkdirSync(OUT, { recursive: true });
   };
   const body = () => page.textContent('body');
 
-  await step('sign-in screen: Get started, no Google button', async () => {
+  await step('sign-in screen: Get started and Google sign-in available', async () => {
     await page.goto(appUrl(BASE), { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'Get started' }).waitFor({ timeout: 30000 });
-    assert(!(await body()).includes('Continue with Google'), 'Google button must be hidden');
+    assert((await body()).includes('Continue with Google'), 'Google button must be available');
     await shot('sign-in');
     await page.getByRole('button', { name: 'I already have an account' }).click();
     await page.getByRole('button', { name: 'Continue with email' }).waitFor();
-    assert(!(await body()).includes('Continue with Google'), 'Google button must be hidden for returning users too');
+    assert((await body()).includes('Continue with Google'), 'Google button must be available for returning users too');
     await shot('returning');
     await page.getByRole('button', { name: 'Back' }).click();
   });

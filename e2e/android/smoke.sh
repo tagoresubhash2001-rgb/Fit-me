@@ -29,7 +29,7 @@ fi
 MSG="sign-in screen appears with Get started"; check waitfor "Get started" 45
 $UI shot 02-sign-in
 MSG="no 'Sign-in is not set up' message"; check bash -c "! $UI has 'not set up'"
-MSG="Google button hidden (owner decision Dec 2026)"; check bash -c "! $UI has 'Continue with Google'"
+MSG="Google sign-in button is available"; check $UI has 'Continue with Google'
 MSG="Apple button hidden on Android"; check bash -c "! $UI has 'Continue with Apple'"
 $UI dump > screenshots/02-sign-in.txt
 # The battery tip is conditional: show it only when Android reports battery optimization is active.
@@ -44,10 +44,10 @@ else
   echo "SKIP: battery guide is not needed on this emulator (battery optimization is already disabled)"
 fi
 
-# Returning users still find email and phone sign-in (no Google).
+# Returning users can reach email, phone, and Google sign-in.
 $UI tap "I already have an account"; sleep 2
 MSG="returning users: email sign-in offered"; check $UI has "Continue with email"
-MSG="returning users: no Google button"; check bash -c "! $UI has 'Continue with Google'"
+MSG="returning users: Google sign-in is available"; check $UI has 'Continue with Google'
 $UI shot 03-returning
 $UI tapx "Back"; sleep 1
 

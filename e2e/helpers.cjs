@@ -31,7 +31,7 @@ async function signUp(page, base, email, name = 'Ravi') {
   await page.getByRole('button', { name: 'New here? Create an account' }).click();
   await page.getByLabel('Your name').fill(name);
   await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password').fill('a-long-test-password');
+  await page.getByRole('textbox', { name: 'Password' }).fill('a-long-test-password');
   await page.getByRole('button', { name: 'Create account' }).click();
   await page.getByText('Choose your language').waitFor({ timeout: 30000 });
 }
@@ -107,7 +107,7 @@ async function signIn(page, base, email) {
   await page.getByRole('button', { name: 'I already have an account' }).click();
   await page.getByRole('button', { name: 'Continue with email' }).click();
   await page.getByLabel('Email').fill(email);
-  await page.getByLabel('Password').fill('a-long-test-password');
+  await page.getByRole('textbox', { name: 'Password' }).fill('a-long-test-password');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await page.locator('#card-calories').waitFor({ timeout: 30000 });
 }

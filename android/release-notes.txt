@@ -1,2 +1,3 @@
+Enabled Google sign-in on web and Android with bounded recovery if the provider stalls.
 Fixed: Google sign-in and phone verification recover when a request stalls.
 Improved: phone step counting, Health Connect sync, account continuity, and APK update notices.
