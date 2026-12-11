@@ -23,6 +23,7 @@ import type { FirebaseStorage } from 'firebase/storage';
 import { initializeAppCheck, ReCaptchaEnterpriseProvider, CustomProvider } from 'firebase/app-check';
 import { env } from './env';
 import { isNative } from './platform';
+import { withTimeout } from './capabilities';
 
 let app: FirebaseApp | null = null;
 let _auth: Auth;
@@ -44,9 +45,16 @@ function setupAppCheck(a: FirebaseApp) {
         getToken: async () => {
           const { FirebaseAppCheck } = await import('@capacitor-firebase/app-check');
           // Native App Check (Play Integrity / App Attest) must be started once before the first token.
-          nativeAppCheckStarted ??= FirebaseAppCheck.initialize({ isTokenAutoRefreshEnabled: true });
+          nativeAppCheckStarted ??= withTimeout(
+            FirebaseAppCheck.initialize({ isTokenAutoRefreshEnabled: true }),
+            5000,
+            'app_check_init',
+          ).catch((e) => {
+            nativeAppCheckStarted = null;
+            throw e;
+          });
           await nativeAppCheckStarted;
-          const r = await FirebaseAppCheck.getToken();
+          const r = await withTimeout(FirebaseAppCheck.getToken(), 6000, 'app_check_token');
           return { token: r.token, expireTimeMillis: r.expireTimeMillis ?? Date.now() + 30 * 60 * 1000 };
         },
       }),

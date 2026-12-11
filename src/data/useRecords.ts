@@ -76,8 +76,17 @@ export function useAllRecords<T>(c: RecordCollection, max = 200): LiveState<T> {
   const uid = useSession((s) => s.user?.uid);
   const [state, setState] = useState<LiveState<T>>({ rows: [], loading: true, error: null });
   useEffect(() => {
-    if (!uid) return;
-    return subscribeAll<T>(c, (rows) => setState({ rows, loading: false, error: null }), max);
+    if (!uid) {
+      setState({ rows: [], loading: false, error: null });
+      return;
+    }
+    setState((s) => (s.loading ? s : { ...s, loading: true, error: null }));
+    return subscribeAll<T>(
+      c,
+      (rows) => setState({ rows, loading: false, error: null }),
+      max,
+      (error) => setState((s) => ({ ...s, loading: false, error })),
+    );
   }, [uid, c, max]);
   return state;
 }

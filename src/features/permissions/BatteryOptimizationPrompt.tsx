@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { registerPlugin } from '@capacitor/core';
 import { BatteryCharging, ExternalLink, X } from 'lucide-react';
 import { isNative, platform } from '../../lib/platform';
+import { withTimeout } from '../../lib/capabilities';
 import { Button, IconButton } from '../../components/ui';
 
 interface DeviceDetails {
@@ -41,7 +42,10 @@ export function BatteryOptimizationPrompt() {
     } catch {
       /* storage blocked: show it */
     }
-    void Promise.all([Native.batteryStatus().catch(() => ({ optimised: false })), Native.getDeviceDetails().catch(() => ({ manufacturer: '', brand: '', model: '', sdkInt: 0 }))]).then(([s, d]) => s.optimised && setDetails(d));
+    void Promise.all([
+      withTimeout(Native.batteryStatus(), 3500, 'battery_status').catch(() => ({ optimised: false })),
+      withTimeout(Native.getDeviceDetails(), 3500, 'device_details').catch(() => ({ manufacturer: '', brand: '', model: '', sdkInt: 0 })),
+    ]).then(([s, d]) => s.optimised && setDetails(d));
   }, []);
   if (!details) return null;
   const dismiss = () => {

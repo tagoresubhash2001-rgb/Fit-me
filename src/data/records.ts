@@ -122,9 +122,18 @@ export function subscribeRange<T>(
   );
 }
 
-export function subscribeAll<T>(c: RecordCollection, cb: (rows: T[]) => void, max = 200): Unsubscribe {
+export function subscribeAll<T>(
+  c: RecordCollection,
+  cb: (rows: T[]) => void,
+  max = 200,
+  onError?: (e: Error) => void,
+): Unsubscribe {
   const q = query(collection(db(), `users/${currentUid()}/${c}`), orderBy('date', 'desc'), qLimit(max));
-  return onSnapshot(q, (snap) => cb(snap.docs.map((d) => d.data() as T & { status: string }).filter((r) => r.status !== 'deleted')));
+  return onSnapshot(
+    q,
+    (snap) => cb(snap.docs.map((d) => d.data() as T & { status: string }).filter((r) => r.status !== 'deleted')),
+    (e) => onError?.(e),
+  );
 }
 
 export async function fetchRange<T>(c: RecordCollection, from: string, to: string): Promise<T[]> {

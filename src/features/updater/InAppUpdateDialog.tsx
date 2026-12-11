@@ -6,6 +6,7 @@ import { doc, getDoc } from 'firebase/firestore';
 import { Download, ExternalLink, RefreshCw } from 'lucide-react';
 import { db } from '../../lib/firebase';
 import { isNative, platform } from '../../lib/platform';
+import { withTimeout } from '../../lib/capabilities';
 import { Button } from '../../components/ui';
 import { parseAndroid, type AndroidRelease } from '../website/release';
 import { updateState } from './updateState';
@@ -36,10 +37,10 @@ export function InAppUpdateDialog() {
   useEffect(() => {
     if (!isNative() || platform() !== 'android') return;
     const check = () => {
-      void App.getInfo()
+      void withTimeout(App.getInfo(), 4000, 'app_info')
         .then((i) => setInstalled(Number(i.build) || null))
         .catch(() => setInstalled(null));
-      void getDoc(doc(db(), 'app_config/android'))
+      void withTimeout(getDoc(doc(db(), 'app_config/android')), 6000, 'android_update_config')
         .then((s) => {
           setRelease(parseAndroid(s.exists() ? s.data() : undefined));
           setDismissed(false);
@@ -64,12 +65,12 @@ export function InAppUpdateDialog() {
     setBusy(true);
     setError(false);
     try {
-      const { granted } = await Native.canRequestPackageInstalls().catch(() => ({ granted: true }));
+      const { granted } = await withTimeout(Native.canRequestPackageInstalls(), 4000, 'can_install_packages').catch(() => ({ granted: true }));
       if (!granted) {
         setNeedsPermission(true);
         return;
       }
-      await Native.installApk({ url });
+      await withTimeout(Native.installApk({ url }), 60000, 'install_apk');
     } catch {
       setError(true);
     } finally {

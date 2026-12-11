@@ -13,7 +13,13 @@ export function PermissionsSettings() {
   const ask = useAskPermission();
   const [states, setStates] = useState<Record<PermissionKind, PermissionState> | null>(null);
   const refresh = useCallback(() => {
-    void Promise.all(PERMISSIONS.map(async (k) => [k, await permissionState(k)] as const)).then((e) => setStates(Object.fromEntries(e) as Record<PermissionKind, PermissionState>));
+    void Promise.all(
+      PERMISSIONS.map(async (k) => [k, await permissionState(k).catch(() => 'unsupported' as PermissionState)] as const),
+    )
+      .then((e) => setStates(Object.fromEntries(e) as Record<PermissionKind, PermissionState>))
+      .catch(() =>
+        setStates(Object.fromEntries(PERMISSIONS.map((k) => [k, 'unsupported' as PermissionState])) as Record<PermissionKind, PermissionState>),
+      );
   }, []);
   useEffect(() => {
     refresh();

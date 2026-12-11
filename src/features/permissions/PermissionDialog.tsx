@@ -36,12 +36,23 @@ export default function PermissionDialog({ open, finish }: { open: { kind: Permi
               onClick={async () => {
                 if (!open) return;
                 if (blocked) {
-                  await openSystemSettings();
+                  setBusy(true);
+                  try {
+                    await openSystemSettings();
+                  } finally {
+                    setBusy(false);
+                  }
                   return finish('blocked');
                 }
                 setBusy(true);
-                const s = await requestPermission(open.kind).finally(() => setBusy(false));
-                finish(s);
+                try {
+                  const s = await requestPermission(open.kind);
+                  finish(s);
+                } catch {
+                  finish(open.state);
+                } finally {
+                  setBusy(false);
+                }
               }}
             >
               {blocked ? t('permissions.openSettings') : t('permissions.continue')}
