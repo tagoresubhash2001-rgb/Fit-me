@@ -101,6 +101,7 @@ jobs:
           FIRESTORE_EMULATOR_HOST: 127.0.0.1:8080
           FIREBASE_STORAGE_EMULATOR_HOST: 127.0.0.1:9199
           GCLOUD_PROJECT: demo-fitmeai
+          VITE_AUTH_GOOGLE_ENABLED: 'true'
         run: |
           printf 'GEMINI_API_KEY=not-used-in-tests\n' > functions/.secret.local
           npx firebase emulators:exec --only auth,firestore,functions,storage --project demo-fitmeai \
