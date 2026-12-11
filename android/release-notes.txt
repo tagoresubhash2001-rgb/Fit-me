@@ -1,2 +1,2 @@
-Improved: deleting your account now also removes your support messages, stories and app reports from FitMe servers.
-Improved: more automatic checks for long walks and food photos.
+Fixed: Google sign-in and phone verification recover when a request stalls.
+Improved: phone step counting, Health Connect sync, account continuity, and APK update notices.
