@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { canTransition, TestimonialInput } from '../src/testimonials/testimonials';
 import { bestMatch, parsePhotoEstimate, sniffImage } from '../src/ai/foodPhoto';
-import { roleOf } from '../src/lib/staff';
+import { roleOf, roleStillCurrent } from '../src/lib/staff';
 import { canOpen } from '../src/lib/adminRoles';
 import { identityKey } from '../src/account/access';
 import { addPeriod } from '../src/billing/subscription';
@@ -66,6 +66,10 @@ describe('staff roles and identity', () => {
     expect(roleOf({ role: 'admin' })).toBe('admin');
     expect(roleOf({ role: 'owner' })).toBeNull();
     expect(roleOf({ admin: true })).toBeNull();
+    // A removed or changed role is refused even while the old sign-in token still carries it.
+    expect(roleStillCurrent('admin', { exists: true, role: 'admin' })).toBe(true);
+    expect(roleStillCurrent('admin', { exists: false })).toBe(false);
+    expect(roleStillCurrent('admin', { exists: true, role: 'support' })).toBe(false);
     expect(canOpen('superAdmin', 'admins')).toBe(true);
     expect(canOpen('moderator', 'finance')).toBe(false);
     expect(canOpen(null, 'overview')).toBe(false);

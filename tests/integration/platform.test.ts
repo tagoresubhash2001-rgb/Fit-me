@@ -6,7 +6,7 @@ import { getFirestore, connectFirestoreEmulator, doc, getDoc, collection, getDoc
 import { getFunctions, connectFunctionsEmulator, httpsCallable } from 'firebase/functions';
 import { getStorage, connectStorageEmulator, ref, uploadBytes } from 'firebase/storage';
 import { legacyCuratedFoods } from '../../functions/src/foods/catalog';
-import { accessAt, DAY, setClaims, upload, writeDoc } from './emulator';
+import { accessAt, DAY, setClaims, upload, verifyEmail, writeDoc } from './emulator';
 
 let app: FirebaseApp;
 beforeAll(async () => {
@@ -46,7 +46,8 @@ describe('food search function (index in Cloud Storage)', () => {
   });
 
   it('attaches micronutrients during the free stages (premium access)', async () => {
-    await newUser('micro'); // a new account starts in Welcome Unlock
+    const u = await newUser('micro');
+    await verifyEmail(u.uid); // a verified new account starts in Welcome Unlock
     const r = await call<{ items: Array<{ name: string; per100g: Record<string, number> }> }>('searchFoods', { q: 'idli', country: 'IN' });
     expect(r.items[0].per100g.ironMg).toBe(1.2);
   });
@@ -55,6 +56,10 @@ describe('food search function (index in Cloud Storage)', () => {
 describe('access lifecycle on the server', () => {
   it('a new account gets its access record from the sign-up time, readable by the owner only', async () => {
     const u = await newUser('stage');
+    // Unverified: no free stages yet (otherwise a new throwaway account would mean another free Pro week).
+    const before = await call<{ stage: string; plan: string }>('getAccess');
+    expect(before.plan).toBe('free');
+    await verifyEmail(u.uid);
     const a = await call<{ stage: string; plan: string; welcomeEndsAtMs: number; createdAtMs: number }>('getAccess');
     expect(a).toMatchObject({ stage: 'welcome', plan: 'pro' });
     expect(a.welcomeEndsAtMs - a.createdAtMs).toBe(7 * DAY);

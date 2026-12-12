@@ -10,11 +10,13 @@ import { dayKey } from './rateLimit';
 export const ENFORCE_APP_CHECK = false;
 
 /**
- * Cost and quota safety: at most this many instances per function (per-user rate limits still apply). With many
- * functions, a full vCPU each for several instances exceeds the project's regional CPU quota, so functions run
- * on fractional CPU (one request at a time per instance). Raise both for production traffic.
+ * Cost and quota safety: at most this many instances per function (per-user rate limits still apply). Functions run
+ * on fractional CPU (one request at a time per instance), so this number is also how many people can use one
+ * feature at the same moment. It was 2, which made a third simultaneous AI or payment request wait or fail.
+ * Default 10; override at deploy time with the FUNCTIONS_MAX_INSTANCES environment variable (for example 30 after
+ * the regional CPU quota is raised in Google Cloud). Set a budget alert in Google Cloud Billing as well.
  */
-export const MAX_INSTANCES = 2;
+export const MAX_INSTANCES = Math.max(1, Math.min(100, Number(process.env.FUNCTIONS_MAX_INSTANCES) || 10));
 /** Fractional CPU sized to the memory (gen-1 style), counted much lower against the regional CPU quota. */
 export const LIGHT_CPU = 'gcf_gen1' as const;
 

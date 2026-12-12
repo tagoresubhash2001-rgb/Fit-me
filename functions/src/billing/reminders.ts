@@ -37,7 +37,7 @@ export async function storeTrialReminders(now = Date.now()): Promise<number> {
     });
     const tokens = ((await db().doc(`users/${uid}/settings/push`).get()).get('tokens') as string[] | undefined) ?? [];
     if (tokens.length) {
-      await sendPush(tokens, { title: 'FitMe', body: 'Your free trial ends in 3 days. You can cancel anytime in Settings.', channel: 'updates', data: { type: 'trial_ending' }, route: '/plans' })
+      await sendPush(tokens, { title: 'FitMe', body: 'Your free trial ends in 3 days. You can cancel anytime in Settings.', channel: 'updates', data: { type: 'trial_ending' }, route: '/plans' }, uid)
         .catch((e) => logger.warn('push failed', { uid, e: String(e) }));
     }
     await billing.set({ reminderSentFor: end }, { merge: true });

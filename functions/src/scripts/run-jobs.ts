@@ -51,7 +51,7 @@ export async function stageReminders(nowMs = Date.now()): Promise<number> {
     const body = TEXT[stage][due.daysLeft];
     await db.doc(`users/${doc.id}/inbox/stage-${due.key}`).set({ kind: 'stage', title: { en: 'FitMe' }, body: { en: body }, createdAt: FieldValue.serverTimestamp(), readAt: null });
     const tokens = ((await db.doc(`users/${doc.id}/settings/push`).get()).get('tokens') as string[] | undefined) ?? [];
-    if (tokens.length) await sendPush(tokens, { title: 'FitMe', body, channel: 'updates', data: { type: 'stage_ending' }, route: '/plans' }).catch(() => null);
+    if (tokens.length) await sendPush(tokens, { title: 'FitMe', body, channel: 'updates', data: { type: 'stage_ending' }, route: '/plans' }, doc.id).catch(() => null);
     await doc.ref.update({ [`remindersSent.${due.key}`]: true });
     sent++;
   }

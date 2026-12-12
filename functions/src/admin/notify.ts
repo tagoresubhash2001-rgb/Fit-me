@@ -58,7 +58,7 @@ export async function deliverNotification(id: string): Promise<{ recipients: num
       if (!tokens.length) continue;
       const lang = String(langs[j].get('language') ?? 'en');
       try {
-        const r = await sendPush(tokens, { title: localized(n.title, lang) ?? 'FitMe', body: localized(n.body, lang) ?? '', channel: 'updates', data: { type: 'admin', id } });
+        const r = await sendPush(tokens, { title: localized(n.title, lang) ?? 'FitMe', body: localized(n.body, lang) ?? '', channel: 'updates', data: { type: 'admin', id } }, chunk[j]);
         pushed += r.successCount;
         pushFailed += r.failureCount;
       } catch (e) {

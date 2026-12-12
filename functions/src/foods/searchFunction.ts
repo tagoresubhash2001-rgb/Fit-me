@@ -3,7 +3,7 @@ import { onCall, HttpsError } from 'firebase-functions/v2/https';
 import { logger } from 'firebase-functions';
 import { z } from 'zod';
 import { bucket, db } from '../lib/admin';
-import { callableOptions, requireAuth } from '../lib/callable';
+import { MAX_INSTANCES, callableOptions, requireAuth } from '../lib/callable';
 import { featureAllowed } from '../lib/entitlements';
 import { FoodIndex } from './search';
 import { INDEX_META, INDEX_PATH, type IndexFood } from './indexMeta';
@@ -86,7 +86,7 @@ export async function getIndex(): Promise<FoodIndex> {
  * Food search for every plan (food logging is free). Micronutrients are attached only for plans that include
  * them (PRD section 2), decided here on the server.
  */
-export const searchFoods = onCall(callableOptions({ memory: '1GiB', timeoutSeconds: 30, maxInstances: 3 }), async (req) => {
+export const searchFoods = onCall(callableOptions({ memory: '1GiB', timeoutSeconds: 30, maxInstances: Math.max(3, Math.ceil(MAX_INSTANCES / 2)) }), async (req) => {
   const uid = await requireAuth(req);
   const parsed = Input.safeParse(req.data);
   if (!parsed.success) throw new HttpsError('invalid-argument', 'invalid_input');

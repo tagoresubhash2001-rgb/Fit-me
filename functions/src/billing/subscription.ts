@@ -1,5 +1,5 @@
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
-import { FieldValue } from 'firebase-admin/firestore';
+import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { z } from 'zod';
 import { callableOptions, requireAuth } from '../lib/callable';
 import { db, isEmulator } from '../lib/admin';
@@ -124,6 +124,17 @@ export function periodStart(current: { plan: string; status: string; expiresAt: 
   return rank(plan) >= rank(current.plan) && current.plan === plan ? current.expiresAt : nowMs;
 }
 
+/** How long an unpaid checkout keeps its coupon reserved. */
+export const COUPON_HOLD_MS = 30 * 60 * 1000;
+
+/** Unpaid checkouts with this coupon from the last 30 minutes: all of them, and the caller's own. */
+async function couponHolds(code: string, uid: string, nowMs: number): Promise<{ all: number; mine: number }> {
+  const since = Timestamp.fromMillis(nowMs - COUPON_HOLD_MS);
+  const open = db().collection('billingOrders').where('coupon', '==', code).where('status', '==', 'created').where('createdAt', '>=', since);
+  const [all, mine] = await Promise.all([open.count().get(), open.where('uid', '==', uid).count().get()]);
+  return { all: all.data().count, mine: mine.data().count };
+}
+
 /**
  * Starts a Cashfree checkout on the website (the only place FitMe sells plans). The amount comes from the server
  * price list (India market, INR) minus a valid coupon; the client only picks plan, period and code. The pending
@@ -149,7 +160,10 @@ export const createCashfreeCheckout = onCall(callableOptions(), async (req) => {
     const c = snap.exists ? Coupon.safeParse(snap.data()) : null;
     if (!c?.success) throw new HttpsError('invalid-argument', 'coupon_not_found');
     const userUses = (await db().collection('couponRedemptions').where('code', '==', coupon).where('uid', '==', uid).count().get()).data().count;
-    const r = applyCoupon(c.data, { market, plan, period, total: q.total, step: pricing.markets[market].priceStep }, { nowMs: Date.now(), uses: Number(snap.get('uses') ?? 0), userUses });
+    // Uses are counted only after payment, so checkouts still open with this code also count (review fix): without
+    // this, many people starting checkout at once could all pass a "first 100" limit.
+    const held = await couponHolds(coupon, uid, Date.now());
+    const r = applyCoupon(c.data, { market, plan, period, total: q.total, step: pricing.markets[market].priceStep }, { nowMs: Date.now(), uses: Number(snap.get('uses') ?? 0) + held.all, userUses: userUses + held.mine });
     if (!r.ok) throw new HttpsError('invalid-argument', `coupon_${r.reason}`);
     amount = r.total;
   }
@@ -227,7 +241,7 @@ async function announcePlan(uid: string, plan: string) {
   const body = `Thank you. ${name} is now unlocked in the app and on the web.`;
   await db().doc(`users/${uid}/inbox/plan-${Date.now()}`).set({ kind: 'plan', title: { en: title }, body: { en: body }, createdAt: FieldValue.serverTimestamp(), readAt: null });
   const tokens = ((await db().doc(`users/${uid}/settings/push`).get()).get('tokens') as string[] | undefined) ?? [];
-  if (tokens.length) await sendPush(tokens, { title, body, channel: 'updates', data: { type: 'plan_active', plan }, route: '/settings#plan' });
+  if (tokens.length) await sendPush(tokens, { title, body, channel: 'updates', data: { type: 'plan_active', plan }, route: '/settings#plan' }, uid);
 }
 
 const VerifyCashfreeInput = z.object({ orderId: z.string().min(3).max(64) });

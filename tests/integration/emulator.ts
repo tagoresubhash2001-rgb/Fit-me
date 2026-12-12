@@ -27,6 +27,18 @@ export async function setClaims(uid: string, claims: Record<string, unknown>) {
     body: JSON.stringify({ localId: uid, customAttributes: JSON.stringify(claims) }),
   });
   expect(r.ok, await r.clone().text()).toBe(true);
+  // Staff checks also need the staff/{uid} record, as adminSetRole and the bootstrap script write it.
+  if (typeof claims.role === 'string') await writeDoc(`staff/${uid}`, { uid, role: claims.role });
+}
+
+/** Marks an Auth emulator user's email as verified (as clicking the verification link would). */
+export async function verifyEmail(uid: string) {
+  const r = await fetch('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/projects/demo-fitmeai/accounts:update', {
+    method: 'POST',
+    headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ localId: uid, emailVerified: true }),
+  });
+  expect(r.ok, await r.clone().text()).toBe(true);
 }
 
 /** Uploads a file to the Storage emulator's default bucket as the owner. */

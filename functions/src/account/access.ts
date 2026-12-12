@@ -66,18 +66,25 @@ export function identityKey(user: { email?: string | null; phoneNumber?: string 
 /**
  * Returns the user's access record, creating it on first use from the Firebase Auth creation time (so it can
  * never be reset by reinstalling or by another device). Existing accounts get theirs on first call.
+ *
+ * Free stages need a known person (review fix): a guest account or an unverified email has no identity key, so
+ * nothing would stop someone making a new account every week for another free Pro week. Such accounts get a
+ * record with eligible = false and pendingIdentity = true. When the same account later verifies its email, links
+ * Google / Apple or signs in by phone, the next call checks the trial registry and starts the free stages from
+ * that moment.
  */
 export async function ensureAccess(uid: string): Promise<AccessRecord> {
   const ref = db().doc(`access/${uid}`);
   const snap = await ref.get();
-  if (snap.exists) return toRecord(snap.data() as AccessDoc);
+  if (snap.exists && snap.get('pendingIdentity') !== true) return toRecord(snap.data() as AccessDoc);
   const [user, cfg] = await Promise.all([adminAuth().getUser(uid), loadAccessConfig()]);
-  const createdAtMs = Date.parse(user.metadata.creationTime) || Date.now();
   const key = identityKey(user);
+  if (snap.exists && !key) return toRecord(snap.data() as AccessDoc); // still unverified: stays on the free tier
+  const createdAtMs = snap.exists ? Date.now() : Date.parse(user.metadata.creationTime) || Date.now();
   return db().runTransaction(async (tx) => {
     const again = await tx.get(ref);
-    if (again.exists) return toRecord(again.data() as AccessDoc);
-    let eligible = true;
+    if (again.exists && again.get('pendingIdentity') !== true) return toRecord(again.data() as AccessDoc);
+    let eligible = !!key;
     if (key) {
       const reg = db().doc(`trialRegistry/${key}`);
       const prior = await tx.get(reg);
@@ -85,7 +92,7 @@ export async function ensureAccess(uid: string): Promise<AccessRecord> {
       else if (!prior.exists) tx.create(reg, { uid, at: FieldValue.serverTimestamp() });
     }
     const record = buildAccess(createdAtMs, cfg, eligible);
-    tx.create(ref, { ...toDoc(uid, record), createdByFunctionAt: FieldValue.serverTimestamp() });
+    tx.set(ref, { ...toDoc(uid, record), pendingIdentity: !key, createdByFunctionAt: FieldValue.serverTimestamp() });
     return record;
   });
 }

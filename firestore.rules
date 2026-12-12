@@ -356,7 +356,10 @@ service cloud.firestore {
         && textOk(request.resource.data.reason, 0, 1000)
         && request.resource.data.requestedAt == request.time
         && request.resource.data.status == 'pending';
-      allow read, update: if roleIn(['superAdmin', 'admin', 'support', 'moderator']);
+      allow read: if roleIn(['superAdmin', 'admin', 'support', 'moderator']);
+      // Staff may only change the handling fields (the request itself stays as the person sent it).
+      allow update: if roleIn(['superAdmin', 'admin', 'support', 'moderator'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'note', 'handledBy', 'handledAt']);
       allow delete: if false;
     }
 

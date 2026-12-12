@@ -151,6 +151,13 @@ export function watchSession() {
           }
           return;
         }
+        // Guests and unverified sign-ups have no free stages until the account is verified (server rule). Once this
+        // account has a verified email, phone, Google or Apple sign-in, ask the server once to start them.
+        const verified = !user.isAnonymous && (user.emailVerified || !!user.phoneNumber || user.providerData.some((p) => p.providerId === 'google.com' || p.providerId === 'apple.com'));
+        if (d.pendingIdentity === true && verified && !requested && !snap.metadata.fromCache) {
+          requested = true;
+          void httpsCallable(functions(), 'getAccess')({}).catch(() => undefined);
+        }
         set({
           access: {
             createdAtMs: tsMs(d.createdAt),

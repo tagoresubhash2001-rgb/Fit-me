@@ -399,6 +399,10 @@ describe('public website collections', () => {
     await assertSucceeds(addDoc(collection(anon(), 'deletion_requests'), { email: 'a@b.co', reason: '', requestedAt: serverTimestamp(), status: 'pending' }));
     await assertFails(addDoc(collection(anon(), 'deletion_requests'), { email: 'a@b.co', reason: '', requestedAt: serverTimestamp(), status: 'done' }));
     await assertFails(addDoc(collection(anon(), 'app_downloads'), { at: 1 }));
+    // Support staff change only the handling fields, never the request itself.
+    await seed('deletion_requests/d1', { email: 'a@b.co', reason: '', status: 'pending' });
+    await assertSucceeds(updateDoc(doc(staffCtx('s1', 'support'), 'deletion_requests/d1'), { status: 'done', handledBy: 's1' }));
+    await assertFails(updateDoc(doc(staffCtx('s1', 'support'), 'deletion_requests/d1'), { email: 'other@b.co' }));
   });
 });
 
