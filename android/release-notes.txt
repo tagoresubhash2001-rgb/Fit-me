@@ -1,3 +1,4 @@
+Free Pro week starts once your email or phone is verified; safety replies in your language; more reliable reminders and coupons.
 Google sign-in is now available directly on the first sign-in screen.
 Enabled Google sign-in on web and Android with bounded recovery if the provider stalls.
 Fixed: Google sign-in and phone verification recover when a request stalls.
