@@ -113,3 +113,40 @@ async function signIn(page, base, email) {
 }
 module.exports.signIn = signIn;
 module.exports.appUrl = appUrl;
+
+/**
+ * Emulator only: marks the account's email as verified (as clicking the verification link would), then signs out
+ * and in again so the app sees the verified account. Free stages start only for a verified email (guest trial abuse
+ * fix), so tests of Pro screens need this. Waits until the server has started the free stages.
+ */
+async function verifyEmailAndSignIn(page, base, email) {
+  const auth = 'http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1';
+  const signInRes = await fetch(`${auth}/accounts:signInWithPassword?key=fake-api-key`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password: 'a-long-test-password', returnSecureToken: true }),
+  });
+  assert(signInRes.ok, `emulator sign-in ${signInRes.status}`);
+  const { localId } = await signInRes.json();
+  const upd = await fetch(`${auth}/projects/demo-fitmeai/accounts:update`, {
+    method: 'POST',
+    headers: { Authorization: 'Bearer owner', 'Content-Type': 'application/json' },
+    body: JSON.stringify({ localId, emailVerified: true }),
+  });
+  assert(upd.ok, `verify email ${upd.status}`);
+  await page.goto(`${appUrl(base)}settings`, { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: 'Sign out' }).last().click();
+  await page.getByRole('button', { name: 'Get started' }).waitFor({ timeout: 20000 });
+  await signIn(page, base, email);
+  const docUrl = `http://127.0.0.1:8080/v1/projects/demo-fitmeai/databases/(default)/documents/access/${localId}`;
+  for (let i = 0; i < 40; i++) {
+    const r = await fetch(docUrl, { headers: { Authorization: 'Bearer owner' } });
+    if (r.ok) {
+      const d = await r.json();
+      if (d.fields?.pendingIdentity?.booleanValue !== true && d.fields?.eligible?.booleanValue === true) return localId;
+    }
+    await page.waitForTimeout(500);
+  }
+  throw new Error('free stages did not start after email verification');
+}
+module.exports.verifyEmailAndSignIn = verifyEmailAndSignIn;

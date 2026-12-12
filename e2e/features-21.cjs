@@ -9,7 +9,7 @@ const playwright = require('playwright');
 const assert = require('assert');
 const path = require('path');
 const fs = require('fs');
-const { signUp, onboard, tap } = require('./helpers.cjs');
+const { signUp, onboard, tap, verifyEmailAndSignIn } = require('./helpers.cjs');
 
 const BASE = (process.argv[2] || 'http://127.0.0.1:5173').replace(/\/$/, '');
 const ENGINE = process.env.BROWSER || 'chromium';
@@ -34,8 +34,11 @@ const shot = (page, name) => page.screenshot({ path: path.join(OUT, `web-${name}
     }
   };
 
-  await signUp(page, BASE, `f21-${Date.now()}@example.test`, 'Asha');
+  const email = `f21-${Date.now()}@example.test`;
+  await signUp(page, BASE, email, 'Asha');
   await onboard(page);
+  // Pro screens below (weekly report, planner, barcode) need the free stages, which start once the email is verified.
+  await verifyEmailAndSignIn(page, BASE, email);
 
   await step('reminder settings save and follow the account', async () => {
     await page.goto(`${BASE}/app/settings#reminders`);
