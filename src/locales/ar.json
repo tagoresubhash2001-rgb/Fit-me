@@ -750,7 +750,8 @@
     "cloudBody": "اربط جهازًا قابلًا للارتداء يتزامن عبر تطبيقه وسحابته.",
     "cloudSoon": "ستتصل هنا Garmin وOura وWHOOP وPolar وSuunto وStrava وFitbit وWithings بعد إعداد حسابات المطورين الخاصة بها.",
     "notAvailableYet": "غير متاح بعد",
-    "connectShort": "ربط"
+    "connectShort": "ربط",
+    "refusedHint": "لم يطلب {{app}} مرة أخرى. اضغط فتح Health Connect، واسمح لـ FitMe هناك، ثم اضغط اتصال."
   },
   "access": {
     "title": "وصولك المجاني",

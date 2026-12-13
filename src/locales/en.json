@@ -1179,7 +1179,8 @@
     "connectShort": "Connect",
     "history": "Sync history",
     "historyOk": "Synced {{days}} days",
-    "historyFailed": "Did not sync"
+    "historyFailed": "Did not sync",
+    "refusedHint": "{{app}} did not ask again. Tap Open Health Connect, allow FitMe there, then tap Connect."
   },
   "access": {
     "title": "Your free access",

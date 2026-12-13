@@ -601,7 +601,8 @@
     "cloudBody": "Verbinde ein Wearable, das über seine eigene App und Cloud synchronisiert.",
     "cloudSoon": "Garmin, Oura, WHOOP, Polar, Suunto, Strava, Fitbit und Withings lassen sich hier verbinden, sobald ihre Entwicklerkonten eingerichtet sind.",
     "notAvailableYet": "Noch nicht verfügbar",
-    "connectShort": "Verbinden"
+    "connectShort": "Verbinden",
+    "refusedHint": "{{app}} hat nicht erneut gefragt. Tippe auf Health Connect öffnen, erlaube FitMe dort und tippe dann auf Verbinden."
   },
   "access": {
     "title": "Dein kostenloser Zugang",

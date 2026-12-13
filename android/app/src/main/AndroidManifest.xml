@@ -41,6 +41,12 @@
             </intent-filter>
         </activity-alias>
 
+        <!-- One privacy-policy screen for Health Connect: MainActivity above opens https://fit-me1.web.app/privacy.
+             The health plugin declares its own rationale activity and alias for the same intents; with both, Android
+             can show a chooser, so the plugin's pair is removed here. -->
+        <activity android:name="app.capgo.plugin.health.PermissionsRationaleActivity" tools:node="remove" />
+        <activity-alias android:name="app.capgo.plugin.health.ViewPermissionUsageActivity" tools:node="remove" />
+
         <!-- Reminder snooze and live workout notification buttons (src/data/notify.ts) -->
         <receiver android:name=".notify.SnoozeReceiver" android:exported="false" />
         <receiver android:name=".notify.LiveActionReceiver" android:exported="false" />

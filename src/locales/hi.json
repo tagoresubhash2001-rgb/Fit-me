@@ -816,7 +816,8 @@
     "cloudBody": "ऐसा वियरेबल जोड़ें जो अपने ऐप और क्लाउड से सिंक होता है।",
     "cloudSoon": "Garmin, Oura, WHOOP, Polar, Suunto, Strava, Fitbit और Withings उनके डेवलपर खाते तैयार होने के बाद यहां जुड़ेंगे।",
     "notAvailableYet": "अभी उपलब्ध नहीं",
-    "connectShort": "कनेक्ट करें"
+    "connectShort": "कनेक्ट करें",
+    "refusedHint": "{{app}} ने दोबारा नहीं पूछा। Health Connect खोलें दबाएँ, वहाँ FitMe को अनुमति दें, फिर कनेक्ट करें दबाएँ।"
   },
   "access": {
     "title": "आपकी मुफ़्त पहुंच",

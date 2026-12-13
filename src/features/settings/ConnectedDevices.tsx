@@ -22,6 +22,8 @@ export function ConnectedDevices() {
   const features = useFeatures();
   const [status, setStatus] = useState<HealthStatus | null>(null);
   const [busy, setBusy] = useState<'connect' | 'sync' | 'disconnect' | null>(null);
+  // Health Connect stops showing its permission dialog after two refusals: then the user allows FitMe there.
+  const [refused, setRefused] = useState(false);
   const name = t(`devices.${healthAppName()}`);
   const ask = useAskPermission();
 
@@ -38,6 +40,7 @@ export function ConnectedDevices() {
       if (kind === 'connect') {
         const p = await ask('health');
         const r = p === 'granted' || p === 'limited' ? 'granted' : p === 'unsupported' ? 'unavailable' : 'denied';
+        if (r === 'denied') setRefused(true);
         if (r !== 'granted') toast(t(r === 'denied' ? 'devices.denied' : 'devices.unavailable', { app: name }), 'error');
         else {
           const c = await syncHealth(7);
@@ -144,11 +147,23 @@ export function ConnectedDevices() {
                 </Button>
               </>
             ) : (
-              <Button id="devices-connect" loading={busy === 'connect'} onClick={() => void run('connect')}>
-                {t('devices.connect', { app: name })}
-              </Button>
+              <>
+                <Button id="devices-connect" loading={busy === 'connect'} onClick={() => void run('connect')}>
+                  {t('devices.connect', { app: name })}
+                </Button>
+                {healthAppName() === 'healthConnect' && (
+                  <Button id="devices-open-settings" variant="secondary" onClick={() => void openHealthSettings().catch(() => undefined)}>
+                    {t('devices.openHealthConnect')}
+                  </Button>
+                )}
+              </>
             )}
           </div>
+          {!status.connected && refused && healthAppName() === 'healthConnect' && (
+            <p id="devices-refused" role="status" className="text-small text-ink">
+              {t('devices.refusedHint', { app: name })}
+            </p>
+          )}
           {!!status.history?.length && (
             <details id="devices-history">
               <summary className="cursor-pointer text-small font-semibold text-ink">{t('devices.history')}</summary>

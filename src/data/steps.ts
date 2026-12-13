@@ -76,9 +76,9 @@ export async function syncPhoneSteps(days = 7): Promise<number> {
     await Promise.all(
       list
         .filter((d) => d.steps > 0)
-        .map((d) => upsertRecord('stepLogs', `phone-${d.date}`, { steps: Math.min(200000, Math.round(d.steps)), deviceName: 'This phone' }, { date: d.date, source: 'device' })),
+        .map((d) => upsertRecord('stepLogs', `phone-${d.date}`, { steps: Math.min(200000, Math.round(d.steps)), deviceName: 'This phone' }, { date: d.date, source: 'device', keepDeleted: true })),
     );
-    await setDoc(ref(), { phoneSteps: { enabled: true, lastSyncAt: serverTimestamp() } }, { merge: true });
+    void setDoc(ref(), { phoneSteps: { enabled: true, lastSyncAt: serverTimestamp() } }, { merge: true }).catch(() => undefined);
     return list.length;
   });
 }

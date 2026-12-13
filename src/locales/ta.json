@@ -811,7 +811,8 @@
     "cloudBody": "தன் சொந்த செயலி மற்றும் கிளவுட் மூலம் ஒத்திசைக்கும் அணியக்கூடிய சாதனத்தை இணைக்கவும்.",
     "cloudSoon": "Garmin, Oura, WHOOP, Polar, Suunto, Strava, Fitbit மற்றும் Withings அவற்றின் டெவலப்பர் கணக்குகள் தயாரானதும் இங்கே இணையும்.",
     "notAvailableYet": "இன்னும் கிடைக்கவில்லை",
-    "connectShort": "இணை"
+    "connectShort": "இணை",
+    "refusedHint": "{{app}} மீண்டும் கேட்கவில்லை. Health Connect-ஐத் திற என்பதைத் தட்டி, அங்கே FitMe-க்கு அனுமதி கொடுத்து, பிறகு இணை என்பதைத் தட்டவும்."
   },
   "access": {
     "title": "உங்கள் இலவச அணுகல்",

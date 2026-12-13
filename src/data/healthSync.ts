@@ -43,8 +43,9 @@ async function healthPlugin() {
 
 const settingsRef = () => doc(db(), `users/${currentUid()}/settings/devices`);
 
+/** Saved to the local cache at once and sent when online: never waits for the server, so it cannot hang a screen. */
 async function saveState(patch: Record<string, unknown>) {
-  await setDoc(settingsRef(), { health: { ...patch, app: healthAppName(), updatedAt: serverTimestamp() } }, { merge: true });
+  void setDoc(settingsRef(), { health: { ...patch, app: healthAppName(), updatedAt: serverTimestamp() } }, { merge: true }).catch(() => undefined);
 }
 
 export async function healthAvailable(): Promise<boolean> {
@@ -123,7 +124,7 @@ export async function isHealthConnected(): Promise<boolean> {
 export async function syncHealth(days = 7): Promise<Record<string, number>> {
   return singleFlight('sync_health', async () => {
     try {
-      const counts = await runSync(days);
+      const counts = await withTimeout(runSync(days), SYNC_TIMEOUT_MS, 'health_sync');
       await recordSync({ at: Date.now(), ok: true, days: counts.days ?? 0 });
       return counts;
     } catch (e) {
@@ -134,10 +135,13 @@ export async function syncHealth(days = 7): Promise<Record<string, number>> {
 }
 
 async function recordSync(e: SyncEntry) {
-  const snap = await getDoc(settingsRef()).catch(() => null);
+  const snap = await withTimeout(getDoc(settingsRef()), 5000, 'health_history').catch(() => null);
   const prev = (snap?.get('health.history') ?? []) as SyncEntry[];
-  await setDoc(settingsRef(), { health: { history: pushHistory(Array.isArray(prev) ? prev : [], e) } }, { merge: true });
+  void setDoc(settingsRef(), { health: { history: pushHistory(Array.isArray(prev) ? prev : [], e) } }, { merge: true }).catch(() => undefined);
 }
+
+/** A whole sync never runs longer than this; each platform query also has its own 12 s limit. */
+export const SYNC_TIMEOUT_MS = 120_000;
 
 async function runSync(days: number): Promise<Record<string, number>> {
   const { Health: h } = await healthPlugin();
@@ -222,8 +226,8 @@ async function runSync(days: number): Promise<Record<string, number>> {
       ...(fatByDay.has(date) ? { bodyFatPct: fatByDay.get(date)! } : {}),
       ...(hourly.has(date) ? { hourlySteps: hourly.get(date)! } : {}),
     };
-    await upsertRecord('healthDaily', `device-${date}`, summary, { date, source: 'device' });
-    if (steps.has(date)) await upsertRecord('stepLogs', `device-${date}`, { steps: Math.min(200000, Math.round(steps.get(date)!)), deviceName, sources: sourcesFor(date) }, { date, source: 'device' });
+    await upsertRecord('healthDaily', `device-${date}`, summary, { date, source: 'device', keepDeleted: true });
+    if (steps.has(date)) await upsertRecord('stepLogs', `device-${date}`, { steps: Math.min(200000, Math.round(steps.get(date)!)), deviceName, sources: sourcesFor(date) }, { date, source: 'device', keepDeleted: true });
   }
   counts.days = dates.size;
 
@@ -233,9 +237,9 @@ async function runSync(days: number): Promise<Record<string, number>> {
     tz,
   );
   for (const n of nights) {
-    await upsertRecord('sleepLogs', `device-sleep-${n.date}`, { startMinutes: n.startMinutes, endMinutes: n.endMinutes, durationMin: n.durationMin }, { date: n.date, source: 'device' });
+    await upsertRecord('sleepLogs', `device-sleep-${n.date}`, { startMinutes: n.startMinutes, endMinutes: n.endMinutes, durationMin: n.durationMin }, { date: n.date, source: 'device', keepDeleted: true });
     const stages = sleepStageMinutes(sleep.map((s) => ({ startDate: s.startDate, endDate: s.endDate, state: (s as { sleepState?: string }).sleepState })), n, tz);
-    if (Object.keys(stages).length) await upsertRecord('healthDaily', `device-${n.date}`, { sleepMin: n.durationMin, ...stages }, { date: n.date, source: 'device' });
+    if (Object.keys(stages).length) await upsertRecord('healthDaily', `device-${n.date}`, { sleepMin: n.durationMin, ...stages }, { date: n.date, source: 'device', keepDeleted: true });
   }
   counts.sleep = nights.length;
 
@@ -243,7 +247,7 @@ async function runSync(days: number): Promise<Record<string, number>> {
   for (const w of weights) {
     if (!(w.value >= 20 && w.value <= 400)) continue;
     const date = localDate(new Date(w.startDate).getTime(), tz);
-    await upsertRecord('weightLogs', deviceRecordId('weight', w.platformId, w.startDate), { kg: Math.round(w.value * 10) / 10 }, { date, source: 'device' });
+    await upsertRecord('weightLogs', deviceRecordId('weight', w.platformId, w.startDate), { kg: Math.round(w.value * 10) / 10 }, { date, source: 'device', keepDeleted: true });
   }
   counts.weight = weights.length;
 
@@ -254,7 +258,7 @@ async function runSync(days: number): Promise<Record<string, number>> {
       'workoutLogs',
       deviceRecordId('workout', w.platformId, w.startDate),
       { name: workoutName(String(w.workoutType)), durationMin: Math.round(w.duration / 60), sets: [], caloriesEst: Math.min(5000, Math.round(w.totalEnergyBurned ?? 0)) },
-      { date, source: 'device' },
+      { date, source: 'device', keepDeleted: true },
     );
   }
   counts.workouts = workouts.length;
@@ -270,7 +274,7 @@ async function runSync(days: number): Promise<Record<string, number>> {
       'glucoseLogs',
       deviceRecordId('glucose', g.platformId, g.startDate),
       { mgdl: Math.round(g.value * 10) / 10, context: 'random', minutes: Math.min(1439, Math.floor(localMinutes(at, tz))), deviceName: g.sourceName ? String(g.sourceName).slice(0, 40) : deviceName },
-      { date: localDate(at, tz), source: 'device' },
+      { date: localDate(at, tz), source: 'device', keepDeleted: true },
     );
     glucoseCount++;
   }

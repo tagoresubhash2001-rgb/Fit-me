@@ -601,7 +601,8 @@
     "cloudBody": "Hubungkan perangkat wearable yang sinkron lewat aplikasi dan cloud miliknya.",
     "cloudSoon": "Garmin, Oura, WHOOP, Polar, Suunto, Strava, Fitbit, dan Withings akan terhubung di sini setelah akun pengembangnya disiapkan.",
     "notAvailableYet": "Belum tersedia",
-    "connectShort": "Hubungkan"
+    "connectShort": "Hubungkan",
+    "refusedHint": "{{app}} tidak bertanya lagi. Ketuk Buka Health Connect, izinkan FitMe di sana, lalu ketuk Hubungkan."
   },
   "access": {
     "title": "Akses gratismu",

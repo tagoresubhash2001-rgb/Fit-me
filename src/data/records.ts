@@ -12,7 +12,9 @@ import {
   limit as qLimit,
   orderBy,
   type Unsubscribe,
+  type DocumentSnapshot,
 } from 'firebase/firestore';
+import { CapabilityTimeoutError, withTimeout } from '../lib/capabilities';
 import { db } from '../lib/firebase';
 import { localDate, localMinutes } from '../domain/dates';
 import type { LogCollection } from '../domain/models';
@@ -73,19 +75,32 @@ export async function createRecord<T extends object>(
 /**
  * Create-or-update for records with a stable id (device sync: one record per day or per platform sample).
  * Updating keeps uid and createdAt, which Security Rules require, so a second sync does not fail.
+ *
+ * Never waits for the server (December 2026): the write goes to the local cache at once and is sent when online,
+ * like createRecord, so a sync on a slow or missing connection cannot hang. With keepDeleted (device sync), a row the
+ * user deleted stays deleted instead of coming back on the next sync. Returns false when nothing was written.
  */
-export async function upsertRecord<T extends object>(c: RecordCollection, id: string, data: T, opts: { date: string; source: Source }) {
+export async function upsertRecord<T extends object>(
+  c: RecordCollection,
+  id: string,
+  data: T,
+  opts: { date: string; source: Source; keepDeleted?: boolean },
+): Promise<boolean> {
   const uid = currentUid();
   const ref = doc(db(), `users/${uid}/${c}/${id}`);
-  let exists = false;
+  let snap: DocumentSnapshot | null = null;
   try {
-    exists = (await getDoc(ref)).exists();
-  } catch {
-    /* offline and not cached: treat as new */
+    snap = await withTimeout(getDoc(ref), 5000, 'record_read');
+  } catch (e) {
+    // Offline and not cached reads as "new"; a read that is only slow is skipped (the next sync writes it), because
+    // writing blind could overwrite createdAt or bring back a deleted row.
+    if (e instanceof CapabilityTimeoutError) return false;
   }
-  if (exists) await updateDoc(ref, { ...data, status: 'active', updatedAt: serverTimestamp() });
-  else
-    await setDoc(ref, {
+  if (snap?.exists()) {
+    if (opts.keepDeleted && snap.get('status') === 'deleted') return false;
+    updateDoc(ref, { ...data, status: 'active', updatedAt: serverTimestamp() }).catch(writeFailed(c));
+  } else {
+    setDoc(ref, {
       ...data,
       id,
       uid,
@@ -95,7 +110,9 @@ export async function upsertRecord<T extends object>(c: RecordCollection, id: st
       status: 'active',
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
-    });
+    }).catch(writeFailed(c));
+  }
+  return true;
 }
 
 export async function updateRecord(c: RecordCollection, id: string, patch: Record<string, unknown>) {
