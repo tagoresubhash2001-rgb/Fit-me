@@ -21,8 +21,9 @@ if old_webview; then
   MSG="old WebView: update screen with a Google Play button"; check waitfor "Please update Android System WebView" 30
   $UI has "Update on Google Play" || { echo "FAIL: Google Play button"; fail=1; }
   $UI shot 02-old-webview
-  adb logcat -d | grep -iE "AndroidRuntime|FATAL" | grep -iE "fatal|exception" | head -40 > screenshots/logcat-errors.txt || true
-  MSG="no crash in logcat"; check bash -c "! grep -q 'FATAL EXCEPTION' screenshots/logcat-errors.txt"
+  # Only FitMe's own process counts: the UI test tool (UiAutomation) can crash on its own.
+  adb logcat -d | grep -E "AndroidRuntime" | grep -A6 "FATAL EXCEPTION" | head -60 > screenshots/logcat-errors.txt || true
+  MSG="no FitMe crash in logcat"; check bash -c "! grep -q 'Process: com.sindulis.fitmeai' screenshots/logcat-errors.txt"
   echo "SKIP: sign-in and onboarding need WebView 111+"
   exit $fail
 fi
@@ -89,6 +90,6 @@ if [ "$BATTERY_GUIDE_SHOWN" -eq 1 ]; then MSG="battery guide not shown again"; c
 adb shell input keyevent 3; sleep 2; $UI shot 06-home-screen
 adb shell input keyevent 187; sleep 2; $UI shot 07-recents
 adb shell input keyevent 3
-adb logcat -d | grep -iE "AndroidRuntime|FATAL|fitmeai" | grep -iE "fatal|exception" | head -40 > screenshots/logcat-errors.txt || true
-MSG="no crash in logcat"; check bash -c "! grep -q 'FATAL EXCEPTION' screenshots/logcat-errors.txt"
+adb logcat -d | grep -E "AndroidRuntime" | grep -A6 "FATAL EXCEPTION" | head -60 > screenshots/logcat-errors.txt || true
+MSG="no FitMe crash in logcat"; check bash -c "! grep -q 'Process: com.sindulis.fitmeai' screenshots/logcat-errors.txt"
 exit $fail

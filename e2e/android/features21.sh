@@ -89,7 +89,7 @@ sleep 20
 n2=$(alarms)
 MSG="reminders still scheduled after reboot ($n1 before, $n2 after)"; check bash -c "[ $n2 -gt 0 ]"
 
-adb logcat -d | grep -iE "FATAL EXCEPTION" -A5 | head -40 > screenshots/api${API}-logcat-errors.txt || true
-MSG="no crash in logcat"; check bash -c "! grep -q 'FATAL EXCEPTION' screenshots/api${API}-logcat-errors.txt"
+adb logcat -d | grep -E "AndroidRuntime" | grep -A6 "FATAL EXCEPTION" | head -60 > screenshots/api${API}-logcat-errors.txt || true
+MSG="no FitMe crash in logcat"; check bash -c "! grep -q 'Process: com.sindulis.fitmeai' screenshots/api${API}-logcat-errors.txt"
 $FB delete >/dev/null || true
 exit $fail
