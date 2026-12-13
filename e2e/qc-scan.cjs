@@ -37,7 +37,7 @@ const step = async (name, fn) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, locale: 'en-IN', timezoneId: 'Asia/Kolkata' });
   const page = await ctx.newPage();
   const errors = [];
-  const navigationAbort = /google\.firestore\.v1\.Firestore\/(Listen|Write)\/channel.*access control checks|^TypeError: Importing a module script failed\.$/;
+  const navigationAbort = /google\.firestore\.v1\.Firestore\/(Listen|Write)\/channel.*access control checks|^(TypeError: )?Importing a module script failed\.$/;
   page.on('pageerror', (e) => navigationAbort.test(e.message) || errors.push(e.message));
   await newAccount(page, BASE);
   await onboardIntro(page);

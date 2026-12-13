@@ -28,7 +28,7 @@ const docs = async (path) => {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: ENGINE !== 'firefox', hasTouch: true, locale: 'en-IN', timezoneId: 'Asia/Kolkata', acceptDownloads: true });
   const page = await ctx.newPage();
   const errors = [];
-  const navigationAbort = /google\.firestore\.v1\.Firestore\/(Listen|Write)\/channel.*access control checks|^TypeError: Importing a module script failed\.$/;
+  const navigationAbort = /google\.firestore\.v1\.Firestore\/(Listen|Write)\/channel.*access control checks|^(TypeError: )?Importing a module script failed\.$/;
   page.on('pageerror', (e) => !(ENGINE === 'webkit' && navigationAbort.test(e.message)) && errors.push(e.message));
   // Cloud Functions are not reachable: every callable answers 404.
   await page.route(/:5001\/.*\/(exportData|deleteAccount)$/, (r) => r.fulfill({ status: 404, contentType: 'text/plain', body: 'Not Found' }));

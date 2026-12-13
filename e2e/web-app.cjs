@@ -27,7 +27,7 @@ const VIEWPORTS = (process.env.WIDTHS || '1440,1024,768,390,360').split(',').map
     const errors = [];
     // WebKit reports requests that a page navigation cancels (Firestore's open listen/write channels, a script still
     // loading) as page errors; they are the test moving on, not app failures. Everything else counts.
-    const navigationAbort = /google\.firestore\.v1\.Firestore\/(Listen|Write)\/channel.*access control checks|^TypeError: Importing a module script failed\.$/;
+    const navigationAbort = /google\.firestore\.v1\.Firestore\/(Listen|Write)\/channel.*access control checks|^(TypeError: )?Importing a module script failed\.$/;
     page.on('pageerror', (e) => !(ENGINE === 'webkit' && navigationAbort.test(e.message)) && errors.push(e.message));
     const email = `web-${name}-${Date.now()}@example.test`;
     process.on('unhandledRejection', () => undefined);
