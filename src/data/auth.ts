@@ -268,7 +268,7 @@ export const isUserCancel = (e: unknown) => {
   return code === 'auth/cancelled' || /cancel/i.test(msg) || /(^|\D)12501(\D|$)/.test(msg);
 };
 
-/** How long the Android Google sheet (Credential Manager) may take before the classic account picker is used. */
+/** How long Android's Google sheet (Credential Manager, the fallback) may take before giving up. */
 export const GOOGLE_SHEET_TIMEOUT_MS = 20000;
 
 export async function signInWithGoogle() {
@@ -279,15 +279,20 @@ export async function signInWithGoogle() {
   if (isNative()) {
     const FA = await nativeAuth();
     let r: Awaited<ReturnType<typeof FA.signInWithGoogle>>;
+    // Android: the classic Google account picker first. Android's newer Google sheet (Credential Manager) opened
+    // nothing on test phones and emulators and never answered (owner report, Dec 2026); it stays as the fallback.
+    const android = platform() === 'android';
     try {
-      // Android's Google sheet (Credential Manager). On some phones it never answers or has no saved account.
-      r = await withTimeout(FA.signInWithGoogle({ skipNativeAuth: true }), GOOGLE_SHEET_TIMEOUT_MS, 'auth_google_native');
+      r = await withTimeout(
+        FA.signInWithGoogle(android ? { skipNativeAuth: true, useCredentialManager: false } : { skipNativeAuth: true }),
+        android ? 90000 : 60000,
+        android ? 'auth_google_native_picker' : 'auth_google_native',
+      );
     } catch (e) {
       stillCurrent();
-      if (isUserCancel(e) || platform() !== 'android') throw e;
-      reportError(e, 'auth.google.sheet');
-      // The classic Google account picker works on every Android phone with Google Play services.
-      r = await withTimeout(FA.signInWithGoogle({ skipNativeAuth: true, useCredentialManager: false }), 60000, 'auth_google_native_picker');
+      if (isUserCancel(e) || !android || e instanceof CapabilityTimeoutError) throw e;
+      reportError(e, 'auth.google.picker');
+      r = await withTimeout(FA.signInWithGoogle({ skipNativeAuth: true }), GOOGLE_SHEET_TIMEOUT_MS, 'auth_google_native');
     }
     stillCurrent();
     if (!r.credential?.idToken) throw cancelled();
