@@ -347,7 +347,9 @@
       "cloud": "De tu reloj",
       "phone": "De este móvil",
       "manual": "Añadido por ti"
-    }
+    },
+    "kmKcalEst": "≈ {{km}} km · {{kcal}} kcal (estimado)",
+    "miKcalEst": "≈ {{km}} mi · {{kcal}} kcal (estimado)"
   },
   "workouts": {
     "editEntry": "Editar entrenamiento",
@@ -1007,7 +1009,8 @@
     "kind": {
       "week": "Semanal",
       "month": "Mensual",
-      "year": "Anual"
+      "year": "Anual",
+      "day": "Diario"
     },
     "make": "Crear informe",
     "making": "Creando tu informe",
@@ -1042,7 +1045,10 @@
     "streakNote": "Días seguidos hasta hoy",
     "hoursMin": "{{h}} h {{m}} min",
     "noData": "Sin datos",
-    "disclaimer": "FitMe no es un dispositivo médico. Estos números salen de lo que registraste y de tus dispositivos, y son estimaciones. Consulta a un médico ante cualquier duda de salud."
+    "disclaimer": "FitMe no es un dispositivo médico. Estos números salen de lo que registraste y de tus dispositivos, y son estimaciones. Consulta a un médico ante cualquier duda de salud.",
+    "burned": "Calorías quemadas por día",
+    "burnedNote": "Reloj o entrenamientos, nunca sumados",
+    "stress": "Estrés"
   },
   "ai": {
     "title": "Centro de IA",

@@ -34,6 +34,8 @@ import { useLivePhoneSteps } from '../../data/steps';
 import { pickDaily, stepStats } from '../../domain/steps';
 import { latestReading, type HeartDay } from '../../domain/heart';
 import { stressSeries } from '../../domain/stress';
+import { burnedFor, deviceActiveFor } from '../../domain/energy';
+import { kmToMi } from '../../domain/units';
 import { isNative } from '../../lib/platform';
 import { Announcements, ContentBanners } from './Banners';
 import { StepsHelp } from './StepsHelp';
@@ -91,7 +93,8 @@ function StatCard({
 export default function HomeScreen() {
   const { t } = useTranslation();
   const { n, lang, date, dateTime } = useFormat();
-  const { vol, wt } = useUnits();
+  const { vol, wt, prefs } = useUnits();
+  const miles = prefs.height === 'ftin'; // US and UK walk in miles (same rule as the Steps screen)
   const navigate = useNavigate();
   const profile = useSession((s) => s.profile)!;
   const today = useToday();
@@ -109,7 +112,10 @@ export default function HomeScreen() {
 
   const todayFood = useMemo(() => food.rows.filter((r) => r.date === today), [food.rows, today]);
   const totals = sumNutrients(todayFood.map((r) => r.nutrients));
-  const burned = workouts.rows.reduce((a, w) => a + w.caloriesEst, 0);
+  // Workouts plus the watch's active calories, never added together (see domain/energy).
+  const workoutKcal = workouts.rows.reduce((a, w) => a + w.caloriesEst, 0);
+  const burnedToday = burnedFor(deviceActiveFor(healthDays.rows, today), workouts.rows.map((w) => w.caloriesEst));
+  const burned = burnedToday.kcal;
   const target = profile.targets.calories;
   const remaining = target - totals.calories + burned;
   const waterMl = water.rows.reduce((a, w) => a + w.ml, 0);
@@ -301,7 +307,7 @@ export default function HomeScreen() {
             value={stepCount ? n(stepCount) : '—'}
             sub={
               stepCount
-                ? `${t('common.of')} ${n(stepTarget)} · ${t('steps.kmKcal', { km: n(stepInfo.km, 1), kcal: n(stepInfo.kcal) })}`
+                ? `${t('common.of')} ${n(stepTarget)} · ${t(miles ? 'steps.miKcalEst' : 'steps.kmKcalEst', { km: n(miles ? kmToMi(stepInfo.km) : stepInfo.km, 1), kcal: n(stepInfo.kcal) })}`
                 : t('home.noSteps')
             }
             onPress={() => navigateWithTransition(() => navigate('/health/steps'))}
@@ -321,7 +327,7 @@ export default function HomeScreen() {
                 ? t('home.minutesToday', { count: Math.round(workouts.rows.reduce((a, w) => a + w.durationMin, 0)) })
                 : undefined
             }
-            sub={workouts.rows.length ? `${n(burned)} ${t('common.kcal')}` : t('home.noWorkout')}
+            sub={workouts.rows.length ? `${n(workoutKcal)} ${t('common.kcal')}` : t('home.noWorkout')}
             onPress={() => navigateWithTransition(() => navigate('/workouts'))}
           />
         )}

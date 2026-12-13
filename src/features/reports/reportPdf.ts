@@ -132,6 +132,8 @@ export async function renderReportPages(r: Report, x: ReportText): Promise<HTMLC
     [t('reports.heart'), r.heart.avg !== null ? `${n(r.heart.avg)} ${t('reports.bpm')}` : noData, r.heart.resting !== null ? t('reports.resting', { v: n(r.heart.resting) }) : '', C.heart],
     [t('reports.weight'), r.weight.end !== null ? x.wt(r.weight.end) : noData, r.weight.change !== null ? t('reports.change', { v: `${r.weight.change > 0 ? '+' : ''}${x.wt(r.weight.change).replace(/^-/, '−')}` }) : '', C.brand],
     [t('reports.workouts'), n(r.workouts.count), t('reports.minutes', { v: n(r.workouts.minutes) }), C.brand],
+    [t('reports.burned'), r.burned.avg !== null ? `${n(r.burned.avg)} ${t('common.kcal')}` : noData, t('reports.burnedNote'), C.calories],
+    [t('reports.stress'), r.stress.avg !== null ? `${n(r.stress.avg)} / 100` : noData, r.stress.kind ? t(`provenance.${r.stress.kind}`) : '', C.heart],
     [t('reports.streak'), t('reports.days', { v: n(r.streak) }), t('reports.streakNote'), C.calories],
   ];
   const tw = (W - 2 * M - 30) / 2;
@@ -139,10 +141,12 @@ export async function renderReportPages(r: Report, x: ReportText): Promise<HTMLC
     const col = i % 2;
     const row = Math.floor(i / 2);
     const tx = M + col * (tw + 30);
-    const ty = M + 230 + row * 230;
+    // Six rows of tiles fit with a slightly tighter spacing.
+    const pitch = tiles.length > 10 ? 200 : 230;
+    const ty = M + 230 + row * pitch;
     g.fillStyle = C.raised;
     g.beginPath();
-    g.roundRect(x.rtl ? W - tx - tw : tx, ty, tw, 200, 24);
+    g.roundRect(x.rtl ? W - tx - tw : tx, ty, tw, pitch - 25, 24);
     g.fill();
     g.fillStyle = color;
     g.fillRect(x.rtl ? W - tx - 10 : tx, ty + 30, 6, 140);

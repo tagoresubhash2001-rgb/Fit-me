@@ -5,8 +5,11 @@
  */
 import { addDays, dateRange } from './dates';
 import { currentStreak } from './progress';
+import { pickDaily } from './steps';
+import { burnedFor, deviceActiveFor } from './energy';
+import { stressSeries } from './stress';
 
-export type ReportKind = 'week' | 'month' | 'year';
+export type ReportKind = 'day' | 'week' | 'month' | 'year';
 
 export interface ReportInput {
   from: string;
@@ -15,11 +18,13 @@ export interface ReportInput {
   targets: { calories: number; proteinG: number; carbsG: number; fatG: number; waterMl: number; steps: number };
   food: Array<{ date: string; nutrients: { calories: number; proteinG: number; carbsG: number; fatG: number; fiberG: number } }>;
   water: Array<{ date: string; ml: number }>;
-  steps: Array<{ date: string; steps: number }>;
+  /** Step rows of every source; one per day is chosen by the same priority as the Steps screen (never summed). */
+  steps: Array<{ id: string; date: string; steps: number; source?: string }>;
   sleep: Array<{ date: string; durationMin: number }>;
   weight: Array<{ date: string; kg: number }>;
   workouts: Array<{ date: string; durationMin: number; caloriesEst: number }>;
-  heart: Array<{ date: string; heartRateAvg?: number; restingHr?: number }>;
+  /** Device daily summaries (healthDaily). May start before `from`: earlier days are the stress estimate's baseline. */
+  heart: Array<{ date: string; heartRateAvg?: number; restingHr?: number; activeKcal?: number; hrvMs?: number; stressMeasured?: number; stressSource?: string }>;
 }
 
 export interface SeriesPoint {
@@ -39,6 +44,10 @@ export interface Report {
   steps: { avg: number | null; total: number; target: number; series: SeriesPoint[] };
   sleep: { avgMin: number | null; series: SeriesPoint[] };
   heart: { avg: number | null; resting: number | null };
+  /** Activity calories per day: device active calories or logged workouts, whichever is larger (never added). */
+  burned: { avg: number | null; series: SeriesPoint[] };
+  /** Average stress over days with real data; estimated unless every day was measured by a device. */
+  stress: { avg: number | null; kind: 'measured' | 'estimated' | null };
   weight: { start: number | null; end: number | null; change: number | null; series: SeriesPoint[] };
   workouts: { count: number; minutes: number; calories: number };
   streak: number;
@@ -66,6 +75,7 @@ function series(b: Array<{ label: string; dates: string[] }>, byDay: Map<string,
 }
 
 export function periodFor(kind: ReportKind, endDate: string): { from: string; to: string } {
+  if (kind === 'day') return { from: endDate, to: endDate };
   if (kind === 'week') return { from: addDays(endDate, -6), to: endDate };
   if (kind === 'month') return { from: addDays(endDate, -29), to: endDate };
   return { from: addDays(endDate, -364), to: endDate };
@@ -82,13 +92,22 @@ export function buildReport(i: ReportInput): Report {
   const per = (k: 'proteinG' | 'carbsG' | 'fatG' | 'fiberG') => avg(foodDays.map((d) => food.filter((r) => r.date === d).reduce((a, r) => a + r.nutrients[k], 0)));
   const water = sumBy(i.water.filter((r) => inRange(r.date)), (r) => r.date, (r) => r.ml);
   const steps = new Map<string, number>();
-  for (const s of i.steps.filter((r) => inRange(r.date))) steps.set(s.date, Math.max(steps.get(s.date) ?? 0, s.steps));
+  for (const d of dateRange(i.from, i.to)) {
+    const p = pickDaily(i.steps, d);
+    if (p.steps > 0) steps.set(d, p.steps);
+  }
   const sleep = new Map<string, number>();
   for (const s of i.sleep.filter((r) => inRange(r.date))) sleep.set(s.date, Math.max(sleep.get(s.date) ?? 0, s.durationMin));
   const weights = i.weight.filter((r) => inRange(r.date)).sort((a, z) => a.date.localeCompare(z.date));
   const weightByDay = new Map(weights.map((w) => [w.date, w.kg]));
   const workouts = i.workouts.filter((r) => inRange(r.date));
   const heart = i.heart.filter((r) => inRange(r.date));
+  const burned = new Map<string, number>();
+  for (const d of dateRange(i.from, i.to)) {
+    const b = burnedFor(deviceActiveFor(heart, d), workouts.filter((w) => w.date === d).map((w) => w.caloriesEst));
+    if (b.kcal > 0) burned.set(d, b.kcal);
+  }
+  const stress = stressSeries(i.heart).filter((p) => inRange(p.date));
   const logged = new Set([...foodDays, ...water.keys(), ...workouts.map((w) => w.date), ...weights.map((w) => w.date)]);
   const round = (v: number | null, step = 1) => (v === null ? null : Math.round(v / step) * step);
   const start = weights[0]?.kg ?? null;
@@ -106,6 +125,8 @@ export function buildReport(i: ReportInput): Report {
     steps: { avg: round(avg([...steps.values()])), total: [...steps.values()].reduce((a, v) => a + v, 0), target: i.targets.steps, series: series(b, steps) },
     sleep: { avgMin: round(avg([...sleep.values()])), series: series(b, sleep) },
     heart: { avg: round(avg(heart.flatMap((h) => (h.heartRateAvg ? [h.heartRateAvg] : [])))), resting: round(avg(heart.flatMap((h) => (h.restingHr ? [h.restingHr] : [])))) },
+    burned: { avg: round(avg([...burned.values()])), series: series(b, burned) },
+    stress: { avg: round(avg(stress.map((p) => p.score))), kind: stress.length ? (stress.every((p) => p.kind === 'measured') ? 'measured' : 'estimated') : null },
     weight: { start, end, change: start !== null && end !== null ? Math.round((end - start) * 10) / 10 : null, series: series(b, weightByDay) },
     workouts: { count: workouts.length, minutes: Math.round(workouts.reduce((a, w) => a + w.durationMin, 0)), calories: Math.round(workouts.reduce((a, w) => a + w.caloriesEst, 0)) },
     streak: currentStreak(foodDays, i.to),

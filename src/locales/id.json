@@ -347,7 +347,9 @@
       "cloud": "Dari jam tanganmu",
       "phone": "Dari ponsel ini",
       "manual": "Ditambahkan olehmu"
-    }
+    },
+    "kmKcalEst": "≈ {{km}} km · {{kcal}} kkal (perkiraan)",
+    "miKcalEst": "≈ {{km}} mil · {{kcal}} kkal (perkiraan)"
   },
   "workouts": {
     "editEntry": "Ubah latihan",
@@ -1007,7 +1009,8 @@
     "kind": {
       "week": "Mingguan",
       "month": "Bulanan",
-      "year": "Tahunan"
+      "year": "Tahunan",
+      "day": "Harian"
     },
     "make": "Buat laporan",
     "making": "Membuat laporan Anda",
@@ -1042,7 +1045,10 @@
     "streakNote": "Hari berturut-turut sampai hari ini",
     "hoursMin": "{{h}} j {{m}} mnt",
     "noData": "Tidak ada data",
-    "disclaimer": "FitMe bukan alat medis. Angka-angka ini berasal dari catatan dan perangkat Anda, dan merupakan perkiraan. Bicarakan masalah kesehatan apa pun dengan dokter."
+    "disclaimer": "FitMe bukan alat medis. Angka-angka ini berasal dari catatan dan perangkat Anda, dan merupakan perkiraan. Bicarakan masalah kesehatan apa pun dengan dokter.",
+    "burned": "Kalori terbakar per hari",
+    "burnedNote": "Jam tangan atau latihan, tidak pernah dijumlahkan",
+    "stress": "Stres"
   },
   "ai": {
     "title": "Pusat AI",

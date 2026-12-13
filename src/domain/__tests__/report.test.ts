@@ -43,8 +43,8 @@ describe('reports', () => {
         { date: '2026-11-28', ml: 500 },
       ],
       steps: [
-        { date: '2026-11-29', steps: 9000 },
-        { date: '2026-11-29', steps: 6000 },
+        { id: 'manual1', date: '2026-11-29', steps: 9000 },
+        { id: 'device-2026-11-29', date: '2026-11-29', steps: 6000 },
       ],
       weight: [
         { date: '2026-11-29', kg: 79.4 },
@@ -58,12 +58,29 @@ describe('reports', () => {
     expect(r.macros.proteinG).toBe(85);
     expect(r.water.avgMl).toBe(1500);
     expect(r.water.daysOnTarget).toBe(1);
-    expect(r.steps.avg).toBe(9000); // max per day
+    expect(r.steps.avg).toBe(6000); // same priority as the Steps screen: the health platform wins over a manual entry
+    expect(r.burned.avg).toBe(210); // workouts only: no device active calories that week
     expect(r.weight).toMatchObject({ start: 80, end: 79.4, change: -0.6 });
     expect(r.workouts).toEqual({ count: 1, minutes: 30, calories: 210 });
     expect(r.heart).toEqual({ avg: 72, resting: 60 });
     expect(r.streak).toBe(2);
     expect(r.loggedDays).toBe(4);
+  });
+
+  it('a daily report covers one day; burned never adds device and workout calories', () => {
+    const { from, to } = periodFor('day', '2026-11-29');
+    expect([from, to]).toEqual(['2026-11-29', '2026-11-29']);
+    const r = buildReport({
+      ...base,
+      from,
+      to,
+      kind: 'day',
+      workouts: [{ date: '2026-11-29', durationMin: 30, caloriesEst: 200 }],
+      heart: [{ date: '2026-11-29', activeKcal: 450 }],
+    });
+    expect(r.days).toBe(1);
+    expect(r.burned.avg).toBe(450);
+    expect(r.stress).toEqual({ avg: null, kind: null }); // no HRV: no stress number
   });
 
   it('a year is grouped by month', () => {

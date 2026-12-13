@@ -347,7 +347,9 @@
       "cloud": "Von deiner Uhr",
       "phone": "Von diesem Handy",
       "manual": "Von dir eingetragen"
-    }
+    },
+    "kmKcalEst": "≈ {{km}} km · {{kcal}} kcal (geschätzt)",
+    "miKcalEst": "≈ {{km}} mi · {{kcal}} kcal (geschätzt)"
   },
   "workouts": {
     "editEntry": "Workout bearbeiten",
@@ -1007,7 +1009,8 @@
     "kind": {
       "week": "Wochen",
       "month": "Monats",
-      "year": "Jahres"
+      "year": "Jahres",
+      "day": "Täglich"
     },
     "make": "Bericht erstellen",
     "making": "Dein Bericht wird erstellt",
@@ -1042,7 +1045,10 @@
     "streakNote": "Tage in Folge bis heute",
     "hoursMin": "{{h}} Std. {{m}} Min.",
     "noData": "Keine Daten",
-    "disclaimer": "FitMe ist kein Medizinprodukt. Diese Zahlen stammen aus deinen Einträgen und Geräten und sind Schätzungen. Sprich bei gesundheitlichen Fragen mit einer Ärztin oder einem Arzt."
+    "disclaimer": "FitMe ist kein Medizinprodukt. Diese Zahlen stammen aus deinen Einträgen und Geräten und sind Schätzungen. Sprich bei gesundheitlichen Fragen mit einer Ärztin oder einem Arzt.",
+    "burned": "Verbrannte Kalorien pro Tag",
+    "burnedNote": "Uhr oder Trainings, nie addiert",
+    "stress": "Stress"
   },
   "ai": {
     "title": "KI-Bereich",

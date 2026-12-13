@@ -525,7 +525,9 @@
     "mi": "mi",
     "byHour": "Today by hour",
     "byHourNone": "Steps by hour come from Health Connect or Apple Health in the phone app.",
-    "peak": "Most active hour: {{hour}}"
+    "peak": "Most active hour: {{hour}}",
+    "kmKcalEst": "≈ {{km}} km · {{kcal}} kcal (estimated)",
+    "miKcalEst": "≈ {{km}} mi · {{kcal}} kcal (estimated)"
   },
   "health": {
     "title": "Health",
@@ -1662,7 +1664,8 @@
     "kind": {
       "week": "Weekly",
       "month": "Monthly",
-      "year": "Yearly"
+      "year": "Yearly",
+      "day": "Daily"
     },
     "make": "Create report",
     "making": "Creating your report",
@@ -1697,7 +1700,10 @@
     "streakNote": "Days in a row, up to today",
     "hoursMin": "{{h}} h {{m}} min",
     "noData": "No data",
-    "disclaimer": "FitMe is not a medical device. These numbers come from what you logged and your devices, and are estimates. Talk to a doctor about any health concern."
+    "disclaimer": "FitMe is not a medical device. These numbers come from what you logged and your devices, and are estimates. Talk to a doctor about any health concern.",
+    "burned": "Calories burned per day",
+    "burnedNote": "Watch or workouts, never added together",
+    "stress": "Stress"
   },
   "ai": {
     "title": "AI hub",

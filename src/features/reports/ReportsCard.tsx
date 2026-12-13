@@ -9,12 +9,13 @@ import { isNative } from '../../lib/platform';
 import { useFormat, useToday } from '../../lib/hooks';
 import { isRtl } from '../../domain/locale';
 import { buildReport, periodFor, type ReportKind } from '../../domain/report';
+import { addDays } from '../../domain/dates';
 import type { FoodLog, SleepLog, StepLog, WaterLog, WeightLog, WorkoutLog } from '../../domain/models';
 import { useUnits } from '../common/useUnits';
 import { pagesToPdf, renderReportPages } from './reportPdf';
 
 /**
- * Weekly, monthly and yearly reports (PRD module 13, Pro): calories and macros against targets, water, steps, heart
+ * Daily, weekly, monthly and yearly reports (PRD module 13, Pro): calories and macros against targets, water, steps, heart
  * rate, sleep, weight trend, workouts and streak, from the user's own logs, in their language and units. Preview, then
  * download or share as a PDF. Made on the device, so it works offline with the data already synced.
  */
@@ -41,7 +42,8 @@ export function ReportsCard() {
         fetchRange<SleepLog>('sleepLogs', from, to),
         fetchRange<WeightLog>('weightLogs', from, to),
         fetchRange<WorkoutLog>('workoutLogs', from, to),
-        fetchRange<{ date: string; heartRateAvg?: number; restingHr?: number }>('healthDaily', from, to),
+        // 14 days before the period: the stress estimate compares each day with the person's own usual.
+        fetchRange<{ date: string; heartRateAvg?: number; restingHr?: number; activeKcal?: number; hrvMs?: number }>('healthDaily', addDays(from, -14), to),
       ]);
       const report = buildReport({
         from,
@@ -125,7 +127,7 @@ export function ReportsCard() {
         </div>
       ) : (
         <>
-          <Tabs value={kind} onChange={setKind} items={(['week', 'month', 'year'] as const).map((k) => ({ id: k, label: t(`reports.kind.${k}`) }))} />
+          <Tabs value={kind} onChange={setKind} items={(['day', 'week', 'month', 'year'] as const).map((k) => ({ id: k, label: t(`reports.kind.${k}`) }))} />
           <Button id="report-make" loading={busy} onClick={() => void make()} icon={<FileText className="h-[18px] w-[18px]" strokeWidth={1.75} />}>
             {busy ? t('reports.making') : t('reports.make')}
           </Button>
