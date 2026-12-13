@@ -209,6 +209,10 @@ export default function SignInScreen() {
                 label={t('common.back')}
                 onClick={() => {
                   if (busy === 'google') stopGoogle();
+                  else if (busy) {
+                    generation.current++; // a phone code still being sent is ignored
+                    setBusy(null);
+                  }
                   verification?.cancel?.();
                   setMode(cameFrom);
                   setError(null);
@@ -308,7 +312,10 @@ export default function SignInScreen() {
                 if (!verification && !phoneOk()) return;
                 if (!verification)
                   void run('phone', async () => {
+                    const mine = generation.current;
                     const v = await startPhoneSignIn(e164, 'recaptcha-container');
+                    // Cancelled or Back while the code was being sent: drop the late result.
+                    if (mine !== generation.current) return v.cancel();
                     setVerification(v);
                     setResendSec(30);
                   });
@@ -354,7 +361,9 @@ export default function SignInScreen() {
                     onClick={() =>
                       void run('phone', async () => {
                         verification.cancel?.();
+                        const mine = generation.current;
                         const v = await startPhoneSignIn(e164, 'recaptcha-container');
+                        if (mine !== generation.current) return v.cancel();
                         setVerification(v);
                         setResendSec(30);
                       })
@@ -382,10 +391,10 @@ export default function SignInScreen() {
                   variant="ghost"
                   size="sm"
                   onClick={() => {
+                    generation.current++; // the send still running is ignored when it finishes
                     setBusy(null);
                     setError(t('auth.errors.cancelled'));
-                    const host = document.getElementById('recaptcha-container');
-                    if (host) host.replaceChildren();
+                    document.getElementById('recaptcha-container')?.replaceChildren();
                   }}
                 >
                   {t('auth.cancel')}

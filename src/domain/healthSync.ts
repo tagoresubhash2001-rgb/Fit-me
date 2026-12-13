@@ -110,6 +110,8 @@ export interface SyncEntry {
   at: number;
   ok: boolean;
   days?: number;
+  /** Records skipped (slow or offline) and left for the automatic retry. */
+  pending?: number;
   error?: string;
 }
 export function pushHistory(prev: SyncEntry[] | undefined, e: SyncEntry, max = 10): SyncEntry[] {

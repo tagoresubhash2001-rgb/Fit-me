@@ -17,3 +17,12 @@ export function deviceActiveFor(rows: Array<{ date: string; activeKcal?: number 
   const vals = rows.filter((r) => r.date === date && r.activeKcal && r.activeKcal > 0).map((r) => r.activeKcal!);
   return vals.length ? Math.max(...vals) : null;
 }
+
+/**
+ * Calories left for the day (December 2026), the one rule for Home and Food. The calorie target already includes the
+ * person's activity level (BMR × activity factor, see domain/calculators), so calories burned through activity are
+ * shown for information and never added on top: adding them would count the same activity twice.
+ */
+export function caloriesLeft(targetKcal: number, eatenKcal: number): number {
+  return Math.round((Number.isFinite(targetKcal) ? targetKcal : 0) - (Number.isFinite(eatenKcal) ? eatenKcal : 0));
+}

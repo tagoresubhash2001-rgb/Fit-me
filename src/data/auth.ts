@@ -509,8 +509,10 @@ export async function startPhoneSignIn(
           ).then((h) => {
             failedSub = h;
           });
+          // Instant verification (Play services checks the number without an SMS) gives no code, and with
+          // skipNativeAuth no usable credential either: send the code the web way instead (below).
           void FA.addListener('phoneVerificationCompleted', (e) => {
-            if (!e.verificationCode) reject(new Error('auth/phone-auto-verified-unsupported'));
+            if (!e.verificationCode) reject(Object.assign(new Error('auth/phone-auto-verified'), { code: 'auth/phone-auto-verified' }));
           }).then((h) => {
             completedSub = h;
           });
@@ -526,6 +528,9 @@ export async function startPhoneSignIn(
         },
         cancel: () => rejectPending?.(Object.assign(new Error('auth/cancelled'), { code: 'auth/cancelled' })),
       };
+    } catch (e) {
+      if ((e as { code?: string })?.code !== 'auth/phone-auto-verified') throw e;
+      return webPhoneStart(cleanPhone, recaptchaContainerId, linkTo, afterLink);
     } finally {
       void codeSentSub?.remove();
       void failedSub?.remove();
@@ -533,15 +538,32 @@ export async function startPhoneSignIn(
     }
   }
 
+  return webPhoneStart(cleanPhone, recaptchaContainerId, linkTo, afterLink);
+}
+
+/** Web phone sign-in with an invisible reCAPTCHA (also Android's fallback after instant verification). */
+async function webPhoneStart(
+  cleanPhone: string,
+  recaptchaContainerId: string,
+  linkTo: User | null,
+  afterLink: <T>(p: Promise<T>) => Promise<T>,
+): Promise<PhoneVerification> {
+  // Each attempt gets its own box inside the container, so a late or cancelled attempt that cleans up after itself
+  // never removes the widget of a newer one (December 2026).
   const host = document.getElementById(recaptchaContainerId);
-  if (host) host.replaceChildren();
+  let own: HTMLElement | null = null;
+  if (host) {
+    host.replaceChildren();
+    own = document.createElement('div');
+    host.appendChild(own);
+  }
 
   let rejectWidget!: (e: unknown) => void;
   const widgetFailed = new Promise<never>((_, reject) => {
     rejectWidget = reject;
   });
 
-  const verifier = new RecaptchaVerifier(auth(), recaptchaContainerId, {
+  const verifier = new RecaptchaVerifier(auth(), own ?? recaptchaContainerId, {
     size: 'invisible',
     'expired-callback': () => rejectWidget(Object.assign(new Error('auth/captcha-check-failed'), { code: 'auth/captcha-check-failed' })),
     'error-callback': () => rejectWidget(Object.assign(new Error('auth/captcha-check-failed'), { code: 'auth/captcha-check-failed' })),
@@ -552,8 +574,8 @@ export async function startPhoneSignIn(
     } catch {
       /* ignore */
     }
-    const el = document.getElementById(recaptchaContainerId);
-    if (el) el.replaceChildren();
+    if (own) own.remove();
+    else document.getElementById(recaptchaContainerId)?.replaceChildren();
   };
 
   try {

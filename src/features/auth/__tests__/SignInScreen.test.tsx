@@ -8,6 +8,7 @@ const calls: string[] = [];
 let features = { googleSignIn: false };
 let googleError: unknown = null;
 let googleHangs = false;
+let phoneSend: { resolve?: (v: unknown) => void } = {};
 vi.mock('../../../data/appConfig', () => ({
   useContent: () => ({ tagline: {} }),
   useFeatures: () => features,
@@ -30,7 +31,11 @@ vi.mock('../../../data/auth', async () => {
     signInWithEmail: async () => calls.push('email'),
     signUpWithEmail: async () => calls.push('signup'),
     resetPassword: async () => undefined,
-    startPhoneSignIn: async () => ({ confirm: async () => undefined, cancel: () => undefined }),
+    startPhoneSignIn: () =>
+      new Promise((resolve) => {
+        calls.push('send');
+        phoneSend.resolve = resolve;
+      }),
     consumeRedirectError: () => null,
   };
 });
@@ -112,5 +117,32 @@ describe('Sign-in screen: mobile number on the first screen', () => {
     await u.click(screen.getByRole('button', { name: 'Back' }));
     expect(screen.getByRole('button', { name: 'Continue with phone' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /send code/i })).toBeNull();
+  });
+});
+
+describe('Sign-in screen: Cancel while the code is being sent', () => {
+  it('a code that arrives after Cancel is ignored (stays on the number step)', async () => {
+    const u = userEvent.setup();
+    render(<SignInScreen />);
+    await u.click(screen.getByRole('button', { name: 'Continue with phone' }));
+    await u.type(screen.getByLabelText('Mobile number'), '9550089689');
+    await u.click(screen.getByRole('button', { name: /send code/i }));
+    expect(calls).toContain('send');
+    await u.click(screen.getByRole('button', { name: 'Cancel' }));
+    let cancelled = false;
+    phoneSend.resolve?.({ confirm: async () => undefined, cancel: () => (cancelled = true) });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(screen.queryByLabelText('6-digit code')).toBeNull();
+    expect(cancelled).toBe(true);
+  });
+
+  it('without Cancel the code step opens', async () => {
+    const u = userEvent.setup();
+    render(<SignInScreen />);
+    await u.click(screen.getByRole('button', { name: 'Continue with phone' }));
+    await u.type(screen.getByLabelText('Mobile number'), '9550089689');
+    await u.click(screen.getByRole('button', { name: /send code/i }));
+    phoneSend.resolve?.({ confirm: async () => undefined, cancel: () => undefined });
+    expect(await screen.findByLabelText('6-digit code')).toBeInTheDocument();
   });
 });

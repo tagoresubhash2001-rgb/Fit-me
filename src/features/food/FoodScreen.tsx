@@ -26,6 +26,7 @@ import { addDays, formatMinutes } from '../../domain/dates';
 import { MEAL_SLOTS, type FoodLog, type MealSlot } from '../../domain/models';
 import { slotForMinutes, sumNutrients, totalsBySlot } from '../../domain/nutrition';
 import { AddFoodSheet } from './AddFoodSheet';
+import { caloriesLeft } from '../../domain/energy';
 import { useMediaQuery } from '../../lib/breakpoints';
 
 export default function FoodScreen() {
@@ -42,6 +43,7 @@ export default function FoodScreen() {
   const [saveSlot, setSaveSlot] = useState<MealSlot | null>(null);
   const bySlot = useMemo(() => totalsBySlot(logs.rows), [logs.rows]);
   const total = sumNutrients(logs.rows.map((l) => l.nutrients));
+  const left = caloriesLeft(profile.targets.calories, total.calories);
   const go = (d: string) => setParams(d === today ? {} : { date: d });
   const defaultSlot = slotForMinutes(nowMinutes());
   // Split view (list + quick-add / edit panel) from 1024 px: tablet landscape and desktop.
@@ -114,9 +116,12 @@ export default function FoodScreen() {
                 className="mt-2"
                 value={total.calories}
                 max={profile.targets.calories}
-                colorClass={total.calories > profile.targets.calories ? 'bg-accent-fill' : 'bg-primary'}
+                colorClass={left < 0 ? 'bg-accent-fill' : 'bg-primary'}
                 label={t('food.dayTotal')}
               />
+              <p className="mt-2 text-small text-ink tabular-nums" data-testid="food-left">
+                {left >= 0 ? t('food.leftToday', { kcal: n(left) }) : t('food.overToday', { kcal: n(-left) })}
+              </p>
               <p className="mt-2 text-caption text-muted tabular-nums">
                 {t('onboarding.protein')} {n(total.proteinG)} {t('common.g')} · {t('onboarding.carbs')} {n(total.carbsG)} {t('common.g')} ·{' '}
                 {t('onboarding.fat')} {n(total.fatG)} {t('common.g')} · {t('onboarding.fiber')} {n(total.fiberG)} {t('common.g')}

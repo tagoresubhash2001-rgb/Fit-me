@@ -3,7 +3,7 @@ import type { HealthDataType } from '@capgo/capacitor-health';
 import { db } from '../lib/firebase';
 import { singleFlight, withTimeout } from '../lib/capabilities';
 import { isNative, platform } from '../lib/platform';
-import { upsertRecord, userTz } from './records';
+import { prefetchRange, upsertRecordStatus, userTz } from './records';
 import { currentUid } from './session';
 import { addDays, localDate, localMinutes } from '../domain/dates';
 import { validMgdl } from '../domain/glucose';
@@ -102,7 +102,37 @@ export async function connectHealth(): Promise<'granted' | 'denied' | 'unavailab
 
 /** Stops syncing. Already synced records stay (the user can delete them); the platform keeps its own permission. */
 export async function disconnectHealth(): Promise<void> {
+  // A sync still running stops before its next write and never marks the connection as connected again.
+  syncEpoch++;
+  clearRetry();
   await saveState({ connected: false, disconnectedAt: serverTimestamp() });
+}
+
+/** Bumped by disconnectHealth: a sync that started before it stops writing. */
+let syncEpoch = 0;
+/** Thrown inside runSync when the user disconnected while it was running. */
+export class SyncCancelledError extends Error {
+  code = 'health/disconnected';
+}
+
+/** One automatic retry for records a sync skipped (slow or offline): when back online, or after a minute. */
+let retryTimer: ReturnType<typeof setTimeout> | null = null;
+let retryOnline: (() => void) | null = null;
+function clearRetry() {
+  if (retryTimer) clearTimeout(retryTimer);
+  if (retryOnline) window.removeEventListener('online', retryOnline);
+  retryTimer = null;
+  retryOnline = null;
+}
+function scheduleRetry(days: number) {
+  if (typeof window === 'undefined' || retryTimer) return;
+  const go = () => {
+    clearRetry();
+    void syncHealth(days, { retry: true }).catch(() => undefined);
+  };
+  retryOnline = go;
+  window.addEventListener('online', go, { once: true });
+  retryTimer = setTimeout(go, 60_000);
 }
 
 /** Opens the platform screen where the user changes FitMe's health permissions. */
@@ -121,13 +151,17 @@ export async function isHealthConnected(): Promise<boolean> {
  * healthDaily/{date} (steps, distance, energy, heart rate), stepLogs/device-{date}, sleepLogs/device-sleep-{date},
  * weightLogs and workoutLogs by platform id.
  */
-export async function syncHealth(days = 7): Promise<Record<string, number>> {
+export async function syncHealth(days = 7, opts: { retry?: boolean } = {}): Promise<Record<string, number>> {
   return singleFlight('sync_health', async () => {
     try {
       const counts = await withTimeout(runSync(days), SYNC_TIMEOUT_MS, 'health_sync');
-      await recordSync({ at: Date.now(), ok: true, days: counts.days ?? 0 });
+      const pending = counts.pending ?? 0;
+      await recordSync({ at: Date.now(), ok: true, days: counts.days ?? 0, ...(pending ? { pending } : {}) });
+      // Skipped records are tried once more automatically; a retry does not schedule another.
+      if (pending && !opts.retry) scheduleRetry(days);
       return counts;
     } catch (e) {
+      if (e instanceof SyncCancelledError) throw e;
       await recordSync({ at: Date.now(), ok: false, error: String((e as { code?: string })?.code ?? 'failed').slice(0, 60) }).catch(() => undefined);
       throw e;
     }
@@ -151,12 +185,23 @@ async function runSync(days: number): Promise<Record<string, number>> {
   const startDate = new Date(`${startDay}T00:00:00`).toISOString();
   const deviceName = healthAppName() === 'healthKit' ? 'Apple Health' : 'Health Connect';
   const counts: Record<string, number> = {};
+  const epoch = syncEpoch;
+  let queries = 0;
+  let failedQueries = 0;
   const safe = async <T>(fn: () => Promise<T>): Promise<T | null> => {
+    queries++;
     try {
       return await withTimeout(fn(), 12000, 'health_query');
     } catch {
+      failedQueries++;
       return null; // not granted, timed out, or not supported on this device: skip that type
     }
+  };
+  // Every write goes through here: stops if the user disconnected meanwhile, and counts what was skipped.
+  let pending = 0;
+  const put = async (...args: Parameters<typeof upsertRecordStatus>) => {
+    if (epoch !== syncEpoch) throw new SyncCancelledError('disconnected');
+    if ((await upsertRecordStatus(...args)) === 'skipped') pending++;
   };
   const daily = async (dataType: HealthDataType) =>
     byLocalDay((await safe(() => h.queryAggregated({ dataType, startDate, endDate, bucket: 'day', aggregation: 'sum' })))?.samples ?? [], tz);
@@ -216,6 +261,10 @@ async function runSync(days: number): Promise<Record<string, number>> {
       : null;
 
   const dates = new Set([...(latest ? [latest.date] : []), ...steps.keys(), ...distance.keys(), ...energy.keys(), ...hrByDay.keys(), ...resting.keys(), ...hrv.keys(), ...spo2.keys(), ...resp.keys(), ...wristTemp.keys(), ...exerciseMin.keys(), ...fatByDay.keys(), ...hourly.keys()]);
+  // One read per collection for the whole range instead of one per day (null: read each record on its own).
+  const lastDay = localDate(Date.now(), tz);
+  const [knownDaily, knownSteps] = await Promise.all([prefetchRange('healthDaily', startDay, lastDay), prefetchRange('stepLogs', startDay, lastDay)]);
+  const inRange = (d: string) => d >= startDay && d <= lastDay;
   for (const date of dates) {
     const hrs = hrByDay.get(date) as { values?: Record<string, number>; value?: number } | undefined;
     const summary = {
@@ -237,8 +286,8 @@ async function runSync(days: number): Promise<Record<string, number>> {
       ...(hourly.has(date) ? { hourlySteps: hourly.get(date)! } : {}),
       ...(latest?.date === date ? { latestHr: latest.latestHr, latestHrAt: latest.latestHrAt, ...(latest.latestHrSource ? { latestHrSource: latest.latestHrSource } : {}) } : {}),
     };
-    await upsertRecord('healthDaily', `device-${date}`, summary, { date, source: 'device', keepDeleted: true });
-    if (steps.has(date)) await upsertRecord('stepLogs', `device-${date}`, { steps: Math.min(200000, Math.round(steps.get(date)!)), deviceName, sources: sourcesFor(date) }, { date, source: 'device', keepDeleted: true });
+    await put('healthDaily', `device-${date}`, summary, { date, source: 'device', keepDeleted: true, known: inRange(date) ? knownDaily : null });
+    if (steps.has(date)) await put('stepLogs', `device-${date}`, { steps: Math.min(200000, Math.round(steps.get(date)!)), deviceName, sources: sourcesFor(date) }, { date, source: 'device', keepDeleted: true, known: inRange(date) ? knownSteps : null });
   }
   counts.days = dates.size;
 
@@ -248,9 +297,9 @@ async function runSync(days: number): Promise<Record<string, number>> {
     tz,
   );
   for (const n of nights) {
-    await upsertRecord('sleepLogs', `device-sleep-${n.date}`, { startMinutes: n.startMinutes, endMinutes: n.endMinutes, durationMin: n.durationMin }, { date: n.date, source: 'device', keepDeleted: true });
+    await put('sleepLogs', `device-sleep-${n.date}`, { startMinutes: n.startMinutes, endMinutes: n.endMinutes, durationMin: n.durationMin }, { date: n.date, source: 'device', keepDeleted: true });
     const stages = sleepStageMinutes(sleep.map((s) => ({ startDate: s.startDate, endDate: s.endDate, state: (s as { sleepState?: string }).sleepState })), n, tz);
-    if (Object.keys(stages).length) await upsertRecord('healthDaily', `device-${n.date}`, { sleepMin: n.durationMin, ...stages }, { date: n.date, source: 'device', keepDeleted: true });
+    if (Object.keys(stages).length) await put('healthDaily', `device-${n.date}`, { sleepMin: n.durationMin, ...stages }, { date: n.date, source: 'device', keepDeleted: true });
   }
   counts.sleep = nights.length;
 
@@ -258,14 +307,14 @@ async function runSync(days: number): Promise<Record<string, number>> {
   for (const w of weights) {
     if (!(w.value >= 20 && w.value <= 400)) continue;
     const date = localDate(new Date(w.startDate).getTime(), tz);
-    await upsertRecord('weightLogs', deviceRecordId('weight', w.platformId, w.startDate), { kg: Math.round(w.value * 10) / 10 }, { date, source: 'device', keepDeleted: true });
+    await put('weightLogs', deviceRecordId('weight', w.platformId, w.startDate), { kg: Math.round(w.value * 10) / 10 }, { date, source: 'device', keepDeleted: true });
   }
   counts.weight = weights.length;
 
   const workouts = (await safe(() => h.queryWorkouts({ startDate, endDate, limit: 100 })))?.workouts ?? [];
   for (const w of workouts) {
     const date = localDate(new Date(w.startDate).getTime(), tz);
-    await upsertRecord(
+    await put(
       'workoutLogs',
       deviceRecordId('workout', w.platformId, w.startDate),
       { name: workoutName(String(w.workoutType)), durationMin: Math.round(w.duration / 60), sets: [], caloriesEst: Math.min(5000, Math.round(w.totalEnergyBurned ?? 0)) },
@@ -281,7 +330,7 @@ async function runSync(days: number): Promise<Record<string, number>> {
   for (const g of glucose) {
     if (!validMgdl(g.value)) continue;
     const at = new Date(g.startDate).getTime();
-    await upsertRecord(
+    await put(
       'glucoseLogs',
       deviceRecordId('glucose', g.platformId, g.startDate),
       { mgdl: Math.round(g.value * 10) / 10, context: 'random', minutes: Math.min(1439, Math.floor(localMinutes(at, tz))), deviceName: g.sourceName ? String(g.sourceName).slice(0, 40) : deviceName },
@@ -291,6 +340,11 @@ async function runSync(days: number): Promise<Record<string, number>> {
   }
   counts.glucose = glucoseCount;
 
-  await saveState({ connected: true, lastSyncAt: serverTimestamp(), lastSyncCounts: counts });
+  if (epoch !== syncEpoch) throw new SyncCancelledError('disconnected');
+  // Every platform query failed (permission removed, or Health Connect not answering): that is not a successful sync.
+  if (queries > 0 && failedQueries === queries) throw Object.assign(new Error('health_no_data'), { code: 'health/no-access' });
+  counts.pending = pending;
+  // Does not set "connected": only connect and disconnect change that, so a sync can never undo a disconnect.
+  await saveState({ lastSyncAt: serverTimestamp(), lastSyncCounts: counts });
   return counts;
 }

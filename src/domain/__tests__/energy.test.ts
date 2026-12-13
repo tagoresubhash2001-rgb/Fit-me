@@ -19,3 +19,12 @@ describe('deviceActiveFor', () => {
     expect(deviceActiveFor([], 'd')).toBeNull();
   });
 });
+
+describe('calories left (one rule for Home and Food)', () => {
+  it('is the target minus what was eaten; burned calories are not added on top', async () => {
+    const { caloriesLeft } = await import('../energy');
+    expect(caloriesLeft(2000, 1500)).toBe(500);
+    expect(caloriesLeft(2000, 2300)).toBe(-300);
+    expect(caloriesLeft(2000, NaN)).toBe(2000);
+  });
+});

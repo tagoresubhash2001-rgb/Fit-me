@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Phone } from 'lucide-react';
 import { Button, Card, CardHeader, Input, toast } from '../../components/ui';
@@ -31,12 +31,16 @@ export default function LinkNumberCard() {
     return () => clearTimeout(id);
   }, [resendSec]);
 
+  // Bumped by Cancel / Change number: a code send still running is ignored when it finishes.
+  const gen = useRef(0);
   const run = async (key: 'phone' | 'code', fn: () => Promise<unknown>) => {
+    const mine = ++gen.current;
     setBusy(key);
     setError(null);
     try {
       await fn();
     } catch (e) {
+      if (mine !== gen.current) return;
       if (isAlreadyInUse(e)) setError(t('addPhone.inUse'));
       else {
         const k = authErrorKey(e);
@@ -44,7 +48,7 @@ export default function LinkNumberCard() {
         setError(t(k));
       }
     } finally {
-      setBusy(null);
+      if (mine === gen.current) setBusy(null);
     }
   };
 
@@ -57,13 +61,16 @@ export default function LinkNumberCard() {
     phoneOk() &&
     run('phone', async () => {
       verification?.cancel();
+      const sent = gen.current;
       const v = await startPhoneSignIn(e164, 'add-phone-recaptcha', { link: true });
+      if (sent !== gen.current) return v.cancel();
       setVerification(v);
       setCode('');
       setResendSec(30);
     });
 
   const reset = () => {
+    gen.current++;
     verification?.cancel();
     setVerification(null);
     setCode('');

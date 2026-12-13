@@ -35,7 +35,7 @@ import { useLivePhoneSteps } from '../../data/steps';
 import { pickDaily, stepStats } from '../../domain/steps';
 import { latestReading, type HeartDay } from '../../domain/heart';
 import { stressSeries } from '../../domain/stress';
-import { burnedFor, deviceActiveFor } from '../../domain/energy';
+import { burnedFor, caloriesLeft, deviceActiveFor } from '../../domain/energy';
 import { kmToMi } from '../../domain/units';
 import { isNative } from '../../lib/platform';
 import { Announcements, ContentBanners } from './Banners';
@@ -118,7 +118,8 @@ export default function HomeScreen() {
   const burnedToday = burnedFor(deviceActiveFor(healthDays.rows, today), workouts.rows.map((w) => w.caloriesEst));
   const burned = burnedToday.kcal;
   const target = profile.targets.calories;
-  const remaining = target - totals.calories + burned;
+  // Burned calories are shown but not added: the target already includes the activity level (domain/energy).
+  const remaining = caloriesLeft(target, totals.calories);
   const waterMl = water.rows.reduce((a, w) => a + w.ml, 0);
   const waterTarget = profile.waterTargetMl ?? profile.targets.waterMl;
   const live = useLivePhoneSteps(isNative());
@@ -234,7 +235,7 @@ export default function HomeScreen() {
             <div className="flex items-center gap-4 md:gap-6">
               <ProgressRing
                 value={totals.calories}
-                max={target + burned}
+                max={target}
                 size={128}
                 stroke={11}
                 label={t('home.caloriesCard')}
@@ -260,6 +261,7 @@ export default function HomeScreen() {
                     </dd>
                   </div>
                 ))}
+                {burned > 0 && <p className="text-caption text-muted">{t('home.burnedIncluded')}</p>}
               </dl>
             </div>
           )}

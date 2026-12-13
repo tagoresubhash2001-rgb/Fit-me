@@ -13,9 +13,8 @@ import {
   limit as qLimit,
   orderBy,
   type Unsubscribe,
-  type DocumentSnapshot,
 } from 'firebase/firestore';
-import { CapabilityTimeoutError, withTimeout } from '../lib/capabilities';
+import { withTimeout } from '../lib/capabilities';
 import { db } from '../lib/firebase';
 import { localDate, localMinutes } from '../domain/dates';
 import type { LogCollection } from '../domain/models';
@@ -105,24 +104,39 @@ function buildRecord<T extends object>(c: RecordCollection, data: T, opts: { dat
  * like createRecord, so a sync on a slow or missing connection cannot hang. With keepDeleted (device sync), a row the
  * user deleted stays deleted instead of coming back on the next sync. Returns false when nothing was written.
  */
-export async function upsertRecord<T extends object>(
+export async function upsertRecord<T extends object>(c: RecordCollection, id: string, data: T, opts: UpsertOpts): Promise<boolean> {
+  return (await upsertRecordStatus(c, id, data, opts)) === 'written';
+}
+
+export type UpsertOpts = { date: string; source: Source; keepDeleted?: boolean; known?: KnownRecords | null };
+/** Like upsertRecord, telling why nothing was written: the user deleted that row, or it could not be read now. */
+export async function upsertRecordStatus<T extends object>(
   c: RecordCollection,
   id: string,
   data: T,
-  opts: { date: string; source: Source; keepDeleted?: boolean },
-): Promise<boolean> {
+  opts: UpsertOpts,
+): Promise<'written' | 'deleted' | 'skipped'> {
   const uid = currentUid();
   const ref = doc(db(), `users/${uid}/${c}/${id}`);
-  let snap: DocumentSnapshot | null = null;
-  try {
-    snap = await withTimeout(getDoc(ref), 5000, 'record_read');
-  } catch (e) {
-    // Offline and not cached reads as "new"; a read that is only slow is skipped (the next sync writes it), because
-    // writing blind could overwrite createdAt or bring back a deleted row.
-    if (e instanceof CapabilityTimeoutError) return false;
+  let exists: boolean;
+  let status: unknown;
+  if (opts.known) {
+    // Read once for the whole range by prefetchRange: no read per record.
+    exists = opts.known.has(id);
+    status = opts.known.get(id);
+  } else {
+    try {
+      const snap = await withTimeout(getDoc(ref), 5000, 'record_read');
+      exists = snap.exists();
+      status = exists ? snap.get('status') : undefined;
+    } catch {
+      // Slow, offline and not cached, or unavailable: skip it (December 2026). Writing blind could reset createdAt
+      // (Security Rules reject that) or bring back a row the user deleted; the next sync writes it.
+      return 'skipped';
+    }
   }
-  if (snap?.exists()) {
-    if (opts.keepDeleted && snap.get('status') === 'deleted') return false;
+  if (exists) {
+    if (opts.keepDeleted && status === 'deleted') return 'deleted';
     updateDoc(ref, { ...data, status: 'active', updatedAt: serverTimestamp() }).catch(writeFailed(c));
   } else {
     setDoc(ref, {
@@ -137,7 +151,21 @@ export async function upsertRecord<T extends object>(
       updatedAt: serverTimestamp(),
     }).catch(writeFailed(c));
   }
-  return true;
+  return 'written';
+}
+
+/** Ids (with their status) of the records stored between two dates, read in one query; null when it can't be read. */
+export type KnownRecords = Map<string, unknown>;
+export async function prefetchRange(c: RecordCollection, from: string, to: string): Promise<KnownRecords | null> {
+  try {
+    const q = query(collection(db(), `users/${currentUid()}/${c}`), where('date', '>=', from), where('date', '<=', to));
+    const snap = await withTimeout(getDocs(q), 8000, 'record_range');
+    // Answered from the local cache only (offline): it may miss rows on the server, so fall back to skipping.
+    if (snap.metadata.fromCache) return null;
+    return new Map(snap.docs.map((d) => [d.id, d.get('status')]));
+  } catch {
+    return null;
+  }
 }
 
 export async function updateRecord(c: RecordCollection, id: string, patch: Record<string, unknown>) {

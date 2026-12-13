@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Eye, EyeOff, Mail, Phone, UserPlus } from 'lucide-react';
 import { Button, Card, CardHeader, Input, toast } from '../../components/ui';
@@ -36,12 +36,16 @@ export default function GuestCreateAccount() {
     return () => clearTimeout(id);
   }, [resendSec]);
 
+  // Bumped by Back: a code send still running is ignored when it finishes.
+  const gen = useRef(0);
   const run = async (key: string, fn: () => Promise<unknown>) => {
+    const mine = ++gen.current;
     setBusy(key);
     setError(null);
     try {
       await fn();
     } catch (e) {
+      if (mine !== gen.current) return;
       if (isAlreadyInUse(e)) setError(t(mode === 'phone' ? 'createAccount.phoneInUse' : 'createAccount.emailInUse'));
       else {
         const k = authErrorKey(e);
@@ -49,7 +53,7 @@ export default function GuestCreateAccount() {
         setError(t(k));
       }
     } finally {
-      setBusy(null);
+      if (mine === gen.current) setBusy(null);
     }
   };
 
@@ -62,12 +66,15 @@ export default function GuestCreateAccount() {
     phoneOk() &&
     run('phone', async () => {
       verification?.cancel();
+      const sent = gen.current;
       const v = await startPhoneSignIn(e164, 'link-recaptcha', { link: true });
+      if (sent !== gen.current) return v.cancel();
       setVerification(v);
       setResendSec(30);
     });
 
   const back = () => {
+    gen.current++;
     verification?.cancel();
     setVerification(null);
     setCode('');

@@ -16,7 +16,7 @@ vi.mock('firebase/firestore', async (orig) => ({
 vi.mock('../../lib/firebase', () => ({ db: () => ({}) }));
 vi.mock('../session', () => ({ currentUid: () => 'u1', useSession: { getState: () => ({ profile: { timezone: 'UTC' } }) } }));
 
-import { upsertRecord } from '../records';
+import { upsertRecord, upsertRecordStatus } from '../records';
 
 const snap = (data: Record<string, unknown> | null) => ({ exists: () => !!data, get: (k: string) => data?.[k] });
 
@@ -54,5 +54,28 @@ describe('upsertRecord (device sync writes)', () => {
     await vi.advanceTimersByTimeAsync(6000);
     await expect(p).resolves.toBe(false);
     expect(fs.setDoc).not.toHaveBeenCalled();
+  });
+
+  it('offline and not cached: skips the row (no blind write that could reset createdAt or undelete)', async () => {
+    fs.getDoc.mockRejectedValue(Object.assign(new Error('Failed to get document because the client is offline.'), { code: 'unavailable' }));
+    await expect(upsertRecordStatus('stepLogs', 'device-x', { steps: 1 }, { date: '2026-12-13', source: 'device', keepDeleted: true })).resolves.toBe('skipped');
+    expect(fs.setDoc).not.toHaveBeenCalled();
+    expect(fs.updateDoc).not.toHaveBeenCalled();
+  });
+
+  it('tells a deleted row apart from a skipped one', async () => {
+    fs.getDoc.mockResolvedValue(snap({ status: 'deleted' }));
+    await expect(upsertRecordStatus('stepLogs', 'device-x', { steps: 1 }, { date: '2026-12-13', source: 'device', keepDeleted: true })).resolves.toBe('deleted');
+  });
+
+  it('uses the ids read once for the range instead of a read per record', async () => {
+    const known = new Map<string, unknown>([['device-a', 'active'], ['device-d', 'deleted']]);
+    const o = { date: '2026-12-13', source: 'device' as const, keepDeleted: true, known };
+    await expect(upsertRecordStatus('healthDaily', 'device-a', { steps: 1 }, o)).resolves.toBe('written');
+    await expect(upsertRecordStatus('healthDaily', 'device-d', { steps: 1 }, o)).resolves.toBe('deleted');
+    await expect(upsertRecordStatus('healthDaily', 'device-new', { steps: 1 }, o)).resolves.toBe('written');
+    expect(fs.getDoc).not.toHaveBeenCalled();
+    expect(fs.updateDoc).toHaveBeenCalledOnce();
+    expect(fs.setDoc).toHaveBeenCalledOnce();
   });
 });

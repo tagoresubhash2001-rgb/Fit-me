@@ -6,7 +6,7 @@ import { OnDeviceSteps } from './OnDeviceSteps';
 import { CloudWearables } from './CloudWearables';
 import { SupportedWatches } from './SupportedWatches';
 import { useAskPermission } from '../permissions/PermissionPrimer';
-import { disconnectHealth, healthAppName, healthStatus, HEALTH_TYPES, openHealthSettings, syncHealth, type HealthStatus } from '../../data/healthSync';
+import { disconnectHealth, healthAppName, healthStatus, HEALTH_TYPES, openHealthSettings, SyncCancelledError, syncHealth, type HealthStatus } from '../../data/healthSync';
 import { useAppSettings, useFeatures } from '../../data/appConfig';
 import { useFormat } from '../../lib/hooks';
 
@@ -34,6 +34,12 @@ export function ConnectedDevices() {
   }, []);
   useEffect(refresh, [refresh]);
 
+  const syncedToast = (c: Record<string, number>) => {
+    const days = c.days ?? 0;
+    if (c.pending) toast(t('devices.syncedPartly', { count: days, days, pending: c.pending }), 'info');
+    else toast(t('devices.synced', { count: days, days }), 'success');
+  };
+
   const run = async (kind: 'connect' | 'sync' | 'disconnect') => {
     setBusy(kind);
     try {
@@ -43,18 +49,17 @@ export function ConnectedDevices() {
         if (r === 'denied') setRefused(true);
         if (r !== 'granted') toast(t(r === 'denied' ? 'devices.denied' : 'devices.unavailable', { app: name }), 'error');
         else {
-          const c = await syncHealth(7);
-          toast(t('devices.synced', { days: c.days ?? 0 }), 'success');
+          syncedToast(await syncHealth(7));
         }
       } else if (kind === 'sync') {
-        const c = await syncHealth(7);
-        toast(t('devices.synced', { days: c.days ?? 0 }), 'success');
+        syncedToast(await syncHealth(7));
       } else {
         await disconnectHealth();
         toast(t('devices.disconnected', { app: name }));
       }
-    } catch {
-      toast(t('devices.failed'), 'error');
+    } catch (e) {
+      // Disconnected while the sync was running: that is what the user asked for, not an error.
+      if (!(e instanceof SyncCancelledError)) toast(t((e as { code?: string })?.code === 'health/no-access' ? 'devices.noAccess' : 'devices.failed', { app: name }), 'error');
     } finally {
       setBusy(null);
       refresh();
@@ -172,7 +177,7 @@ export function ConnectedDevices() {
                   <li key={h.at} className="flex justify-between gap-2 text-small">
                     <span className="text-muted">{dateTime(h.at)}</span>
                     <span className={h.ok ? 'text-ink' : 'text-danger-text'}>
-                      {h.ok ? t('devices.historyOk', { days: h.days ?? 0 }) : t('devices.historyFailed')}
+                      {h.ok ? (h.pending ? t('devices.historyPartly', { days: h.days ?? 0, pending: h.pending }) : t('devices.historyOk', { days: h.days ?? 0 })) : t('devices.historyFailed')}
                     </span>
                   </li>
                 ))}
