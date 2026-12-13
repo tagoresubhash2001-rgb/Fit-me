@@ -399,7 +399,8 @@
     "scheduleNone": "Für heute ist nichts geplant. Öffne den Planer, um etwas hinzuzufügen.",
     "scheduleDone": "{{done}} von {{total}} erledigt",
     "scheduleMore": "{{count}} weitere geplant",
-    "noHeart": "Keine Herzfrequenzdaten. Verbinde eine Uhr in den Einstellungen."
+    "noHeart": "Keine Herzfrequenzdaten. Verbinde eine Uhr in den Einstellungen.",
+    "noStress": "Keine Uhrdaten. Tippe für eine Atemübung."
   },
   "health": {
     "rangeLabel": "Zeitraum",
@@ -1136,6 +1137,55 @@
   },
   "heart": {
     "latestAt": "Letzte Messung · {{when}}",
-    "history": "Herzfrequenz ({{what}}) im Verlauf"
+    "history": "Herzfrequenz ({{what}}) im Verlauf",
+    "hrvNote": "Die HRV misst deine Uhr. FitMe nutzt sie für einen geschätzten Stresswert, nie für eine Diagnose."
+  },
+  "stress": {
+    "title": "Stress",
+    "emptyTitle": "Noch keine Stressdaten",
+    "missing": {
+      "noHrv": "Für Stress braucht es die Herzfrequenzvariabilität (HRV) einer Uhr. Verbinde eine über Health Connect oder Apple Health.",
+      "needDays": "FitMe braucht 5 Tage HRV deiner Uhr, um deinen Normalwert zu kennen, bevor Stress geschätzt wird."
+    },
+    "level": {
+      "low": "Niedrig",
+      "moderate": "Mittel",
+      "high": "Hoch"
+    },
+    "fromHrv": "aus der HRV deiner Uhr",
+    "insight": {
+      "low": "Dein Körper wirkt gut erholt. Ein guter Tag für ein härteres Training.",
+      "moderate": "Etwa wie üblich. Kurze Pausen und ein Spaziergang helfen dabei.",
+      "high": "Höher als üblich. Atme ein paar Minuten langsam, trink Wasser und geh früher schlafen."
+    },
+    "history": "Stress im Verlauf",
+    "estimateNote": "Geschätzt aus deiner HRV und Ruheherzfrequenz im Vergleich zu deinen üblichen Werten. Kein medizinischer Messwert.",
+    "breathe": "Atemübung starten"
+  },
+  "breathe": {
+    "title": "Atmen",
+    "subtitle": "Ein paar Minuten langsames Atmen zur Beruhigung. Keine Uhr nötig.",
+    "ready": "Wähle ein Muster und tippe auf Start",
+    "done": "Gut gemacht. Spüre nach, wie es dir geht.",
+    "phase": {
+      "inhale": "Einatmen",
+      "hold": "Halten",
+      "exhale": "Ausatmen",
+      "holdAfter": "Halten"
+    },
+    "left": "Noch {{min}}:{{sec}}",
+    "pattern": "Atemmuster",
+    "length": "Dauer",
+    "patterns": {
+      "calm": "Ruhig 4-6",
+      "box": "Box 4-4-4-4",
+      "relax478": "Entspannen 4-7-8"
+    },
+    "minutes_one": "{{count}} Min.",
+    "minutes_other": "{{count}} Min.",
+    "stop": "Stopp",
+    "start": "Start",
+    "again": "Nochmal",
+    "note": "Hör auf, wenn dir schwindelig wird, und atme normal."
   }
 }

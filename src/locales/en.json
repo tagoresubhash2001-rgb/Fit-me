@@ -337,7 +337,8 @@
     "generalTargetsTitle": "These are general targets",
     "generalTargetsBody": "Add your height, weight, age and goal to get targets made for you.",
     "generalTargetsAction": "Add my details",
-    "noHeart": "No heart rate data. Connect a watch in Settings."
+    "noHeart": "No heart rate data. Connect a watch in Settings.",
+    "noStress": "No watch data. Tap for a breathing exercise."
   },
   "food": {
     "title": "Food log",
@@ -1480,7 +1481,7 @@
     },
     "hrvNeedDays": "FitMe compares HRV with your own usual after 5 days of data.",
     "breathe": "Try a calm breathing session",
-    "hrvNote": "HRV is a measure from your watch. FitMe does not give a stress score or a diagnosis.",
+    "hrvNote": "HRV is measured by your watch. FitMe uses it for an estimated stress score, never a diagnosis.",
     "zones": "Heart rate zones",
     "zone": {
       "1": "Zone 1 · very light",
@@ -2594,5 +2595,53 @@
     "phoneInUse": "This number already has a FitMe account. Use a different number to keep your guest data, or sign out and sign in with that number (guest data does not move to it).",
     "doneEmail": "Account created. We sent a link to {{email}} to verify your email.",
     "donePhone": "Account created. Your free Pro week has started."
+  },
+  "stress": {
+    "title": "Stress",
+    "emptyTitle": "No stress data yet",
+    "missing": {
+      "noHrv": "Stress needs heart rate variability (HRV) from a watch. Connect one through Health Connect or Apple Health.",
+      "needDays": "FitMe needs 5 days of HRV from your watch to learn your usual before estimating stress."
+    },
+    "level": {
+      "low": "Low",
+      "moderate": "Moderate",
+      "high": "High"
+    },
+    "fromHrv": "from your watch’s HRV",
+    "insight": {
+      "low": "Your body looks well recovered. A good day for a harder workout.",
+      "moderate": "About your usual. Short breaks and a walk help keep it that way.",
+      "high": "Higher than your usual. Try a few minutes of slow breathing, drink water and aim for an earlier night."
+    },
+    "history": "Stress over time",
+    "estimateNote": "Estimated from your HRV and resting heart rate compared with your own usual. Not a medical measure.",
+    "breathe": "Start a breathing exercise"
+  },
+  "breathe": {
+    "title": "Breathe",
+    "subtitle": "A few minutes of slow breathing to calm down. No watch needed.",
+    "ready": "Choose a pattern and press Start",
+    "done": "Well done. Notice how you feel.",
+    "phase": {
+      "inhale": "Breathe in",
+      "hold": "Hold",
+      "exhale": "Breathe out",
+      "holdAfter": "Hold"
+    },
+    "left": "{{min}}:{{sec}} left",
+    "pattern": "Breathing pattern",
+    "length": "Length",
+    "patterns": {
+      "calm": "Calm 4-6",
+      "box": "Box 4-4-4-4",
+      "relax478": "Relax 4-7-8"
+    },
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "stop": "Stop",
+    "start": "Start",
+    "again": "Again",
+    "note": "Stop if you feel dizzy and breathe normally."
   }
 }

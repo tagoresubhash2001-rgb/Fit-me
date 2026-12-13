@@ -9,6 +9,7 @@ export const routeLoaders = {
   health: () => import('../features/health/HealthScreen'),
   workouts: () => import('../features/workouts/WorkoutsScreen'),
   yoga: () => import('../features/yoga/YogaScreen'),
+  breathe: () => import('../features/stress/BreathingScreen'),
   glucose: () => import('../features/care/GlucoseScreen'),
   medicines: () => import('../features/care/MedicinesScreen'),
   planner: () => import('../features/planner/PlannerScreen'),

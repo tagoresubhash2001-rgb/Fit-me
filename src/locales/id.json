@@ -399,7 +399,8 @@
     "scheduleNone": "Belum ada rencana hari ini. Buka perencana untuk menambahkan sesuatu.",
     "scheduleDone": "{{done}} dari {{total}} selesai",
     "scheduleMore": "{{count}} lagi direncanakan",
-    "noHeart": "Belum ada data detak jantung. Hubungkan jam tangan di Pengaturan."
+    "noHeart": "Belum ada data detak jantung. Hubungkan jam tangan di Pengaturan.",
+    "noStress": "Tidak ada data jam tangan. Ketuk untuk latihan pernapasan."
   },
   "health": {
     "rangeLabel": "Rentang waktu",
@@ -1136,6 +1137,55 @@
   },
   "heart": {
     "latestAt": "Pembacaan terbaru · {{when}}",
-    "history": "Detak jantung ({{what}}) dari waktu ke waktu"
+    "history": "Detak jantung ({{what}}) dari waktu ke waktu",
+    "hrvNote": "HRV diukur oleh jam tangan Anda. FitMe memakainya untuk skor stres perkiraan, bukan diagnosis."
+  },
+  "stress": {
+    "title": "Stres",
+    "emptyTitle": "Belum ada data stres",
+    "missing": {
+      "noHrv": "Stres memerlukan variabilitas detak jantung (HRV) dari jam tangan. Hubungkan lewat Health Connect atau Apple Health.",
+      "needDays": "FitMe memerlukan 5 hari HRV dari jam tangan Anda untuk mengenali kondisi biasa sebelum memperkirakan stres."
+    },
+    "level": {
+      "low": "Rendah",
+      "moderate": "Sedang",
+      "high": "Tinggi"
+    },
+    "fromHrv": "dari HRV jam tangan Anda",
+    "insight": {
+      "low": "Tubuh Anda tampak pulih dengan baik. Hari yang baik untuk latihan lebih berat.",
+      "moderate": "Seperti biasa. Istirahat singkat dan jalan kaki membantu menjaganya.",
+      "high": "Lebih tinggi dari biasanya. Coba bernapas pelan beberapa menit, minum air, dan tidur lebih awal."
+    },
+    "history": "Stres dari waktu ke waktu",
+    "estimateNote": "Diperkirakan dari HRV dan detak jantung istirahat dibandingkan kondisi biasa Anda. Bukan ukuran medis.",
+    "breathe": "Mulai latihan pernapasan"
+  },
+  "breathe": {
+    "title": "Bernapas",
+    "subtitle": "Beberapa menit bernapas pelan agar tenang. Tidak perlu jam tangan.",
+    "ready": "Pilih pola lalu ketuk Mulai",
+    "done": "Bagus. Perhatikan perasaan Anda.",
+    "phase": {
+      "inhale": "Tarik napas",
+      "hold": "Tahan",
+      "exhale": "Buang napas",
+      "holdAfter": "Tahan"
+    },
+    "left": "Sisa {{min}}:{{sec}}",
+    "pattern": "Pola napas",
+    "length": "Durasi",
+    "patterns": {
+      "calm": "Tenang 4-6",
+      "box": "Kotak 4-4-4-4",
+      "relax478": "Rileks 4-7-8"
+    },
+    "minutes_one": "{{count}} mnt",
+    "minutes_other": "{{count}} mnt",
+    "stop": "Berhenti",
+    "start": "Mulai",
+    "again": "Lagi",
+    "note": "Berhenti jika pusing dan bernapaslah seperti biasa."
   }
 }

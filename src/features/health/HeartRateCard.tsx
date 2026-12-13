@@ -106,7 +106,7 @@ export function HeartRateCard() {
               <ProvenanceTag kind="device" from={hrvLatest.deviceName} />
               <p className="mt-1 text-small text-muted">{hrvTrend ? t(`heart.hrvTrend.${hrvTrend}`) : t('heart.hrvNeedDays')}</p>
               {hrvTrend === 'lower' && (
-                <Link to="/yoga" className="mt-1 inline-block text-small font-semibold text-primary-text hover:underline">
+                <Link to="/breathe" className="mt-1 inline-block text-small font-semibold text-primary-text hover:underline">
                   {t('heart.breathe')}
                 </Link>
               )}

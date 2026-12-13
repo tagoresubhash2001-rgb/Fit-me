@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { collection, limit, onSnapshot, orderBy, query } from 'firebase/firestore';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Droplet, Footprints, Dumbbell, Moon, Scale, CalendarDays, Flame, ChevronRight, MessageCircle, HeartPulse } from 'lucide-react';
+import { Droplet, Footprints, Dumbbell, Moon, Scale, CalendarDays, Flame, ChevronRight, MessageCircle, HeartPulse, Brain } from 'lucide-react';
 import {
   Button,
   Card,
@@ -33,6 +33,7 @@ import { ReminderPrimerCard } from '../settings/ReminderSettings';
 import { useLivePhoneSteps } from '../../data/steps';
 import { pickDaily, stepStats } from '../../domain/steps';
 import { latestReading, type HeartDay } from '../../domain/heart';
+import { stressSeries } from '../../domain/stress';
 import { isNative } from '../../lib/platform';
 import { Announcements, ContentBanners } from './Banners';
 import { StepsHelp } from './StepsHelp';
@@ -104,7 +105,7 @@ export default function HomeScreen() {
   const weights = useRecords<WeightLog>('weightLogs', addDays(today, -365), today);
   const steps = useRecords<StepLog>('stepLogs', today, today);
   // Device daily summaries (Health Connect / Apple Health): heart rate, stress inputs and active calories.
-  const healthDays = useRecords<HeartDay & { id: string; hrvMs?: number; activeKcal?: number }>('healthDaily', addDays(today, -29), today);
+  const healthDays = useRecords<HeartDay & { id: string; hrvMs?: number; activeKcal?: number; stressMeasured?: number; stressSource?: string }>('healthDaily', addDays(today, -29), today);
 
   const todayFood = useMemo(() => food.rows.filter((r) => r.date === today), [food.rows, today]);
   const totals = sumNutrients(todayFood.map((r) => r.nutrients));
@@ -128,6 +129,8 @@ export default function HomeScreen() {
     if (!d) return null;
     return { bpm: (d.restingHr ?? d.heartRateAvg)!, when: `${t(d.restingHr ? 'heart.resting' : 'heart.average')} · ${d.date === today ? t('heart.today') : date(d.date)}` };
   })();
+  // Stress only from real watch data: measured when provided, otherwise estimated from HRV (labelled as such).
+  const stress = stressSeries(healthDays.rows).filter((p) => p.date >= addDays(today, -1)).pop() ?? null;
   const lastSleep = [...sleep.rows].sort((a, b) => b.durationMin - a.durationMin)[0];
   const latestWeight = [...weights.rows].sort((a, b) => b.date.localeCompare(a.date))[0];
   const foodStreak = currentStreak(
@@ -339,6 +342,15 @@ export default function HomeScreen() {
           value={heart ? `${n(heart.bpm)} ${t('heart.bpm')}` : undefined}
           sub={heart ? heart.when : t('home.noHeart')}
           onPress={() => navigateWithTransition(() => navigate('/health/steps'))}
+        />
+
+        <StatCard
+          id="card-stress"
+          icon={<Brain className="h-[18px] w-[18px]" strokeWidth={1.75} />}
+          title={t('stress.title')}
+          value={stress ? `${n(stress.score)} · ${t(`stress.level.${stress.level}`)}` : undefined}
+          sub={stress ? t(stress.kind === 'measured' ? 'provenance.measured' : 'provenance.estimated') : t('home.noStress')}
+          onPress={() => navigateWithTransition(() => navigate(stress ? '/health/steps' : '/breathe'))}
         />
 
         <StatCard

@@ -399,7 +399,8 @@
     "scheduleNone": "Rien de prévu aujourd'hui. Ouvrez le planning pour ajouter quelque chose.",
     "scheduleDone": "{{done}} sur {{total}} faits",
     "scheduleMore": "{{count}} autres prévus",
-    "noHeart": "Aucune donnée de fréquence cardiaque. Connectez une montre dans Réglages."
+    "noHeart": "Aucune donnée de fréquence cardiaque. Connectez une montre dans Réglages.",
+    "noStress": "Aucune donnée de montre. Touchez pour un exercice de respiration."
   },
   "health": {
     "rangeLabel": "Période",
@@ -1136,6 +1137,55 @@
   },
   "heart": {
     "latestAt": "Dernière mesure · {{when}}",
-    "history": "Fréquence cardiaque ({{what}}) dans le temps"
+    "history": "Fréquence cardiaque ({{what}}) dans le temps",
+    "hrvNote": "La VFC est mesurée par votre montre. FitMe l’utilise pour un score de stress estimé, jamais pour un diagnostic."
+  },
+  "stress": {
+    "title": "Stress",
+    "emptyTitle": "Pas encore de données de stress",
+    "missing": {
+      "noHrv": "Le stress nécessite la variabilité de la fréquence cardiaque (VFC) d’une montre. Connectez-en une via Health Connect ou Apple Health.",
+      "needDays": "FitMe a besoin de 5 jours de VFC de votre montre pour connaître votre niveau habituel avant d’estimer le stress."
+    },
+    "level": {
+      "low": "Faible",
+      "moderate": "Modéré",
+      "high": "Élevé"
+    },
+    "fromHrv": "d’après la VFC de votre montre",
+    "insight": {
+      "low": "Votre corps semble bien récupéré. Bonne journée pour un entraînement plus intense.",
+      "moderate": "Comme d’habitude. De courtes pauses et une marche aident à rester ainsi.",
+      "high": "Plus élevé que d’habitude. Essayez quelques minutes de respiration lente, buvez de l’eau et couchez-vous plus tôt."
+    },
+    "history": "Stress dans le temps",
+    "estimateNote": "Estimé à partir de votre VFC et de votre fréquence au repos comparées à vos valeurs habituelles. Pas une mesure médicale.",
+    "breathe": "Commencer un exercice de respiration"
+  },
+  "breathe": {
+    "title": "Respirer",
+    "subtitle": "Quelques minutes de respiration lente pour vous calmer. Pas besoin de montre.",
+    "ready": "Choisissez un rythme et touchez Commencer",
+    "done": "Bravo. Observez comment vous vous sentez.",
+    "phase": {
+      "inhale": "Inspirez",
+      "hold": "Retenez",
+      "exhale": "Expirez",
+      "holdAfter": "Retenez"
+    },
+    "left": "Encore {{min}}:{{sec}}",
+    "pattern": "Rythme de respiration",
+    "length": "Durée",
+    "patterns": {
+      "calm": "Calme 4-6",
+      "box": "Carré 4-4-4-4",
+      "relax478": "Détente 4-7-8"
+    },
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "stop": "Arrêter",
+    "start": "Commencer",
+    "again": "Recommencer",
+    "note": "Arrêtez si vous avez des vertiges et respirez normalement."
   }
 }

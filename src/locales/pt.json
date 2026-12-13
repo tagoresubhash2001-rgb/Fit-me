@@ -399,7 +399,8 @@
     "scheduleNone": "Nada planejado para hoje. Abra o planejador para adicionar algo.",
     "scheduleDone": "{{done}} de {{total}} feitos",
     "scheduleMore": "Mais {{count}} planejados",
-    "noHeart": "Sem dados de frequência cardíaca. Conecte um relógio em Configurações."
+    "noHeart": "Sem dados de frequência cardíaca. Conecte um relógio em Configurações.",
+    "noStress": "Sem dados do relógio. Toque para um exercício de respiração."
   },
   "health": {
     "rangeLabel": "Período",
@@ -1136,6 +1137,55 @@
   },
   "heart": {
     "latestAt": "Última leitura · {{when}}",
-    "history": "Frequência cardíaca ({{what}}) ao longo do tempo"
+    "history": "Frequência cardíaca ({{what}}) ao longo do tempo",
+    "hrvNote": "A VFC é medida pelo seu relógio. O FitMe a usa para uma pontuação de estresse estimada, nunca para um diagnóstico."
+  },
+  "stress": {
+    "title": "Estresse",
+    "emptyTitle": "Ainda sem dados de estresse",
+    "missing": {
+      "noHrv": "O estresse precisa da variabilidade da frequência cardíaca (VFC) de um relógio. Conecte um pelo Health Connect ou Apple Health.",
+      "needDays": "O FitMe precisa de 5 dias de VFC do seu relógio para conhecer o seu normal antes de estimar o estresse."
+    },
+    "level": {
+      "low": "Baixo",
+      "moderate": "Moderado",
+      "high": "Alto"
+    },
+    "fromHrv": "pela VFC do seu relógio",
+    "insight": {
+      "low": "Seu corpo parece bem recuperado. Bom dia para um treino mais forte.",
+      "moderate": "Como de costume. Pausas curtas e uma caminhada ajudam a manter assim.",
+      "high": "Acima do seu normal. Tente alguns minutos de respiração lenta, beba água e durma mais cedo."
+    },
+    "history": "Estresse ao longo do tempo",
+    "estimateNote": "Estimado pela sua VFC e frequência em repouso comparadas com o seu normal. Não é uma medida médica.",
+    "breathe": "Começar um exercício de respiração"
+  },
+  "breathe": {
+    "title": "Respire",
+    "subtitle": "Alguns minutos de respiração lenta para se acalmar. Não precisa de relógio.",
+    "ready": "Escolha um padrão e toque em Começar",
+    "done": "Muito bem. Perceba como você se sente.",
+    "phase": {
+      "inhale": "Inspire",
+      "hold": "Segure",
+      "exhale": "Expire",
+      "holdAfter": "Segure"
+    },
+    "left": "Faltam {{min}}:{{sec}}",
+    "pattern": "Padrão de respiração",
+    "length": "Duração",
+    "patterns": {
+      "calm": "Calma 4-6",
+      "box": "Caixa 4-4-4-4",
+      "relax478": "Relaxar 4-7-8"
+    },
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "stop": "Parar",
+    "start": "Começar",
+    "again": "De novo",
+    "note": "Pare se sentir tontura e respire normalmente."
   }
 }

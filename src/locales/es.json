@@ -399,7 +399,8 @@
     "scheduleNone": "No hay nada planeado para hoy. Abre el planificador para añadir algo.",
     "scheduleDone": "{{done}} de {{total}} hechos",
     "scheduleMore": "{{count}} más planeados",
-    "noHeart": "Sin datos de frecuencia cardiaca. Conecta un reloj en Ajustes."
+    "noHeart": "Sin datos de frecuencia cardiaca. Conecta un reloj en Ajustes.",
+    "noStress": "Sin datos del reloj. Toca para un ejercicio de respiración."
   },
   "health": {
     "rangeLabel": "Periodo",
@@ -1136,6 +1137,55 @@
   },
   "heart": {
     "latestAt": "Última lectura · {{when}}",
-    "history": "Frecuencia cardiaca ({{what}}) en el tiempo"
+    "history": "Frecuencia cardiaca ({{what}}) en el tiempo",
+    "hrvNote": "La VFC la mide tu reloj. FitMe la usa para una puntuación de estrés estimada, nunca para un diagnóstico."
+  },
+  "stress": {
+    "title": "Estrés",
+    "emptyTitle": "Aún no hay datos de estrés",
+    "missing": {
+      "noHrv": "El estrés necesita la variabilidad de la frecuencia cardiaca (VFC) de un reloj. Conecta uno con Health Connect o Apple Health.",
+      "needDays": "FitMe necesita 5 días de VFC de tu reloj para conocer tu nivel habitual antes de estimar el estrés."
+    },
+    "level": {
+      "low": "Bajo",
+      "moderate": "Moderado",
+      "high": "Alto"
+    },
+    "fromHrv": "según la VFC de tu reloj",
+    "insight": {
+      "low": "Tu cuerpo parece bien recuperado. Buen día para un entrenamiento más intenso.",
+      "moderate": "Como de costumbre. Pausas cortas y caminar ayudan a mantenerlo así.",
+      "high": "Más alto de lo habitual. Prueba unos minutos de respiración lenta, bebe agua y acuéstate antes."
+    },
+    "history": "Estrés en el tiempo",
+    "estimateNote": "Estimado a partir de tu VFC y frecuencia en reposo comparadas con tus valores habituales. No es una medida médica.",
+    "breathe": "Empezar un ejercicio de respiración"
+  },
+  "breathe": {
+    "title": "Respira",
+    "subtitle": "Unos minutos de respiración lenta para calmarte. No necesitas reloj.",
+    "ready": "Elige un patrón y pulsa Empezar",
+    "done": "Muy bien. Observa cómo te sientes.",
+    "phase": {
+      "inhale": "Inhala",
+      "hold": "Mantén",
+      "exhale": "Exhala",
+      "holdAfter": "Mantén"
+    },
+    "left": "Quedan {{min}}:{{sec}}",
+    "pattern": "Patrón de respiración",
+    "length": "Duración",
+    "patterns": {
+      "calm": "Calma 4-6",
+      "box": "Caja 4-4-4-4",
+      "relax478": "Relax 4-7-8"
+    },
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "stop": "Parar",
+    "start": "Empezar",
+    "again": "Otra vez",
+    "note": "Para si te mareas y respira con normalidad."
   }
 }
