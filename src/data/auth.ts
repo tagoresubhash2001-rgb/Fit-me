@@ -17,6 +17,9 @@ import {
   verifyPasswordResetCode,
   confirmPasswordReset,
   applyActionCode,
+  sendEmailVerification,
+  EmailAuthProvider,
+  linkWithPhoneNumber,
   signOut as fbSignOut,
   RecaptchaVerifier,
   signInWithPhoneNumber,
@@ -37,6 +40,7 @@ import { effectivePlan } from '../domain/plans';
 import { combinedPlan, stageAt } from '../domain/access';
 import { bestTier, EMPTY_POLICY, grantPlan, policyPlan } from '../domain/policy';
 import type { UserProfile } from '../domain/models';
+import { hasVerifiedIdentity } from '../domain/verification';
 
 let profileUnsub: (() => void) | null = null;
 let entUnsub: (() => void) | null = null;
@@ -106,6 +110,7 @@ export function watchSession() {
       basePlan: 'free',
       subscriptionPlan: 'free',
       access: null,
+      accessPending: false,
       grant: null,
       entitlement: null,
     });
@@ -152,13 +157,15 @@ export function watchSession() {
           return;
         }
         // Guests and unverified sign-ups have no free stages until the account is verified (server rule). Once this
-        // account has a verified email, phone, Google or Apple sign-in, ask the server once to start them.
-        const verified = !user.isAnonymous && (user.emailVerified || !!user.phoneNumber || user.providerData.some((p) => p.providerId === 'google.com' || p.providerId === 'apple.com'));
-        if (d.pendingIdentity === true && verified && !requested && !snap.metadata.fromCache) {
+        // account has a verified email, phone, Google or Apple sign-in, ask the server once to start them. The user
+        // object is read live here: refreshVerification() reloads it in place and asks the server itself.
+        const pending = d.pendingIdentity === true;
+        if (pending && hasVerifiedIdentity(user) && !requested && !snap.metadata.fromCache) {
           requested = true;
           void httpsCallable(functions(), 'getAccess')({}).catch(() => undefined);
         }
         set({
+          accessPending: pending,
           access: {
             createdAtMs: tsMs(d.createdAt),
             welcomeEndsAtMs: tsMs(d.welcomeEndsAt),
@@ -319,8 +326,77 @@ export const signInWithEmail = (email: string, password: string) => withLinking(
 export async function signUpWithEmail(email: string, password: string, name?: string) {
   const cred = await createUserWithEmailAndPassword(auth(), email.trim(), password);
   if (name) await updateProfile(cred.user, { displayName: name });
+  // The free Pro week starts once the email is verified. A failed send never blocks sign-up: the banner can resend.
+  void sendVerificationEmail().catch((e) => reportError(e, 'auth.verifyEmail.send'));
   return cred;
 }
+
+/** Where links in Firebase emails return to: the web app, also from the Android and iPhone apps. */
+const emailReturnUrl = () => (isNative() || typeof window === 'undefined' ? 'https://fit-me1.web.app/app' : `${window.location.origin}/app`);
+
+const VERIFY_SENT_KEY = 'fit_me_verify_sent';
+/** When this device last sent a verification email for this account (ms), for the Resend cooldown. */
+export function lastVerificationSentAt(uid: string): number | null {
+  try {
+    const v = Number(localStorage.getItem(`${VERIFY_SENT_KEY}:${uid}`));
+    return Number.isFinite(v) && v > 0 ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Sends the "verify your email" message to the signed-in email account. */
+export async function sendVerificationEmail(): Promise<void> {
+  const user = auth().currentUser;
+  if (!user?.email) throw Object.assign(new Error('auth/no-current-user'), { code: 'auth/no-current-user' });
+  if (user.emailVerified) return;
+  await withTimeout(sendEmailVerification(user, { url: emailReturnUrl(), handleCodeInApp: false }), 20000, 'auth_verify_email');
+  try {
+    localStorage.setItem(`${VERIFY_SENT_KEY}:${user.uid}`, String(Date.now()));
+  } catch {
+    /* private mode: the cooldown then lasts only while the screen is open */
+  }
+}
+
+const bumpAuth = () => useSession.getState().set({ authRev: useSession.getState().authRev + 1 });
+
+/**
+ * Re-reads the signed-in account from Firebase (after the user opened the verification link, maybe in another app),
+ * refreshes the ID token so its email_verified claim is current, and when the account now counts as verified asks
+ * the server to start the free stages. No sign-out needed. Returns whether the account is verified.
+ */
+export async function refreshVerification(): Promise<boolean> {
+  const user = auth().currentUser;
+  if (!user) return false;
+  await withTimeout(user.reload(), 15000, 'auth_reload');
+  const verified = hasVerifiedIdentity(user);
+  if (verified) {
+    await withTimeout(user.getIdToken(true), 15000, 'auth_refresh_token');
+    if (useSession.getState().accessPending) await httpsCallable(functions(), 'getAccess')({});
+  }
+  bumpAuth();
+  return verified;
+}
+
+/**
+ * Guest to account (owner decision Dec 2026): links an email and password to the guest's sign-in, so the UID and
+ * every record stay the same. Never merges into another account: if the email already has one, Firebase refuses
+ * (auth/email-already-in-use or auth/credential-already-in-use) and the guest keeps their data.
+ */
+export async function createAccountWithEmail(email: string, password: string) {
+  const user = auth().currentUser;
+  if (!user?.isAnonymous) throw Object.assign(new Error('auth/provider-already-linked'), { code: 'auth/provider-already-linked' });
+  const clean = email.trim();
+  if (!EMAIL_RE.test(clean)) throw Object.assign(new Error('auth/invalid-email'), { code: 'auth/invalid-email' });
+  const cred = await withTimeout(linkWithCredential(user, EmailAuthProvider.credential(clean, password)), 20000, 'auth_link_email');
+  bumpAuth();
+  void sendVerificationEmail().catch((e) => reportError(e, 'auth.verifyEmail.send'));
+  return cred;
+}
+
+/** True when linking failed because the email or phone already belongs to another FitMe account. */
+export const isAlreadyInUse = (e: unknown) =>
+  ['auth/email-already-in-use', 'auth/credential-already-in-use', 'auth/account-exists-with-different-credential'].includes((e as { code?: string })?.code ?? '');
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_E164_RE = /^\+[1-9]\d{6,14}$/;
@@ -328,8 +404,7 @@ const PHONE_E164_RE = /^\+[1-9]\d{6,14}$/;
 export function resetPassword(email: string) {
   const clean = email.trim();
   if (!EMAIL_RE.test(clean)) return Promise.reject(Object.assign(new Error('auth/invalid-email'), { code: 'auth/invalid-email' }));
-  const url = isNative() || typeof window === 'undefined' ? 'https://fit-me1.web.app/app' : `${window.location.origin}/app`;
-  return withTimeout(sendPasswordResetEmail(auth(), clean, { url, handleCodeInApp: false }), 20000, 'auth_reset_email');
+  return withTimeout(sendPasswordResetEmail(auth(), clean, { url: emailReturnUrl(), handleCodeInApp: false }), 20000, 'auth_reset_email');
 }
 
 export const verifyResetCode = (oobCode: string) => withTimeout(verifyPasswordResetCode(auth(), oobCode), 15000, 'auth_verify_reset');
@@ -343,7 +418,18 @@ export interface PhoneVerification {
 }
 
 /** Sends an SMS code. On web, an invisible reCAPTCHA is attached to `recaptchaContainerId` with bounded timeout and error recovery. */
-export async function startPhoneSignIn(phoneE164: string, recaptchaContainerId: string): Promise<PhoneVerification> {
+export async function startPhoneSignIn(phoneE164: string, recaptchaContainerId: string, opts: { link?: boolean } = {}): Promise<PhoneVerification> {
+  // Guest to account: link the number to the guest's sign-in (same UID and data) instead of signing in.
+  const linkTo = opts.link ? auth().currentUser : null;
+  if (opts.link && !linkTo?.isAnonymous) throw Object.assign(new Error('auth/provider-already-linked'), { code: 'auth/provider-already-linked' });
+  const afterLink = async <T,>(p: Promise<T>) => {
+    const r = await p;
+    if (linkTo) {
+      bumpAuth();
+      void refreshVerification().catch((e) => reportError(e, 'auth.link.phone.access'));
+    }
+    return r;
+  };
   const cleanPhone = phoneE164.replace(/[\s()-]/g, '').trim();
   if (!PHONE_E164_RE.test(cleanPhone)) throw Object.assign(new Error('auth/invalid-phone-number'), { code: 'auth/invalid-phone-number' });
 
@@ -374,7 +460,10 @@ export async function startPhoneSignIn(phoneE164: string, recaptchaContainerId: 
         'auth_phone_start',
       );
       return {
-        confirm: (code) => signInWithCredential(auth(), PhoneAuthProvider.credential(verificationId, code)),
+        confirm: (code) => {
+          const cred = PhoneAuthProvider.credential(verificationId, code);
+          return afterLink(linkTo ? linkWithCredential(linkTo, cred) : signInWithCredential(auth(), cred));
+        },
         cancel: () => rejectPending?.(Object.assign(new Error('auth/cancelled'), { code: 'auth/cancelled' })),
       };
     } finally {
@@ -410,14 +499,14 @@ export async function startPhoneSignIn(phoneE164: string, recaptchaContainerId: 
   try {
     await withTimeout(verifier.render(), 15000, 'recaptcha_render');
     const result: ConfirmationResult = await withTimeout(
-      Promise.race([signInWithPhoneNumber(auth(), cleanPhone, verifier), widgetFailed]),
+      Promise.race([linkTo ? linkWithPhoneNumber(linkTo, cleanPhone, verifier) : signInWithPhoneNumber(auth(), cleanPhone, verifier), widgetFailed]),
       60000,
       'phone_send_code',
     );
     return {
       confirm: async (code) => {
         try {
-          return await withTimeout(result.confirm(code), 20000, 'phone_verify_code');
+          return await afterLink(withTimeout(result.confirm(code), 20000, 'phone_verify_code'));
         } finally {
           clearVerifier();
         }
@@ -556,6 +645,8 @@ export function authErrorKey(e: unknown): string {
     'auth/wrong-password': 'auth.errors.wrongCredentials',
     'auth/user-not-found': 'auth.errors.wrongCredentials',
     'auth/email-already-in-use': 'auth.errors.emailInUse',
+    'auth/credential-already-in-use': 'auth.errors.credentialInUse',
+    'auth/provider-already-linked': 'auth.errors.alreadyLinked',
     'auth/weak-password': 'auth.errors.weakPassword',
     'auth/popup-closed-by-user': 'auth.errors.cancelled',
     'auth/cancelled': 'auth.errors.cancelled',

@@ -13,6 +13,8 @@ import { Badge, Button, Card, CardHeader, Choice, Input, Select, Sheet, Tabs, cn
 import { useSession } from '../../data/session';
 import { ReminderSettingsCard } from './ReminderSettings';
 import { CareTeamCard } from './CareTeamCard';
+import { VerifyEmailBanner } from '../auth/VerifyEmailBanner';
+import GuestCreateAccount from '../auth/GuestCreateAccount';
 import { deleteAccount, exportDataObject, updateProfileFields, authErrorKey, isServerUnavailable, isGuestUser } from '../../data/auth';
 import { requestSignOut } from '../auth/GuestSignOut';
 import { useThemeStore, type VisualTheme } from '../../stores/theme.store';
@@ -36,6 +38,7 @@ const ACTIVITIES: ActivityLevel[] = ['sedentary', 'light', 'moderate', 'very', '
 export default function SettingsScreen() {
   const { t } = useTranslation();
   const user = useSession((s) => s.user)!;
+  useSession((s) => s.authRev); // a guest account that becomes a real one changes the same user object
   const profile = useSession((s) => s.profile)!;
   const plan = useSession((s) => s.plan);
   const navigate = useNavigate();
@@ -153,6 +156,9 @@ export default function SettingsScreen() {
             </div>
           </div>
         </Card>
+
+        <VerifyEmailBanner />
+        {isGuestUser(user) && <GuestCreateAccount />}
 
         <AccessStageCard />
 

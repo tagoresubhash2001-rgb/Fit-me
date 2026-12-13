@@ -40,7 +40,9 @@
     "signIn": "Anmelden",
     "signUp": "Konto erstellen",
     "errors": {
-      "otherMethod": "Für diese E-Mail gibt es schon ein FitMe-Konto mit einer anderen Anmeldemethode. Melde dich einmal auf diesem Weg an (zum Beispiel mit E-Mail und Passwort), danach öffnen beide Wege dasselbe Konto."
+      "otherMethod": "Für diese E-Mail gibt es schon ein FitMe-Konto mit einer anderen Anmeldemethode. Melde dich einmal auf diesem Weg an (zum Beispiel mit E-Mail und Passwort), danach öffnen beide Wege dasselbe Konto.",
+      "credentialInUse": "Diese Anmeldung gehört bereits zu einem anderen FitMe-Konto.",
+      "alreadyLinked": "Dieses Konto hat bereits eine Anmeldemethode."
     }
   },
   "greeting": {
@@ -622,7 +624,9 @@
       "trial_other": "Dein kostenloser Test endet in {{count}} Tagen ({{date}}). Wähle einen Tarif, um die Premium-Funktionen zu behalten."
     },
     "freeLaunchTitle": "Zum Start ist alles kostenlos",
-    "freeLaunchBody": "Alle FitMe-Funktionen sind gerade kostenlos für dich. Vor jeder Änderung sagen wir dir in der App Bescheid."
+    "freeLaunchBody": "Alle FitMe-Funktionen sind gerade kostenlos für dich. Vor jeder Änderung sagen wir dir in der App Bescheid.",
+    "pendingBody": "Bestätige deine E-Mail, um deine kostenlose Pro-Woche zu starten.",
+    "pendingGuestBody": "Erstelle ein Konto, um deine kostenlose Pro-Woche zu starten. Deine Gastdaten bleiben erhalten."
   },
   "photo": {
     "add": "Profilfoto hinzufügen",
@@ -1103,5 +1107,27 @@
       "no_camera": "Keine Kamera gefunden. Gib die Barcode-Nummer ein.",
       "invalid": "Ein Barcode hat 8 bis 14 Ziffern."
     }
+  },
+  "verifyEmail": {
+    "title": "Bestätige deine E-Mail für deine kostenlose Pro-Woche",
+    "body": "Wir haben einen Link an {{email}} gesendet. Öffne ihn, komm zurück und tippe auf „Ich habe bestätigt“. Schau auch im Spam-Ordner nach.",
+    "check": "Ich habe bestätigt",
+    "resend": "E-Mail erneut senden",
+    "resendWait": "Erneut senden in {{sec}} s",
+    "sent": "Wir haben einen neuen Link an {{email}} gesendet.",
+    "tooMany": "Es wurden zu viele E-Mails gesendet. Bitte warte ein paar Minuten und versuche es erneut.",
+    "notYet": "Deine E-Mail ist noch nicht bestätigt. Öffne den Link, den wir an {{email}} gesendet haben, und versuche es erneut.",
+    "done": "E-Mail bestätigt. Deine kostenlose Pro-Woche hat begonnen."
+  },
+  "createAccount": {
+    "title": "Konto erstellen",
+    "body": "Halte deine Daten auf allen Geräten sicher und schalte deine kostenlose Pro-Woche frei. Alles, was du als Gast gespeichert hast, bleibt erhalten.",
+    "withEmail": "Mit E-Mail",
+    "withPhone": "Mit Telefonnummer",
+    "submit": "Konto erstellen",
+    "emailInUse": "Diese E-Mail hat bereits ein FitMe-Konto. Nutze eine andere E-Mail, um deine Gastdaten zu behalten, oder melde dich ab und mit diesem Konto an (Gastdaten werden nicht übertragen).",
+    "phoneInUse": "Diese Nummer hat bereits ein FitMe-Konto. Nutze eine andere Nummer, um deine Gastdaten zu behalten, oder melde dich ab und mit dieser Nummer an (Gastdaten werden nicht übertragen).",
+    "doneEmail": "Konto erstellt. Wir haben einen Link an {{email}} gesendet, um deine E-Mail zu bestätigen.",
+    "donePhone": "Konto erstellt. Deine kostenlose Pro-Woche hat begonnen."
   }
 }

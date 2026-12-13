@@ -136,7 +136,9 @@
       "otherMethod": "This email already has a FitMe account with another sign-in method. Sign in that way once (for example with your email and password), and both ways will open the same account from then on.",
       "disabled": "This account has been turned off. Contact us for help.",
       "codeExpired": "That code has expired. Ask for a new one.",
-      "guestUnavailable": "Starting without an account is not available right now. Please try again later, or sign in with your account."
+      "guestUnavailable": "Starting without an account is not available right now. Please try again later, or sign in with your account.",
+      "credentialInUse": "This sign-in already belongs to another FitMe account.",
+      "alreadyLinked": "This account already has a sign-in method."
     },
     "getStarted": "Get started",
     "guestNote": "No password needed. FitMe makes a private guest profile on this device. Your data is kept for you, and only you can see it.",
@@ -1200,7 +1202,9 @@
       "trial_other": "Your free trial ends in {{count}} days ({{date}}). Choose a plan to keep your premium features."
     },
     "freeLaunchTitle": "Everything is free during launch",
-    "freeLaunchBody": "Every FitMe feature is free for you right now. We will tell you in the app before anything changes."
+    "freeLaunchBody": "Every FitMe feature is free for you right now. We will tell you in the app before anything changes.",
+    "pendingBody": "Verify your email to start your free Pro week.",
+    "pendingGuestBody": "Create an account to start your free Pro week. Your guest data stays with you."
   },
   "photo": {
     "add": "Add profile photo",
@@ -2562,5 +2566,27 @@
       "potato": "Potato"
     },
     "fitnessShort": "Fitness plan"
+  },
+  "verifyEmail": {
+    "title": "Verify your email to unlock your free Pro week",
+    "body": "We sent a link to {{email}}. Open it, then come back and tap \"I've verified\". Check your spam folder if you cannot find it.",
+    "check": "I've verified",
+    "resend": "Resend email",
+    "resendWait": "Resend in {{sec}}s",
+    "sent": "We sent a new link to {{email}}.",
+    "tooMany": "Too many emails were sent. Please wait a few minutes and try again.",
+    "notYet": "Your email is not verified yet. Open the link we sent to {{email}}, then try again.",
+    "done": "Email verified. Your free Pro week has started."
+  },
+  "createAccount": {
+    "title": "Create an account",
+    "body": "Keep your data safe on every device and unlock your free Pro week. Everything you saved as a guest stays with you.",
+    "withEmail": "Use email",
+    "withPhone": "Use phone number",
+    "submit": "Create account",
+    "emailInUse": "This email already has a FitMe account. Use a different email to keep your guest data, or sign out and sign in to that account (guest data does not move to it).",
+    "phoneInUse": "This number already has a FitMe account. Use a different number to keep your guest data, or sign out and sign in with that number (guest data does not move to it).",
+    "doneEmail": "Account created. We sent a link to {{email}} to verify your email.",
+    "donePhone": "Account created. Your free Pro week has started."
   }
 }

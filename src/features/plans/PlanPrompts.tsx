@@ -123,6 +123,9 @@ function AccessStageCardInner({ compact = false }: { compact?: boolean }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const access = useSession((s) => s.access);
+  const accessPending = useSession((s) => s.accessPending);
+  const isGuest = useSession((s) => !!s.user?.isAnonymous);
+  useSession((s) => s.authRev);
   const subscription = useSession((s) => s.subscriptionPlan);
   const freeLaunch = useFreeLaunch();
   if (freeLaunch)
@@ -148,17 +151,26 @@ function AccessStageCardInner({ compact = false }: { compact?: boolean }) {
           ? t('access.welcomeBody', { date: fmt(info.endsAtMs!) })
           : info.stage === 'trial'
             ? t('access.trialBody', { plan, date: fmt(info.endsAtMs!) })
-            : t(access.eligible ? 'access.endedBody' : 'access.notEligibleBody')}
+            : accessPending
+              ? t(isGuest ? 'access.pendingGuestBody' : 'access.pendingBody')
+              : t(access.eligible ? 'access.endedBody' : 'access.notEligibleBody')}
       </p>
       {!compact && info.next && info.stage === 'welcome' && (
         <p className="text-small text-muted">{t('access.thenTrial', { plan: t(`plans.${access.trialPlan}`), date: fmt(access.trialEndsAtMs) })}</p>
       )}
       {!compact && info.stage === 'trial' && <p className="text-small text-muted">{t('access.thenFree', { date: fmt(info.endsAtMs!) })}</p>}
-      {subscription === 'free' && (
-        <div>
-          <Button size="sm" variant={info.stage === 'ended' ? 'primary' : 'secondary'} onClick={() => navigate('/plans')}>
-            {t('access.seePlans')}
-          </Button>
+      {(subscription === 'free' || (accessPending && isGuest)) && (
+        <div className="flex flex-wrap gap-2">
+          {accessPending && isGuest && (
+            <Button id="access-create-account" size="sm" onClick={() => navigate('/settings#guest-create-account')}>
+              {t('createAccount.title')}
+            </Button>
+          )}
+          {subscription === 'free' && (
+            <Button size="sm" variant={info.stage === 'ended' && !accessPending ? 'primary' : 'secondary'} onClick={() => navigate('/plans')}>
+              {t('access.seePlans')}
+            </Button>
+          )}
         </div>
       )}
     </section>

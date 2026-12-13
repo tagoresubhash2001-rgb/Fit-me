@@ -28,6 +28,7 @@ import { currentStreak, movingAverage } from '../../domain/progress';
 import type { FoodLog, WaterLog, WorkoutLog, SleepLog, WeightLog, StepLog, ScheduleItem } from '../../domain/models';
 import { addWater } from '../health/waterActions';
 import { AccessStageCard, UpgradeNudge } from '../plans/PlanPrompts';
+import { VerifyEmailBanner } from '../auth/VerifyEmailBanner';
 import { ReminderPrimerCard } from '../settings/ReminderSettings';
 import { useLivePhoneSteps } from '../../data/steps';
 import { pickDaily, stepStats } from '../../domain/steps';
@@ -181,6 +182,7 @@ export default function HomeScreen() {
           </div>
         </Card>
       )}
+      <VerifyEmailBanner />
       {sec('access').show && <AccessStageCard compact />}
       <ReminderPrimerCard />
       <UpgradeNudge />

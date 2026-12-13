@@ -1,7 +1,7 @@
 import { gzipSync } from 'node:zlib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { initializeApp, deleteApp, type FirebaseApp } from 'firebase/app';
-import { getAuth, connectAuthEmulator, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from 'firebase/auth';
+import { getAuth, connectAuthEmulator, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, signInAnonymously, linkWithCredential, EmailAuthProvider } from 'firebase/auth';
 import { getFirestore, connectFirestoreEmulator, doc, getDoc, collection, getDocs } from 'firebase/firestore';
 import { getFunctions, connectFunctionsEmulator, httpsCallable } from 'firebase/functions';
 import { getStorage, connectStorageEmulator, ref, uploadBytes } from 'firebase/storage';
@@ -70,6 +70,36 @@ describe('access lifecycle on the server', () => {
     await signInWithEmailAndPassword(auth(), u.email!, 'password123');
     const b = await call<{ welcomeEndsAtMs: number }>('getAccess');
     expect(b.welcomeEndsAtMs).toBe(a.welcomeEndsAtMs);
+  });
+
+  it('a guest who creates an account keeps the same UID and data, and gets the free stages once verified', async () => {
+    await signOut(auth());
+    const guest = (await signInAnonymously(auth())).user;
+    expect((await call<{ plan: string }>('getAccess')).plan).toBe('free');
+    await writeDoc(`users/${guest.uid}/waterLogs/guest-1`, { uid: guest.uid, ml: 750 });
+    const email = `guestlink${Date.now()}@example.test`;
+    const linked = await linkWithCredential(guest, EmailAuthProvider.credential(email, 'password123'));
+    expect(linked.user.uid).toBe(guest.uid);
+    expect(linked.user.isAnonymous).toBe(false);
+    // Linked but not verified yet: still no free stages.
+    expect((await call<{ plan: string }>('getAccess')).plan).toBe('free');
+    await verifyEmail(guest.uid);
+    await linked.user.reload();
+    await linked.user.getIdToken(true);
+    const a = await call<{ stage: string; plan: string }>('getAccess');
+    expect(a).toMatchObject({ stage: 'welcome', plan: 'pro' });
+    const water = await getDoc(doc(getFirestore(app), `users/${guest.uid}/waterLogs/guest-1`));
+    expect(water.get('ml')).toBe(750);
+  });
+
+  it('a guest cannot take over an email that already has an account', async () => {
+    const owner = await newUser('taken');
+    const email = owner.email!;
+    await signOut(auth());
+    const guest = (await signInAnonymously(auth())).user;
+    await expect(linkWithCredential(guest, EmailAuthProvider.credential(email, 'password123'))).rejects.toMatchObject({ code: 'auth/email-already-in-use' });
+    expect(auth().currentUser?.uid).toBe(guest.uid);
+    expect(auth().currentUser?.isAnonymous).toBe(true);
   });
 
   it.each([

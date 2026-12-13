@@ -30,6 +30,10 @@ interface SessionState {
   entitlement: EntitlementView | null;
   /** Free-stage record (access/{uid}, server-written); null until loaded. */
   access: AccessRecord | null;
+  /** True while the free stages wait for a verified email or phone (access record pendingIdentity). */
+  accessPending: boolean;
+  /** Bumped when the signed-in user changes in place (email verified, guest account linked), so screens re-read it. */
+  authRev: number;
   /** Admin grant of free access (grants/{uid}). */
   grant: Grant | null;
   /** Admin access policy (Free Launch Mode, feature tiers per country). */
@@ -49,6 +53,8 @@ export const useSession = create<SessionState>((set) => ({
   subscriptionPlan: 'free',
   entitlement: null,
   access: null,
+  accessPending: false,
+  authRev: 0,
   grant: null,
   policy: EMPTY_POLICY,
   basePlan: 'free',

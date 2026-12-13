@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CheckCircle2, AlertCircle, Eye, EyeOff } from 'lucide-react';
 import { BrandLogo, Button, Card, Input } from '../../components/ui';
-import { applyEmailActionCode, authErrorKey, confirmResetPassword, resetPassword, verifyResetCode } from '../../data/auth';
+import { applyEmailActionCode, authErrorKey, confirmResetPassword, refreshVerification, resetPassword, verifyResetCode } from '../../data/auth';
 
 type Stage = 'checking' | 'resetForm' | 'resetDone' | 'verifyDone' | 'recoverDone' | 'invalid';
 
@@ -53,7 +53,11 @@ export default function AuthActionPage() {
       return;
     }
     void applyEmailActionCode(oobCode)
-      .then(() => setStage(mode === 'verifyEmail' ? 'verifyDone' : 'recoverDone'))
+      .then(() => {
+        setStage(mode === 'verifyEmail' ? 'verifyDone' : 'recoverDone');
+        // Signed in on this browser too: start the free stages now, without waiting for the app to notice.
+        if (mode === 'verifyEmail') void refreshVerification().catch(() => undefined);
+      })
       .catch(() => {
         setExpiredReason(true);
         setStage('invalid');

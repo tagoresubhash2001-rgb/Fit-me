@@ -40,7 +40,9 @@
     "signIn": "Masuk",
     "signUp": "Buat akun",
     "errors": {
-      "otherMethod": "Email ini sudah punya akun FitMe dengan cara masuk lain. Masuklah sekali dengan cara itu (misalnya dengan email dan kata sandi), setelah itu kedua cara akan membuka akun yang sama."
+      "otherMethod": "Email ini sudah punya akun FitMe dengan cara masuk lain. Masuklah sekali dengan cara itu (misalnya dengan email dan kata sandi), setelah itu kedua cara akan membuka akun yang sama.",
+      "credentialInUse": "Metode masuk ini sudah milik akun FitMe lain.",
+      "alreadyLinked": "Akun ini sudah punya metode masuk."
     }
   },
   "greeting": {
@@ -622,7 +624,9 @@
       "trial_other": "Uji coba gratismu berakhir dalam {{count}} hari ({{date}}). Pilih paket untuk mempertahankan fitur premium."
     },
     "freeLaunchTitle": "Semua gratis selama peluncuran",
-    "freeLaunchBody": "Semua fitur FitMe gratis untukmu sekarang. Kami akan memberi tahu di aplikasi sebelum ada perubahan."
+    "freeLaunchBody": "Semua fitur FitMe gratis untukmu sekarang. Kami akan memberi tahu di aplikasi sebelum ada perubahan.",
+    "pendingBody": "Verifikasi email Anda untuk memulai minggu Pro gratis.",
+    "pendingGuestBody": "Buat akun untuk memulai minggu Pro gratis. Data tamu Anda tetap ada."
   },
   "photo": {
     "add": "Tambah foto profil",
@@ -1103,5 +1107,27 @@
       "no_camera": "Kamera tidak ditemukan. Ketik nomor barcode.",
       "invalid": "Barcode terdiri dari 8 sampai 14 angka."
     }
+  },
+  "verifyEmail": {
+    "title": "Verifikasi email untuk membuka minggu Pro gratis",
+    "body": "Kami mengirim tautan ke {{email}}. Buka tautannya, lalu kembali dan ketuk \"Sudah saya verifikasi\". Periksa folder spam jika tidak ada.",
+    "check": "Sudah saya verifikasi",
+    "resend": "Kirim ulang email",
+    "resendWait": "Kirim ulang dalam {{sec}} dtk",
+    "sent": "Kami mengirim tautan baru ke {{email}}.",
+    "tooMany": "Terlalu banyak email terkirim. Tunggu beberapa menit lalu coba lagi.",
+    "notYet": "Email Anda belum terverifikasi. Buka tautan yang kami kirim ke {{email}}, lalu coba lagi.",
+    "done": "Email terverifikasi. Minggu Pro gratis Anda sudah dimulai."
+  },
+  "createAccount": {
+    "title": "Buat akun",
+    "body": "Simpan data Anda dengan aman di setiap perangkat dan buka minggu Pro gratis. Semua yang Anda simpan sebagai tamu tetap ada.",
+    "withEmail": "Pakai email",
+    "withPhone": "Pakai nomor telepon",
+    "submit": "Buat akun",
+    "emailInUse": "Email ini sudah punya akun FitMe. Pakai email lain agar data tamu tetap ada, atau keluar lalu masuk ke akun itu (data tamu tidak ikut pindah).",
+    "phoneInUse": "Nomor ini sudah punya akun FitMe. Pakai nomor lain agar data tamu tetap ada, atau keluar lalu masuk dengan nomor itu (data tamu tidak ikut pindah).",
+    "doneEmail": "Akun dibuat. Kami mengirim tautan ke {{email}} untuk memverifikasi email Anda.",
+    "donePhone": "Akun dibuat. Minggu Pro gratis Anda sudah dimulai."
   }
 }

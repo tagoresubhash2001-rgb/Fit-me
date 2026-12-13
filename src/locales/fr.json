@@ -40,7 +40,9 @@
     "signIn": "Se connecter",
     "signUp": "Créer un compte",
     "errors": {
-      "otherMethod": "Cette adresse a déjà un compte FitMe avec une autre méthode de connexion. Connectez-vous une fois de cette façon (par exemple avec e-mail et mot de passe) et ensuite les deux méthodes ouvriront le même compte."
+      "otherMethod": "Cette adresse a déjà un compte FitMe avec une autre méthode de connexion. Connectez-vous une fois de cette façon (par exemple avec e-mail et mot de passe) et ensuite les deux méthodes ouvriront le même compte.",
+      "credentialInUse": "Cette connexion appartient déjà à un autre compte FitMe.",
+      "alreadyLinked": "Ce compte a déjà un moyen de connexion."
     }
   },
   "greeting": {
@@ -622,7 +624,9 @@
       "trial_other": "Votre essai gratuit se termine dans {{count}} jours ({{date}}). Choisissez une offre pour garder les fonctions premium."
     },
     "freeLaunchTitle": "Tout est gratuit pendant le lancement",
-    "freeLaunchBody": "Toutes les fonctionnalités de FitMe sont gratuites pour vous en ce moment. Nous vous préviendrons dans l'appli avant tout changement."
+    "freeLaunchBody": "Toutes les fonctionnalités de FitMe sont gratuites pour vous en ce moment. Nous vous préviendrons dans l'appli avant tout changement.",
+    "pendingBody": "Vérifiez votre e-mail pour commencer votre semaine Pro gratuite.",
+    "pendingGuestBody": "Créez un compte pour commencer votre semaine Pro gratuite. Vos données d’invité sont conservées."
   },
   "photo": {
     "add": "Ajouter une photo de profil",
@@ -1103,5 +1107,27 @@
       "no_camera": "Aucune caméra trouvée. Saisissez le numéro du code-barres.",
       "invalid": "Un code-barres compte de 8 à 14 chiffres."
     }
+  },
+  "verifyEmail": {
+    "title": "Vérifiez votre e-mail pour débloquer votre semaine Pro gratuite",
+    "body": "Nous avons envoyé un lien à {{email}}. Ouvrez-le, revenez et touchez « J’ai vérifié ». Pensez à regarder dans vos spams.",
+    "check": "J’ai vérifié",
+    "resend": "Renvoyer l’e-mail",
+    "resendWait": "Renvoyer dans {{sec}} s",
+    "sent": "Nous avons envoyé un nouveau lien à {{email}}.",
+    "tooMany": "Trop d’e-mails ont été envoyés. Patientez quelques minutes et réessayez.",
+    "notYet": "Votre e-mail n’est pas encore vérifié. Ouvrez le lien envoyé à {{email}}, puis réessayez.",
+    "done": "E-mail vérifié. Votre semaine Pro gratuite a commencé."
+  },
+  "createAccount": {
+    "title": "Créer un compte",
+    "body": "Protégez vos données sur tous vos appareils et débloquez votre semaine Pro gratuite. Tout ce que vous avez enregistré en tant qu’invité est conservé.",
+    "withEmail": "Avec un e-mail",
+    "withPhone": "Avec un numéro de téléphone",
+    "submit": "Créer le compte",
+    "emailInUse": "Cet e-mail a déjà un compte FitMe. Utilisez un autre e-mail pour garder vos données d’invité, ou déconnectez-vous et connectez-vous à ce compte (les données d’invité n’y sont pas transférées).",
+    "phoneInUse": "Ce numéro a déjà un compte FitMe. Utilisez un autre numéro pour garder vos données d’invité, ou déconnectez-vous et connectez-vous avec ce numéro (les données d’invité n’y sont pas transférées).",
+    "doneEmail": "Compte créé. Nous avons envoyé un lien à {{email}} pour vérifier votre e-mail.",
+    "donePhone": "Compte créé. Votre semaine Pro gratuite a commencé."
   }
 }
