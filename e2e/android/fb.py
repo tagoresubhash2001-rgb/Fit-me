@@ -64,13 +64,16 @@ elif cmd == 'profile':
     print('profile written')
 elif cmd == 'remind-soon':
     # Water reminder in 3 minutes (account time zone), no quiet hours, so the test sees a real reminder fire.
+    # The app moves the account to the phone's time zone when they differ (Dec 2026), so read the zone it has now.
     import datetime
+    from zoneinfo import ZoneInfo
     s = state()
-    now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=5, minutes=30)))
+    tz = call(f"{FS}/users/{s['uid']}", token=s['token']).get('fields', {}).get('timezone', {}).get('stringValue') or 'Asia/Kolkata'
+    now = datetime.datetime.now(ZoneInfo(tz))
     m = (now.hour * 60 + now.minute + 3) % 1440
     body = {'reminders': {'water': {'on': True, 'everyMin': 480, 'from': m, 'to': (m + 10) % 1440}, 'quietStart': 0, 'quietEnd': 0, 'enabled': True}}
     call(f"{FS}/users/{s['uid']}/settings/notifications?updateMask.fieldPaths=reminders", {'fields': {k: val(v) for k, v in body.items()}}, s['token'], 'PATCH')
-    print(f'water reminder at {m // 60:02d}:{m % 60:02d} IST')
+    print(f'water reminder at {m // 60:02d}:{m % 60:02d} ({tz})')
 elif cmd == 'count':
     s = state()
     r = call(f"{FS}/users/{s['uid']}/{sys.argv[2]}?pageSize=300", token=s['token'])
