@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Flame, TrendingUp, Scale, Dumbbell, Activity, Salad, Moon, Leaf, Zap, Flag } from 'lucide-react';
 import { Badge, cn } from '../../components/ui';
 import { GOAL_IDS, conflictWith, recommendGoals, normalizePrimary, WEIGHT_GOALS, type GoalId } from '../../domain/goals';
-import type { ActivityLevel } from '../../domain/calculators';
+import { isTeen, type ActivityLevel } from '../../domain/calculators';
 
 const ICONS: Record<GoalId, React.ElementType> = {
   lose: Flame,
@@ -21,8 +21,11 @@ const ICONS: Record<GoalId, React.ElementType> = {
 export function GoalPicker({ selected, primary, onChange, bmi, age, activity }: { selected: GoalId[]; primary: GoalId | null; onChange: (selected: GoalId[], primary: GoalId | null) => void; bmi: number | null; age: number | null; activity: ActivityLevel | null }) {
   const { t } = useTranslation();
   const [conflict, setConflict] = useState<string | null>(null);
-  const recs = recommendGoals(bmi, age, activity);
+  const teen = isTeen(age);
+  // Under 18 no weight loss goal: calories stay at maintenance while still growing.
+  const recs = recommendGoals(bmi, age, activity).filter((r) => !(teen && r.goal === 'lose'));
   const toggle = (g: GoalId) => {
+    if (teen && g === 'lose' && !selected.includes(g)) return;
     if (selected.includes(g)) {
       const next = selected.filter((x) => x !== g);
       setConflict(null);
@@ -43,10 +46,11 @@ export function GoalPicker({ selected, primary, onChange, bmi, age, activity }: 
           const on = selected.includes(g);
           const rec = recs.find((r) => r.goal === g);
           const isPrimary = primary === g;
+          const locked = teen && g === 'lose' && !on;
           return (
             <li key={g}>
               <div className={cn('flex min-h-14 items-center gap-3 rounded-input border p-3 transition-colors duration-150', on ? 'border-primary bg-primary-subtle' : 'border-line bg-surface')}>
-                <button type="button" role="checkbox" aria-checked={on} onClick={() => toggle(g)} className="flex min-w-0 flex-1 items-center gap-3 text-start">
+                <button type="button" role="checkbox" aria-checked={on} aria-disabled={locked || undefined} onClick={() => toggle(g)} className={cn('flex min-w-0 flex-1 items-center gap-3 text-start', locked && 'opacity-60')}>
                   <Icon className={cn('h-5 w-5 shrink-0', on ? 'text-primary-text' : 'text-muted')} strokeWidth={1.75} />
                   <span className="min-w-0">
                     <span className="flex flex-wrap items-center gap-1.5">
@@ -54,6 +58,7 @@ export function GoalPicker({ selected, primary, onChange, bmi, age, activity }: 
                       {rec && <Badge tone="primary">{t('goalPicker.recommended')}</Badge>}
                     </span>
                     {rec && <span className="block text-caption text-muted">{t(`goalPicker.reasons.${rec.reason}`)}</span>}
+                    {teen && g === 'lose' && <span className="block text-caption text-muted">{t('goalPicker.teenNoLose')}</span>}
                   </span>
                 </button>
                 {on && selected.length > 1 && (

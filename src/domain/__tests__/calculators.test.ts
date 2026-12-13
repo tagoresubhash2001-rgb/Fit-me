@@ -115,3 +115,20 @@ describe('general targets (guest skipped body details)', async () => {
     expect('bmi' in g || 'bmr' in g || 'tdee' in g).toBe(false);
   });
 });
+
+describe('safety: teens and high BMI (December 2026)', () => {
+  const base = { sex: 'male' as const, heightCm: 170, activity: 'moderate' as const };
+  it('under 18 gets maintenance calories, not a deficit', () => {
+    const teen = calculateTargets({ ...base, ageYears: 15, weightKg: 80, goal: 'lose' });
+    const adult = calculateTargets({ ...base, ageYears: 25, weightKg: 80, goal: 'lose' });
+    expect(teen.calories).toBe(teen.tdee);
+    expect(adult.calories).toBeLessThan(adult.tdee);
+  });
+  it('protein uses adjusted body weight when BMI is 30 or more', () => {
+    const heavy = calculateTargets({ ...base, ageYears: 30, weightKg: 150, goal: 'maintain' });
+    expect(heavy.proteinG).toBeLessThan(180);
+    expect(heavy.proteinG).toBeGreaterThan(150);
+    const normal = calculateTargets({ ...base, ageYears: 30, weightKg: 70, goal: 'maintain' });
+    expect(normal.proteinG).toBe(Math.round(70 * 1.6));
+  });
+});

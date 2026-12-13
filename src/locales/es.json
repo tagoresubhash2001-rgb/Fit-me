@@ -122,7 +122,8 @@
       "lowActivity": "Aún no eres muy activo, así que moverte más te ayudará.",
       "ageStrength": "El entrenamiento de fuerza ayuda a conservar músculo con la edad.",
       "activeMuscle": "Eres activo, así que ganar músculo es un buen siguiente paso."
-    }
+    },
+    "teenNoLose": "Menores de 18: FitMe mantiene tus calorías en un nivel de mantenimiento saludable mientras sigues creciendo, por eso no se ofrece perder peso."
   },
   "diet": {
     "allergiesLabel": "Alergias e intolerancias",
@@ -311,7 +312,9 @@
       "curated": "Receta de FitMe",
       "custom": "Tu alimento",
       "ai": "Estimación con IA"
-    }
+    },
+    "leftToday": "Te quedan {{kcal}} kcal hoy",
+    "overToday": "{{kcal}} kcal por encima del objetivo de hoy"
   },
   "water": {
     "amount": "Cantidad",
@@ -371,7 +374,8 @@
     "volumeUnit": "Unidad de volumen",
     "saveWithTargets": "Guardar. Nuevo objetivo: {{kcal}} kcal",
     "privacyPage": "Privacidad y datos de salud",
-    "notificationsBody": "Recordatorios de comidas, agua, entrenamiento, sueño y peso, según tu rutina diaria."
+    "notificationsBody": "Recordatorios de comidas, agua, entrenamiento, sueño y peso, según tu rutina diaria.",
+    "timezoneUpdated": "Zona horaria cambiada a {{tz}}. Los días anteriores no cambian."
   },
   "shell": {
     "collapse": "Contraer barra lateral",
@@ -410,7 +414,8 @@
     "scheduleDone": "{{done}} de {{total}} hechos",
     "scheduleMore": "{{count}} más planeados",
     "noHeart": "Sin datos de frecuencia cardiaca. Conecta un reloj en Ajustes.",
-    "noStress": "Sin datos del reloj. Toca para un ejercicio de respiración."
+    "noStress": "Sin datos del reloj. Toca para un ejercicio de respiración.",
+    "burnedIncluded": "Tu objetivo de calorías ya incluye tu actividad diaria, así que las calorías quemadas no se suman encima."
   },
   "health": {
     "rangeLabel": "Periodo",
@@ -614,7 +619,10 @@
     "cloudSoon": "Garmin, Oura, WHOOP, Polar, Suunto, Strava, Fitbit y Withings se conectarán aquí cuando sus cuentas de desarrollador estén listas.",
     "notAvailableYet": "Aún no disponible",
     "connectShort": "Conectar",
-    "refusedHint": "{{app}} no volvió a preguntar. Toca Abrir Health Connect, permite FitMe allí y luego toca Conectar."
+    "refusedHint": "{{app}} no volvió a preguntar. Toca Abrir Health Connect, permite FitMe allí y luego toca Conectar.",
+    "syncedPartly": "Se sincronizaron {{days}} días. {{pending}} elementos se reintentarán automáticamente.",
+    "historyPartly": "{{days}} días sincronizados, {{pending}} por reintentar",
+    "noAccess": "{{app}} no compartió datos. Revisa los permisos de FitMe en {{app}}."
   },
   "access": {
     "title": "Tu acceso gratuito",

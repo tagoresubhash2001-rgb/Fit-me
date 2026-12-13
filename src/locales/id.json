@@ -122,7 +122,8 @@
       "lowActivity": "Kamu belum terlalu aktif, jadi lebih banyak bergerak akan membantu.",
       "ageStrength": "Latihan kekuatan membantu menjaga otot seiring usia.",
       "activeMuscle": "Kamu aktif, jadi membangun otot adalah langkah berikutnya yang baik."
-    }
+    },
+    "teenNoLose": "Di bawah 18 tahun: FitMe menjaga kalori Anda di tingkat pemeliharaan yang sehat selama masa pertumbuhan, jadi penurunan berat badan tidak ditawarkan."
   },
   "diet": {
     "allergiesLabel": "Alergi dan intoleransi",
@@ -311,7 +312,9 @@
       "curated": "Resep FitMe",
       "custom": "Makananmu",
       "ai": "Perkiraan AI"
-    }
+    },
+    "leftToday": "Sisa {{kcal}} kkal hari ini",
+    "overToday": "{{kcal}} kkal di atas target hari ini"
   },
   "water": {
     "amount": "Jumlah",
@@ -371,7 +374,8 @@
     "volumeUnit": "Satuan volume",
     "saveWithTargets": "Simpan. Target kalori baru: {{kcal}} kcal",
     "privacyPage": "Privasi dan data kesehatan",
-    "notificationsBody": "Pengingat makan, air, latihan, tidur, dan timbang badan, sesuai rutinitas harian Anda."
+    "notificationsBody": "Pengingat makan, air, latihan, tidur, dan timbang badan, sesuai rutinitas harian Anda.",
+    "timezoneUpdated": "Zona waktu diperbarui ke {{tz}}. Hari-hari sebelumnya tetap sama."
   },
   "shell": {
     "collapse": "Ciutkan bilah samping",
@@ -410,7 +414,8 @@
     "scheduleDone": "{{done}} dari {{total}} selesai",
     "scheduleMore": "{{count}} lagi direncanakan",
     "noHeart": "Belum ada data detak jantung. Hubungkan jam tangan di Pengaturan.",
-    "noStress": "Tidak ada data jam tangan. Ketuk untuk latihan pernapasan."
+    "noStress": "Tidak ada data jam tangan. Ketuk untuk latihan pernapasan.",
+    "burnedIncluded": "Target kalori Anda sudah mencakup aktivitas harian, jadi kalori yang terbakar tidak ditambahkan lagi."
   },
   "health": {
     "rangeLabel": "Rentang waktu",
@@ -614,7 +619,10 @@
     "cloudSoon": "Garmin, Oura, WHOOP, Polar, Suunto, Strava, Fitbit, dan Withings akan terhubung di sini setelah akun pengembangnya disiapkan.",
     "notAvailableYet": "Belum tersedia",
     "connectShort": "Hubungkan",
-    "refusedHint": "{{app}} tidak bertanya lagi. Ketuk Buka Health Connect, izinkan FitMe di sana, lalu ketuk Hubungkan."
+    "refusedHint": "{{app}} tidak bertanya lagi. Ketuk Buka Health Connect, izinkan FitMe di sana, lalu ketuk Hubungkan.",
+    "syncedPartly": "{{days}} hari tersinkron. {{pending}} item akan dicoba lagi otomatis.",
+    "historyPartly": "{{days}} hari tersinkron, {{pending}} dicoba lagi",
+    "noAccess": "{{app}} tidak membagikan data. Periksa izin FitMe di {{app}}."
   },
   "access": {
     "title": "Akses gratismu",

@@ -122,7 +122,8 @@
       "lowActivity": "Vous êtes encore peu actif : bouger davantage vous aidera.",
       "ageStrength": "Le renforcement musculaire aide à préserver les muscles avec l'âge.",
       "activeMuscle": "Vous êtes actif : prendre du muscle est une bonne prochaine étape."
-    }
+    },
+    "teenNoLose": "Moins de 18 ans : FitMe garde vos calories à un niveau d’entretien sain pendant la croissance, la perte de poids n’est donc pas proposée."
   },
   "diet": {
     "allergiesLabel": "Allergies et intolérances",
@@ -311,7 +312,9 @@
       "curated": "Recette FitMe",
       "custom": "Votre aliment",
       "ai": "Estimation IA"
-    }
+    },
+    "leftToday": "Encore {{kcal}} kcal aujourd’hui",
+    "overToday": "{{kcal}} kcal au-dessus de l’objectif du jour"
   },
   "water": {
     "amount": "Quantité",
@@ -371,7 +374,8 @@
     "volumeUnit": "Unité de volume",
     "saveWithTargets": "Enregistrer. Nouvel objectif : {{kcal}} kcal",
     "privacyPage": "Confidentialité et données de santé",
-    "notificationsBody": "Rappels de repas, d'eau, de séance, de sommeil et de pesée, selon votre routine."
+    "notificationsBody": "Rappels de repas, d'eau, de séance, de sommeil et de pesée, selon votre routine.",
+    "timezoneUpdated": "Fuseau horaire mis à jour : {{tz}}. Les jours passés ne changent pas."
   },
   "shell": {
     "collapse": "Réduire la barre latérale",
@@ -410,7 +414,8 @@
     "scheduleDone": "{{done}} sur {{total}} faits",
     "scheduleMore": "{{count}} autres prévus",
     "noHeart": "Aucune donnée de fréquence cardiaque. Connectez une montre dans Réglages.",
-    "noStress": "Aucune donnée de montre. Touchez pour un exercice de respiration."
+    "noStress": "Aucune donnée de montre. Touchez pour un exercice de respiration.",
+    "burnedIncluded": "Votre objectif calorique inclut déjà votre activité quotidienne : les calories brûlées ne s’y ajoutent pas."
   },
   "health": {
     "rangeLabel": "Période",
@@ -614,7 +619,10 @@
     "cloudSoon": "Garmin, Oura, WHOOP, Polar, Suunto, Strava, Fitbit et Withings se connecteront ici une fois leurs comptes développeur configurés.",
     "notAvailableYet": "Pas encore disponible",
     "connectShort": "Connecter",
-    "refusedHint": "{{app}} n’a pas redemandé. Touchez Ouvrir Health Connect, autorisez FitMe, puis touchez Connecter."
+    "refusedHint": "{{app}} n’a pas redemandé. Touchez Ouvrir Health Connect, autorisez FitMe, puis touchez Connecter.",
+    "syncedPartly": "{{days}} jours synchronisés. {{pending}} éléments seront réessayés automatiquement.",
+    "historyPartly": "{{days}} jours synchronisés, {{pending}} à réessayer",
+    "noAccess": "{{app}} n’a partagé aucune donnée. Vérifiez les autorisations de FitMe dans {{app}}."
   },
   "access": {
     "title": "Votre accès gratuit",

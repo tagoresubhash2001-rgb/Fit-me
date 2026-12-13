@@ -8,7 +8,7 @@ const calls: string[] = [];
 let features = { googleSignIn: false };
 let googleError: unknown = null;
 let googleHangs = false;
-let phoneSend: { resolve?: (v: unknown) => void } = {};
+const phoneSend: { resolve?: (v: unknown) => void } = {};
 vi.mock('../../../data/appConfig', () => ({
   useContent: () => ({ tagline: {} }),
   useFeatures: () => features,

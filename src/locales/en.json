@@ -346,7 +346,8 @@
     "generalTargetsBody": "Add your height, weight, age and goal to get targets made for you.",
     "generalTargetsAction": "Add my details",
     "noHeart": "No heart rate data. Connect a watch in Settings.",
-    "noStress": "No watch data. Tap for a breathing exercise."
+    "noStress": "No watch data. Tap for a breathing exercise.",
+    "burnedIncluded": "Your calorie target already includes your daily activity, so burned calories are not added on top."
   },
   "food": {
     "title": "Food log",
@@ -423,7 +424,9 @@
     "aiEstimateEmpty": "That does not look like a food. Try a different name.",
     "aiEstimateNote": "AI estimate. Check and correct the values, then save it as your own food.",
     "saveAndAdd": "Save and add",
-    "seePlans": "See plans"
+    "seePlans": "See plans",
+    "leftToday": "{{kcal}} kcal left today",
+    "overToday": "{{kcal}} kcal over today's target"
   },
   "water": {
     "title": "Water",
@@ -911,7 +914,8 @@
         "fitnessPlans": "fitness plans",
         "yogaRoutines": "yoga routines"
       }
-    }
+    },
+    "timezoneUpdated": "Time zone updated to {{tz}}. Past days stay as they were."
   },
   "units": {
     "metric": "Metric",
@@ -998,7 +1002,8 @@
       "lowActivity": "You are not very active yet, so more movement will help.",
       "ageStrength": "Strength training helps keep muscle as we age.",
       "activeMuscle": "You are active, so building muscle is a good next step."
-    }
+    },
+    "teenNoLose": "Under 18: FitMe keeps your calories at a healthy maintenance level while you are still growing, so weight loss is not offered."
   },
   "allergen": {
     "peanuts": "Peanuts",
@@ -1192,7 +1197,10 @@
     "history": "Sync history",
     "historyOk": "Synced {{days}} days",
     "historyFailed": "Did not sync",
-    "refusedHint": "{{app}} did not ask again. Tap Open Health Connect, allow FitMe there, then tap Connect."
+    "refusedHint": "{{app}} did not ask again. Tap Open Health Connect, allow FitMe there, then tap Connect.",
+    "syncedPartly": "Synced {{days}} days. {{pending}} items will retry automatically.",
+    "historyPartly": "Synced {{days}} days, {{pending}} to retry",
+    "noAccess": "{{app}} did not share any data. Check FitMe's permissions in {{app}}."
   },
   "access": {
     "title": "Your free access",

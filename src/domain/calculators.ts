@@ -98,6 +98,21 @@ export function goalCalories(tdeeKcal: number, goal: Goal, sex: CalcSex, cfg: Ta
   return Math.round(tdeeKcal);
 }
 
+/** 13 to 17: no weight-loss deficit (calories stay at maintenance). */
+export const isTeen = (ageYears: number | null | undefined) => typeof ageYears === 'number' && ageYears < 18;
+
+/**
+ * Weight used for the protein target (December 2026). With obesity (BMI 30 or more) protein per kg of actual weight
+ * is far too high (150 kg would mean 240 g a day), so the adjusted body weight is used: the weight at BMI 25 plus 40 %
+ * of the weight above it.
+ */
+export function proteinWeightKg(weightKg: number, heightCm: number): number {
+  if (bmi(weightKg, heightCm) < 30) return weightKg;
+  const m = heightCm / 100;
+  const reference = 25 * m * m;
+  return reference + 0.4 * (weightKg - reference);
+}
+
 export function validateBody(b: BodyInput): string[] {
   const errors: string[] = [];
   if (!(b.ageYears >= 13 && b.ageYears <= 100)) errors.push('age');
@@ -111,8 +126,9 @@ export function calculateTargets(b: BodyInput, cfg: TargetConfig = DEFAULT_TARGE
   if (errors.length) throw new RangeError(`invalid_${errors.join('_')}`);
   const bmr = bmrMifflinStJeor(b.sex, b.weightKg, b.heightCm, b.ageYears);
   const t = tdee(bmr, b.activity);
-  const calories = goalCalories(t, b.goal, b.sex, cfg);
-  const proteinG = Math.round(b.weightKg * cfg.proteinGPerKg);
+  // Under 18: no calorie deficit while still growing, maintenance instead (December 2026).
+  const calories = isTeen(b.ageYears) && calorieMode(b.goal) === 'lose' ? Math.round(t) : goalCalories(t, b.goal, b.sex, cfg);
+  const proteinG = Math.round(proteinWeightKg(b.weightKg, b.heightCm) * cfg.proteinGPerKg);
   const fatG = Math.round((calories * cfg.fatShare) / 9);
   const carbsG = Math.max(0, Math.round((calories - proteinG * 4 - fatG * 9) / 4));
   const fiberG = Math.round((calories / 1000) * cfg.fiberGPer1000Kcal);

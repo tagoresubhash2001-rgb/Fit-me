@@ -39,6 +39,7 @@ import { useShortcuts, SHORTCUTS } from './shortcuts';
 import { useFeatures } from '../data/appConfig';
 import { isNative } from '../lib/platform';
 import { autoSyncDevices } from '../data/autoSync';
+import { syncTimezone } from '../data/timezoneSync';
 import { NotificationsSync } from './NotificationsSync';
 
 const TABS = [
@@ -73,6 +74,13 @@ export function Shell() {
   useShortcuts();
   useEffect(() => {
     prefetchWhenIdle();
+  }, []);
+  // Travel: when the phone's time zone changes, "today" and new entries follow it (past days keep their date).
+  useEffect(() => {
+    syncTimezone();
+    const onVisible = () => document.visibilityState === 'visible' && syncTimezone();
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
   }, []);
   // Phones: bring in the steps counted while FitMe was closed, and health-platform data, each time it opens.
   useEffect(() => {
