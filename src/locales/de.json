@@ -398,7 +398,8 @@
     "weightTrend": "Gewichtsverlauf",
     "scheduleNone": "Für heute ist nichts geplant. Öffne den Planer, um etwas hinzuzufügen.",
     "scheduleDone": "{{done}} von {{total}} erledigt",
-    "scheduleMore": "{{count}} weitere geplant"
+    "scheduleMore": "{{count}} weitere geplant",
+    "noHeart": "Keine Herzfrequenzdaten. Verbinde eine Uhr in den Einstellungen."
   },
   "health": {
     "rangeLabel": "Zeitraum",
@@ -1132,5 +1133,9 @@
     "phoneInUse": "Diese Nummer hat bereits ein FitMe-Konto. Nutze eine andere Nummer, um deine Gastdaten zu behalten, oder melde dich ab und mit dieser Nummer an (Gastdaten werden nicht übertragen).",
     "doneEmail": "Konto erstellt. Wir haben einen Link an {{email}} gesendet, um deine E-Mail zu bestätigen.",
     "donePhone": "Konto erstellt. Deine kostenlose Pro-Woche hat begonnen."
+  },
+  "heart": {
+    "latestAt": "Letzte Messung · {{when}}",
+    "history": "Herzfrequenz ({{what}}) im Verlauf"
   }
 }

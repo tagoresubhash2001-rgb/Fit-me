@@ -89,3 +89,27 @@ describe('step trends', () => {
     expect(h[0].at).toBe(12);
   });
 });
+
+import { latestReading, heartSeriesKey } from '../heart';
+
+describe('latestReading', () => {
+  it('picks the newest single reading across days, with its source', () => {
+    expect(
+      latestReading([
+        { date: '2026-12-12', latestHr: 70, latestHrAt: 1000, latestHrSource: 'Fitbit' },
+        { date: '2026-12-13', latestHr: 64, latestHrAt: 2000, deviceName: 'Health Connect' },
+      ]),
+    ).toEqual({ bpm: 64, at: 2000, source: 'Health Connect' });
+  });
+  it('is null when the device sent no reading (never a made-up number)', () => {
+    expect(latestReading([{ date: '2026-12-13', restingHr: 60 }])).toBeNull();
+  });
+});
+
+describe('heartSeriesKey', () => {
+  it('prefers the daily average, falls back to resting, else nothing', () => {
+    expect(heartSeriesKey([{ date: 'a', heartRateAvg: 72, restingHr: 60 }])).toBe('heartRateAvg');
+    expect(heartSeriesKey([{ date: 'a', restingHr: 60 }])).toBe('restingHr');
+    expect(heartSeriesKey([{ date: 'a' }])).toBeNull();
+  });
+});

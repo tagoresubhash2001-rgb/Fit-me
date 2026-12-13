@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { collection, limit, onSnapshot, orderBy, query } from 'firebase/firestore';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Droplet, Footprints, Dumbbell, Moon, Scale, CalendarDays, Flame, ChevronRight, MessageCircle } from 'lucide-react';
+import { Droplet, Footprints, Dumbbell, Moon, Scale, CalendarDays, Flame, ChevronRight, MessageCircle, HeartPulse } from 'lucide-react';
 import {
   Button,
   Card,
@@ -32,6 +32,7 @@ import { VerifyEmailBanner } from '../auth/VerifyEmailBanner';
 import { ReminderPrimerCard } from '../settings/ReminderSettings';
 import { useLivePhoneSteps } from '../../data/steps';
 import { pickDaily, stepStats } from '../../domain/steps';
+import { latestReading, type HeartDay } from '../../domain/heart';
 import { isNative } from '../../lib/platform';
 import { Announcements, ContentBanners } from './Banners';
 import { StepsHelp } from './StepsHelp';
@@ -88,7 +89,7 @@ function StatCard({
 
 export default function HomeScreen() {
   const { t } = useTranslation();
-  const { n, lang } = useFormat();
+  const { n, lang, date, dateTime } = useFormat();
   const { vol, wt } = useUnits();
   const navigate = useNavigate();
   const profile = useSession((s) => s.profile)!;
@@ -102,6 +103,8 @@ export default function HomeScreen() {
   const sleep = useRecords<SleepLog>('sleepLogs', today, today);
   const weights = useRecords<WeightLog>('weightLogs', addDays(today, -365), today);
   const steps = useRecords<StepLog>('stepLogs', today, today);
+  // Device daily summaries (Health Connect / Apple Health): heart rate, stress inputs and active calories.
+  const healthDays = useRecords<HeartDay & { id: string; hrvMs?: number; activeKcal?: number }>('healthDaily', addDays(today, -29), today);
 
   const todayFood = useMemo(() => food.rows.filter((r) => r.date === today), [food.rows, today]);
   const totals = sumNutrients(todayFood.map((r) => r.nutrients));
@@ -117,6 +120,14 @@ export default function HomeScreen() {
   const content = useContent();
   const stepInfo = stepStats(stepCount, profile.heightCm, profile.weightKg);
   const stepTarget = profile.stepTarget ?? 8000;
+  // Newest single reading with its time; otherwise the latest day's resting (or average) rate, labelled with its day.
+  const heart = (() => {
+    const r = latestReading(healthDays.rows);
+    if (r) return { bpm: r.bpm, when: t('heart.latestAt', { when: dateTime(r.at) }) };
+    const d = [...healthDays.rows].filter((x) => x.restingHr || x.heartRateAvg).sort((a, b) => b.date.localeCompare(a.date))[0];
+    if (!d) return null;
+    return { bpm: (d.restingHr ?? d.heartRateAvg)!, when: `${t(d.restingHr ? 'heart.resting' : 'heart.average')} · ${d.date === today ? t('heart.today') : date(d.date)}` };
+  })();
   const lastSleep = [...sleep.rows].sort((a, b) => b.durationMin - a.durationMin)[0];
   const latestWeight = [...weights.rows].sort((a, b) => b.date.localeCompare(a.date))[0];
   const foodStreak = currentStreak(
@@ -319,6 +330,15 @@ export default function HomeScreen() {
           sub={lastSleep ? undefined : t('home.noSleep')}
           onPress={() => navigateWithTransition(() => navigate('/health/sleep'))}
           vt="tile-sleep"
+        />
+
+        <StatCard
+          id="card-heart"
+          icon={<HeartPulse className="h-[18px] w-[18px] text-heart-text" strokeWidth={1.75} />}
+          title={t('heart.title')}
+          value={heart ? `${n(heart.bpm)} ${t('heart.bpm')}` : undefined}
+          sub={heart ? heart.when : t('home.noHeart')}
+          onPress={() => navigateWithTransition(() => navigate('/health/steps'))}
         />
 
         <StatCard

@@ -46,3 +46,31 @@ export function hrvVsBaseline(latest: number | undefined, earlier: number[]): 'l
   return 'usual';
 }
 
+
+/** One day of heart rate data as the health sync stores it (healthDaily). */
+export interface HeartDay {
+  date: string;
+  heartRateAvg?: number;
+  heartRateMin?: number;
+  heartRateMax?: number;
+  restingHr?: number;
+  latestHr?: number;
+  /** When the latest reading was measured (ms since epoch). */
+  latestHrAt?: number;
+  latestHrSource?: string;
+  deviceName?: string;
+}
+
+/** The newest single heart rate reading across days, with its time; null when the device sent none. */
+export function latestReading(days: HeartDay[]): { bpm: number; at: number; source?: string } | null {
+  let best: HeartDay | null = null;
+  for (const d of days) if (d.latestHr && d.latestHrAt && (!best || d.latestHrAt > best.latestHrAt!)) best = d;
+  return best ? { bpm: best.latestHr!, at: best.latestHrAt!, source: best.latestHrSource ?? best.deviceName } : null;
+}
+
+/** Which daily value a heart rate chart shows: the daily average when the device gives one, else resting. */
+export function heartSeriesKey(days: HeartDay[]): 'heartRateAvg' | 'restingHr' | null {
+  if (days.some((d) => d.heartRateAvg)) return 'heartRateAvg';
+  if (days.some((d) => d.restingHr)) return 'restingHr';
+  return null;
+}

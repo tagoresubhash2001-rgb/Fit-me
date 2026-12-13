@@ -398,7 +398,8 @@
     "weightTrend": "Tren berat badan",
     "scheduleNone": "Belum ada rencana hari ini. Buka perencana untuk menambahkan sesuatu.",
     "scheduleDone": "{{done}} dari {{total}} selesai",
-    "scheduleMore": "{{count}} lagi direncanakan"
+    "scheduleMore": "{{count}} lagi direncanakan",
+    "noHeart": "Belum ada data detak jantung. Hubungkan jam tangan di Pengaturan."
   },
   "health": {
     "rangeLabel": "Rentang waktu",
@@ -1132,5 +1133,9 @@
     "phoneInUse": "Nomor ini sudah punya akun FitMe. Pakai nomor lain agar data tamu tetap ada, atau keluar lalu masuk dengan nomor itu (data tamu tidak ikut pindah).",
     "doneEmail": "Akun dibuat. Kami mengirim tautan ke {{email}} untuk memverifikasi email Anda.",
     "donePhone": "Akun dibuat. Minggu Pro gratis Anda sudah dimulai."
+  },
+  "heart": {
+    "latestAt": "Pembacaan terbaru · {{when}}",
+    "history": "Detak jantung ({{what}}) dari waktu ke waktu"
   }
 }

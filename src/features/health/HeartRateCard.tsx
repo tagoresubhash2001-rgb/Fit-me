@@ -8,33 +8,40 @@ import { addDays } from '../../domain/dates';
 import { Link } from 'react-router-dom';
 import { useSession } from '../../data/session';
 import { ageOn } from '../../domain/dob';
-import { estimatedMaxHr, hrZones, hrvVsBaseline } from '../../domain/heart';
+import { estimatedMaxHr, heartSeriesKey, hrZones, hrvVsBaseline, latestReading, type HeartDay } from '../../domain/heart';
+import { rangeStart, seriesFor } from '../../domain/series';
+import { useBucketLabel, useHealthRange } from './RangeFilter';
 
 /** Daily heart rate summary written by the health sync (healthDaily, source device). */
-interface HealthDaily {
+interface HealthDaily extends HeartDay {
   id: string;
-  date: string;
-  heartRateAvg?: number;
-  heartRateMin?: number;
-  heartRateMax?: number;
-  restingHr?: number;
   hrvMs?: number;
-  deviceName?: string;
 }
 
-/** Heart rate from Health Connect / Apple Health: latest day's resting, average and range, and a 7-day trend. */
+/**
+ * Heart rate from Health Connect / Apple Health: the newest single reading with its time, the latest day's resting,
+ * average and range, and a history chart for the selected range (7 / 30 / 90 days / a year). Nothing is shown as a
+ * number when the device sent no data.
+ */
 export function HeartRateCard() {
   const { t } = useTranslation();
-  const { n, date } = useFormat();
+  const { n, date, dateTime } = useFormat();
   const today = useToday();
-  const from = addDays(today, -29);
+  const [range] = useHealthRange();
+  const bucketLabel = useBucketLabel();
+  // HRV needs 5 earlier days for its baseline, so read at least 30 days.
+  const from = range < 30 ? addDays(today, -29) : rangeStart(range, today);
   const profile = useSession((s) => s.profile);
   const age = profile?.birthDate ? ageOn(profile.birthDate, today) : profile?.birthYear ? Number(today.slice(0, 4)) - profile.birthYear : null;
   const zones = hrZones(estimatedMaxHr(age));
   const days = useRecords<HealthDaily>('healthDaily', from, today);
   const withHr = days.rows.filter((d) => d.heartRateAvg || d.restingHr).sort((a, b) => a.date.localeCompare(b.date));
   const latest = withHr[withHr.length - 1];
-  const week = withHr.filter((d) => d.date >= addDays(today, -6));
+  const reading = latestReading(days.rows);
+  const inRange = withHr.filter((d) => d.date >= rangeStart(range, today));
+  const seriesKey = heartSeriesKey(inRange);
+  const byDay = new Map(inRange.map((d) => [d.date, seriesKey ? (d[seriesKey] ?? 0) : 0]));
+  const series = seriesKey ? seriesFor(range, today, (d) => byDay.get(d) ?? 0).filter((b) => b.value > 0) : [];
   const hrvDays = days.rows.filter((d) => d.hrvMs).sort((a, b) => a.date.localeCompare(b.date));
   const hrvLatest = hrvDays[hrvDays.length - 1];
   const hrvTrend = hrvLatest ? hrvVsBaseline(hrvLatest.hrvMs, hrvDays.slice(0, -1).map((d) => d.hrvMs!)) : null;
@@ -42,7 +49,7 @@ export function HeartRateCard() {
   return (
     <Card id="heart-rate-card">
       <CardHeader title={t('heart.title')} />
-      {!latest ? (
+      {!latest && !reading ? (
         <EmptyState
           icon={<HeartPulse className="h-6 w-6" strokeWidth={1.75} />}
           title={t('heart.emptyTitle')}
@@ -50,6 +57,15 @@ export function HeartRateCard() {
         />
       ) : (
         <>
+          {reading && (
+            <div id="heart-latest" className="mb-3 flex items-baseline gap-2">
+              <span className="text-display font-bold text-heart-text tabular-nums">{n(reading.bpm)}</span>
+              <span className="text-small text-muted">{t('heart.bpm')}</span>
+              <span className="ms-auto text-caption text-muted">{t('heart.latestAt', { when: dateTime(reading.at) })}</span>
+            </div>
+          )}
+          {latest && (
+            <>
           <p className="text-caption text-muted">{latest.date === today ? t('heart.today') : date(latest.date)}</p>
           {/* Daily summary calculated by the health app from the watch's samples. */}
           <ProvenanceTag kind="device" from={latest.deviceName} className="mb-3" />
@@ -71,13 +87,15 @@ export function HeartRateCard() {
               </div>
             ))}
           </dl>
-          {week.length > 1 && (
-            <div className="mt-3">
+            </>
+          )}
+          {series.length > 1 && (
+            <div id="heart-history" className="mt-3">
               <LineChart
-                ariaLabel={t('heart.trend')}
-                points={week.map((d) => ({ label: date(d.date), value: d.restingHr ?? d.heartRateAvg ?? 0 }))}
+                ariaLabel={t('heart.history', { what: t(seriesKey === 'restingHr' ? 'heart.resting' : 'heart.average') })}
+                points={series.map((b) => ({ label: bucketLabel(b, range), value: Math.round(b.value) }))}
               />
-              <p className="text-caption text-muted">{t('heart.trend')}</p>
+              <p className="text-caption text-muted">{t('heart.history', { what: t(seriesKey === 'restingHr' ? 'heart.resting' : 'heart.average') })}</p>
             </div>
           )}
           {hrvLatest && (

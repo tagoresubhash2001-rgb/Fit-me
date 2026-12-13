@@ -336,7 +336,8 @@
     "scheduleMore": "{{count}} more planned",
     "generalTargetsTitle": "These are general targets",
     "generalTargetsBody": "Add your height, weight, age and goal to get targets made for you.",
-    "generalTargetsAction": "Add my details"
+    "generalTargetsAction": "Add my details",
+    "noHeart": "No heart rate data. Connect a watch in Settings."
   },
   "food": {
     "title": "Food log",
@@ -1488,7 +1489,9 @@
       "4": "Zone 4 · hard",
       "5": "Zone 5 · maximum"
     },
-    "zonesNote": "Based on your age (208 − 0.7 × age). Your real maximum can differ. Check with a doctor before hard exercise if you have a heart condition."
+    "zonesNote": "Based on your age (208 − 0.7 × age). Your real maximum can differ. Check with a doctor before hard exercise if you have a heart condition.",
+    "latestAt": "Latest reading · {{when}}",
+    "history": "{{what}} heart rate over time"
   },
   "updater": {
     "availableTitle": "Update available",

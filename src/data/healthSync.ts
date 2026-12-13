@@ -166,7 +166,7 @@ async function runSync(days: number): Promise<Record<string, number>> {
   };
   const hourStart = new Date(`${addDays(localDate(Date.now(), tz), -1)}T00:00:00`).toISOString();
 
-  const [steps, distance, energy, totalEnergy, hrRes, resting, hrv, spo2, resp, wristTemp, exerciseMin, hourlyRes, fatRes, stepSamplesRes] =
+  const [steps, distance, energy, totalEnergy, hrRes, resting, hrv, spo2, resp, wristTemp, exerciseMin, hourlyRes, fatRes, stepSamplesRes, latestHrRes] =
     await Promise.all([
       daily('steps'),
       daily('distance'),
@@ -182,6 +182,8 @@ async function runSync(days: number): Promise<Record<string, number>> {
       safe(() => h.queryAggregated({ dataType: 'steps', startDate: hourStart, endDate, bucket: 'hour', aggregation: 'sum' })),
       safe(() => h.readSamples({ dataType: 'bodyFat', startDate, endDate, limit: 50 })),
       safe(() => h.readSamples({ dataType: 'steps', startDate, endDate, limit: 1000 })),
+      // The newest single heart rate reading (newest first), shown with its time.
+      safe(() => h.readSamples({ dataType: 'heartRate', startDate, endDate, limit: 1, ascending: false })),
     ]);
 
   const hrByDay = new Map((hrRes?.samples ?? []).map((s) => [localDate(new Date(s.startDate).getTime(), tz), s]));
@@ -205,7 +207,15 @@ async function runSync(days: number): Promise<Record<string, number>> {
   }
   const sourcesFor = (d: string) => [...(sourcesByDay.get(d) ?? [])].slice(0, 6);
 
-  const dates = new Set([...steps.keys(), ...distance.keys(), ...energy.keys(), ...hrByDay.keys(), ...resting.keys(), ...hrv.keys(), ...spo2.keys(), ...resp.keys(), ...wristTemp.keys(), ...exerciseMin.keys(), ...fatByDay.keys(), ...hourly.keys()]);
+  // Latest reading: kept on the day it was measured, only when it is a believable heart rate.
+  const lastHr = latestHrRes?.samples?.[0];
+  const lastHrAt = lastHr ? new Date(lastHr.startDate).getTime() : NaN;
+  const latest =
+    lastHr && Number.isFinite(lastHrAt) && lastHr.value >= 25 && lastHr.value <= 250
+      ? { date: localDate(lastHrAt, tz), latestHr: Math.round(lastHr.value), latestHrAt: lastHrAt, ...(lastHr.sourceName ? { latestHrSource: String(lastHr.sourceName).slice(0, 40) } : {}) }
+      : null;
+
+  const dates = new Set([...(latest ? [latest.date] : []), ...steps.keys(), ...distance.keys(), ...energy.keys(), ...hrByDay.keys(), ...resting.keys(), ...hrv.keys(), ...spo2.keys(), ...resp.keys(), ...wristTemp.keys(), ...exerciseMin.keys(), ...fatByDay.keys(), ...hourly.keys()]);
   for (const date of dates) {
     const hrs = hrByDay.get(date) as { values?: Record<string, number>; value?: number } | undefined;
     const summary = {
@@ -225,6 +235,7 @@ async function runSync(days: number): Promise<Record<string, number>> {
       ...(exerciseMin.has(date) ? { activeMin: Math.round(exerciseMin.get(date)!) } : {}),
       ...(fatByDay.has(date) ? { bodyFatPct: fatByDay.get(date)! } : {}),
       ...(hourly.has(date) ? { hourlySteps: hourly.get(date)! } : {}),
+      ...(latest?.date === date ? { latestHr: latest.latestHr, latestHrAt: latest.latestHrAt, ...(latest.latestHrSource ? { latestHrSource: latest.latestHrSource } : {}) } : {}),
     };
     await upsertRecord('healthDaily', `device-${date}`, summary, { date, source: 'device', keepDeleted: true });
     if (steps.has(date)) await upsertRecord('stepLogs', `device-${date}`, { steps: Math.min(200000, Math.round(steps.get(date)!)), deviceName, sources: sourcesFor(date) }, { date, source: 'device', keepDeleted: true });
