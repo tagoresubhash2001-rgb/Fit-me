@@ -58,11 +58,11 @@ adb logcat -c || true
 $UI tap "Continue with Google"
 # Google must answer: its account picker opens over FitMe, or FitMe shows a message (no endless spinner).
 google_answered() { ! $UI has "Welcome to FitMe" || ! $UI has "Stop waiting for Google"; }
-answered=1; for i in $(seq 1 8); do google_answered && { answered=0; break; }; sleep 2; done
+answered=1; for i in $(seq 1 15); do google_answered && { answered=0; break; }; sleep 2; done
 $UI shot 03b-google
 $UI dump > screenshots/03b-google.txt || true
 adb logcat -d | grep -iE "google|credential|signin|firebaseauth|capacitor" | tail -120 > screenshots/logcat-google.txt || true
-MSG="Google answers within 16 s (account picker or a message, no endless spinner)"; check test $answered -eq 0
+MSG="Google answers within 30 s (Google sheet, account picker or a message; no endless spinner)"; check test $answered -eq 0
 for i in 1 2 3; do $UI has "Get started" && break; adb shell input keyevent 4; sleep 3; done
 $UI has "Stop waiting for Google" && { $UI tap "Stop waiting for Google"; sleep 1; }
 MSG="sign-in screen still usable after trying Google"; check waitfor "Get started" 20

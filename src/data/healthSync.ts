@@ -35,9 +35,10 @@ export interface HealthStatus {
   history?: SyncEntry[];
 }
 
-async function plugin() {
+/** Wrapped in an object: a Capacitor plugin returned from an async function is taken for a promise and never settles. */
+async function healthPlugin() {
   const { Health } = await import('@capgo/capacitor-health');
-  return Health;
+  return { Health };
 }
 
 const settingsRef = () => doc(db(), `users/${currentUid()}/settings/devices`);
@@ -53,7 +54,7 @@ export async function healthAvailable(): Promise<boolean> {
 async function availability(): Promise<{ availability: HealthStatus['availability']; reason?: string }> {
   if (!isNative()) return { availability: 'web' };
   try {
-    const r = await withTimeout((await plugin()).isAvailable(), 4000, 'health_is_available');
+    const r = await withTimeout((await healthPlugin()).Health.isAvailable(), 4000, 'health_is_available');
     return r.available ? { availability: 'ready' } : { availability: 'missing', reason: r.reason };
   } catch (e) {
     return { availability: 'missing', reason: String((e as Error)?.message ?? e) };
@@ -68,7 +69,7 @@ export async function healthStatus(): Promise<HealthStatus> {
   let denied: HealthDataType[] = [];
   if (a.availability === 'ready' && stored.connected) {
     try {
-      const s = await withTimeout((await plugin()).checkAuthorization({ read: HEALTH_TYPES }), 5000, 'health_check_auth');
+      const s = await withTimeout((await healthPlugin()).Health.checkAuthorization({ read: HEALTH_TYPES }), 5000, 'health_check_auth');
       granted = s.readAuthorized;
       denied = s.readDenied;
     } catch {
@@ -90,7 +91,7 @@ export async function healthStatus(): Promise<HealthStatus> {
 export async function connectHealth(): Promise<'granted' | 'denied' | 'unavailable'> {
   return singleFlight('connect_health', async () => {
     if (!(await healthAvailable())) return 'unavailable';
-    const res = await withTimeout((await plugin()).requestAuthorization({ read: HEALTH_TYPES }), 45000, 'health_request_auth');
+    const res = await withTimeout((await healthPlugin()).Health.requestAuthorization({ read: HEALTH_TYPES }), 45000, 'health_request_auth');
     // iOS does not reveal whether reading was allowed, so treat the completed request as connected.
     const ok = platform() === 'ios' || res.readAuthorized.length > 0;
     await saveState({ connected: ok, grantedTypes: res.readAuthorized, connectedAt: serverTimestamp() });
@@ -105,7 +106,7 @@ export async function disconnectHealth(): Promise<void> {
 
 /** Opens the platform screen where the user changes FitMe's health permissions. */
 export async function openHealthSettings(): Promise<void> {
-  const h = await plugin();
+  const { Health: h } = await healthPlugin();
   if (platform() === 'android') await withTimeout(h.openHealthConnectSettings(), 5000, 'health_open_settings');
   else window.open('x-apple-health://', '_system');
 }
@@ -139,7 +140,7 @@ async function recordSync(e: SyncEntry) {
 }
 
 async function runSync(days: number): Promise<Record<string, number>> {
-  const h = await plugin();
+  const { Health: h } = await healthPlugin();
   const tz = userTz();
   const endDate = new Date().toISOString();
   const startDay = addDays(localDate(Date.now(), tz), -(days - 1));

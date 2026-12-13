@@ -219,9 +219,14 @@ export function watchSession() {
   });
 }
 
+/**
+ * The native sign-in plugin, wrapped in an object. Never return a Capacitor plugin itself from an async function or a
+ * promise: the plugin answers every property, "then" included, so JavaScript takes it for a promise and waits forever
+ * (this froze Google, phone and sign-out on Android until December 2026).
+ */
 async function nativeAuth() {
   const { FirebaseAuthentication } = await import('@capacitor-firebase/authentication');
-  return FirebaseAuthentication;
+  return { FA: FirebaseAuthentication };
 }
 
 /**
@@ -268,7 +273,7 @@ export const isUserCancel = (e: unknown) => {
   return code === 'auth/cancelled' || /cancel/i.test(msg) || /(^|\D)12501(\D|$)/.test(msg);
 };
 
-/** How long Android's Google sheet (Credential Manager, the fallback) may take before giving up. */
+/** How long Android's Google sheet (Credential Manager) may take before the classic account picker is used. */
 export const GOOGLE_SHEET_TIMEOUT_MS = 20000;
 
 export async function signInWithGoogle() {
@@ -277,22 +282,17 @@ export async function signInWithGoogle() {
     if (attempt !== googleAttempt) throw cancelled();
   };
   if (isNative()) {
-    const FA = await nativeAuth();
+    const { FA } = await nativeAuth();
     let r: Awaited<ReturnType<typeof FA.signInWithGoogle>>;
-    // Android: the classic Google account picker first. Android's newer Google sheet (Credential Manager) opened
-    // nothing on test phones and emulators and never answered (owner report, Dec 2026); it stays as the fallback.
-    const android = platform() === 'android';
     try {
-      r = await withTimeout(
-        FA.signInWithGoogle(android ? { skipNativeAuth: true, useCredentialManager: false } : { skipNativeAuth: true }),
-        android ? 90000 : 60000,
-        android ? 'auth_google_native_picker' : 'auth_google_native',
-      );
+      // Android's Google sheet (Credential Manager).
+      r = await withTimeout(FA.signInWithGoogle({ skipNativeAuth: true }), GOOGLE_SHEET_TIMEOUT_MS, 'auth_google_native');
     } catch (e) {
       stillCurrent();
-      if (isUserCancel(e) || !android || e instanceof CapabilityTimeoutError) throw e;
-      reportError(e, 'auth.google.picker');
-      r = await withTimeout(FA.signInWithGoogle({ skipNativeAuth: true }), GOOGLE_SHEET_TIMEOUT_MS, 'auth_google_native');
+      if (isUserCancel(e) || platform() !== 'android') throw e;
+      reportError(e, 'auth.google.sheet');
+      // No saved account, an old Google Play services, or no answer: the classic Google account picker instead.
+      r = await withTimeout(FA.signInWithGoogle({ skipNativeAuth: true, useCredentialManager: false }), 90000, 'auth_google_native_picker');
     }
     stillCurrent();
     if (!r.credential?.idToken) throw cancelled();
@@ -337,7 +337,7 @@ export const appleSignInAvailable = () => (isNative() ? platform() === 'ios' : i
 export async function signInWithApple() {
   return singleFlight('auth_apple', async () => {
     if (isNative() && platform() === 'ios') {
-      const FA = await nativeAuth();
+      const { FA } = await nativeAuth();
       const r = await withTimeout(FA.signInWithApple({ skipNativeAuth: true }), 60000, 'auth_apple_native');
       if (!r.credential?.idToken) throw new Error('auth/cancelled');
       const cred = new OAuthProvider('apple.com').credential({ idToken: r.credential.idToken, rawNonce: r.credential.nonce });
@@ -489,7 +489,7 @@ export async function startPhoneSignIn(
   if (!PHONE_E164_RE.test(cleanPhone)) throw Object.assign(new Error('auth/invalid-phone-number'), { code: 'auth/invalid-phone-number' });
 
   if (isNative()) {
-    const FA = await nativeAuth();
+    const { FA } = await nativeAuth();
     let codeSentSub: { remove(): Promise<void> } | null = null;
     let failedSub: { remove(): Promise<void> } | null = null;
     let completedSub: { remove(): Promise<void> } | null = null;
@@ -590,7 +590,7 @@ export async function signOut() {
   await flushPendingWrites();
   if (isNative()) {
     try {
-      (await nativeAuth()).signOut();
+      await withTimeout((await nativeAuth()).FA.signOut(), 5000, 'auth_native_sign_out');
     } catch {
       /* native session may not exist */
     }

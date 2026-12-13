@@ -18,7 +18,13 @@ vi.mock('../../../lib/firebase', () => ({
 }));
 vi.mock('../../../lib/platform', () => ({ isNative: () => true, platform: () => 'android' }));
 vi.mock('../../../lib/errors', () => ({ reportError: () => undefined }));
-vi.mock('@capacitor-firebase/authentication', () => ({ FirebaseAuthentication: { signInWithGoogle: mocks.native } }));
+// Like a real Capacitor plugin: every property is a method, "then" included (a call that never answers).
+vi.mock('@capacitor-firebase/authentication', () => ({
+  FirebaseAuthentication: new Proxy(
+    {},
+    { get: (_t, prop) => (prop === 'signInWithGoogle' ? mocks.native : () => new Promise(() => undefined)) },
+  ),
+}));
 
 import { authErrorKey, cancelGoogleSignIn, GOOGLE_SHEET_TIMEOUT_MS, signInWithGoogle } from '../../../data/auth';
 
@@ -32,32 +38,34 @@ beforeEach(() => {
 });
 
 describe('Android Google sign-in never hangs the app', () => {
-  it('opens the classic Google account picker first', async () => {
+  it('uses the Google sheet when it answers', async () => {
     mocks.native.mockResolvedValueOnce(token);
     await signInWithGoogle();
     expect(mocks.native).toHaveBeenCalledTimes(1);
-    expect(mocks.native.mock.calls[0][0]).toEqual({ skipNativeAuth: true, useCredentialManager: false });
+    expect(mocks.native.mock.calls[0][0]).toEqual({ skipNativeAuth: true });
     expect(mocks.signInWithCredential).toHaveBeenCalledTimes(1);
   });
 
-  it('falls back to the Google sheet when the picker fails', async () => {
-    mocks.native.mockRejectedValueOnce(new Error('10: Developer error')).mockResolvedValueOnce(token);
+  it('falls back to the classic account picker when the sheet has no account or fails', async () => {
+    mocks.native.mockRejectedValueOnce(new Error('No credentials available')).mockResolvedValueOnce(token);
     await signInWithGoogle();
-    expect(mocks.native.mock.calls[1][0]).toEqual({ skipNativeAuth: true });
+    expect(mocks.native.mock.calls[1][0]).toEqual({ skipNativeAuth: true, useCredentialManager: false });
     expect(mocks.signInWithCredential).toHaveBeenCalledTimes(1);
   });
 
-  it('the sheet fallback is bounded too', async () => {
+  it('falls back to the classic picker when the sheet never answers', async () => {
     vi.useFakeTimers();
-    mocks.native.mockRejectedValueOnce(new Error('picker failed')).mockImplementationOnce(never);
-    const p = signInWithGoogle().catch((e) => e);
+    mocks.native.mockImplementationOnce(never).mockResolvedValueOnce(token);
+    const p = signInWithGoogle();
     await vi.advanceTimersByTimeAsync(GOOGLE_SHEET_TIMEOUT_MS + 10);
-    expect(authErrorKey(await p)).toBe('auth.errors.googleTimeout');
+    await p;
+    expect(mocks.native).toHaveBeenCalledTimes(2);
+    expect(mocks.signInWithCredential).toHaveBeenCalledTimes(1);
   });
 
-  it('closing the picker is a cancel, with no second sheet', async () => {
-    mocks.native.mockRejectedValueOnce(new Error('12501: Sign in action cancelled'));
-    await expect(signInWithGoogle()).rejects.toThrow(/cancel/i);
+  it('closing the sheet is a cancel, with no second picker', async () => {
+    mocks.native.mockRejectedValueOnce(new Error('activity is cancelled by the user.'));
+    await expect(signInWithGoogle()).rejects.toThrow(/cancel/);
     expect(mocks.native).toHaveBeenCalledTimes(1);
   });
 
@@ -65,9 +73,8 @@ describe('Android Google sign-in never hangs the app', () => {
     vi.useFakeTimers();
     mocks.native.mockImplementation(never);
     const p = signInWithGoogle().catch((e) => e);
-    await vi.advanceTimersByTimeAsync(90_000 + 10);
+    await vi.advanceTimersByTimeAsync(GOOGLE_SHEET_TIMEOUT_MS + 90_000 + 10);
     expect(authErrorKey(await p)).toBe('auth.errors.googleTimeout');
-    expect(mocks.native).toHaveBeenCalledTimes(1);
   });
 
   it('a late answer after Cancel never signs in', async () => {
