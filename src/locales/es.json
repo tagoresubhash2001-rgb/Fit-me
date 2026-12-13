@@ -42,8 +42,10 @@
     "errors": {
       "otherMethod": "Este correo ya tiene una cuenta de FitMe con otro método de acceso. Entra una vez de esa forma (por ejemplo con correo y contraseña) y desde entonces ambos métodos abrirán la misma cuenta.",
       "credentialInUse": "Este inicio de sesión ya pertenece a otra cuenta de FitMe.",
-      "alreadyLinked": "Esta cuenta ya tiene un método de inicio de sesión."
-    }
+      "alreadyLinked": "Esta cuenta ya tiene un método de inicio de sesión.",
+      "googleTimeout": "Google no respondió. Inténtalo de nuevo o usa Empezar, correo o teléfono."
+    },
+    "cancelGoogle": "Dejar de esperar a Google"
   },
   "greeting": {
     "morning": "Buenos días, {{name}}",

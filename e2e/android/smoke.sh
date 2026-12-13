@@ -51,6 +51,19 @@ MSG="returning users: Google sign-in is available"; check $UI has 'Continue with
 $UI shot 03-returning
 $UI tapx "Back"; sleep 1
 
+# Google must never lock the sign-in screen (owner report, Dec 2026: spinner on Google, every other button faded).
+# This emulator has no Google account: the Google sheet or the classic account picker opens, or a message shows.
+# Back closes any picker; the screen must then work, and Get started below must still reach onboarding.
+adb logcat -c || true
+$UI tap "Continue with Google"; sleep 8
+$UI shot 03b-google
+$UI dump > screenshots/03b-google.txt || true
+adb logcat -d | grep -iE "GoogleAuth|Credential|FirebaseAuth|GoogleSignIn|SignInHub|Capacitor" | tail -80 > screenshots/logcat-google.txt || true
+for i in 1 2 3; do $UI has "Get started" && break; adb shell input keyevent 4; sleep 3; done
+$UI has "Stop waiting for Google" && { $UI tap "Stop waiting for Google"; sleep 1; }
+MSG="sign-in screen still usable after trying Google"; check waitfor "Get started" 20
+$UI shot 03c-after-google
+
 # Guest entry against fit-me1 (Firebase Anonymous Auth, no password).
 $UI tap "Get started"
 MSG="guest entry reaches onboarding (Anonymous Auth + Firestore work)"; check waitfor "Choose your language" 45

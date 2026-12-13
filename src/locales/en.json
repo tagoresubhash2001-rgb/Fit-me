@@ -138,12 +138,14 @@
       "codeExpired": "That code has expired. Ask for a new one.",
       "guestUnavailable": "Starting without an account is not available right now. Please try again later, or sign in with your account.",
       "credentialInUse": "This sign-in already belongs to another FitMe account.",
-      "alreadyLinked": "This account already has a sign-in method."
+      "alreadyLinked": "This account already has a sign-in method.",
+      "googleTimeout": "Google sign-in did not answer. Try again, or use Get started, email or phone."
     },
     "getStarted": "Get started",
     "guestNote": "No password needed. FitMe makes a private guest profile on this device. Your data is kept for you, and only you can see it.",
     "haveAccountButton": "I already have an account",
-    "returningBody": "Sign in the same way you did before."
+    "returningBody": "Sign in the same way you did before.",
+    "cancelGoogle": "Stop waiting for Google"
   },
   "onboarding": {
     "stepOf": "Step {{step}} of {{total}}",

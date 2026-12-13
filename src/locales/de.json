@@ -42,8 +42,10 @@
     "errors": {
       "otherMethod": "Für diese E-Mail gibt es schon ein FitMe-Konto mit einer anderen Anmeldemethode. Melde dich einmal auf diesem Weg an (zum Beispiel mit E-Mail und Passwort), danach öffnen beide Wege dasselbe Konto.",
       "credentialInUse": "Diese Anmeldung gehört bereits zu einem anderen FitMe-Konto.",
-      "alreadyLinked": "Dieses Konto hat bereits eine Anmeldemethode."
-    }
+      "alreadyLinked": "Dieses Konto hat bereits eine Anmeldemethode.",
+      "googleTimeout": "Google hat nicht geantwortet. Versuche es erneut oder nutze Loslegen, E-Mail oder Telefon."
+    },
+    "cancelGoogle": "Nicht mehr auf Google warten"
   },
   "greeting": {
     "morning": "Guten Morgen, {{name}}",

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Mail, Phone, ArrowLeft, ArrowRight, Eye, EyeOff } from 'lucide-react';
 import { useContent, useFeatures } from '../../data/appConfig';
@@ -6,6 +6,7 @@ import { localized } from '../../domain/appConfig';
 import { BrandLogo, Button, Card, Input, IconButton } from '../../components/ui';
 import {
   signInWithGoogle,
+  cancelGoogleSignIn,
   signInAsGuest,
   googleSignInEnabled,
   signInWithApple,
@@ -75,21 +76,34 @@ export default function SignInScreen() {
     return () => clearTimeout(id);
   }, [resendSec]);
 
+  // Only the newest action may change the screen: a Google sheet that answers late, or after the user chose another
+  // way in, is ignored (its sign-in is cancelled in data/auth.ts too).
+  const generation = useRef(0);
+  const stopGoogle = () => {
+    cancelGoogleSignIn();
+    generation.current++;
+    setBusy(null);
+  };
   const run = async (key: string, fn: () => Promise<unknown>) => {
+    if (busy === 'google' && key !== 'google') cancelGoogleSignIn();
+    const mine = ++generation.current;
     setBusy(key);
     setError(null);
     setInfo(null);
     try {
       await fn();
     } catch (e) {
+      if (mine !== generation.current) return;
       const keyName = authErrorKey(e);
       // Never show raw Firebase codes; record what happened (no personal data) for the team.
       if (keyName !== 'auth.errors.cancelled') reportError(e, `auth.${key}`);
       setError(t(keyName));
     } finally {
-      setBusy(null);
+      if (mine === generation.current) setBusy(null);
     }
   };
+  // Waiting for Google never locks the other ways in (Get started, email, phone): only quick actions do.
+  const blocked = !!busy && busy !== 'google';
 
   const configured = isConfigured();
 
@@ -119,7 +133,7 @@ export default function SignInScreen() {
                 fullWidth
                 icon={<ArrowRight className="h-[18px] w-[18px] rtl:rotate-180" strokeWidth={1.75} />}
                 loading={busy === 'guest'}
-                disabled={!configured || !!busy}
+                disabled={!configured || blocked}
                 onClick={() => run('guest', signInAsGuest)}
               >
                 {t('auth.getStarted')}
@@ -131,18 +145,33 @@ export default function SignInScreen() {
                   fullWidth
                   icon={<GoogleMark />}
                   loading={busy === 'google'}
-                  disabled={!configured || !!busy}
+                  disabled={!configured || blocked}
                   onClick={() => run('google', signInWithGoogle)}
                 >
                   {t('auth.google')}
                 </Button>
-              )}              <p className="text-small text-muted">{t('auth.guestNote')}</p>
+              )}
+              {busy === 'google' && (
+                <Button id="auth-google-cancel" variant="ghost" size="sm" onClick={stopGoogle}>
+                  {t('auth.cancelGoogle')}
+                </Button>
+              )}
+              <p className="text-small text-muted">{t('auth.guestNote')}</p>
               <div className="flex items-center gap-3 py-1 text-caption text-muted">
                 <span className="h-px flex-1 bg-line" />
                 {t('auth.or')}
                 <span className="h-px flex-1 bg-line" />
               </div>
-              <Button id="auth-returning" variant="secondary" fullWidth disabled={!configured || !!busy} onClick={() => setMode('returning')}>
+              <Button
+                id="auth-returning"
+                variant="secondary"
+                fullWidth
+                disabled={!configured || blocked}
+                onClick={() => {
+                  if (busy === 'google') stopGoogle();
+                  setMode('returning');
+                }}
+              >
                 {t('auth.haveAccountButton')}
               </Button>
             </>
@@ -158,19 +187,25 @@ export default function SignInScreen() {
                   fullWidth
                   icon={<GoogleMark />}
                   loading={busy === 'google'}
-                  disabled={!configured || !!busy}
+                  disabled={!configured || blocked}
                   onClick={() => run('google', signInWithGoogle)}
                 >
                   {t('auth.google')}
                 </Button>
               )}
+              {busy === 'google' && (
+                <Button id="auth-google-cancel" variant="ghost" size="sm" onClick={stopGoogle}>
+                  {t('auth.cancelGoogle')}
+                </Button>
+              )}
+
               {appleSignInAvailable() && (
                 <Button
                   variant="secondary"
                   fullWidth
                   icon={<AppleMark />}
                   loading={busy === 'apple'}
-                  disabled={!configured || !!busy}
+                  disabled={!configured || blocked}
                   onClick={() => run('apple', signInWithApple)}
                 >
                   {t('auth.apple')}
@@ -203,6 +238,7 @@ export default function SignInScreen() {
               <IconButton
                 label={t('common.back')}
                 onClick={() => {
+                  if (busy === 'google') stopGoogle();
                   verification?.cancel?.();
                   setMode(mode === 'returning' ? 'choose' : 'returning');
                   setError(null);
@@ -333,7 +369,12 @@ export default function SignInScreen() {
                   />
                 </>
               )}
-              <Button type="submit" fullWidth loading={busy === 'phone' || busy === 'code'} disabled={!!busy && busy !== 'phone' && busy !== 'code'}>
+              <Button
+                type="submit"
+                fullWidth
+                loading={busy === 'phone' || busy === 'code'}
+                disabled={!!busy && busy !== 'phone' && busy !== 'code'}
+              >
                 {verification ? t('auth.verify') : t('auth.sendCode')}
               </Button>
               {verification && (

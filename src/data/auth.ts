@@ -251,16 +251,57 @@ async function withLinking<T extends { user?: User } | null>(p: Promise<T>, from
 /** True while a second sign-in method is waiting to be linked (the sign-in screen explains what to do). */
 export const hasPendingLink = () => pendingLink !== null;
 
+/**
+ * Each Google attempt has a number; cancelGoogleSignIn() (the Cancel link, or the user choosing another way to sign
+ * in) moves it on, so a late answer from the Google sheet is ignored and can never sign in over another choice.
+ */
+let googleAttempt = 0;
+const cancelled = () => Object.assign(new Error('auth/cancelled'), { code: 'auth/cancelled' });
+export function cancelGoogleSignIn() {
+  googleAttempt++;
+}
+
+/** The user closed the Google sheet or account picker (not a failure to retry another way). */
+export const isUserCancel = (e: unknown) => {
+  const code = String((e as { code?: string })?.code ?? '');
+  const msg = String((e as Error)?.message ?? '');
+  return code === 'auth/cancelled' || /cancel/i.test(msg) || /(^|\D)12501(\D|$)/.test(msg);
+};
+
+/** How long the Android Google sheet (Credential Manager) may take before the classic account picker is used. */
+export const GOOGLE_SHEET_TIMEOUT_MS = 20000;
+
 export async function signInWithGoogle() {
-  return singleFlight('auth_google', async () => {
-    if (isNative()) {
-      const FA = await nativeAuth();
-      const r = await withTimeout(FA.signInWithGoogle({ skipNativeAuth: true }), 60000, 'auth_google_native');
-      if (!r.credential?.idToken) throw new Error('auth/cancelled');
-      return withLinking(signInWithCredential(auth(), GoogleAuthProvider.credential(r.credential.idToken, r.credential.accessToken)), 'google');
+  const attempt = ++googleAttempt;
+  const stillCurrent = () => {
+    if (attempt !== googleAttempt) throw cancelled();
+  };
+  if (isNative()) {
+    const FA = await nativeAuth();
+    let r: Awaited<ReturnType<typeof FA.signInWithGoogle>>;
+    try {
+      // Android's Google sheet (Credential Manager). On some phones it never answers or has no saved account.
+      r = await withTimeout(FA.signInWithGoogle({ skipNativeAuth: true }), GOOGLE_SHEET_TIMEOUT_MS, 'auth_google_native');
+    } catch (e) {
+      stillCurrent();
+      if (isUserCancel(e) || platform() !== 'android') throw e;
+      reportError(e, 'auth.google.sheet');
+      // The classic Google account picker works on every Android phone with Google Play services.
+      r = await withTimeout(FA.signInWithGoogle({ skipNativeAuth: true, useCredentialManager: false }), 60000, 'auth_google_native_picker');
     }
-    return withLinking(popupOrRedirect(new GoogleAuthProvider()), 'google');
-  });
+    stillCurrent();
+    if (!r.credential?.idToken) throw cancelled();
+    const result = await withLinking(
+      withTimeout(
+        signInWithCredential(auth(), GoogleAuthProvider.credential(r.credential.idToken, r.credential.accessToken)),
+        20000,
+        'auth_google_credential',
+      ),
+      'google',
+    );
+    return result;
+  }
+  return withLinking(popupOrRedirect(new GoogleAuthProvider()), 'google');
 }
 
 /** Popup first; bounded by timeout so COOP or stalled windows never keep the sign-in button spinning forever. */
@@ -321,7 +362,8 @@ export const isGuestUser = (u: Pick<User, 'isAnonymous'> | null | undefined) => 
  */
 export const googleSignInEnabled = (featureOn: boolean) => featureOn || import.meta.env.VITE_AUTH_GOOGLE_ENABLED === 'true';
 
-export const signInWithEmail = (email: string, password: string) => withLinking(signInWithEmailAndPassword(auth(), email.trim(), password), null);
+export const signInWithEmail = (email: string, password: string) =>
+  withLinking(signInWithEmailAndPassword(auth(), email.trim(), password), null);
 
 export async function signUpWithEmail(email: string, password: string, name?: string) {
   const cred = await createUserWithEmailAndPassword(auth(), email.trim(), password);
@@ -332,7 +374,8 @@ export async function signUpWithEmail(email: string, password: string, name?: st
 }
 
 /** Where links in Firebase emails return to: the web app, also from the Android and iPhone apps. */
-const emailReturnUrl = () => (isNative() || typeof window === 'undefined' ? 'https://fit-me1.web.app/app' : `${window.location.origin}/app`);
+const emailReturnUrl = () =>
+  isNative() || typeof window === 'undefined' ? 'https://fit-me1.web.app/app' : `${window.location.origin}/app`;
 
 const VERIFY_SENT_KEY = 'fit_me_verify_sent';
 /** When this device last sent a verification email for this account (ms), for the Resend cooldown. */
@@ -396,7 +439,9 @@ export async function createAccountWithEmail(email: string, password: string) {
 
 /** True when linking failed because the email or phone already belongs to another FitMe account. */
 export const isAlreadyInUse = (e: unknown) =>
-  ['auth/email-already-in-use', 'auth/credential-already-in-use', 'auth/account-exists-with-different-credential'].includes((e as { code?: string })?.code ?? '');
+  ['auth/email-already-in-use', 'auth/credential-already-in-use', 'auth/account-exists-with-different-credential'].includes(
+    (e as { code?: string })?.code ?? '',
+  );
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_E164_RE = /^\+[1-9]\d{6,14}$/;
@@ -418,11 +463,16 @@ export interface PhoneVerification {
 }
 
 /** Sends an SMS code. On web, an invisible reCAPTCHA is attached to `recaptchaContainerId` with bounded timeout and error recovery. */
-export async function startPhoneSignIn(phoneE164: string, recaptchaContainerId: string, opts: { link?: boolean } = {}): Promise<PhoneVerification> {
+export async function startPhoneSignIn(
+  phoneE164: string,
+  recaptchaContainerId: string,
+  opts: { link?: boolean } = {},
+): Promise<PhoneVerification> {
   // Guest to account: link the number to the guest's sign-in (same UID and data) instead of signing in.
   const linkTo = opts.link ? auth().currentUser : null;
-  if (opts.link && !linkTo?.isAnonymous) throw Object.assign(new Error('auth/provider-already-linked'), { code: 'auth/provider-already-linked' });
-  const afterLink = async <T,>(p: Promise<T>) => {
+  if (opts.link && !linkTo?.isAnonymous)
+    throw Object.assign(new Error('auth/provider-already-linked'), { code: 'auth/provider-already-linked' });
+  const afterLink = async <T>(p: Promise<T>) => {
     const r = await p;
     if (linkTo) {
       bumpAuth();
@@ -446,7 +496,9 @@ export async function startPhoneSignIn(phoneE164: string, recaptchaContainerId: 
           void FA.addListener('phoneCodeSent', (e) => resolve(e.verificationId)).then((h) => {
             codeSentSub = h;
           });
-          void FA.addListener('phoneVerificationFailed', (e) => reject(Object.assign(new Error(e.message), { code: e.code ?? 'auth/phone-failed' }))).then((h) => {
+          void FA.addListener('phoneVerificationFailed', (e) =>
+            reject(Object.assign(new Error(e.message), { code: e.code ?? 'auth/phone-failed' })),
+          ).then((h) => {
             failedSub = h;
           });
           void FA.addListener('phoneVerificationCompleted', (e) => {
@@ -499,7 +551,10 @@ export async function startPhoneSignIn(phoneE164: string, recaptchaContainerId: 
   try {
     await withTimeout(verifier.render(), 15000, 'recaptcha_render');
     const result: ConfirmationResult = await withTimeout(
-      Promise.race([linkTo ? linkWithPhoneNumber(linkTo, cleanPhone, verifier) : signInWithPhoneNumber(auth(), cleanPhone, verifier), widgetFailed]),
+      Promise.race([
+        linkTo ? linkWithPhoneNumber(linkTo, cleanPhone, verifier) : signInWithPhoneNumber(auth(), cleanPhone, verifier),
+        widgetFailed,
+      ]),
       60000,
       'phone_send_code',
     );
@@ -557,7 +612,8 @@ export async function deleteAccount(): Promise<{ via: 'server' | 'app'; authDele
   }
   const user = auth().currentUser;
   if (!user) throw Object.assign(new Error('auth/no-user'), { code: 'auth/no-current-user' });
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) throw Object.assign(new Error('offline'), { code: 'auth/network-request-failed' });
+  if (typeof navigator !== 'undefined' && navigator.onLine === false)
+    throw Object.assign(new Error('offline'), { code: 'auth/network-request-failed' });
   closeSharedListeners();
   const { deleteOwnData } = await import('./offboarding');
   await deleteOwnData(user.uid);
@@ -633,6 +689,8 @@ export function isServerUnavailable(e: unknown): boolean {
 
 export function authErrorKey(e: unknown): string {
   if (isServerUnavailable(e)) return 'common.serverUnavailable';
+  if (e instanceof CapabilityTimeoutError)
+    return e.operation.startsWith('auth_google') ? 'auth.errors.googleTimeout' : 'auth.errors.network';
   const raw = (e as { code?: string; message?: string })?.code ?? (e as Error)?.message ?? '';
   // Native plugin messages (Android Google Sign-In): cancelled, and status 10 = app fingerprint not registered.
   const msg = String((e as Error)?.message ?? '');

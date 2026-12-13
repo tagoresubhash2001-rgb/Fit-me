@@ -42,8 +42,10 @@
     "errors": {
       "otherMethod": "Cette adresse a déjà un compte FitMe avec une autre méthode de connexion. Connectez-vous une fois de cette façon (par exemple avec e-mail et mot de passe) et ensuite les deux méthodes ouvriront le même compte.",
       "credentialInUse": "Cette connexion appartient déjà à un autre compte FitMe.",
-      "alreadyLinked": "Ce compte a déjà un moyen de connexion."
-    }
+      "alreadyLinked": "Ce compte a déjà un moyen de connexion.",
+      "googleTimeout": "Google n’a pas répondu. Réessayez, ou utilisez Commencer, l’e-mail ou le téléphone."
+    },
+    "cancelGoogle": "Ne plus attendre Google"
   },
   "greeting": {
     "morning": "Bonjour {{name}}",

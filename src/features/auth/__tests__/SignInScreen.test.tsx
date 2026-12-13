@@ -7,6 +7,7 @@ import { initI18n } from '../../../lib/i18n';
 const calls: string[] = [];
 let features = { googleSignIn: false };
 let guestError: unknown = null;
+let googleHangs = false;
 vi.mock('../../../data/appConfig', () => ({
   useContent: () => ({ tagline: {} }),
   useFeatures: () => features,
@@ -23,7 +24,11 @@ vi.mock('../../../data/auth', async () => {
       calls.push('guest');
       if (guestError) throw guestError;
     },
-    signInWithGoogle: async () => calls.push('google'),
+    signInWithGoogle: () => {
+      calls.push('google');
+      return googleHangs ? new Promise(() => undefined) : Promise.resolve();
+    },
+    cancelGoogleSignIn: () => calls.push('cancel-google'),
     signInWithApple: async () => calls.push('apple'),
     signInWithEmail: async () => calls.push('email'),
     signUpWithEmail: async () => calls.push('signup'),
@@ -43,6 +48,7 @@ beforeEach(() => {
   calls.length = 0;
   features = { googleSignIn: false };
   guestError = null;
+  googleHangs = false;
 });
 
 describe('Sign-in screen (guest entry, Google hidden)', () => {
@@ -73,5 +79,29 @@ describe('Sign-in screen (guest entry, Google hidden)', () => {
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toMatch(/not available right now/);
     expect(alert.textContent).not.toMatch(/auth\/|Firebase/);
+  });
+
+  it('waiting for Google never locks Get started or the other sign-in ways', async () => {
+    features = { googleSignIn: true };
+    googleHangs = true;
+    const u = userEvent.setup();
+    render(<SignInScreen />);
+    await u.click(document.getElementById('auth-google')!);
+    expect(screen.getByRole('button', { name: 'Get started' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'I already have an account' })).toBeEnabled();
+    await u.click(screen.getByRole('button', { name: 'Get started' }));
+    expect(calls).toEqual(['google', 'cancel-google', 'guest']);
+  });
+
+  it('Cancel stops waiting for Google and frees the button', async () => {
+    features = { googleSignIn: true };
+    googleHangs = true;
+    const u = userEvent.setup();
+    render(<SignInScreen />);
+    await u.click(document.getElementById('auth-google')!);
+    await u.click(screen.getByRole('button', { name: 'Stop waiting for Google' }));
+    expect(calls).toEqual(['google', 'cancel-google']);
+    expect(document.getElementById('auth-google')).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'Stop waiting for Google' })).toBeNull();
   });
 });

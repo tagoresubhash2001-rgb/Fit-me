@@ -42,8 +42,10 @@
     "errors": {
       "otherMethod": "Email ini sudah punya akun FitMe dengan cara masuk lain. Masuklah sekali dengan cara itu (misalnya dengan email dan kata sandi), setelah itu kedua cara akan membuka akun yang sama.",
       "credentialInUse": "Metode masuk ini sudah milik akun FitMe lain.",
-      "alreadyLinked": "Akun ini sudah punya metode masuk."
-    }
+      "alreadyLinked": "Akun ini sudah punya metode masuk.",
+      "googleTimeout": "Google tidak merespons. Coba lagi, atau pakai Mulai, email, atau telepon."
+    },
+    "cancelGoogle": "Berhenti menunggu Google"
   },
   "greeting": {
     "morning": "Selamat pagi, {{name}}",
