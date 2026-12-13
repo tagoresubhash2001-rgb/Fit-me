@@ -43,10 +43,17 @@
       "otherMethod": "Email ini sudah punya akun FitMe dengan cara masuk lain. Masuklah sekali dengan cara itu (misalnya dengan email dan kata sandi), setelah itu kedua cara akan membuka akun yang sama.",
       "credentialInUse": "Metode masuk ini sudah milik akun FitMe lain.",
       "alreadyLinked": "Akun ini sudah punya metode masuk.",
-      "googleTimeout": "Google tidak merespons. Coba lagi, atau pakai Mulai, email, atau telepon."
+      "googleTimeout": "Google tidak merespons. Coba lagi, atau pakai Mulai, email, atau telepon.",
+      "invalidPhoneIndia": "Masukkan nomor 10 digit yang diawali 6, 7, 8, atau 9.",
+      "invalidPhoneLocal": "Periksa nomor untuk kode negara ini.",
+      "smsRegion": "Kami belum bisa mengirim kode SMS ke negara ini. Untuk sekarang, masuk dengan Google atau email.",
+      "smsQuota": "Terlalu banyak kode dikirim hari ini. Coba lagi nanti, atau masuk dengan Google atau email."
     },
     "cancelGoogle": "Berhenti menunggu Google",
-    "chooseBody": "Masuk atau buat akun Anda. Baru di sini? Masuk pertama kali akan membuat akun."
+    "chooseBody": "Masuk atau buat akun Anda. Baru di sini? Masuk pertama kali akan membuat akun.",
+    "countryCode": "Kode negara",
+    "phoneDigits_one": "Masukkan nomor ponsel {{count}} digit Anda",
+    "phoneDigits_other": "Masukkan nomor ponsel {{count}} digit Anda"
   },
   "greeting": {
     "morning": "Selamat pagi, {{name}}",

@@ -43,10 +43,17 @@
       "otherMethod": "Este correo ya tiene una cuenta de FitMe con otro método de acceso. Entra una vez de esa forma (por ejemplo con correo y contraseña) y desde entonces ambos métodos abrirán la misma cuenta.",
       "credentialInUse": "Este inicio de sesión ya pertenece a otra cuenta de FitMe.",
       "alreadyLinked": "Esta cuenta ya tiene un método de inicio de sesión.",
-      "googleTimeout": "Google no respondió. Inténtalo de nuevo o usa Empezar, correo o teléfono."
+      "googleTimeout": "Google no respondió. Inténtalo de nuevo o usa Empezar, correo o teléfono.",
+      "invalidPhoneIndia": "Escribe un número de 10 dígitos que empiece por 6, 7, 8 o 9.",
+      "invalidPhoneLocal": "Revisa el número para este código de país.",
+      "smsRegion": "Aún no podemos enviar códigos SMS a este país. Por ahora, inicia sesión con Google o con tu correo.",
+      "smsQuota": "Hoy se enviaron demasiados códigos. Inténtalo más tarde o inicia sesión con Google o con tu correo."
     },
     "cancelGoogle": "Dejar de esperar a Google",
-    "chooseBody": "Inicia sesión o crea tu cuenta. ¿Eres nuevo? Tu primer inicio de sesión la crea."
+    "chooseBody": "Inicia sesión o crea tu cuenta. ¿Eres nuevo? Tu primer inicio de sesión la crea.",
+    "countryCode": "Código de país",
+    "phoneDigits_one": "Escribe tu número de móvil de {{count}} dígitos",
+    "phoneDigits_other": "Escribe tu número de móvil de {{count}} dígitos"
   },
   "greeting": {
     "morning": "Buenos días, {{name}}",

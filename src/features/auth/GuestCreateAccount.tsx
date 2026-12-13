@@ -4,6 +4,8 @@ import { Eye, EyeOff, Mail, Phone, UserPlus } from 'lucide-react';
 import { Button, Card, CardHeader, Input, toast } from '../../components/ui';
 import { authErrorKey, createAccountWithEmail, isAlreadyInUse, startPhoneSignIn, type PhoneVerification } from '../../data/auth';
 import { reportError } from '../../lib/errors';
+import { DEFAULT_DIAL, toE164, validNational } from '../../domain/phone';
+import { DialNumberField } from './DialNumberField';
 
 type Mode = 'choose' | 'email' | 'phone';
 
@@ -21,6 +23,9 @@ export default function GuestCreateAccount() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [phone, setPhone] = useState('');
+  const [dial, setDial] = useState(DEFAULT_DIAL);
+  const [phoneError, setPhoneError] = useState<string | undefined>();
+  const e164 = toE164(dial, phone);
   const [code, setCode] = useState('');
   const [verification, setVerification] = useState<PhoneVerification | null>(null);
   const [resendSec, setResendSec] = useState(0);
@@ -48,10 +53,16 @@ export default function GuestCreateAccount() {
     }
   };
 
+  const phoneOk = () => {
+    if (validNational(dial, phone)) return true;
+    setPhoneError(t(dial === '+91' ? 'auth.errors.invalidPhoneIndia' : 'auth.errors.invalidPhoneLocal'));
+    return false;
+  };
   const sendCode = () =>
+    phoneOk() &&
     run('phone', async () => {
       verification?.cancel();
-      const v = await startPhoneSignIn(phone.replace(/[\s()-]/g, ''), 'link-recaptcha', { link: true });
+      const v = await startPhoneSignIn(e164, 'link-recaptcha', { link: true });
       setVerification(v);
       setResendSec(30);
     });
@@ -137,20 +148,17 @@ export default function GuestCreateAccount() {
               });
           }}
         >
-          <Input
-            label={t('auth.phoneLabel')}
-            hint={t('auth.phoneHint')}
-            type="tel"
-            inputMode="tel"
-            autoComplete="tel"
-            required
+          <DialNumberField
+            dial={dial}
+            onDial={(d) => { setDial(d); setPhoneError(undefined); }}
             value={phone}
+            onChange={(v) => { setPhone(v); setPhoneError(undefined); }}
             disabled={!!verification || busy === 'phone'}
-            onChange={(e) => setPhone(e.target.value)}
+            error={phoneError}
           />
           {verification && (
             <>
-              <p className="text-small text-muted">{t('auth.codeSent', { phone })}</p>
+              <p className="text-small text-muted">{t('auth.codeSent', { phone: e164 })}</p>
               <Input label={t('auth.codeLabel')} inputMode="numeric" autoComplete="one-time-code" maxLength={6} required value={code} onChange={(e) => setCode(e.target.value)} />
             </>
           )}

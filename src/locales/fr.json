@@ -43,10 +43,17 @@
       "otherMethod": "Cette adresse a déjà un compte FitMe avec une autre méthode de connexion. Connectez-vous une fois de cette façon (par exemple avec e-mail et mot de passe) et ensuite les deux méthodes ouvriront le même compte.",
       "credentialInUse": "Cette connexion appartient déjà à un autre compte FitMe.",
       "alreadyLinked": "Ce compte a déjà un moyen de connexion.",
-      "googleTimeout": "Google n’a pas répondu. Réessayez, ou utilisez Commencer, l’e-mail ou le téléphone."
+      "googleTimeout": "Google n’a pas répondu. Réessayez, ou utilisez Commencer, l’e-mail ou le téléphone.",
+      "invalidPhoneIndia": "Saisissez un numéro à 10 chiffres commençant par 6, 7, 8 ou 9.",
+      "invalidPhoneLocal": "Vérifiez le numéro pour cet indicatif.",
+      "smsRegion": "Nous ne pouvons pas encore envoyer de codes SMS vers ce pays. Connectez-vous avec Google ou par e-mail pour l’instant.",
+      "smsQuota": "Trop de codes ont été envoyés aujourd’hui. Réessayez plus tard, ou connectez-vous avec Google ou par e-mail."
     },
     "cancelGoogle": "Ne plus attendre Google",
-    "chooseBody": "Connectez-vous ou créez votre compte. Nouveau ? Votre première connexion le crée."
+    "chooseBody": "Connectez-vous ou créez votre compte. Nouveau ? Votre première connexion le crée.",
+    "countryCode": "Indicatif",
+    "phoneDigits_one": "Saisissez votre numéro de mobile à {{count}} chiffres",
+    "phoneDigits_other": "Saisissez votre numéro de mobile à {{count}} chiffres"
   },
   "greeting": {
     "morning": "Bonjour {{name}}",

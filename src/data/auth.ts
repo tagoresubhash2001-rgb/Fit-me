@@ -704,7 +704,11 @@ export function authErrorKey(e: unknown): string {
   const msg = String((e as Error)?.message ?? '');
   if (/cancel/i.test(msg) && !/^auth\//.test(raw)) return 'auth.errors.cancelled';
   if (/(^|\D)10:|DEVELOPER_ERROR|No credentials available/i.test(msg)) return 'auth.errors.googleSetup';
-  const code = raw;
+  // Android's native Firebase errors arrive as ERROR_TOO_MANY_REQUESTS etc.: same meaning as the web codes.
+  const code = /^ERROR_[A-Z_]+$/.test(raw) ? `auth/${raw.slice(6).toLowerCase().replace(/_/g, '-')}` : raw;
+  // SMS to a country that is not allowed in Firebase (Authentication > Settings > SMS region policy).
+  if (/region (is )?(not )?enabled|SMS unable to be sent|region.*not allowed/i.test(msg)) return 'auth.errors.smsRegion';
+  if (/quota/i.test(msg) && /sms|phone/i.test(msg)) return 'auth.errors.smsQuota';
   const map: Record<string, string> = {
     'auth/invalid-email': 'auth.errors.invalidEmail',
     'auth/invalid-credential': 'auth.errors.wrongCredentials',
@@ -738,7 +742,13 @@ export function authErrorKey(e: unknown): string {
     'auth/user-disabled': 'auth.errors.disabled',
     'auth/missing-phone-number': 'auth.errors.invalidPhone',
     'auth/code-expired': 'auth.errors.codeExpired',
-    'auth/quota-exceeded': 'auth.errors.tooMany',
+    'auth/quota-exceeded': 'auth.errors.smsQuota',
+    'auth/missing-client-identifier': 'auth.errors.captchaFailed',
+    'auth/invalid-app-credential': 'auth.errors.captchaFailed',
+    'auth/missing-app-credential': 'auth.errors.captchaFailed',
+    'auth/session-expired': 'auth.errors.codeExpired',
+    'auth/invalid-verification-id': 'auth.errors.codeExpired',
+    'auth/phone-number-already-exists': 'auth.errors.credentialInUse',
     'auth/captcha-check-failed': 'auth.errors.captchaFailed',
     'auth/internal-error': 'auth.errors.generic',
     // Guest sign-in switched off in the Firebase project (Authentication > Sign-in method > Anonymous).

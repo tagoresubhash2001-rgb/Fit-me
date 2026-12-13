@@ -43,10 +43,17 @@
       "otherMethod": "Für diese E-Mail gibt es schon ein FitMe-Konto mit einer anderen Anmeldemethode. Melde dich einmal auf diesem Weg an (zum Beispiel mit E-Mail und Passwort), danach öffnen beide Wege dasselbe Konto.",
       "credentialInUse": "Diese Anmeldung gehört bereits zu einem anderen FitMe-Konto.",
       "alreadyLinked": "Dieses Konto hat bereits eine Anmeldemethode.",
-      "googleTimeout": "Google hat nicht geantwortet. Versuche es erneut oder nutze Loslegen, E-Mail oder Telefon."
+      "googleTimeout": "Google hat nicht geantwortet. Versuche es erneut oder nutze Loslegen, E-Mail oder Telefon.",
+      "invalidPhoneIndia": "Gib eine 10-stellige Nummer ein, die mit 6, 7, 8 oder 9 beginnt.",
+      "invalidPhoneLocal": "Prüfe die Nummer für diese Vorwahl.",
+      "smsRegion": "In dieses Land können wir noch keine SMS-Codes senden. Melde dich vorerst mit Google oder E-Mail an.",
+      "smsQuota": "Heute wurden zu viele Codes gesendet. Versuch es später oder melde dich mit Google oder E-Mail an."
     },
     "cancelGoogle": "Nicht mehr auf Google warten",
-    "chooseBody": "Melde dich an oder erstelle dein Konto. Neu hier? Die erste Anmeldung erstellt es."
+    "chooseBody": "Melde dich an oder erstelle dein Konto. Neu hier? Die erste Anmeldung erstellt es.",
+    "countryCode": "Ländervorwahl",
+    "phoneDigits_one": "Gib deine {{count}}-stellige Handynummer ein",
+    "phoneDigits_other": "Gib deine {{count}}-stellige Handynummer ein"
   },
   "greeting": {
     "morning": "Guten Morgen, {{name}}",

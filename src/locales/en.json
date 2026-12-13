@@ -139,14 +139,21 @@
       "guestUnavailable": "Starting without an account is not available right now. Please try again later, or sign in with your account.",
       "credentialInUse": "This sign-in already belongs to another FitMe account.",
       "alreadyLinked": "This account already has a sign-in method.",
-      "googleTimeout": "Google sign-in did not answer. Try again, or use Get started, email or phone."
+      "googleTimeout": "Google sign-in did not answer. Try again, or use Get started, email or phone.",
+      "invalidPhoneIndia": "Enter a 10-digit mobile number starting with 6, 7, 8 or 9.",
+      "invalidPhoneLocal": "Check the number for this country code.",
+      "smsRegion": "We can't send SMS codes to this country yet. Please sign in with Google or email for now.",
+      "smsQuota": "Too many codes were sent today. Please try again later, or sign in with Google or email."
     },
     "getStarted": "Get started",
     "guestNote": "No password needed. FitMe makes a private guest profile on this device. Your data is kept for you, and only you can see it.",
     "haveAccountButton": "I already have an account",
     "returningBody": "Sign in the same way you did before.",
     "cancelGoogle": "Stop waiting for Google",
-    "chooseBody": "Sign in or create your account. New here? Your first sign-in creates it."
+    "chooseBody": "Sign in or create your account. New here? Your first sign-in creates it.",
+    "countryCode": "Country code",
+    "phoneDigits_one": "Enter your {{count}}-digit mobile number",
+    "phoneDigits_other": "Enter your {{count}}-digit mobile number"
   },
   "onboarding": {
     "stepOf": "Step {{step}} of {{total}}",
