@@ -45,7 +45,8 @@
       "alreadyLinked": "Dieses Konto hat bereits eine Anmeldemethode.",
       "googleTimeout": "Google hat nicht geantwortet. Versuche es erneut oder nutze Loslegen, E-Mail oder Telefon."
     },
-    "cancelGoogle": "Nicht mehr auf Google warten"
+    "cancelGoogle": "Nicht mehr auf Google warten",
+    "chooseBody": "Melde dich an oder erstelle dein Konto. Neu hier? Die erste Anmeldung erstellt es."
   },
   "greeting": {
     "morning": "Guten Morgen, {{name}}",
@@ -1200,5 +1201,11 @@
     "add": "Handynummer hinzufügen",
     "done": "{{phone}} ist jetzt mit deinem Konto verknüpft.",
     "inUse": "Diese Nummer gehört schon zu einem anderen FitMe-Konto. Nutze eine andere Nummer oder melde dich mit dieser Nummer an."
+  },
+  "guestPrompt": {
+    "title": "Sichere deine FitMe-Daten",
+    "body": "Du nutzt ein Gastprofil. Füge deine Handynummer oder E-Mail hinzu, damit deine Daten nie verloren gehen und du dich auf jedem Gerät anmelden kannst.",
+    "action": "Telefon oder E-Mail hinzufügen",
+    "later": "Später"
   }
 }

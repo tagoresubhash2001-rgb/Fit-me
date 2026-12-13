@@ -10,7 +10,6 @@ import {
   type User,
   OAuthProvider,
   signInWithCredential,
-  signInAnonymously,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   sendPasswordResetEmail,
@@ -355,7 +354,6 @@ export async function signInWithApple() {
  * restarts (IndexedDB persistence on the web and in the Android WebView). Rules keep each guest's data to their UID.
  * Later the guest account can be upgraded with linkWithCredential (docs/FITME_AUTH_MIGRATION.md), keeping the data.
  */
-export const signInAsGuest = () => singleFlight('auth_guest', () => signInAnonymously(auth()));
 
 /** True for a guest (anonymous) account: signing out would lose access to its data. */
 export const isGuestUser = (u: Pick<User, 'isAnonymous'> | null | undefined) => !!u?.isAnonymous;

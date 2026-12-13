@@ -1,13 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Mail, Phone, ArrowLeft, ArrowRight, Eye, EyeOff } from 'lucide-react';
+import { Mail, Phone, ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import { useContent, useFeatures } from '../../data/appConfig';
 import { localized } from '../../domain/appConfig';
 import { BrandLogo, Button, Card, Input, IconButton } from '../../components/ui';
 import {
   signInWithGoogle,
   cancelGoogleSignIn,
-  signInAsGuest,
   googleSignInEnabled,
   signInWithApple,
   appleSignInAvailable,
@@ -23,7 +22,7 @@ import { isConfigured } from '../../lib/env';
 import { reportError } from '../../lib/errors';
 import { LanguagePicker } from '../settings/LanguagePicker';
 
-type Mode = 'choose' | 'returning' | 'email' | 'phone';
+type Mode = 'choose' | 'email' | 'phone';
 
 function GoogleMark() {
   return (
@@ -74,7 +73,7 @@ export default function SignInScreen() {
   useEffect(() => {
     const redirErr = consumeRedirectError();
     if (redirErr) {
-      setMode('returning');
+      setMode('choose');
       setError(t(authErrorKey(redirErr)));
     }
   }, [t]);
@@ -137,20 +136,12 @@ export default function SignInScreen() {
         <Card className="flex flex-col gap-3">
           {mode === 'choose' && (
             <>
-              <Button
-                id="auth-guest"
-                fullWidth
-                icon={<ArrowRight className="h-[18px] w-[18px] rtl:rotate-180" strokeWidth={1.75} />}
-                loading={busy === 'guest'}
-                disabled={!configured || blocked}
-                onClick={() => run('guest', signInAsGuest)}
-              >
-                {t('auth.getStarted')}
-              </Button>
+              {/* December 2026 (owner decision): no guest entry for new people. Sign in or create an account with
+                  Google, a mobile number (SMS code) or email; a first sign-in creates the account. */}
+              <p className="text-small text-muted">{t('auth.chooseBody')}</p>
               {showGoogle && (
                 <Button
                   id="auth-google"
-                  variant="secondary"
                   fullWidth
                   icon={<GoogleMark />}
                   loading={busy === 'google'}
@@ -165,60 +156,6 @@ export default function SignInScreen() {
                   {t('auth.cancelGoogle')}
                 </Button>
               )}
-              {/* Mobile number with an SMS code: signs in, or creates the account on first use. */}
-              <Button
-                id="auth-phone-start"
-                variant="secondary"
-                fullWidth
-                icon={<Phone className="h-[18px] w-[18px]" strokeWidth={1.75} />}
-                disabled={!configured || blocked}
-                onClick={() => open('phone')}
-              >
-                {t('auth.phone')}
-              </Button>
-              <p className="text-small text-muted">{t('auth.guestNote')}</p>
-              <div className="flex items-center gap-3 py-1 text-caption text-muted">
-                <span className="h-px flex-1 bg-line" />
-                {t('auth.or')}
-                <span className="h-px flex-1 bg-line" />
-              </div>
-              <Button
-                id="auth-returning"
-                variant="secondary"
-                fullWidth
-                disabled={!configured || blocked}
-                onClick={() => {
-                  if (busy === 'google') stopGoogle();
-                  setMode('returning');
-                }}
-              >
-                {t('auth.haveAccountButton')}
-              </Button>
-            </>
-          )}
-
-          {mode === 'returning' && (
-            <>
-              <p className="text-small text-muted">{t('auth.returningBody')}</p>
-              {showGoogle && (
-                <Button
-                  id="auth-google"
-                  variant="secondary"
-                  fullWidth
-                  icon={<GoogleMark />}
-                  loading={busy === 'google'}
-                  disabled={!configured || blocked}
-                  onClick={() => run('google', signInWithGoogle)}
-                >
-                  {t('auth.google')}
-                </Button>
-              )}
-              {busy === 'google' && (
-                <Button id="auth-google-cancel" variant="ghost" size="sm" onClick={stopGoogle}>
-                  {t('auth.cancelGoogle')}
-                </Button>
-              )}
-
               {appleSignInAvailable() && (
                 <Button
                   variant="secondary"
@@ -231,24 +168,26 @@ export default function SignInScreen() {
                   {t('auth.apple')}
                 </Button>
               )}
+              {/* Mobile number with an SMS code: signs in, or creates the account on first use. */}
+              <Button
+                id="auth-phone-start"
+                variant={showGoogle ? 'secondary' : 'primary'}
+                fullWidth
+                icon={<Phone className="h-[18px] w-[18px]" strokeWidth={1.75} />}
+                disabled={!configured || blocked}
+                onClick={() => open('phone')}
+              >
+                {t('auth.phone')}
+              </Button>
               <Button
                 id="auth-email"
                 variant="secondary"
                 fullWidth
                 icon={<Mail className="h-[18px] w-[18px]" strokeWidth={1.75} />}
-                disabled={!configured}
+                disabled={!configured || blocked}
                 onClick={() => open('email')}
               >
                 {t('auth.email')}
-              </Button>
-              <Button
-                variant="secondary"
-                fullWidth
-                icon={<Phone className="h-[18px] w-[18px]" strokeWidth={1.75} />}
-                disabled={!configured}
-                onClick={() => open('phone')}
-              >
-                {t('auth.phone')}
               </Button>
             </>
           )}
@@ -260,7 +199,7 @@ export default function SignInScreen() {
                 onClick={() => {
                   if (busy === 'google') stopGoogle();
                   verification?.cancel?.();
-                  setMode(mode === 'returning' ? 'choose' : cameFrom);
+                  setMode(cameFrom);
                   setError(null);
                   setInfo(null);
                   setBusy(null);

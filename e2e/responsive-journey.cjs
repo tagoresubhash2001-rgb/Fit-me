@@ -8,7 +8,7 @@
  */
 const playwright = require('playwright');
 const fs = require('fs');
-const { onboardIntro } = require('./helpers.cjs');
+const { onboardIntro, newAccount } = require('./helpers.cjs');
 
 const BASE = (process.argv[2] || 'http://127.0.0.1:5173').replace(/\/$/, '');
 const OUT = 'docs/screenshots/phase-8';
@@ -29,8 +29,7 @@ const SIZES = [
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(`${page.url()}: ${e.message}`));
-  await page.goto(`${BASE}/app/`);
-  await page.getByRole('button', { name: 'Get started' }).click();
+  await newAccount(page, BASE);
   await onboardIntro(page);
   await page.locator('#onboarding-skip').click();
   await page.locator('#home-general-targets').waitFor({ timeout: 30000 });

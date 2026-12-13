@@ -6,7 +6,7 @@ import { initI18n } from '../../../lib/i18n';
 
 const calls: string[] = [];
 let features = { googleSignIn: false };
-let guestError: unknown = null;
+let googleError: unknown = null;
 let googleHangs = false;
 vi.mock('../../../data/appConfig', () => ({
   useContent: () => ({ tagline: {} }),
@@ -20,12 +20,9 @@ vi.mock('../../../data/auth', async () => {
     authErrorKey: real.authErrorKey,
     googleSignInEnabled: (on: boolean) => on,
     appleSignInAvailable: () => false,
-    signInAsGuest: async () => {
-      calls.push('guest');
-      if (guestError) throw guestError;
-    },
     signInWithGoogle: () => {
       calls.push('google');
+      if (googleError) return Promise.reject(googleError);
       return googleHangs ? new Promise(() => undefined) : Promise.resolve();
     },
     cancelGoogleSignIn: () => calls.push('cancel-google'),
@@ -47,50 +44,50 @@ beforeAll(async () => {
 beforeEach(() => {
   calls.length = 0;
   features = { googleSignIn: false };
-  guestError = null;
+  googleError = null;
   googleHangs = false;
 });
 
-describe('Sign-in screen (guest entry, Google hidden)', () => {
-  it('Google is hidden when its feature is off', async () => {
-    const u = userEvent.setup();
+describe('Sign-in screen (no guest entry since Dec 2026)', () => {
+  it('offers no guest entry: only Google, phone and email', async () => {
+    features = { googleSignIn: true };
     render(<SignInScreen />);
-    expect(screen.queryByText('Continue with Google')).toBeNull();
-    await u.click(screen.getByRole('button', { name: 'Get started' }));
-    expect(calls).toEqual(['guest']);
-    await u.click(screen.getByRole('button', { name: 'I already have an account' }));
-    expect(screen.getByRole('button', { name: /email/i })).toBeInTheDocument();
-    expect(document.getElementById('auth-google')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Get started' })).toBeNull();
+    expect(document.getElementById('auth-guest')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Continue with phone' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Continue with email' })).toBeInTheDocument();
   });
 
-  it('the admin switch shows Google again for returning users', async () => {
-    features = { googleSignIn: true };
-    const u = userEvent.setup();
+  it('Google is hidden when its feature is off; phone and email stay', async () => {
     render(<SignInScreen />);
-    await u.click(screen.getByRole('button', { name: 'I already have an account' }));
-    expect(document.getElementById('auth-google')).not.toBeNull();
+    expect(screen.queryByText('Continue with Google')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Continue with phone' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Continue with email' })).toBeEnabled();
   });
 
   it('a Firebase error is shown as a friendly sentence, never the raw code', async () => {
-    guestError = Object.assign(new Error('Firebase: Error (auth/admin-restricted-operation).'), { code: 'auth/admin-restricted-operation' });
+    features = { googleSignIn: true };
+    googleError = Object.assign(new Error('Firebase: Error (auth/admin-restricted-operation).'), { code: 'auth/admin-restricted-operation' });
     const u = userEvent.setup();
     render(<SignInScreen />);
-    await u.click(screen.getByRole('button', { name: 'Get started' }));
+    await u.click(document.getElementById('auth-google')!);
     const alert = await screen.findByRole('alert');
     expect(alert.textContent).toMatch(/not available right now/);
     expect(alert.textContent).not.toMatch(/auth\/|Firebase/);
   });
 
-  it('waiting for Google never locks Get started or the other sign-in ways', async () => {
+  it('waiting for Google never locks phone or email sign-in', async () => {
     features = { googleSignIn: true };
     googleHangs = true;
     const u = userEvent.setup();
     render(<SignInScreen />);
     await u.click(document.getElementById('auth-google')!);
-    expect(screen.getByRole('button', { name: 'Get started' })).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'I already have an account' })).toBeEnabled();
-    await u.click(screen.getByRole('button', { name: 'Get started' }));
-    expect(calls).toEqual(['google', 'cancel-google', 'guest']);
+    expect(screen.getByRole('button', { name: 'Continue with phone' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Continue with email' })).toBeEnabled();
+    await u.click(screen.getByRole('button', { name: 'Continue with email' }));
+    expect(calls).toEqual(['google', 'cancel-google']);
+    expect(screen.getByLabelText('Email')).toBeInTheDocument();
   });
 
   it('Cancel stops waiting for Google and frees the button', async () => {

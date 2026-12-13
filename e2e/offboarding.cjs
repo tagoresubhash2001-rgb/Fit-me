@@ -8,7 +8,7 @@
 const playwright = require('playwright');
 const assert = require('assert');
 const fs = require('fs');
-const { onboardIntro } = require('./helpers.cjs');
+const { onboardIntro, newAccount } = require('./helpers.cjs');
 
 const BASE = (process.argv[2] || 'http://127.0.0.1:5173').replace(/\/$/, '');
 const ENGINE = process.env.BROWSER || 'chromium';
@@ -43,8 +43,7 @@ const docs = async (path) => {
     }
   };
 
-  await page.goto(`${BASE}/app/`);
-  await page.getByRole('button', { name: 'Get started' }).click();
+  await newAccount(page, BASE);
   await onboardIntro(page);
   await page.locator('#onboarding-skip').click();
   await page.locator('#home-general-targets').waitFor({ timeout: 30000 });
@@ -56,14 +55,14 @@ const docs = async (path) => {
   await page.getByText('Plan saved').first().waitFor({ timeout: 10000 });
   let uid = '';
 
-  await step('privacy: leaving checklist and guest notice', async () => {
+  await step('privacy: leaving checklist (no guest notice for a real account)', async () => {
     await page.evaluate(() => {
       history.pushState({}, '', '/app/settings#privacy');
       dispatchEvent(new PopStateEvent('popstate'));
     });
     await page.locator('#leaving').waitFor({ timeout: 20000 });
     assert.strictEqual(await page.locator('#leaving li').count(), 5);
-    await page.locator('#guest-lifecycle').getByText(/6 months/).waitFor();
+    assert.strictEqual(await page.locator('#guest-lifecycle').count(), 0, 'guest notice shown to a real account');
     await page.locator('#privacy').scrollIntoViewIfNeeded();
     await page.screenshot({ path: `${OUT}/web-leaving.png` });
   });
@@ -96,7 +95,7 @@ const docs = async (path) => {
     await dialog.getByLabel('Type DELETE to confirm').fill('DELETE');
     await dialog.getByRole('button', { name: 'Delete account' }).click();
     // Signed out: the app restarts on the welcome screen.
-    await page.getByRole('button', { name: 'Get started' }).waitFor({ timeout: 30000 });
+    await page.getByRole('button', { name: 'Continue with email' }).waitFor({ timeout: 30000 });
     assert.strictEqual((await docs(`users/${uid}/mealPlans`)).length, 0, 'meal plans left');
     assert.strictEqual((await docs(`users/${uid}/settings`)).length, 0, 'settings left');
     assert.strictEqual((await docs(`users/${uid}`)).length, 0, 'profile left');

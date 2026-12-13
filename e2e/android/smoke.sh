@@ -26,7 +26,9 @@ if old_webview; then
   echo "SKIP: sign-in and onboarding need WebView 111+"
   exit $fail
 fi
-MSG="sign-in screen appears with Get started"; check waitfor "Get started" 45
+MSG="sign-in screen appears (Continue with email)"; check waitfor "Continue with email" 45
+MSG="no guest entry for new people (owner decision, Dec 2026)"; check bash -c "! $UI has 'Get started'"
+MSG="mobile number sign-in on the first screen"; check $UI has "Continue with phone"
 $UI shot 02-sign-in
 MSG="no 'Sign-in is not set up' message"; check bash -c "! $UI has 'not set up'"
 MSG="Google sign-in button is available"; check $UI has 'Continue with Google'
@@ -44,16 +46,15 @@ else
   echo "SKIP: battery guide is not needed on this emulator (battery optimization is already disabled)"
 fi
 
-# Returning users can reach email, phone, and Google sign-in.
-$UI tap "I already have an account"; sleep 2
-MSG="returning users: email sign-in offered"; check $UI has "Continue with email"
-MSG="returning users: Google sign-in is available"; check $UI has 'Continue with Google'
-$UI shot 03-returning
+# Mobile number: the SMS code form opens from the first screen, and Back returns there.
+$UI tap "Continue with phone"; sleep 2
+MSG="mobile number form opens (Send code)"; check waitfor "Send code" 10
+$UI shot 03-phone
 $UI tapx "Back"; sleep 1
 
 # Google must never lock the sign-in screen (owner report, Dec 2026: spinner on Google, every other button faded).
 # This emulator has no Google account: the Google sheet or the classic account picker opens, or a message shows.
-# Back closes any picker; the screen must then work, and Get started below must still reach onboarding.
+# Back closes any picker; the screen must then work, and email sign-up below must still reach onboarding.
 adb logcat -c || true
 $UI tap "Continue with Google"
 # Google must answer: its account picker opens over FitMe, or FitMe shows a message (no endless spinner).
@@ -63,19 +64,24 @@ $UI shot 03b-google
 $UI dump > screenshots/03b-google.txt || true
 adb logcat -d | grep -iE "google|credential|signin|firebaseauth|capacitor" | tail -120 > screenshots/logcat-google.txt || true
 MSG="Google answers within 30 s (Google sheet, account picker or a message; no endless spinner)"; check test $answered -eq 0
-for i in 1 2 3; do $UI has "Get started" && break; adb shell input keyevent 4; sleep 3; done
+for i in 1 2 3; do $UI has "Continue with email" && break; adb shell input keyevent 4; sleep 3; done
 $UI has "Stop waiting for Google" && { $UI tap "Stop waiting for Google"; sleep 1; }
-MSG="sign-in screen still usable after trying Google"; check waitfor "Get started" 20
+MSG="sign-in screen still usable after trying Google"; check waitfor "Continue with email" 20
 $UI shot 03c-after-google
 
-# Guest entry against fit-me1 (Firebase Anonymous Auth, no password).
-$UI tap "Get started"
-MSG="guest entry reaches onboarding (Anonymous Auth + Firestore work)"; check waitfor "Choose your language" 45
+# New account with email against fit-me1 (guest entry closed in Dec 2026).
+$UI tap "Continue with email"; sleep 2
+$UI tap "New here? Create an account"; sleep 1
+$UI field 0 "QA Android"
+$UI field 1 "$EMAIL"
+$UI field 2 "a-long-test-password-$RANDOM"
+$UI tap "Create account"
+MSG="email sign-up reaches onboarding (Auth + Firestore work)"; check waitfor "Choose your language" 45
 $UI shot 04-onboarding
 
 # Restart keeps the session (still on onboarding, not back on sign-in).
 adb shell am force-stop $PKG; adb shell am start -n $PKG/.MainActivity >/dev/null
-MSG="guest session kept after restart"; check waitfor "Choose your language" 45
+MSG="session kept after restart"; check waitfor "Choose your language" 45
 $UI shot 05-after-restart
 if [ "$BATTERY_GUIDE_SHOWN" -eq 1 ]; then MSG="battery guide not shown again"; check bash -c "! $UI has 'Keep step counting accurate'"; else echo "SKIP: repeat-display check (battery guide was not applicable)"; fi
 

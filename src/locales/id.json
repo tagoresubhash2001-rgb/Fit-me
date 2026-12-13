@@ -45,7 +45,8 @@
       "alreadyLinked": "Akun ini sudah punya metode masuk.",
       "googleTimeout": "Google tidak merespons. Coba lagi, atau pakai Mulai, email, atau telepon."
     },
-    "cancelGoogle": "Berhenti menunggu Google"
+    "cancelGoogle": "Berhenti menunggu Google",
+    "chooseBody": "Masuk atau buat akun Anda. Baru di sini? Masuk pertama kali akan membuat akun."
   },
   "greeting": {
     "morning": "Selamat pagi, {{name}}",
@@ -1200,5 +1201,11 @@
     "add": "Tambah nomor ponsel",
     "done": "{{phone}} kini terhubung ke akun Anda.",
     "inUse": "Nomor ini sudah dipakai akun FitMe lain. Gunakan nomor lain, atau masuk dengan nomor tersebut."
+  },
+  "guestPrompt": {
+    "title": "Jaga data FitMe Anda tetap aman",
+    "body": "Anda memakai profil tamu. Tambahkan nomor ponsel atau email agar data tidak pernah hilang dan Anda bisa masuk di perangkat mana pun.",
+    "action": "Tambah ponsel atau email",
+    "later": "Nanti"
   }
 }

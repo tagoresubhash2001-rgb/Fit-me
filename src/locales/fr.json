@@ -45,7 +45,8 @@
       "alreadyLinked": "Ce compte a déjà un moyen de connexion.",
       "googleTimeout": "Google n’a pas répondu. Réessayez, ou utilisez Commencer, l’e-mail ou le téléphone."
     },
-    "cancelGoogle": "Ne plus attendre Google"
+    "cancelGoogle": "Ne plus attendre Google",
+    "chooseBody": "Connectez-vous ou créez votre compte. Nouveau ? Votre première connexion le crée."
   },
   "greeting": {
     "morning": "Bonjour {{name}}",
@@ -1200,5 +1201,11 @@
     "add": "Ajouter un numéro de mobile",
     "done": "{{phone}} est maintenant lié à votre compte.",
     "inUse": "Ce numéro appartient déjà à un autre compte FitMe. Utilisez un autre numéro ou connectez-vous avec ce numéro."
+  },
+  "guestPrompt": {
+    "title": "Gardez vos données FitMe en sécurité",
+    "body": "Vous utilisez un profil invité. Ajoutez votre numéro de mobile ou votre e-mail pour ne jamais perdre vos données et vous connecter sur n’importe quel appareil.",
+    "action": "Ajouter téléphone ou e-mail",
+    "later": "Plus tard"
   }
 }

@@ -26,7 +26,6 @@ async function tap(page, locator) {
 
 async function signUp(page, base, email, name = 'Ravi') {
   await page.goto(appUrl(base), { waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: 'I already have an account' }).click();
   await page.getByRole('button', { name: 'Continue with email' }).click();
   await page.getByRole('button', { name: 'New here? Create an account' }).click();
   await page.getByLabel('Your name').fill(name);
@@ -104,7 +103,6 @@ module.exports = { DEVICES, tap, signUp, onboard, onboardIntro, assertNoHorizont
 
 async function signIn(page, base, email) {
   await page.goto(appUrl(base), { waitUntil: 'domcontentloaded' });
-  await page.getByRole('button', { name: 'I already have an account' }).click();
   await page.getByRole('button', { name: 'Continue with email' }).click();
   await page.getByLabel('Email').fill(email);
   await page.getByRole('textbox', { name: 'Password' }).fill('a-long-test-password');
@@ -136,7 +134,7 @@ async function verifyEmailAndSignIn(page, base, email) {
   assert(upd.ok, `verify email ${upd.status}`);
   await page.goto(`${appUrl(base)}settings`, { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'Sign out' }).last().click();
-  await page.getByRole('button', { name: 'Get started' }).waitFor({ timeout: 20000 });
+  await page.getByRole('button', { name: 'Continue with email' }).waitFor({ timeout: 20000 });
   await signIn(page, base, email);
   const docUrl = `http://127.0.0.1:8080/v1/projects/demo-fitmeai/databases/(default)/documents/access/${localId}`;
   for (let i = 0; i < 40; i++) {
@@ -150,3 +148,16 @@ async function verifyEmailAndSignIn(page, base, email) {
   throw new Error('free stages did not start after email verification');
 }
 module.exports.verifyEmailAndSignIn = verifyEmailAndSignIn;
+
+/**
+ * A new person since guest entry closed (Dec 2026): creates an email account with a unique address and stops at the
+ * first onboarding step, where the guest entry used to land.
+ */
+async function newAccount(page, base, tag = 'e2e') {
+  const email = `${tag}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;
+  await signUp(page, base, email);
+  return email;
+}
+module.exports.newAccount = newAccount;
+/** The sign-in screen (shown after signing out or deleting the account). */
+module.exports.SIGNED_OUT = 'Continue with email';

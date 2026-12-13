@@ -36,9 +36,8 @@ const full = async (page, name) => {
 
   // 1. Sign up with email
   await page.goto(BASE);
-  await page.getByRole('button', { name: 'Get started' }).waitFor();
+  await page.getByRole('button', { name: 'Continue with email' }).waitFor();
   await shot(page, 'light-01-sign-in');
-  await page.getByRole('button', { name: 'I already have an account' }).click();
   await page.getByRole('button', { name: 'Continue with email' }).click();
   await page.getByRole('button', { name: 'New here? Create an account' }).click();
   await page.getByLabel('Your name').fill('Ravi');
@@ -300,7 +299,7 @@ const full = async (page, name) => {
 
   // 11. Sign out
   await page.getByRole('button', { name: 'Sign out' }).click();
-  await page.getByRole('button', { name: 'Get started' }).waitFor();
+  await page.getByRole('button', { name: 'Continue with email' }).waitFor();
 
   console.log(errors.length ? `PAGE ERRORS:\n${errors.join('\n')}` : 'no page errors');
   await browser.close();

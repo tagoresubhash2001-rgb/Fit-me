@@ -11,7 +11,7 @@ const playwright = require('playwright');
 const assert = require('assert');
 const path = require('path');
 const fs = require('fs');
-const { onboardIntro } = require('./helpers.cjs');
+const { onboardIntro, newAccount } = require('./helpers.cjs');
 
 const BASE = (process.argv[2] || 'http://127.0.0.1:5173').replace(/\/$/, '');
 const ENGINE = process.env.BROWSER || 'chromium';
@@ -49,8 +49,7 @@ fs.mkdirSync(OUT, { recursive: true });
     return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
   };
 
-  await page.goto(`${BASE}/app/`);
-  await page.getByRole('button', { name: 'Get started' }).click();
+  await newAccount(page, BASE);
   await onboardIntro(page);
   await page.locator('#onboarding-skip').click();
   await page.locator('#home-general-targets').waitFor({ timeout: 30000 });

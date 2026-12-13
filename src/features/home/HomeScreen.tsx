@@ -29,6 +29,7 @@ import type { FoodLog, WaterLog, WorkoutLog, SleepLog, WeightLog, StepLog, Sched
 import { addWater } from '../health/waterActions';
 import { AccessStageCard, UpgradeNudge } from '../plans/PlanPrompts';
 import { VerifyEmailBanner } from '../auth/VerifyEmailBanner';
+import { GuestUpgradePrompt } from '../auth/GuestUpgradePrompt';
 import { ReminderPrimerCard } from '../settings/ReminderSettings';
 import { useLivePhoneSteps } from '../../data/steps';
 import { pickDaily, stepStats } from '../../domain/steps';
@@ -203,6 +204,7 @@ export default function HomeScreen() {
         </Card>
       )}
       <VerifyEmailBanner />
+      <GuestUpgradePrompt />
       {sec('access').show && <AccessStageCard compact />}
       <ReminderPrimerCard />
       <UpgradeNudge />

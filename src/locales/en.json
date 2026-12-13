@@ -145,7 +145,8 @@
     "guestNote": "No password needed. FitMe makes a private guest profile on this device. Your data is kept for you, and only you can see it.",
     "haveAccountButton": "I already have an account",
     "returningBody": "Sign in the same way you did before.",
-    "cancelGoogle": "Stop waiting for Google"
+    "cancelGoogle": "Stop waiting for Google",
+    "chooseBody": "Sign in or create your account. New here? Your first sign-in creates it."
   },
   "onboarding": {
     "stepOf": "Step {{step}} of {{total}}",
@@ -2656,5 +2657,11 @@
     "add": "Add mobile number",
     "done": "{{phone}} is now linked to your account.",
     "inUse": "This number already belongs to another FitMe account. Use a different number, or sign in with that number instead."
+  },
+  "guestPrompt": {
+    "title": "Keep your FitMe data safe",
+    "body": "You are using a guest profile. Add your mobile number or email so you never lose your data and can sign in on any device.",
+    "action": "Add phone or email",
+    "later": "Later"
   }
 }

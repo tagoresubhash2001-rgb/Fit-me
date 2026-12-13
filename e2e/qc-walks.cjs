@@ -10,7 +10,7 @@
 const playwright = require('playwright');
 const assert = require('assert');
 const path = require('path');
-const { onboardIntro } = require('./helpers.cjs');
+const { onboardIntro, newAccount } = require('./helpers.cjs');
 const BASE = (process.argv[2] || 'http://127.0.0.1:5173').replace(/\/$/, '');
 const ENGINE = process.env.BROWSER || 'chromium';
 process.env.FIRESTORE_EMULATOR_HOST ??= '127.0.0.1:8080';
@@ -74,8 +74,7 @@ const step = async (name, fn) => {
     await pauseBtn().waitFor({ timeout: 20000 });
   };
 
-  await page.goto(`${BASE}/app/`);
-  await page.getByRole('button', { name: 'Get started' }).click();
+  await newAccount(page, BASE);
   await onboardIntro(page);
   await page.locator('#onboarding-skip').click();
   await page.locator('#home-general-targets').waitFor({ timeout: 30000 });

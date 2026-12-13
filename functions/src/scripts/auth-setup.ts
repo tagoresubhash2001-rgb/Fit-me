@@ -1,9 +1,11 @@
 /**
  * Auth settings check for fit-me1 (owner decision Dec 2026: guest entry with Firebase Anonymous Auth).
  * Run by .github/workflows/deploy.yml with the deploy service account (no key in the repository):
- *   node lib/scripts/auth-setup.js --project fit-me1 [--enable-anonymous]
+ *   node lib/scripts/auth-setup.js --project fit-me1
  * - Reads the Identity Toolkit config: which sign-in methods are on, the authorized domains, the Google provider.
- * - With --enable-anonymous, turns on Anonymous sign-in if it is off (the only setting it ever changes).
+ * - Changes nothing. New guest (anonymous) sign-ups were closed in the app in December 2026 (owner decision); the
+ *   provider stays on only so the existing guests keep working, and it is never switched back on here. The old
+ *   --enable-anonymous flag is accepted and ignored.
  * - Reads the Android app's registered SHA fingerprints (Google sign-in on Android needs the signing key's SHA).
  * - Counts users per sign-in method. Only counts are printed: no uid, email or phone number.
  * Output is a short report (also written to the GitHub step summary when available). Never fails the deploy.
@@ -17,7 +19,8 @@ const arg = (n: string) => {
   return i >= 0 ? process.argv[i + 1] : undefined;
 };
 const project = arg('project') ?? process.env.GCLOUD_PROJECT ?? 'fit-me1';
-const enable = process.argv.includes('--enable-anonymous');
+// Kept so an older deploy workflow that still passes --enable-anonymous does not fail; it no longer changes anything.
+const enableIgnored = process.argv.includes('--enable-anonymous');
 const androidAppId = process.env.ANDROID_APP_ID ?? '1:216212194424:android:82fe84df5e1267e134d98d';
 
 const lines: string[] = [];
@@ -48,17 +51,9 @@ async function main() {
     say(`- BLOCKED: cannot read the Auth config (HTTP ${cfg.status}). The deploy account needs the "Firebase Authentication Admin" role.`);
   } else {
     const c = cfg.json as Config;
-    let anon = !!c.signIn?.anonymous?.enabled;
+    const anon = !!c.signIn?.anonymous?.enabled;
     say(`- Anonymous (guest) sign-in: ${anon ? 'on' : 'off'}`);
-    if (!anon && enable) {
-      const r = await api(`${base}/config?updateMask=signIn.anonymous.enabled`, { method: 'PATCH', body: JSON.stringify({ signIn: { anonymous: { enabled: true } } }) });
-      anon = r.status === 200 && !!(r.json as Config).signIn?.anonymous?.enabled;
-      say(
-        anon
-          ? '- Anonymous (guest) sign-in: switched ON now'
-          : `- BLOCKED: could not switch on Anonymous sign-in (HTTP ${r.status}). Console: Firebase > Authentication > Sign-in method > Add new provider > Anonymous > Enable > Save.`,
-      );
-    }
+    if (enableIgnored) say('- --enable-anonymous ignored: new guests are closed in the app; existing guests keep working.');
     say(`- Email: ${c.signIn?.email?.enabled ? 'on' : 'off'} (password required: ${c.signIn?.email?.passwordRequired !== false ? 'yes' : 'no, email link allowed'})`);
     say(`- Phone: ${c.signIn?.phoneNumber?.enabled ? 'on' : 'off'}`);
     say(`- Authorized domains: ${(c.authorizedDomains ?? []).join(', ') || 'none'}`);

@@ -29,3 +29,11 @@ describe('guest clean-up', () => {
     expect(isStaleGuest({ providerData: [], metadata: {} } as never, NOW, 365)).toBe(false);
   });
 });
+
+import { GUEST_DELETION_ALLOWED } from '../src/account/guestCleanup';
+
+describe('existing guests are kept (owner decision, Dec 2026)', () => {
+  it('guest cleanup never deletes, whatever appConfig/guestCleanup says', () => {
+    expect(GUEST_DELETION_ALLOWED).toBe(false);
+  });
+});

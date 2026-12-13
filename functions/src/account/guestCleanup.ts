@@ -9,6 +9,10 @@ import { deleteUserData } from './deleteAccount';
  * `inactiveDays` (default 180) is deleted with all its data, exactly like "Delete account".
  *
  * Safe by default: it only COUNTS and logs matching guests until an admin sets appConfig/guestCleanup.enabled = true.
+ *
+ * December 2026 (owner decision): new guest sign-ups are closed and the existing guests are kept, with a prompt to
+ * add a phone number or email. Until that decision changes, nothing is deleted whatever the config says
+ * (GUEST_DELETION_ALLOWED); the job still counts and logs matching guests.
  * Never touches an account with any linked sign-in method (email, Google, phone), any staff role, or any paid or
  * granted plan, and deletes at most `maxPerRun` (default 200) accounts per day.
  */
@@ -19,6 +23,7 @@ export interface GuestCleanupConfig {
 }
 export const DEFAULT_GUEST_CLEANUP: GuestCleanupConfig = { enabled: false, inactiveDays: 180, maxPerRun: 200 };
 const DAY = 24 * 3600 * 1000;
+export const GUEST_DELETION_ALLOWED = false;
 
 export function readGuestCleanupConfig(raw: unknown): GuestCleanupConfig {
   const r = (raw ?? {}) as Partial<GuestCleanupConfig>;
@@ -59,7 +64,7 @@ export async function runGuestCleanup(now = Date.now()) {
       const ent = (await db().doc(`entitlements/${u.uid}`).get()).data() as { status?: string; plan?: string } | undefined;
       if (ent && (PAID.has(String(ent.status)) || (ent.plan && ent.plan !== 'free'))) continue;
       matched++;
-      if (!cfg.enabled || deleted >= cfg.maxPerRun) continue;
+      if (!GUEST_DELETION_ALLOWED || !cfg.enabled || deleted >= cfg.maxPerRun) continue;
       try {
         await deleteUserData(u.uid);
         deleted++;
@@ -69,8 +74,9 @@ export async function runGuestCleanup(now = Date.now()) {
     }
     pageToken = page.pageToken;
   } while (pageToken);
-  logger.info('guest cleanup', { enabled: cfg.enabled, inactiveDays: cfg.inactiveDays, matched, deleted });
-  return { enabled: cfg.enabled, matched, deleted };
+  const enabled = GUEST_DELETION_ALLOWED && cfg.enabled;
+  logger.info('guest cleanup', { enabled, inactiveDays: cfg.inactiveDays, matched, deleted });
+  return { enabled, matched, deleted };
 }
 
 export const guestCleanup = onSchedule({ schedule: 'every day 03:17', timeZone: 'Asia/Kolkata', region: 'asia-south1', maxInstances: 1, timeoutSeconds: 540, cpu: 'gcf_gen1' }, async () => {
