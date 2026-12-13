@@ -1,3 +1,4 @@
+New: choose your country code when signing in with your mobile number (India +91 is ready), and just type your 10-digit number. Clearer messages when an SMS code cannot be sent.
 New: sign in with your mobile number right on the first screen, or add a number to your account in Settings. New heart rate tile with your latest reading, a stress card (estimated from your watch) with a breathing exercise, a daily report, and calories burned from your watch. Fixed: Health Connect sync no longer gets stuck, and food saving errors are shown.
 Fixed: Continue with Google now opens Google sign-in on Android. Also fixed: phone-number sign-in, signing out, and the Health Connect step check could get stuck.
 Fixed: tapping Continue with Google no longer freezes the sign-in screen. Get started, email and phone always work, and Google opens the account picker if the quick sign-in sheet does not answer.
