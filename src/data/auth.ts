@@ -462,6 +462,10 @@ export const confirmResetPassword = (oobCode: string, newPassword: string) =>
   withTimeout(confirmPasswordReset(auth(), oobCode, newPassword), 15000, 'auth_confirm_reset');
 export const applyEmailActionCode = (oobCode: string) => withTimeout(applyActionCode(auth(), oobCode), 15000, 'auth_apply_action');
 
+/** True when the account already signs in with a mobile number. */
+export const hasPhone = (u: Pick<User, 'phoneNumber' | 'providerData'> | null | undefined) =>
+  !!u && (!!u.phoneNumber || u.providerData.some((p) => p.providerId === 'phone'));
+
 export interface PhoneVerification {
   confirm: (code: string) => Promise<unknown>;
   cancel: () => void;
@@ -473,9 +477,10 @@ export async function startPhoneSignIn(
   recaptchaContainerId: string,
   opts: { link?: boolean } = {},
 ): Promise<PhoneVerification> {
-  // Guest to account: link the number to the guest's sign-in (same UID and data) instead of signing in.
+  // Link instead of signing in (same UID and data): a guest creating an account, or a Google / email account adding
+  // a verified mobile number. An account that already has a number is refused.
   const linkTo = opts.link ? auth().currentUser : null;
-  if (opts.link && !linkTo?.isAnonymous)
+  if (opts.link && (!linkTo || hasPhone(linkTo)))
     throw Object.assign(new Error('auth/provider-already-linked'), { code: 'auth/provider-already-linked' });
   const afterLink = async <T>(p: Promise<T>) => {
     const r = await p;

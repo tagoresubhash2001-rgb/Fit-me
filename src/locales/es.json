@@ -1193,5 +1193,12 @@
     "start": "Empezar",
     "again": "Otra vez",
     "note": "Para si te mareas y respira con normalidad."
+  },
+  "addPhone": {
+    "title": "Número de móvil",
+    "body": "Añade tu número de móvil para poder iniciar sesión también con un código SMS. Enviamos un código de 6 dígitos para comprobar que es tuyo.",
+    "add": "Añadir número de móvil",
+    "done": "{{phone}} ya está vinculado a tu cuenta.",
+    "inUse": "Este número ya pertenece a otra cuenta de FitMe. Usa otro número o inicia sesión con ese número."
   }
 }

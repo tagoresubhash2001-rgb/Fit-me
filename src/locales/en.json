@@ -2649,5 +2649,12 @@
     "start": "Start",
     "again": "Again",
     "note": "Stop if you feel dizzy and breathe normally."
+  },
+  "addPhone": {
+    "title": "Mobile number",
+    "body": "Add your mobile number so you can also sign in with an SMS code. We send a 6-digit code to check it is yours.",
+    "add": "Add mobile number",
+    "done": "{{phone}} is now linked to your account.",
+    "inUse": "This number already belongs to another FitMe account. Use a different number, or sign in with that number instead."
   }
 }

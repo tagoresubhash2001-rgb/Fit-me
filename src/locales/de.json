@@ -1193,5 +1193,12 @@
     "start": "Start",
     "again": "Nochmal",
     "note": "Hör auf, wenn dir schwindelig wird, und atme normal."
+  },
+  "addPhone": {
+    "title": "Handynummer",
+    "body": "Füge deine Handynummer hinzu, um dich auch mit einem SMS-Code anzumelden. Wir senden einen 6-stelligen Code, um zu prüfen, dass sie dir gehört.",
+    "add": "Handynummer hinzufügen",
+    "done": "{{phone}} ist jetzt mit deinem Konto verknüpft.",
+    "inUse": "Diese Nummer gehört schon zu einem anderen FitMe-Konto. Nutze eine andere Nummer oder melde dich mit dieser Nummer an."
   }
 }

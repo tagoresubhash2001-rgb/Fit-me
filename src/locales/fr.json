@@ -1193,5 +1193,12 @@
     "start": "Commencer",
     "again": "Recommencer",
     "note": "Arrêtez si vous avez des vertiges et respirez normalement."
+  },
+  "addPhone": {
+    "title": "Numéro de mobile",
+    "body": "Ajoutez votre numéro de mobile pour pouvoir aussi vous connecter avec un code SMS. Nous envoyons un code à 6 chiffres pour vérifier qu’il est à vous.",
+    "add": "Ajouter un numéro de mobile",
+    "done": "{{phone}} est maintenant lié à votre compte.",
+    "inUse": "Ce numéro appartient déjà à un autre compte FitMe. Utilisez un autre numéro ou connectez-vous avec ce numéro."
   }
 }

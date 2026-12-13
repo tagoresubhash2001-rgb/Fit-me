@@ -15,7 +15,8 @@ import { ReminderSettingsCard } from './ReminderSettings';
 import { CareTeamCard } from './CareTeamCard';
 import { VerifyEmailBanner } from '../auth/VerifyEmailBanner';
 import GuestCreateAccount from '../auth/GuestCreateAccount';
-import { deleteAccount, exportDataObject, updateProfileFields, authErrorKey, isServerUnavailable, isGuestUser } from '../../data/auth';
+import LinkNumberCard from '../auth/LinkNumberCard';
+import { deleteAccount, exportDataObject, updateProfileFields, authErrorKey, isServerUnavailable, isGuestUser, hasPhone } from '../../data/auth';
 import { requestSignOut } from '../auth/GuestSignOut';
 import { useThemeStore, type VisualTheme } from '../../stores/theme.store';
 import { LanguagePicker } from './LanguagePicker';
@@ -159,6 +160,7 @@ export default function SettingsScreen() {
 
         <VerifyEmailBanner />
         {isGuestUser(user) && <GuestCreateAccount />}
+        {!isGuestUser(user) && !hasPhone(user) && <LinkNumberCard />}
 
         <AccessStageCard />
 

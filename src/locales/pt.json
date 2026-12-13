@@ -1193,5 +1193,12 @@
     "start": "Começar",
     "again": "De novo",
     "note": "Pare se sentir tontura e respire normalmente."
+  },
+  "addPhone": {
+    "title": "Número de celular",
+    "body": "Adicione seu número de celular para também entrar com um código SMS. Enviamos um código de 6 dígitos para confirmar que é seu.",
+    "add": "Adicionar número de celular",
+    "done": "{{phone}} agora está vinculado à sua conta.",
+    "inUse": "Este número já pertence a outra conta FitMe. Use outro número ou entre com esse número."
   }
 }

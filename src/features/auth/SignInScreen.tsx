@@ -61,6 +61,15 @@ export default function SignInScreen() {
   const [verification, setVerification] = useState<PhoneVerification | null>(null);
   const [showPassword, setShowPassword] = useState(false);
   const [resendSec, setResendSec] = useState(0);
+  // Back from email or phone returns to the screen they were opened from.
+  const [cameFrom, setCameFrom] = useState<Mode>('choose');
+  const open = (m: 'email' | 'phone') => {
+    if (busy === 'google') stopGoogle();
+    setCameFrom(mode);
+    setError(null);
+    setInfo(null);
+    setMode(m);
+  };
 
   useEffect(() => {
     const redirErr = consumeRedirectError();
@@ -156,6 +165,17 @@ export default function SignInScreen() {
                   {t('auth.cancelGoogle')}
                 </Button>
               )}
+              {/* Mobile number with an SMS code: signs in, or creates the account on first use. */}
+              <Button
+                id="auth-phone-start"
+                variant="secondary"
+                fullWidth
+                icon={<Phone className="h-[18px] w-[18px]" strokeWidth={1.75} />}
+                disabled={!configured || blocked}
+                onClick={() => open('phone')}
+              >
+                {t('auth.phone')}
+              </Button>
               <p className="text-small text-muted">{t('auth.guestNote')}</p>
               <div className="flex items-center gap-3 py-1 text-caption text-muted">
                 <span className="h-px flex-1 bg-line" />
@@ -217,7 +237,7 @@ export default function SignInScreen() {
                 fullWidth
                 icon={<Mail className="h-[18px] w-[18px]" strokeWidth={1.75} />}
                 disabled={!configured}
-                onClick={() => setMode('email')}
+                onClick={() => open('email')}
               >
                 {t('auth.email')}
               </Button>
@@ -226,7 +246,7 @@ export default function SignInScreen() {
                 fullWidth
                 icon={<Phone className="h-[18px] w-[18px]" strokeWidth={1.75} />}
                 disabled={!configured}
-                onClick={() => setMode('phone')}
+                onClick={() => open('phone')}
               >
                 {t('auth.phone')}
               </Button>
@@ -240,7 +260,7 @@ export default function SignInScreen() {
                 onClick={() => {
                   if (busy === 'google') stopGoogle();
                   verification?.cancel?.();
-                  setMode(mode === 'returning' ? 'choose' : 'returning');
+                  setMode(mode === 'returning' ? 'choose' : cameFrom);
                   setError(null);
                   setInfo(null);
                   setBusy(null);

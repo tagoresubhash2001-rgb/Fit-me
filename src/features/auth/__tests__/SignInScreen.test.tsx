@@ -105,3 +105,15 @@ describe('Sign-in screen (guest entry, Google hidden)', () => {
     expect(screen.queryByRole('button', { name: 'Stop waiting for Google' })).toBeNull();
   });
 });
+
+describe('Sign-in screen: mobile number on the first screen', () => {
+  it('opens the phone form from the first screen and Back returns there', async () => {
+    const u = userEvent.setup();
+    render(<SignInScreen />);
+    await u.click(screen.getByRole('button', { name: 'Continue with phone' }));
+    expect(screen.getByRole('button', { name: /send code/i })).toBeInTheDocument();
+    await u.click(screen.getByRole('button', { name: 'Back' }));
+    expect(screen.getByRole('button', { name: 'Continue with phone' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /send code/i })).toBeNull();
+  });
+});

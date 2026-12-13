@@ -1193,5 +1193,12 @@
     "start": "Mulai",
     "again": "Lagi",
     "note": "Berhenti jika pusing dan bernapaslah seperti biasa."
+  },
+  "addPhone": {
+    "title": "Nomor ponsel",
+    "body": "Tambahkan nomor ponsel agar Anda juga bisa masuk dengan kode SMS. Kami mengirim kode 6 digit untuk memastikan nomor itu milik Anda.",
+    "add": "Tambah nomor ponsel",
+    "done": "{{phone}} kini terhubung ke akun Anda.",
+    "inUse": "Nomor ini sudah dipakai akun FitMe lain. Gunakan nomor lain, atau masuk dengan nomor tersebut."
   }
 }
