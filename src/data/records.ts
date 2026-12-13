@@ -4,6 +4,7 @@ import {
   getDoc,
   setDoc,
   updateDoc,
+  writeBatch,
   onSnapshot,
   query,
   where,
@@ -53,6 +54,31 @@ export async function createRecord<T extends object>(
   data: T,
   opts: { date?: string; source?: Source; status?: string; id?: string } = {},
 ) {
+  const { id, uid, rec } = buildRecord(c, data, opts);
+  setDoc(doc(db(), `users/${uid}/${c}/${id}`), rec).catch(writeFailed(c));
+  return id;
+}
+
+/**
+ * Saves a new record in place of an old one in a single atomic write (December 2026): the old one is marked deleted
+ * only together with the new one being saved, so a rejected save can never lose the original. Works offline too
+ * (the batch is queued as one unit).
+ */
+export async function replaceRecord<T extends object>(
+  c: RecordCollection,
+  oldId: string,
+  data: T,
+  opts: { date?: string; source?: Source; status?: string } = {},
+) {
+  const { id, uid, rec } = buildRecord(c, data, opts);
+  const batch = writeBatch(db());
+  batch.set(doc(db(), `users/${uid}/${c}/${id}`), rec);
+  batch.update(doc(db(), `users/${uid}/${c}/${oldId}`), { status: 'deleted', updatedAt: serverTimestamp() });
+  batch.commit().catch(writeFailed(c));
+  return id;
+}
+
+function buildRecord<T extends object>(c: RecordCollection, data: T, opts: { date?: string; source?: Source; status?: string; id?: string }) {
   const uid = currentUid();
   const id = opts.id ?? newId(c);
   const rec = {
@@ -68,8 +94,7 @@ export async function createRecord<T extends object>(
     createdAt: serverTimestamp(),
     updatedAt: serverTimestamp(),
   };
-  setDoc(doc(db(), `users/${uid}/${c}/${id}`), rec).catch(writeFailed(c));
-  return id;
+  return { id, uid, rec };
 }
 
 /**

@@ -18,7 +18,8 @@ import {
   type AiFoodEstimate,
   type FoodSearchPage,
 } from '../../data/foods';
-import { createRecord, softDelete, restore, updateRecord } from '../../data/records';
+import { createRecord, replaceRecord, softDelete, restore, updateRecord } from '../../data/records';
+import { reportError } from '../../lib/errors';
 import { useAllRecords } from '../../data/useRecords';
 import { useCanUse, useSession } from '../../data/session';
 import { displayName, isLikelyDuplicate, scaleNutrients, sumNutrients, type FoodItem } from '../../domain/nutrition';
@@ -220,14 +221,24 @@ export function AddFoodSheet({
   const doAdd = (entry: Omit<FoodLog, 'id' | 'uid' | 'date' | 'tz' | 'source' | 'status' | 'slot'>) => {
     const run = async () => {
       setBusy(true);
-      const id = await createRecord('foodLogs', { ...entry, slot, nutrients: forPlan(entry.nutrients, premium) }, { date });
-      if (replaceId) void softDelete('foodLogs', replaceId);
-      setBusy(false);
-      toast(t('food.logged', { name: entry.name, slot: t(`slots.${slot}`) }), 'success', {
-        label: t('common.undo'),
-        onClick: () => void softDelete('foodLogs', id),
-      });
-      onClose();
+      try {
+        const rec = { ...entry, slot, nutrients: forPlan(entry.nutrients, premium) };
+        // Replace saves the new entry and removes the old one in one write, so the old one is never lost on its own.
+        const id = replaceId ? await replaceRecord('foodLogs', replaceId, rec, { date }) : await createRecord('foodLogs', rec, { date });
+        toast(t('food.logged', { name: entry.name, slot: t(`slots.${slot}`) }), 'success', {
+          label: t('common.undo'),
+          onClick: () => {
+            void softDelete('foodLogs', id);
+            if (replaceId) void restore('foodLogs', replaceId);
+          },
+        });
+        onClose();
+      } catch (e) {
+        reportError(e, 'food.add');
+        toast(t('errors.writeRejected'), 'error');
+      } finally {
+        setBusy(false);
+      }
     };
     const existing = dayLogs.map((l) => ({
       foodId: l.foodId,
