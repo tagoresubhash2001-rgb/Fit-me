@@ -1,4 +1,5 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
+import { retryImport } from '../lib/lazyRetry';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useSession } from '../data/session';
 import { watchSession } from '../data/auth';
@@ -9,9 +10,9 @@ import { isNative } from '../lib/platform';
 import { APP_BASE, LEGACY_APP_PATHS, appPath, legacyTarget, rendersMemberApp } from '../lib/appPaths';
 
 // Every screen is its own chunk: signed-out visitors download only the sign-in screen, signed-in users only the app.
-const Shell = lazy(() => import('./Shell').then((m) => ({ default: m.Shell })));
-const SignInScreen = lazy(() => import('../features/auth/SignInScreen'));
-const Onboarding = lazy(() => import('../features/onboarding/Onboarding'));
+const Shell = lazy(retryImport(() => import('./Shell').then((m) => ({ default: m.Shell }))));
+const SignInScreen = lazy(retryImport(() => import('../features/auth/SignInScreen')));
+const Onboarding = lazy(retryImport(() => import('../features/onboarding/Onboarding')));
 const HomeScreen = lazy(routeLoaders.home);
 const FoodScreen = lazy(routeLoaders.food);
 const HealthScreen = lazy(routeLoaders.health);
