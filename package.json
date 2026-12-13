@@ -1,7 +1,7 @@
 {
   "name": "fit-me-ai",
   "private": true,
-  "version": "2.12.7",
+  "version": "2.12.8",
   "type": "module",
   "scripts": {
     "dev": "vite",

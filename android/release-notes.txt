@@ -1,3 +1,4 @@
+Fixed: Continue with Google now opens Google sign-in on Android. Also fixed: phone-number sign-in, signing out, and the Health Connect step check could get stuck.
 Fixed: tapping Continue with Google no longer freezes the sign-in screen. Get started, email and phone always work, and Google opens the account picker if the quick sign-in sheet does not answer.
 New: verify your email right in the app to start your free Pro week, with a resend button. Guests can now create an account from Settings and keep all their data.
 Free Pro week starts once your email or phone is verified; safety replies in your language; more reliable reminders and coupons.
