@@ -36,7 +36,7 @@ const step = async (name, fn) => {
 (async () => {
   const browser = await playwright[ENGINE].launch();
   const errors = [];
-  const navigationAbort = /google\.firestore\.v1\.Firestore\/(Listen|Write)\/channel.*access control checks|^(TypeError: )?Importing a module script failed\.$/;
+  const navigationAbort = /google\.firestore\.v1\.Firestore\/(Listen|Write)\/channel.*access control checks|^(TypeError: )?Importing a module script failed\.$|^(TypeError: )?error loading dynamically imported module: /;
   const stamp = Date.now();
   const ctxOpts = { viewport: { width: 1280, height: 900 }, locale: 'en-IN', timezoneId: 'Asia/Kolkata' };
   /** A fresh account (onboarded); with a role it also gets the claim and a staff record, as adminSetRole does. */

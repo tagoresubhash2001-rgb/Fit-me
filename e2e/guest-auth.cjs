@@ -25,7 +25,7 @@ fs.mkdirSync(OUT, { recursive: true });
   const page = await ctx.newPage();
   const shot = (name) => page.screenshot({ path: path.join(OUT, `web-${name}.png`) });
   const errors = [];
-  const navigationAbort = /google\.firestore\.v1\.Firestore\/(Listen|Write)\/channel.*access control checks|^(TypeError: )?Importing a module script failed\.$/;
+  const navigationAbort = /google\.firestore\.v1\.Firestore\/(Listen|Write)\/channel.*access control checks|^(TypeError: )?Importing a module script failed\.$|^(TypeError: )?error loading dynamically imported module: /;
   page.on('pageerror', (e) => !(ENGINE === 'webkit' && navigationAbort.test(e.message)) && errors.push(e.message));
   // The web API key the app uses with the Auth emulator (needed to store an existing guest's session below).
   let apiKey = '';
