@@ -34,7 +34,7 @@ export function writeFailed(context: string) {
   };
 }
 
-export type RecordCollection = LogCollection | 'plans' | 'schedule' | 'habits' | 'savedMeals' | 'recipes' | 'customFoods' | 'healthDaily' | 'progressPhotos' | 'yogaRoutines' | 'glucoseLogs' | 'medications' | 'medicationDoses' | 'mealPlans' | 'fitnessPlans';
+export type RecordCollection = LogCollection | 'plans' | 'schedule' | 'habits' | 'savedMeals' | 'recipes' | 'customFoods' | 'healthDaily' | 'progressPhotos' | 'yogaRoutines' | 'glucoseLogs' | 'medications' | 'medicationDoses' | 'mealPlans' | 'fitnessPlans' | 'favoriteFoods';
 type Source = 'manual' | 'ai' | 'device' | 'import';
 
 export const userTz = () => useSession.getState().profile?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
@@ -75,6 +75,29 @@ export async function replaceRecord<T extends object>(
   batch.update(doc(db(), `users/${uid}/${c}/${oldId}`), { status: 'deleted', updatedAt: serverTimestamp() });
   batch.commit().catch(writeFailed(c));
   return id;
+}
+
+/**
+ * Creates several records in one atomic write: copying a meal adds all of its foods or none of them, never half.
+ * Always new records; nothing that exists is changed. Resolves at once, like createRecord, and syncs when online.
+ */
+export async function createRecords<T extends object>(c: RecordCollection, items: T[], opts: { date?: string; source?: Source } = {}): Promise<string[]> {
+  if (!items.length) return [];
+  const batch = writeBatch(db());
+  const ids = items.map((data) => {
+    const { id, uid, rec } = buildRecord(c, data, opts);
+    batch.set(doc(db(), `users/${uid}/${c}/${id}`), rec);
+    return id;
+  });
+  batch.commit().catch(writeFailed(c));
+  return ids;
+}
+
+/** Soft delete of several records in one write (undo of a copied meal). */
+export async function softDeleteMany(c: RecordCollection, ids: string[]) {
+  const batch = writeBatch(db());
+  for (const id of ids) batch.update(doc(db(), `users/${currentUid()}/${c}/${id}`), { status: 'deleted', updatedAt: serverTimestamp() });
+  batch.commit().catch(writeFailed(c));
 }
 
 function buildRecord<T extends object>(c: RecordCollection, data: T, opts: { date?: string; source?: Source; status?: string; id?: string }) {

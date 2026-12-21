@@ -7,11 +7,13 @@ import { Button, Card, Skeleton, toast } from '../../components/ui';
 import { functions } from '../../lib/firebase';
 import { isNative } from '../../lib/platform';
 import { ImageInputError, pickNativePhoto, prepareImage, type PreparedImage } from '../../lib/image';
-import { createRecord } from '../../data/records';
+import { createRecords } from '../../data/records';
 import { useAskPermission } from '../permissions/PermissionPrimer';
 import { useSession } from '../../data/session';
 import { displayName, scaleNutrients, sumNutrients, type FoodItem } from '../../domain/nutrition';
-import type { MealSlot, Nutrients } from '../../domain/models';
+import type { Nutrients } from '../../domain/models';
+import { targetFields, type MealTarget } from '../../domain/foodHistory';
+import { useMealName } from './HistoryPanel';
 
 type Range = { min: number; max: number };
 interface ScanItem {
@@ -105,8 +107,9 @@ function Webcam({ onShot, onClose }: { onShot: (b: Blob) => void; onClose: (erro
   );
 }
 
-export function ScanFood({ slot, date, onDone }: { slot: MealSlot; date: string; onDone: () => void }) {
+export function ScanFood({ target, date, onDone }: { target: MealTarget; date: string; onDone: () => void }) {
   const { t, i18n } = useTranslation();
+  const mealLabel = useMealName()(target);
   const profile = useSession((s) => s.profile);
   const ask = useAskPermission();
   const [stage, setStage] = useState<'pick' | 'webcam' | 'working' | 'review'>('pick');
@@ -206,12 +209,13 @@ export function ScanFood({ slot, date, onDone }: { slot: MealSlot; date: string;
   const save = async () => {
     setSaving(true);
     try {
-      for (const r of kept) {
-        const m = r.item.match;
-        await createRecord(
-          'foodLogs',
-          {
-            slot,
+      // One write for the whole plate: all foods are saved or none.
+      await createRecords(
+        'foodLogs',
+        kept.map((r) => {
+          const m = r.item.match;
+          return {
+            ...targetFields(target),
             foodId: m?.id ?? null,
             name: m ? displayName(m, i18n.language) : r.item.localName || r.item.name,
             servingLabel: `${r.grams} g`,
@@ -219,12 +223,12 @@ export function ScanFood({ slot, date, onDone }: { slot: MealSlot; date: string;
             grams: r.grams,
             nutrients: rowNutrients(r),
             foodSource: m?.source ?? 'ai',
-            ...(m ? { per100g: m.per100g } : {}),
-          },
-          { date, source: 'ai' },
-        );
-      }
-      toast(t('scan.logged', { count: kept.length, slot: t(`slots.${slot}`) }), 'success');
+            ...(m ? { per100g: m.per100g, servingsOptions: m.servings.slice(0, 8).map(({ label, grams }) => ({ label, grams })) } : {}),
+          };
+        }),
+        { date, source: 'ai' },
+      );
+      toast(t('scan.logged', { count: kept.length, slot: mealLabel }), 'success');
       onDone();
     } catch {
       toast(t('errors.saveFailed'), 'error');
@@ -353,7 +357,7 @@ export function ScanFood({ slot, date, onDone }: { slot: MealSlot; date: string;
           <p className="text-caption text-muted">{t('scan.estimateNote')}</p>
           <div className="flex flex-wrap gap-2">
             <Button id="scan-save" loading={saving} disabled={!kept.length} onClick={() => void save()}>
-              {t('scan.addItems', { count: kept.length, slot: t(`slots.${slot}`) })}
+              {t('scan.addItems', { count: kept.length, slot: mealLabel })}
             </Button>
             <Button
               variant="secondary"

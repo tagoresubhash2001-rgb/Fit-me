@@ -1,16 +1,18 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Search, Plus, Trash2, Lock, AlertTriangle, Calculator, Camera, ScanBarcode } from 'lucide-react';
+import { Search, Plus, Trash2, Lock, AlertTriangle, Calculator, Camera, Heart, ScanBarcode } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ScanFood } from './ScanFood';
 import { BarcodeScan } from './BarcodeScan';
 import { httpsCallable } from 'firebase/functions';
 import { functions } from '../../lib/firebase';
 import { useFeatures } from '../../data/appConfig';
-import { Button, Card, EmptyState, Input, Sheet, Skeleton, Tabs, Badge, SwipeRow, toast } from '../../components/ui';
+import { Button, Card, EmptyState, IconButton, Input, Sheet, Skeleton, Tabs, Badge, SwipeRow, cn, toast } from '../../components/ui';
 import { AllergyWarning, QuantityEditor, quantityResult, useUnitOptions, type QuantityState } from './QuantityEditor';
 import { matchAllergens, matchRestrictions } from '../../domain/allergens';
-import { densityFor } from '../../domain/quantity';
+import { densityFor, withLoggedUnit } from '../../domain/quantity';
+import { copyOf, foodFromLog, snapshot, targetFields, type FoodSnapshot, type MealTarget } from '../../domain/foodHistory';
+import { HistoryPanel, useCopyEntries, useFavorites, useMealName } from './HistoryPanel';
 import {
   searchFoods,
   searchFoodsPage,
@@ -31,7 +33,7 @@ type Mode = 'search' | 'saved' | 'recipes' | 'manual' | 'scan' | 'barcode';
 interface SavedMeal {
   id: string;
   name: string;
-  items: Array<Pick<FoodLog, 'foodId' | 'name' | 'servingLabel' | 'servings' | 'grams' | 'nutrients' | 'foodSource'>>;
+  items: FoodSnapshot[];
 }
 interface Recipe {
   id: string;
@@ -108,17 +110,65 @@ function forPlan(n: Nutrients, premium: boolean): Nutrients {
   return rest;
 }
 
-function QuantityPanel({ food, onAdd, busy }: { food: FoodItem; onAdd: (r: ReturnType<typeof quantityResult>) => void; busy: boolean }) {
+type Picked = { food: FoodItem & { density?: number }; /** The amount used last time, when picked from the history. */ last?: FoodSnapshot };
+
+/** What gets saved for a food and an amount: enough to show, edit and copy the entry later without the database. */
+function entryFor(food: Picked['food'], name: string, r: ReturnType<typeof quantityResult>, premium: boolean): FoodSnapshot {
+  return {
+    foodId: food.id.startsWith('name:') ? null : food.id,
+    name,
+    servingLabel: r.option.label,
+    servings: r.quantity,
+    grams: r.grams,
+    nutrients: forPlan(r.nutrients, premium),
+    foodSource: food.source,
+    ...(food.imageUrl ? { imageUrl: food.imageUrl } : {}),
+    per100g: forPlan(food.per100g, premium),
+    unitId: r.option.id,
+    unitGrams: r.option.grams,
+    ...density(food),
+    servingsOptions: food.servings.slice(0, 8).map(({ label, grams }) => ({ label, grams })),
+  };
+}
+
+/** Heart button: keeps the food with the amount shown, or removes it. */
+function FavoriteButton({ entry }: { entry: FoodSnapshot }) {
+  const { t } = useTranslation();
+  const favorites = useFavorites();
+  const saved = favorites.rows.find((f) => (entry.foodId ? f.foodId === entry.foodId : !f.foodId && f.name === entry.name));
+  return (
+    <IconButton
+      label={saved ? t('food.favoriteRemove') : t('food.favoriteAdd')}
+      aria-pressed={!!saved}
+      disabled={favorites.loading}
+      onClick={() => void (saved ? softDelete('favoriteFoods', saved.id) : createRecord('favoriteFoods', entry))}
+    >
+      <Heart className={cn('h-5 w-5', saved ? 'fill-current text-danger-text' : 'text-muted')} strokeWidth={1.75} />
+    </IconButton>
+  );
+}
+
+function QuantityPanel({ picked, onAdd, busy }: { picked: Picked; onAdd: (entry: FoodSnapshot) => void; busy: boolean }) {
+  const { food, last } = picked;
   const { t, i18n } = useTranslation();
   const micros = useCanUse('micronutrients');
-  const options = useUnitOptions(food);
-  const [state, setState] = useState<QuantityState>({ unitId: options[0].id, quantity: 1 });
+  const baseOptions = useUnitOptions(food);
+  const options = useMemo(() => (last ? withLoggedUnit(baseOptions, last) : baseOptions), [baseOptions, last]);
+  const [state, setState] = useState<QuantityState>(() =>
+    last && options.some((o) => o.id === last.unitId)
+      ? { unitId: last.unitId!, quantity: last.servings, ...(last.unitId === 'custom' ? { customGrams: last.unitGrams } : {}) }
+      : { unitId: options[0].id, quantity: options[0].id === 'g' ? 100 : last?.servings ?? 1 },
+  );
   const r = quantityResult(food.per100g, options, state);
   const names = [food.name, ...Object.values(food.names ?? {})];
+  const entry = entryFor(food, displayName(food, i18n.language), r, micros);
   return (
     <div className="flex flex-col gap-3">
       <div>
-        <p className="text-title text-ink">{displayName(food, i18n.language)}</p>
+        <div className="flex items-start justify-between gap-2">
+          <p className="text-title text-ink">{displayName(food, i18n.language)}</p>
+          <FavoriteButton entry={entry} />
+        </div>
         <p className="text-caption text-muted">{t('food.source', { source: t(`food.sources.${food.source}`) })}</p>
         {isUncooked(food) && <p className="text-caption text-accent">{t('food.uncookedWeight')}</p>}
         {food.reviewStatus === 'pending_review' && <p className="text-caption text-muted">{t('food.standardRecipe')}</p>}
@@ -130,7 +180,7 @@ function QuantityPanel({ food, onAdd, busy }: { food: FoodItem; onAdd: (r: Retur
         {r.grams} g
       </p>
       <NutrientRows n={r.nutrients} showMicros={micros} />
-      <Button id="add-food-confirm" fullWidth disabled={r.quantity <= 0} loading={busy} onClick={() => onAdd(r)}>
+      <Button id="add-food-confirm" fullWidth disabled={r.quantity <= 0} loading={busy} onClick={() => onAdd(entry)}>
         {t('food.addFood')}
       </Button>
     </div>
@@ -140,7 +190,7 @@ function QuantityPanel({ food, onAdd, busy }: { food: FoodItem; onAdd: (r: Retur
 export function AddFoodSheet({
   open,
   onClose,
-  slot,
+  target,
   date,
   dayLogs,
   replaceId,
@@ -150,7 +200,8 @@ export function AddFoodSheet({
 }: {
   open: boolean;
   onClose: () => void;
-  slot: MealSlot;
+  /** The meal the food goes to. */
+  target: MealTarget;
   /** Render as the quick-add panel of the food log split view (tablet landscape and desktop). */
   inline?: boolean;
   initialQuery?: string;
@@ -171,7 +222,10 @@ export function AddFoodSheet({
   const [loadingMore, setLoadingMore] = useState(false);
   const [manualInitial, setManualInitial] = useState<ManualInitial | null>(null);
   const [searchError, setSearchError] = useState(false);
-  const [picked, setPicked] = useState<FoodItem | null>(null);
+  const [picked, setPicked] = useState<Picked | null>(null);
+  const slot: MealSlot = target.slot;
+  const mealLabel = useMealName()(target);
+  const copy = useCopyEntries(date);
   const [busy, setBusy] = useState(false);
   const [dup, setDup] = useState<null | (() => void)>(null);
   const custom = useAllRecords<CustomFood>('customFoods', 300);
@@ -227,14 +281,14 @@ export function AddFoodSheet({
     };
   }, [q, mode, localFoods]);
 
-  const doAdd = (entry: Omit<FoodLog, 'id' | 'uid' | 'date' | 'tz' | 'source' | 'status' | 'slot'>) => {
+  const doAdd = (entry: FoodSnapshot) => {
     const run = async () => {
       setBusy(true);
       try {
-        const rec = { ...entry, slot, nutrients: forPlan(entry.nutrients, premium) };
+        const rec = { ...entry, ...targetFields(target), nutrients: forPlan(entry.nutrients, premium) };
         // Replace saves the new entry and removes the old one in one write, so the old one is never lost on its own.
         const id = replaceId ? await replaceRecord('foodLogs', replaceId, rec, { date }) : await createRecord('foodLogs', rec, { date });
-        toast(t('food.logged', { name: entry.name, slot: t(`slots.${slot}`) }), 'success', {
+        toast(t('food.logged', { name: entry.name, slot: mealLabel }), 'success', {
           label: t('common.undo'),
           onClick: () => {
             void softDelete('foodLogs', id);
@@ -265,7 +319,7 @@ export function AddFoodSheet({
       open={open}
       onClose={onClose}
       closeLabel={t('common.close')}
-      title={t('food.addTo', { slot: t(`slots.${slot}`) })}
+      title={t('food.addTo', { slot: mealLabel })}
       className={inline ? 'max-h-[calc(100dvh-8rem)]' : undefined}
     >
       <div className="flex flex-col gap-4">
@@ -286,7 +340,7 @@ export function AddFoodSheet({
           <Card tone="subtle" className="flex flex-col gap-3">
             <p className="text-body font-semibold text-ink">{t('food.duplicateTitle')}</p>
             <p className="text-small text-muted">
-              {t('food.duplicateBody', { name: picked ? displayName(picked, i18n.language) : '', slot: t(`slots.${slot}`) })}
+              {t('food.duplicateBody', { name: picked ? displayName(picked.food, i18n.language) : '', slot: mealLabel })}
             </p>
             <div className="flex gap-2">
               <Button variant="secondary" onClick={() => setDup(null)}>
@@ -351,7 +405,24 @@ export function AddFoodSheet({
               </div>
             )}
             {!searching && searchError && <p className="text-small text-danger-text">{t('errors.loadFailed')}</p>}
-            {!searching && results === null && !searchError && <p className="text-small text-muted">{t('food.searchHint')}</p>}
+            {!searching && results === null && !searchError && (
+              <>
+                {q.trim() !== '' && <p className="text-small text-muted">{t('food.searchHint')}</p>}
+                {!replaceId && (
+                  <HistoryPanel
+                    target={target}
+                    date={date}
+                    onDone={onClose}
+                    onPick={(last) => {
+                      const food = foodFromLog(last);
+                      // No weight on record: the amount cannot be changed, so it is added again as it was.
+                      if (food) setPicked({ food, last });
+                      else doAdd(snapshot(last));
+                    }}
+                  />
+                )}
+              </>
+            )}
             {!searching && results?.length === 0 && (
               <NoResults
                 q={q}
@@ -372,7 +443,7 @@ export function AddFoodSheet({
                     <li key={`${f.source}-${f.id}`}>
                       <button
                         type="button"
-                        onClick={() => setPicked(f)}
+                        onClick={() => setPicked({ food: f })}
                         className="flex w-full items-center gap-3 py-3 text-start hover:bg-raised"
                       >
                         <span className="min-w-0 flex-1">
@@ -417,26 +488,7 @@ export function AddFoodSheet({
         )}
 
         {picked && (
-          <QuantityPanel
-            food={picked}
-            busy={busy}
-            onAdd={(r) =>
-              doAdd({
-                foodId: picked.id,
-                name: displayName(picked, i18n.language),
-                servingLabel: r.option.label,
-                servings: r.quantity,
-                grams: r.grams,
-                nutrients: r.nutrients,
-                foodSource: picked.source,
-                ...(picked.imageUrl ? { imageUrl: picked.imageUrl } : {}),
-                per100g: forPlan(picked.per100g, premium),
-                unitId: r.option.id,
-                unitGrams: r.option.grams,
-                ...density(picked),
-                servingsOptions: picked.servings.slice(0, 8).map(({ label, grams }) => ({ label, grams })),
-              })
-            }
+          <QuantityPanel picked={picked} busy={busy} onAdd={doAdd}
           />
         )}
         {picked && (
@@ -447,7 +499,7 @@ export function AddFoodSheet({
 
         {mode === 'scan' && !picked && (
           <>
-            <ScanFood slot={slot} date={date} onDone={onClose} />
+            <ScanFood target={target} date={date} onDone={onClose} />
             <Button variant="ghost" onClick={() => setMode('search')}>
               {t('common.back')}
             </Button>
@@ -456,7 +508,7 @@ export function AddFoodSheet({
 
         {mode === 'barcode' && !picked && (
           <>
-            <BarcodeScan onFound={setPicked} onManual={() => setMode('manual')} />
+            <BarcodeScan onFound={(food) => setPicked({ food })} onManual={() => setMode('manual')} />
             <Button variant="ghost" onClick={() => setMode('search')}>
               {t('common.back')}
             </Button>
@@ -468,10 +520,8 @@ export function AddFoodSheet({
             meals={saved.rows}
             loading={saved.loading}
             onLog={async (m) => {
-              for (const it of m.items)
-                await createRecord('foodLogs', { ...it, slot, nutrients: forPlan(it.nutrients, premium) }, { date });
-              toast(t('food.logged', { name: m.name, slot: t(`slots.${slot}`) }));
-              onClose();
+              const entries = m.items.map((it) => ({ ...copyOf(it, target), nutrients: forPlan(it.nutrients, premium) }));
+              if (await copy(entries, t('food.logged', { name: m.name, slot: mealLabel }))) onClose();
             }}
           />
         )}
@@ -480,15 +530,15 @@ export function AddFoodSheet({
           <RecipeBuilder
             premium={premium}
             onPickRecipe={(r) =>
-              setPicked(
-                customToFoodItem({
+              setPicked({
+                food: customToFoodItem({
                   id: r.id,
                   name: r.name,
                   servingLabel: `1 ${t('food.perServing')}`,
                   grams: r.gramsPerServing,
                   nutrients: r.perServing,
                 }),
-              )
+              })
             }
             recipes={recipes.rows}
           />
@@ -521,8 +571,7 @@ export function AddFoodSheet({
 
 function SavedMealsList({ meals, loading, onLog }: { meals: SavedMeal[]; loading: boolean; onLog: (m: SavedMeal) => void }) {
   const { t } = useTranslation();
-  const [renaming, setRenaming] = useState<SavedMeal | null>(null);
-  const [name, setName] = useState('');
+  const [editing, setEditing] = useState<SavedMeal | null>(null);
   if (loading) return <Skeleton className="h-20" />;
   if (!meals.length) return <EmptyState title={t('food.noSaved')} />;
   return (
@@ -532,15 +581,12 @@ function SavedMealsList({ meals, loading, onLog }: { meals: SavedMeal[]; loading
           <SwipeRow
             key={m.id}
             className="px-2"
-            onEdit={() => {
-              setRenaming(m);
-              setName(m.name);
-            }}
+            onEdit={() => setEditing(m)}
             onDelete={() => {
               void softDelete('savedMeals', m.id);
               toast(t('common.deleted'), 'info', { label: t('common.undo'), onClick: () => void restore('savedMeals', m.id) });
             }}
-            editLabel={t('food.rename')}
+            editLabel={t('common.edit')}
             deleteLabel={t('common.delete')}
             menuLabel={t('common.moreActions')}
           >
@@ -558,22 +604,59 @@ function SavedMealsList({ meals, loading, onLog }: { meals: SavedMeal[]; loading
           </SwipeRow>
         ))}
       </ul>
-      {renaming && (
-        <div className="flex items-end gap-2">
-          <Input label={t('food.rename')} value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
-          <Button
-            disabled={!name.trim()}
-            onClick={() => {
-              void updateRecord('savedMeals', renaming.id, { name: name.trim() });
-              setRenaming(null);
-              toast(t('common.saved'));
-            }}
-          >
-            {t('common.save')}
-          </Button>
-        </div>
-      )}
+      {editing && <SavedMealEditor key={editing.id} meal={editing} onClose={() => setEditing(null)} />}
     </>
+  );
+}
+
+/** Rename a saved meal, remove foods from it, or start a new one from it. */
+function SavedMealEditor({ meal, onClose }: { meal: SavedMeal; onClose: () => void }) {
+  const { t } = useTranslation();
+  const { n } = useFormat();
+  const [name, setName] = useState(meal.name);
+  const [items, setItems] = useState(meal.items);
+  return (
+    <Card tone="subtle" className="flex flex-col gap-3" id="saved-meal-editor">
+      <Input label={t('food.mealName')} value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
+      <ul className="flex flex-col divide-y divide-line">
+        {items.map((it, i) => (
+          <li key={i} className="flex items-center gap-2 py-1.5">
+            <span className="min-w-0 flex-1 truncate text-small text-ink">
+              {it.name} · {n(it.nutrients.calories)} {t('common.kcal')}
+            </span>
+            <IconButton label={t('food.removeItem', { name: it.name })} disabled={items.length === 1} onClick={() => setItems((x) => x.filter((_, j) => j !== i))}>
+              <Trash2 className="h-4 w-4" strokeWidth={1.75} />
+            </IconButton>
+          </li>
+        ))}
+      </ul>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          disabled={!name.trim()}
+          onClick={() => {
+            void updateRecord('savedMeals', meal.id, { name: name.trim(), items });
+            toast(t('common.saved'));
+            onClose();
+          }}
+        >
+          {t('common.save')}
+        </Button>
+        <Button
+          variant="secondary"
+          disabled={!name.trim()}
+          onClick={() => {
+            void createRecord('savedMeals', { name: t('food.copyName', { name: name.trim() }).slice(0, 60), items });
+            toast(t('food.mealSaved'));
+            onClose();
+          }}
+        >
+          {t('food.duplicateMeal')}
+        </Button>
+        <Button variant="ghost" onClick={onClose}>
+          {t('common.cancel')}
+        </Button>
+      </div>
+    </Card>
   );
 }
 

@@ -43,6 +43,9 @@ export const FoodLog = BaseRecord.extend({
   servings: z.number().positive().max(5000),
   grams: z.number().min(0).max(5000).nullable(),
   nutrients: Nutrients,
+  /** The user's own meal ("Pre-workout"); such entries have slot "other". */
+  mealId: z.string().max(40).optional(),
+  mealName: z.string().max(40).optional(),
   foodSource: z.string().max(40).optional(), // usda | off | curated | custom | ai
   /** Kept so an entry can be edited exactly later (owner corrections 8 and 10). */
   per100g: Nutrients.optional(),
@@ -143,6 +146,8 @@ export const UserProfile = z.object({
   timezone: z.string().min(1),
   weekStart: z.union([z.literal(0), z.literal(1), z.literal(6)]),
   coach: z.enum(['jai', 'jaya']),
+  /** Meals the user added next to breakfast, lunch and dinner. */
+  customMeals: z.array(z.object({ id: z.string().min(1).max(40), name: z.string().trim().min(1).max(40) })).max(6).optional(),
   waterTargetMl: z.number().int().min(500).max(8000).optional(),
   stepTarget: z.number().int().min(1000).max(50000).optional(),
   targets: z.object({

@@ -77,6 +77,17 @@ describe('health records', () => {
     await assertSucceeds(setDoc(ref, record('alice', 'x', { kg: 70 })));
     await assertFails(updateDoc(ref, { createdAt: Timestamp.fromMillis(0) }));
   });
+  it('favourite foods: only the owner, only complete records, immutable owner', async () => {
+    const ref = doc(alice(), 'users/alice/favoriteFoods/x');
+    await assertSucceeds(setDoc(ref, record('alice', 'x', { name: 'Idli', servings: 2 })));
+    await assertSucceeds(getDocs(collection(alice(), 'users/alice/favoriteFoods')));
+    await assertSucceeds(updateDoc(ref, { status: 'deleted', updatedAt: Timestamp.now() }));
+    await assertFails(updateDoc(ref, { uid: 'bob' }));
+    await assertFails(getDoc(doc(bob(), 'users/alice/favoriteFoods/x')));
+    await assertFails(getDocs(collection(bob(), 'users/alice/favoriteFoods')));
+    await assertFails(setDoc(doc(bob(), 'users/alice/favoriteFoods/y'), record('alice', 'y')));
+    await assertFails(setDoc(doc(alice(), 'users/alice/favoriteFoods/z'), { name: 'Idli' }));
+  });
   it('unknown subcollections are denied', async () => {
     await assertFails(setDoc(doc(alice(), 'users/alice/secrets/x'), record('alice', 'x')));
   });

@@ -137,11 +137,11 @@ service cloud.firestore {
         allow read, delete: if isOwner(uid)
           && collection in ['foodLogs', 'waterLogs', 'workoutLogs', 'weightLogs', 'sleepLogs', 'stepLogs',
                             'plans', 'schedule', 'habits', 'reports', 'savedMeals', 'recipes', 'customFoods', 'healthDaily', 'progressPhotos',
-                            'yogaRoutines', 'glucoseLogs', 'medications', 'medicationDoses', 'mealPlans', 'fitnessPlans'];
+                            'yogaRoutines', 'glucoseLogs', 'medications', 'medicationDoses', 'mealPlans', 'fitnessPlans', 'favoriteFoods'];
         allow create: if isOwner(uid)
           && collection in ['foodLogs', 'waterLogs', 'workoutLogs', 'weightLogs', 'sleepLogs', 'stepLogs',
                             'plans', 'schedule', 'habits', 'reports', 'savedMeals', 'recipes', 'customFoods', 'healthDaily', 'progressPhotos',
-                            'yogaRoutines', 'glucoseLogs', 'medications', 'medicationDoses', 'mealPlans', 'fitnessPlans']
+                            'yogaRoutines', 'glucoseLogs', 'medications', 'medicationDoses', 'mealPlans', 'fitnessPlans', 'favoriteFoods']
           && validRecord(uid, docId)
           && validPhotoRecord(uid, collection, docId)
           && validCareRecord(collection)
@@ -149,7 +149,7 @@ service cloud.firestore {
         allow update: if isOwner(uid)
           && collection in ['foodLogs', 'waterLogs', 'workoutLogs', 'weightLogs', 'sleepLogs', 'stepLogs',
                             'plans', 'schedule', 'habits', 'reports', 'savedMeals', 'recipes', 'customFoods', 'healthDaily', 'progressPhotos',
-                            'yogaRoutines', 'glucoseLogs', 'medications', 'medicationDoses', 'mealPlans', 'fitnessPlans']
+                            'yogaRoutines', 'glucoseLogs', 'medications', 'medicationDoses', 'mealPlans', 'fitnessPlans', 'favoriteFoods']
           && validRecord(uid, docId)
           && validPhotoRecord(uid, collection, docId)
           && validCareRecord(collection)

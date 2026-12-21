@@ -35,6 +35,7 @@ import { CapabilityTimeoutError, singleFlight, withTimeout } from '../lib/capabi
 import { reportError } from '../lib/errors';
 import { useSession } from './session';
 import { closeSharedListeners } from './useRecords';
+import { resetFoodHistory } from './foodHistory';
 import { effectivePlan } from '../domain/plans';
 import { combinedPlan, stageAt } from '../domain/access';
 import { bestTier, EMPTY_POLICY, grantPlan, policyPlan } from '../domain/policy';
@@ -611,6 +612,7 @@ async function webPhoneStart(
 export async function signOut() {
   // Stop live listeners first so none of them fires a permission error after the user is gone.
   closeSharedListeners();
+  resetFoodHistory();
   // Give writes made just before (still queued) a moment to reach the server while the user is still signed in.
   await flushPendingWrites();
   if (isNative()) {
@@ -645,6 +647,7 @@ export async function deleteAccount(): Promise<{ via: 'server' | 'app'; authDele
   if (typeof navigator !== 'undefined' && navigator.onLine === false)
     throw Object.assign(new Error('offline'), { code: 'auth/network-request-failed' });
   closeSharedListeners();
+  resetFoodHistory();
   const { deleteOwnData } = await import('./offboarding');
   await deleteOwnData(user.uid);
   let authDeleted = true;
