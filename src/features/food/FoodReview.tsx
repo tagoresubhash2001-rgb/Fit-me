@@ -51,7 +51,8 @@ function OtherFood({ initial, localFoods, onPick }: { initial: string; localFood
 function RowCard({ row, options, localFoods, detail, onChange, onPick }: { row: ReviewRow; options: UnitOption[]; localFoods: FoodItem[]; detail?: string; onChange: (r: ReviewRow) => void; onPick: (row: ReviewRow, food: FoodItem, candidates?: FoodItem[]) => void }) {
   const { t, i18n } = useTranslation();
   const [other, setOther] = useState(!row.food);
-  const name = row.food ? displayName(row.food, i18n.language) : row.heard;
+  // Until the person settles it, the row is called what was heard, not what FitMe guesses.
+  const name = row.food && row.confirmed ? displayName(row.food, i18n.language) : row.heard;
   const r = row.food ? quantityResult(row.food.per100g, options, row.state) : null;
   return (
     <Card tone={row.keep ? 'default' : 'subtle'} padding="sm" className="flex flex-col gap-3" data-review-row={row.heard} data-confirmed={row.confirmed}>
@@ -59,7 +60,7 @@ function RowCard({ row, options, localFoods, detail, onChange, onPick }: { row: 
         <div className="min-w-0 flex-1">
           <p className={row.keep ? 'text-body font-semibold text-ink' : 'text-body text-muted line-through'}>{name}</p>
           <p className="text-caption text-muted">
-            {row.food ? (row.food.source === 'ai' ? t('scan.aiOnly') : t('scan.matched', { source: t(`food.sources.${row.food.source}`, { defaultValue: row.food.source }) })) : t('review.notFound')}
+            {row.food && !row.confirmed ? t('review.unsettled') : row.food ? (row.food.source === 'ai' ? t('scan.aiOnly') : t('scan.matched', { source: t(`food.sources.${row.food.source}`, { defaultValue: row.food.source }) })) : t('review.notFound')}
             {detail ? ` · ${detail}` : ''}
           </p>
         </div>

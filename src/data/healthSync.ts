@@ -112,10 +112,13 @@ export async function healthStatus(): Promise<HealthStatus> {
   };
 }
 
+/** The system screens are read and answered by the user (Health Connect shows an introduction the first time). */
+const HEALTH_DIALOG_MS = 5 * 60_000;
+
 export async function connectHealth(): Promise<'granted' | 'denied' | 'unavailable'> {
   return singleFlight('connect_health', async () => {
     if (!(await healthAvailable())) return 'unavailable';
-    const res = await withTimeout((await healthPlugin()).Health.requestAuthorization({ read: HEALTH_TYPES }), 45000, 'health_request_auth');
+    const res = await withTimeout((await healthPlugin()).Health.requestAuthorization({ read: HEALTH_TYPES }), HEALTH_DIALOG_MS, 'health_request_auth');
     // iOS does not reveal whether reading was allowed, so treat the completed request as connected.
     const ok = platform() === 'ios' || res.readAuthorized.length > 0;
     await saveState({ connected: ok, grantedTypes: res.readAuthorized, connectedAt: serverTimestamp() });

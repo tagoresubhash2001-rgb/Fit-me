@@ -2783,6 +2783,7 @@
     "notFound": "Not found in the food database",
     "checkAmount": "No amount was said. Please set it.",
     "settle_one": "Choose or remove {{count}} food before adding.",
-    "settle_other": "Choose or remove {{count}} foods before adding."
+    "settle_other": "Choose or remove {{count}} foods before adding.",
+    "unsettled": "Not chosen yet"
   }
 }

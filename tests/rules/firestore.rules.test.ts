@@ -252,6 +252,14 @@ describe('device summaries (healthDaily)', () => {
     await assertSucceeds(updateDoc(ref, { steps: 9000, updatedAt: Timestamp.now() }));
     await assertFails(getDoc(doc(bob(), 'users/alice/healthDaily/device-2026-11-21')));
   });
+  it('accepts the watch details of 2.13 from the owner only', async () => {
+    const full = { source: 'device', hourlyHr: [{ hour: 7, avg: 68, min: 60, max: 90 }], bpSys: 118, bpDia: 76, bpAt: 1, latestHr: 77, latestHrAt: 1, heightCm: 172 };
+    await assertSucceeds(setDoc(doc(alice(), 'users/alice/healthDaily/device-2026-12-21'), record('alice', 'device-2026-12-21', full)));
+    await assertFails(setDoc(doc(bob(), 'users/alice/healthDaily/device-2026-12-20'), record('alice', 'device-2026-12-20', full)));
+    await assertFails(updateDoc(doc(bob(), 'users/alice/healthDaily/device-2026-12-21'), { latestHr: 200 }));
+    await assertSucceeds(setDoc(doc(alice(), 'users/alice/settings/devices'), { health: { sources: [{ app: 'com.garmin', name: 'Garmin', types: ['steps'], lastAt: 1 }] } }, { merge: true }));
+    await assertFails(getDoc(doc(bob(), 'users/alice/settings/devices')));
+  });
 });
 
 describe('testimonials', () => {
