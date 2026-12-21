@@ -19,6 +19,18 @@ export interface FoodItem {
   countries?: string[];
   category?: string;
   reviewStatus?: 'approved' | 'pending_review';
+  /** Whether the values describe the food as eaten or uncooked. */
+  state?: 'cooked' | 'raw';
+  /** Laboratory analysis, calculated from a recipe, or an estimate / label. */
+  confidence?: 'high' | 'medium' | 'low';
+  /** Set to another id on an older duplicate kept only for past logs. */
+  canonicalId?: string;
+}
+
+/** Grains and pulses whose values are for the dry, uncooked weight: weighing them cooked would triple the calories. */
+export function isUncooked(f: Pick<FoodItem, 'name' | 'category' | 'state'>): boolean {
+  if (f.state === 'cooked' || /\b(cooked|boiled|roasted|puffed|baked)\b/i.test(f.name)) return false;
+  return /cereal grains|cereals and millets|grain legumes|^legumes/i.test(f.category ?? '') && (f.state === 'raw' || /\b(raw|dry|uncooked|dal|whole|milled|flakes)\b/i.test(f.name));
 }
 
 export const EMPTY_NUTRIENTS: Nutrients = { calories: 0, proteinG: 0, carbsG: 0, fatG: 0, fiberG: 0, sugarG: 0, sodiumMg: 0 };

@@ -40,7 +40,7 @@ export const FoodLog = BaseRecord.extend({
   foodId: z.string().nullable(),
   name: z.string().min(1).max(160),
   servingLabel: z.string().max(80),
-  servings: z.number().positive().max(100),
+  servings: z.number().positive().max(5000),
   grams: z.number().min(0).max(5000).nullable(),
   nutrients: Nutrients,
   foodSource: z.string().max(40).optional(), // usda | off | curated | custom | ai
@@ -48,6 +48,8 @@ export const FoodLog = BaseRecord.extend({
   per100g: Nutrients.optional(),
   unitId: z.string().max(20).optional(),
   unitGrams: z.number().positive().max(5000).optional(),
+  /** Grams per ml used for cups and spoons, kept so an edit converts them the same way. */
+  density: z.number().positive().max(3).optional(),
   servingsOptions: z.array(z.object({ label: z.string(), grams: z.number() })).max(8).optional(),
   timeMinutes: z.number().int().min(0).max(1439).optional(),
   /** Product photo when the food has one (Open Food Facts), shown as a rounded thumbnail. */

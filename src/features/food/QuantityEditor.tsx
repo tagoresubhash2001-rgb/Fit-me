@@ -3,17 +3,25 @@ import { useTranslation } from 'react-i18next';
 import { AlertTriangle } from 'lucide-react';
 import { Select, Stepper, cn } from '../../components/ui';
 import { useSession } from '../../data/session';
-import { GENERIC_UNITS, MULTIPLIERS, clampQuantity, nutrientsFor, stepFor, unitOptionsFor, type UnitOption } from '../../domain/quantity';
+import {
+  GENERIC_UNITS,
+  MULTIPLIERS,
+  decimalsFor,
+  maxFor,
+  minFor,
+  resolveOption,
+  stepFor,
+  switchUnit,
+  unitOptionsFor,
+  type QuantityState,
+  type UnitFood,
+  type UnitOption,
+} from '../../domain/quantity';
 import { matchAllergens, matchRestrictions } from '../../domain/allergens';
-import type { FoodItem } from '../../domain/nutrition';
-import type { Nutrients } from '../../domain/models';
 
-export interface QuantityState {
-  unitId: string;
-  quantity: number | '';
-}
+export { quantityResult, type QuantityState } from '../../domain/quantity';
 
-export function useUnitOptions(food: Pick<FoodItem, 'servings'>): UnitOption[] {
+export function useUnitOptions(food: UnitFood): UnitOption[] {
   const { t, i18n } = useTranslation();
   return useMemo(() => {
     const labels = Object.fromEntries(GENERIC_UNITS.map((u) => [u, t(`qty.units.${u}`)])) as Record<(typeof GENERIC_UNITS)[number], string>;
@@ -41,7 +49,7 @@ export function AllergyWarning({ names, className }: { names: string[]; classNam
 /** Quantity with stepper, unit dropdown and multiplier chips (owner correction 8). */
 export function QuantityEditor({ options, state, onChange }: { options: UnitOption[]; state: QuantityState; onChange: (s: QuantityState) => void }) {
   const { t } = useTranslation();
-  const option = options.find((o) => o.id === state.unitId) ?? options[0];
+  const option = resolveOption(options, state);
   const step = stepFor(option.id);
   return (
     <div className="flex flex-col gap-3">
@@ -49,31 +57,42 @@ export function QuantityEditor({ options, state, onChange }: { options: UnitOpti
         <Stepper
           label={t('food.quantity')}
           value={state.quantity}
-          onChange={(q) => onChange({ ...state, quantity: q })}
+          onChange={(q) => onChange({ ...state, quantity: q, exactGrams: undefined })}
           step={step}
-          min={step}
-          max={option.id === 'g' || option.id === 'ml' ? 5000 : 50}
+          decimals={decimalsFor(option.id)}
+          min={Math.min(step, maxFor(option))}
+          typedMin={minFor(option.id)}
+          max={maxFor(option)}
           decreaseLabel={t('common.decrease')}
           increaseLabel={t('common.increase')}
         />
         <Select
           label={t('food.unit')}
           value={option.id}
-          onChange={(e) => {
-            const next = options.find((o) => o.id === e.target.value)!;
-            // Keep the same amount of food when switching units, then round to the new unit's step.
-            const grams = (typeof state.quantity === 'number' ? state.quantity : 1) * option.grams;
-            onChange({ unitId: next.id, quantity: clampQuantity(grams / next.grams, next.id) });
-          }}
+          onChange={(e) => onChange(switchUnit(options, state, e.target.value))}
         >
           {options.map((o) => (
             <option key={o.id} value={o.id}>
               {o.label}
-              {o.id !== 'g' && o.id !== 'ml' ? ` (${Math.round(o.grams)} g${o.approximate ? `, ${t('qty.approx')}` : ''})` : ''}
+              {o.id === 'g' || o.id === 'custom' || (o.id === 'ml' && o.grams === 1) ? '' : ` (${o.approximate ? '≈ ' : ''}${Math.round(o.grams * 10) / 10} g)`}
             </option>
           ))}
         </Select>
       </div>
+      {option.id === 'custom' && (
+        <Stepper
+          label={t('qty.customWeight')}
+          value={state.customGrams ?? option.grams}
+          onChange={(g) => onChange({ ...state, customGrams: g, exactGrams: undefined })}
+          step={10}
+          decimals={1}
+          min={1}
+          max={2000}
+          decreaseLabel={t('common.decrease')}
+          increaseLabel={t('common.increase')}
+        />
+      )}
+      {option.approximate && <p className="text-caption text-muted">{t('qty.approx')}</p>}
       {option.id !== 'g' && option.id !== 'ml' && (
         <div className="flex flex-wrap gap-2" role="group" aria-label={t('qty.quick')}>
           {MULTIPLIERS.map((m) => (
@@ -81,7 +100,7 @@ export function QuantityEditor({ options, state, onChange }: { options: UnitOpti
               key={m}
               type="button"
               aria-pressed={state.quantity === m}
-              onClick={() => onChange({ ...state, quantity: m })}
+              onClick={() => onChange({ ...state, quantity: m, exactGrams: undefined })}
               className={cn('h-9 rounded-full border px-3.5 text-small font-medium transition-colors duration-150 active:scale-95', state.quantity === m ? 'border-primary bg-primary-subtle text-primary-text' : 'border-line bg-surface text-ink hover:bg-raised')}
             >
               {m}×
@@ -91,10 +110,4 @@ export function QuantityEditor({ options, state, onChange }: { options: UnitOpti
       )}
     </div>
   );
-}
-
-export function quantityResult(per100g: Nutrients, options: UnitOption[], s: QuantityState) {
-  const option = options.find((o) => o.id === s.unitId) ?? options[0];
-  const q = typeof s.quantity === 'number' && s.quantity > 0 ? s.quantity : 0;
-  return { option, quantity: q, grams: Math.round(q * option.grams), nutrients: nutrientsFor(per100g, q, option) };
 }

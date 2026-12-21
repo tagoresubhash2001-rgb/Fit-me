@@ -426,7 +426,9 @@
     "saveAndAdd": "Save and add",
     "seePlans": "See plans",
     "leftToday": "{{kcal}} kcal left today",
-    "overToday": "{{kcal}} kcal over today's target"
+    "overToday": "{{kcal}} kcal over today's target",
+    "uncookedWeight": "These values are for the uncooked weight. For cooked food, choose the cooked version.",
+    "standardRecipe": "Worked out from a standard home recipe. Your recipe may differ."
   },
   "water": {
     "title": "Water",
@@ -1060,8 +1062,12 @@
       "cup": "cup",
       "tbsp": "tbsp",
       "tsp": "tsp",
-      "slice": "slice"
-    }
+      "slice": "slice",
+      "bowl": "bowl (250 ml)",
+      "glass": "glass (250 ml)",
+      "custom": "my own portion"
+    },
+    "customWeight": "Weight of one portion (g)"
   },
   "shell": {
     "collapse": "Collapse sidebar",

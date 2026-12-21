@@ -17,6 +17,7 @@ import {
   SwipeRow,
 } from '../../components/ui';
 import { AllergyWarning, QuantityEditor, quantityResult, useUnitOptions, type QuantityState } from './QuantityEditor';
+import { withLoggedUnit } from '../../domain/quantity';
 import { TimeField } from '../onboarding/BodyFields';
 import { useRecords } from '../../data/useRecords';
 import { useSession } from '../../data/session';
@@ -189,7 +190,7 @@ export default function FoodScreen() {
                               <span className="block truncate text-body text-ink">{l.name}</span>
                               <span className="block truncate text-caption text-muted">
                                 {l.unitId === 'g' || l.unitId === 'ml'
-                                  ? `${n(l.servings)} ${l.servingLabel}`
+                                  ? `${n(l.servings, 1)} ${l.servingLabel}`
                                   : l.servings === 1
                                     ? l.servingLabel
                                     : `${n(l.servings, 2)} × ${l.servingLabel}`}{' '}
@@ -302,7 +303,9 @@ function EditFoodSheet({
           : [],
     [log],
   );
-  const options = useUnitOptions({ servings });
+  const unitFood = useMemo(() => ({ servings, name: log?.name, density: log?.density }), [servings, log]);
+  const baseOptions = useUnitOptions(unitFood);
+  const options = useMemo(() => (log ? withLoggedUnit(baseOptions, log) : baseOptions), [baseOptions, log]);
   // State starts from the entry itself (the sheet is keyed by entry id), so nothing the user does in the
   // first frames can be overwritten by a late initialising effect.
   const [state, setState] = useState<QuantityState>(() => {
@@ -311,7 +314,7 @@ function EditFoodSheet({
       log.unitId && options.some((o) => o.id === log.unitId)
         ? log.unitId
         : (options.find((o) => o.label === log.servingLabel)?.id ?? options[0]?.id ?? 'g');
-    return { unitId: match, quantity: log.servings };
+    return { unitId: match, quantity: log.servings, ...(match === 'custom' ? { customGrams: log.unitGrams } : {}) };
   });
   const [legacyQty, setLegacyQty] = useState<number | ''>(() => log?.servings ?? '');
   const [slot, setSlot] = useState<MealSlot>(() => log?.slot ?? 'breakfast');

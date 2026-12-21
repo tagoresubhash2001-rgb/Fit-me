@@ -10,6 +10,7 @@ import { useFeatures } from '../../data/appConfig';
 import { Button, Card, EmptyState, Input, Sheet, Skeleton, Tabs, Badge, SwipeRow, toast } from '../../components/ui';
 import { AllergyWarning, QuantityEditor, quantityResult, useUnitOptions, type QuantityState } from './QuantityEditor';
 import { matchAllergens, matchRestrictions } from '../../domain/allergens';
+import { densityFor } from '../../domain/quantity';
 import {
   searchFoods,
   searchFoodsPage,
@@ -22,7 +23,7 @@ import { createRecord, replaceRecord, softDelete, restore, updateRecord } from '
 import { reportError } from '../../lib/errors';
 import { useAllRecords } from '../../data/useRecords';
 import { useCanUse, useSession } from '../../data/session';
-import { displayName, isLikelyDuplicate, scaleNutrients, sumNutrients, type FoodItem } from '../../domain/nutrition';
+import { displayName, isLikelyDuplicate, isUncooked, scaleNutrients, sumNutrients, type FoodItem } from '../../domain/nutrition';
 import type { FoodLog, MealSlot, Nutrients } from '../../domain/models';
 import { useFormat } from '../../lib/hooks';
 
@@ -95,6 +96,11 @@ export function NutrientRows({ n, showMicros }: { n: Nutrients; showMicros: bool
   );
 }
 
+const density = (f: FoodItem) => {
+  const d = densityFor(f);
+  return d ? { density: Math.round(d.gPerMl * 1000) / 1000 } : {};
+};
+
 /** Strips micronutrients for Free users before saving (Premium data is computed but not stored or shown). */
 function forPlan(n: Nutrients, premium: boolean): Nutrients {
   if (premium) return n;
@@ -114,11 +120,14 @@ function QuantityPanel({ food, onAdd, busy }: { food: FoodItem; onAdd: (r: Retur
       <div>
         <p className="text-title text-ink">{displayName(food, i18n.language)}</p>
         <p className="text-caption text-muted">{t('food.source', { source: t(`food.sources.${food.source}`) })}</p>
+        {isUncooked(food) && <p className="text-caption text-accent">{t('food.uncookedWeight')}</p>}
+        {food.reviewStatus === 'pending_review' && <p className="text-caption text-muted">{t('food.standardRecipe')}</p>}
       </div>
       <AllergyWarning names={names} />
       <QuantityEditor options={options} state={state} onChange={setState} />
       <p className="text-small font-medium text-ink">
-        {t('food.nutrition')} · {r.grams} g{r.option.approximate ? ` (${t('qty.approx')})` : ''}
+        {t('food.nutrition')} · {r.option.approximate ? '≈ ' : ''}
+        {r.grams} g
       </p>
       <NutrientRows n={r.nutrients} showMicros={micros} />
       <Button id="add-food-confirm" fullWidth disabled={r.quantity <= 0} loading={busy} onClick={() => onAdd(r)}>
@@ -424,6 +433,7 @@ export function AddFoodSheet({
                 per100g: forPlan(picked.per100g, premium),
                 unitId: r.option.id,
                 unitGrams: r.option.grams,
+                ...density(picked),
                 servingsOptions: picked.servings.slice(0, 8).map(({ label, grams }) => ({ label, grams })),
               })
             }
