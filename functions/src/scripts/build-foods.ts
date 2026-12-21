@@ -16,6 +16,7 @@ import { buildUsdaFoods } from '../foods/usda';
 import {
   computeDish,
   dishFoods,
+  finalizeCatalog,
   fnddsFoods,
   foundationFoods,
   ifctFoods,
@@ -76,7 +77,7 @@ function main() {
           .map((l) => JSON.parse(l) as OffProduct),
       )
     : [];
-  const all = [...legacyCuratedFoods(), ...dishFoods(table), ...ifctFoods(ifct), ...fnddsFoods(need('fndds')), ...foundationFoods(need('foundation')), ...sr, ...off];
+  const all = finalizeCatalog([...legacyCuratedFoods(), ...dishFoods(table), ...ifctFoods(ifct), ...fnddsFoods(need('fndds')), ...foundationFoods(need('foundation')), ...sr, ...off]);
   const ids = new Set<string>();
   for (const f of all) {
     if (ids.has(f.id)) throw new Error(`duplicate id ${f.id}`);

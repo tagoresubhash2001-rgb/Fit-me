@@ -3,7 +3,7 @@
  *   GOOGLE_APPLICATION_CREDENTIALS=<key> node lib/scripts/seed-foods.js --project fit-me1 --catalog catalog.json [--dry-run]
  *   (emulator: FIRESTORE_EMULATOR_HOST=127.0.0.1:8080 FIREBASE_STORAGE_EMULATOR_HOST=127.0.0.1:9199 ... --project demo-fitmeai)
  * Safety: new foods are created; existing food documents only receive the new search fields (aliases,
- * keywords, dataset, search tokens) and keep their nutrition values. Nothing is deleted.
+ * keywords, dataset, search tokens, missing name languages, canonical id, recipe) and keep their nutrition values. Nothing is deleted.
  */
 import { readFileSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
@@ -12,6 +12,7 @@ import { FieldValue, getFirestore } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import type { CatalogFood } from '../foods/catalog';
 import { fold, normalize } from '../foods/search';
+import { NAME_CORRECTIONS } from '../foods/dishes';
 import { INDEX_META, INDEX_PATH, type IndexFood } from '../foods/indexMeta';
 
 const arg = (name: string) => {
@@ -33,6 +34,18 @@ export function tokensFor(f: Pick<CatalogFood, 'name' | 'aliases' | 'names' | 'b
   return [...set].slice(0, 400);
 }
 
+type Names = Record<string, string>;
+
+/**
+ * Names to store for a food that already exists: languages it lacks are added, a name an admin may have edited is
+ * kept, and only the known wrong names in NAME_CORRECTIONS are replaced.
+ */
+export function mergeNames(id: string, stored: Names | undefined, built: Names | undefined): Names {
+  const out: Names = { ...built, ...stored };
+  for (const [lang, c] of Object.entries(NAME_CORRECTIONS[id] ?? {})) if (out[lang] === c.from) out[lang] = c.to;
+  return out;
+}
+
 async function main() {
   const project = arg('project');
   const catalogPath = arg('catalog');
@@ -43,7 +56,7 @@ async function main() {
   const db = getFirestore();
   const foods = JSON.parse(readFileSync(catalogPath, 'utf8')) as CatalogFood[];
 
-  const existing = new Set((await db.collection('foods').select().get()).docs.map((d) => d.id));
+  const existing = new Map((await db.collection('foods').select('names').get()).docs.map((d) => [d.id, d.get('names') as Names | undefined]));
   const existingMicros = new Set((await db.collection('foodMicros').select().get()).docs.map((d) => d.id));
   let created = 0;
   let enriched = 0;
@@ -51,13 +64,20 @@ async function main() {
   const writer = db.bulkWriter();
   writer.onWriteError((e) => e.failedAttempts < 5);
   for (const f of foods) {
-    const searchTokens = tokensFor(f);
+    const names = mergeNames(f.id, existing.get(f.id), f.names);
+    const searchTokens = tokensFor({ ...f, names });
     const extra = {
       aliases: f.aliases,
       ...(f.keywords?.length ? { keywords: f.keywords } : {}),
       ...(f.cuisine ? { cuisine: f.cuisine } : {}),
       dataset: f.dataset,
       searchTokens,
+      ...(Object.keys(names).length ? { names } : {}),
+      canonicalId: f.canonicalId ?? f.id,
+      ...(f.confidence ? { confidence: f.confidence } : {}),
+      ...(f.ingredients ? { ingredients: f.ingredients } : {}),
+      ...(f.method ? { method: f.method } : {}),
+      ...(f.state ? { state: f.state } : {}),
       // Add-only enrichment for FitMe recipes: diet, allergen and meal-type tags from the ingredient list.
       ...(f.diet ? { diet: f.diet, allergens: f.allergens ?? [], mealTypes: f.mealTypes ?? [] } : {}),
     };
@@ -68,7 +88,6 @@ async function main() {
       created++;
       const doc = {
         name: f.name,
-        ...(f.names ? { names: f.names } : {}),
         ...extra,
         category: f.category,
         countries: f.countries,
@@ -98,12 +117,13 @@ async function main() {
     const snap = await db.collection('foods').select('per100g', 'servings', 'name', 'names').get();
     for (const d of snap.docs) stored.set(d.id, d.data());
   }
-  const index: IndexFood[] = foods.map((f) => {
+  // An older duplicate stays in Firestore for past logs but is not offered in search.
+  const index: IndexFood[] = foods.filter((f) => (f.canonicalId ?? f.id) === f.id).map((f) => {
     const s = stored.get(f.id);
     return {
       id: f.id,
       name: s?.name ?? f.name,
-      ...(s?.names ?? f.names ? { names: s?.names ?? f.names } : {}),
+      ...(s?.names ?? f.names ? { names: mergeNames(f.id, s?.names, f.names) } : {}),
       aliases: f.aliases,
       ...(f.keywords?.length ? { keywords: f.keywords } : {}),
       ...(f.brand ? { brand: f.brand } : {}),
@@ -114,8 +134,10 @@ async function main() {
       dataset: f.dataset,
       rank: f.rank,
       per100g: s?.per100g ?? f.per100g,
-      servings: s?.servings ?? f.servings,
+      servings: s?.servings?.length ? s.servings : f.servings,
       reviewStatus: f.reviewStatus,
+      ...(f.confidence ? { confidence: f.confidence } : {}),
+      ...(f.state ? { state: f.state } : {}),
       ...(Object.keys(f.micros).length ? { micros: f.micros as Record<string, number> } : {}),
     };
   });

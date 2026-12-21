@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { computeDish, dishFoods, ifctFoods, legacyCuratedFoods, parseIfct, type IngredientTable, type CatalogFood } from '../src/foods/catalog';
+import { computeDish, dishFoods, finalizeCatalog, ifctFoods, legacyCuratedFoods, parseIfct, type IngredientTable, type CatalogFood } from '../src/foods/catalog';
 import { DISHES } from '../src/foods/dishes';
 import { INGREDIENTS } from '../src/foods/ingredients';
-import { editDistance, fold, FoodIndex } from '../src/foods/search';
-import { tokensFor } from '../src/scripts/seed-foods';
+import { editDistance, fold, FoodIndex, romanize } from '../src/foods/search';
+import { REGIONAL_DISHES } from '../src/foods/regional';
+import { VERNACULAR, VERNACULAR_BY_ID } from '../src/foods/vernacular';
+import { mergeNames, tokensFor } from '../src/scripts/seed-foods';
 
 // Every ingredient at 100 kcal / 100 g (rice-like macros) so recipe arithmetic is easy to check.
 const table = Object.fromEntries(Object.keys(INGREDIENTS).map((k) => [k, { calories: 100, proteinG: 2, carbsG: 20, fatG: 1, fiberG: 1, sodiumMg: 10 }])) as unknown as IngredientTable;
@@ -157,5 +159,110 @@ describe('catalogue building', () => {
   it('offline tokens include folded prefixes and aliases', () => {
     const t = tokensFor({ name: 'Idli', aliases: ['idly'], names: { te: 'ఇడ్లీ' } });
     expect(t).toEqual(expect.arrayContaining(['id', 'idl', 'idli', 'idly']));
+  });
+});
+
+/** Regional search on the real recipe catalogue (ingredient values are a test table; names and ranking are real). */
+const regional = new FoodIndex(finalizeForTest());
+function finalizeForTest() {
+  const vernacular = Object.entries(VERNACULAR).map(([code, x]) => generic(`ifct-${code}`, x.aliases[0], { source: 'ifct', countries: ['IN'], aliases: x.aliases, names: x.names as Record<string, string>, rank: 60 }));
+  const staples = Object.entries(VERNACULAR_BY_ID).map(([id, x]) => generic(id, x.aliases[0]));
+  return finalizeCatalog([...legacyCuratedFoods(), ...dishFoods(table), ...vernacular, ...staples]).filter((f) => f.canonicalId === f.id);
+}
+const first = (q: string, language = 'en') => regional.search(q, { country: 'IN', language, limit: 10 });
+
+describe('regional catalogue and search (owner list)', () => {
+  it.each([
+    ['palakura pappu', 'Palakura pappu'], ['పాలకూర పప్పు', 'Palakura pappu'], ['கீரை பருப்பு', 'Palakura pappu'], ['palakoora pappu', 'Palakura pappu'],
+    ['tomato pappu', 'Tomato pappu'], ['gongura pappu', 'Gongura pappu'], ['dosakaya pappu', 'Dosakaya pappu'], ['dosakayapappu', 'Dosakaya pappu'], ['mamidikaya pappu', 'Mamidikaya pappu'], ['mudda pappu', 'Mudda pappu'],
+    ['kandipappu', 'Toor dal (tadka)'], ['kandi pappu', 'Toor dal (tadka)'], ['pesara pappu', 'Moong dal'], ['pappu charu', 'Pappu charu'],
+    ['tomato curry', 'Tomato curry'], ['vankaya kura', 'Vankaya kura'], ['వంకాయ కూర', 'Vankaya kura'], ['aloo curry', 'Aloo curry'], ['aloo fry', 'Potato fry'], ['bangaladumpa fry', 'Potato fry'], ['tomato potato curry', 'Tomato potato curry'],
+    ['munakkaya tomato curry', 'Munakkaya tomato curry'], ['bendakaya fry', 'Okra fry (bendakaya vepudu)'], ['dondakaya fry', 'Ivy gourd fry (dondakaya vepudu)'], ['beans fry', 'Beans fry'], ['cabbage curry', 'Cabbage curry'],
+    ['sorakaya curry', 'Sorakaya curry'], ['beerakaya curry', 'Beerakaya curry'], ['బీరకాయ కూర', 'Beerakaya curry'], ['dosakaya curry', 'Dosakaya curry'],
+    ['tomato pachadi', 'Tomato pachadi'], ['gongura pachadi', 'Gongura pachadi'], ['dosakaya pachadi', 'Dosakaya pachadi'], ['vankaya pachadi', 'Vankaya pachadi'], ['allam pachadi', 'Allam pachadi'], ['kobbari pachadi', 'Coconut chutney'],
+    ['pesarattu', 'Pesarattu (green gram dosa)'], ['pulihora', 'Tamarind rice (pulihora)'], ['ragi sangati', 'Ragi sangati / mudde'], ['ragi mudde', 'Ragi sangati / mudde'], ['jonna roti', 'Jowar roti'], ['curd rice', 'Curd rice'],
+    ['sambar', 'Sambar'], ['సాంబార్', 'Sambar'], ['சாம்பார்', 'Sambar'], ['rasam', 'Rasam'], ['saaru', 'Rasam'],
+    ['keerai kootu', 'Keerai kootu'], ['kootu', 'Kootu'], ['tomato thokku', 'Tomato thokku'], ['pongal', 'Ven pongal'], ['lemon rice', 'Lemon rice'],
+    ['bisi bele bath', 'Bisi bele bath'], ['akki roti', 'Akki roti'], ['kosambari', 'Kosambari'], ['avial', 'Avial'], ['olan', 'Olan'], ['erissery', 'Erissery'], ['puttu', 'Puttu'], ['appam', 'Appam'], ['thoran', 'Thoran'],
+    ['dal tadka', 'Dal tadka'], ['dal makhani', 'Dal makhani'], ['rajma', 'Rajma (kidney bean curry)'], ['chole', 'Chole (chickpea curry)'], ['aloo gobi', 'Aloo gobi'], ['bhindi masala', 'Bhindi masala'], ['palak paneer', 'Palak paneer'], ['vegetable pulao', 'Vegetable pulao'],
+    ['tomoto pappu', 'Tomato pappu'], ['అన్నం', 'White rice (cooked)'], ['rice', 'White rice (cooked)'],
+  ])('%s -> %s first, and is not flagged as a partial match', (q, name) => {
+    const r = first(q);
+    expect(r.items[0]?.name).toBe(name);
+    expect(r.partial).toBe(false);
+  });
+
+  it.each([
+    ['పాలు', 'milk'], ['milk', 'milk'], ['perugu', 'curd'], ['పెరుగు', 'curd'], ['banana', 'banana'], ['முருங்கைக்காய்', 'drumstick'], ['kakarakaya', 'bitter gourd'],
+  ])('staple %s resolves to the plain food, not a dish made with it', (q, alias) => {
+    expect(first(q).items[0].aliases).toContain(alias);
+  });
+
+  it.each([
+    ['pappu', 5],
+    ['tomato', 5],
+    ['poriyal', 5],
+    ['palya', 5],
+    ['kuzhambu', 2],
+    ['keerai', 3],
+  ])('generic query %s offers choices instead of one dish', (q, atLeast) => {
+    const got = first(q).items.map((f) => f.name);
+    expect(new Set(got).size).toBeGreaterThanOrEqual(atLeast);
+  });
+
+  it('never answers a named vegetable with an unrelated dish', () => {
+    for (const q of ['sorakaya curry', 'beerakaya curry', 'dosakaya pappu', 'akki roti']) {
+      const got = first(q).items.map((f) => f.name);
+      for (const wrong of ['Prawn curry', 'Mudda pappu', 'Pear', 'Ragi roti']) expect(got, q).not.toContain(wrong);
+    }
+  });
+
+  it('one record per dish: no name leads to two canonical records with the same name', () => {
+    const catalog = finalizeForTest();
+    const seen = new Map<string, string>();
+    for (const f of catalog.filter((x) => x.source === 'curated')) {
+      const k = f.name.toLowerCase();
+      expect(seen.get(k), k).toBeUndefined();
+      seen.set(k, f.id);
+    }
+    expect(catalog.map((f) => f.id)).not.toContain('cur-in-rice');
+    expect(catalog.find((f) => f.id === 'dish-gl-rice-cooked')!.aliases).toContain('rice');
+  });
+
+  it('native names use one script only and every regional dish has a Telugu or Tamil name', () => {
+    const script: Record<string, RegExp> = { te: /^[ఀ-౿‌\s(),/-]+$/, ta: /^[஀-௿\s(),/-]+$/, hi: /^[ऀ-ॿ\s(),/-]+$/ };
+    for (const f of [...REGIONAL_DISHES, ...Object.values(VERNACULAR).map((x) => ({ id: x.aliases[0], names: x.names }))])
+      for (const [lang, n] of Object.entries(f.names ?? {})) expect(n, `${f.id} ${lang}`).toMatch(script[lang]);
+    for (const x of REGIONAL_DISHES) expect(Boolean(x.names?.te || x.names?.ta), x.id).toBe(true);
+  });
+
+  it('romanises Indian scripts the way people type them', () => {
+    expect(fold(romanize('బీరకాయ'))).toBe(fold('beerakaya'));
+    expect(fold(romanize('సాంబార్'))).toBe(fold('sambar'));
+    expect(fold(romanize('வெண்டைக்காய்'))).toBe(fold('vendaikkaay'));
+    expect(romanize('dosa')).toBe('dosa');
+  });
+
+  it('every record says how its values were obtained', () => {
+    const f = finalizeForTest();
+    expect(f.find((x) => x.id === 'dish-at-tomato-curry')).toMatchObject({ confidence: 'medium', state: 'cooked', reviewStatus: 'pending_review', canonicalId: 'dish-at-tomato-curry' });
+    expect(f.find((x) => x.id === 'dish-at-tomato-curry')!.ingredients).toHaveProperty('tomato');
+    expect(f.find((x) => x.id === 'cur-in-sambar')!.confidence).toBe('low');
+    expect(f.find((x) => x.id === 'ifct-L002')!.confidence).toBe('high');
+  });
+
+  it('recipe weights are plausible for the served portion', () => {
+    // Water is added or lost while cooking; a ratio outside this range would mean a typing mistake.
+    for (const x of REGIONAL_DISHES) {
+      const solids = Object.values(x.recipe).reduce((a, b) => a + b, 0);
+      expect(solids / x.grams, x.id).toBeLessThan(2.4);
+      expect(solids / x.grams, x.id).toBeGreaterThan(0.25);
+    }
+  });
+
+  it('the seed adds missing languages, keeps edited names and fixes only known wrong ones', () => {
+    expect(mergeNames('dish-x', { te: 'edited' }, { te: 'built', ta: 'new' })).toEqual({ te: 'edited', ta: 'new' });
+    expect(mergeNames('dish-ni-baingan-bharta', { te: 'వంకాయ పచ్చడి' }, {}).te).toBe('బైంగన్ భర్తా');
+    expect(mergeNames('dish-ni-baingan-bharta', { te: 'admin' }, {}).te).toBe('admin');
   });
 });

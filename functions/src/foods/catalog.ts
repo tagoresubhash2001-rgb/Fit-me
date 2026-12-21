@@ -2,9 +2,10 @@ import { allergensOf, dietClass, planRole, planSlots, type DietClass, type PlanS
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { csvObjects, parseCsv } from './csv';
-import { CURATED_ALIASES, DISHES, type Dish, type Unit } from './dishes';
+import { CURATED_ALIASES, DISHES, SUPERSEDED, type Dish, type Unit } from './dishes';
 import { curatedFoods } from './curated';
 import { INGREDIENTS, type Ingredient, type IngredientRef } from './ingredients';
+import { PORTIONS, VERNACULAR, VERNACULAR_BY_ID } from './vernacular';
 import { looksBranded, portionLabel } from './usda';
 import type { FoodMicrosDoc } from './types';
 
@@ -39,6 +40,43 @@ export interface CatalogFood {
   diet?: DietClass;
   allergens?: string[];
   mealTypes?: PlanSlot[];
+  /** The record that represents this dish. Differs from `id` only for an older duplicate kept for past logs. */
+  canonicalId?: string;
+  /** Raw ingredients in grams for one serving (FitMe recipes only). */
+  ingredients?: Record<string, number>;
+  method?: string;
+  /** Whether the values describe the food as eaten or uncooked. */
+  state?: 'cooked' | 'raw';
+  /** How the values were obtained: analysed in a laboratory, calculated from a recipe, or an estimate / label. */
+  confidence?: 'high' | 'medium' | 'low';
+}
+
+/**
+ * Fills the fields every record shares: confidence from its source, and one canonical record per dish. The canonical
+ * record takes over the names of the older duplicate, so every name leads to one result.
+ */
+export function finalizeCatalog(foods: CatalogFood[]): CatalogFood[] {
+  const byId = new Map(foods.map((f) => [f.id, f]));
+  for (const [old, canonical] of Object.entries(SUPERSEDED)) {
+    const from = byId.get(old);
+    const to = byId.get(canonical);
+    if (!from || !to) throw new Error(`superseded pair ${old} -> ${canonical} not in the catalogue`);
+    to.aliases = [...new Set([...to.aliases, from.name, ...from.aliases])].filter((a) => a !== to.name);
+    to.names = { ...from.names, ...to.names };
+  }
+  for (const [id, extra] of Object.entries(VERNACULAR_BY_ID)) {
+    const f = byId.get(id);
+    if (!f) throw new Error(`${id} not in the catalogue`);
+    f.aliases = [...new Set([...f.aliases, ...extra.aliases])];
+    f.names = { ...f.names, ...extra.names };
+  }
+  return foods.map((f) => ({ ...f, canonicalId: SUPERSEDED[f.id] ?? f.id, confidence: f.confidence ?? confidenceOf(f) }));
+}
+
+function confidenceOf(f: CatalogFood): NonNullable<CatalogFood['confidence']> {
+  if (f.source === 'ifct' || f.dataset.includes('SR Legacy') || f.dataset.includes('Foundation')) return 'high';
+  if (f.source === 'usda' || f.ingredients) return 'medium';
+  return 'low';
 }
 
 export type Per100 = CatalogFood['per100g'] & FoodMicrosDoc;
@@ -114,7 +152,8 @@ export function ifctFoods(rows: IfctRow[]): CatalogFood[] {
       return {
         id: `ifct-${x.code}`,
         name: x.name.replace(/-\s*all varieties$/i, '').replace(/\s+/g, ' ').trim(),
-        aliases: [],
+        ...(VERNACULAR[x.code] ? { names: VERNACULAR[x.code].names as Record<string, string> } : {}),
+        aliases: VERNACULAR[x.code]?.aliases ?? [],
         keywords: ifctAliases(x.localNames),
         cuisine: 'Indian',
         category: x.group,
@@ -124,7 +163,8 @@ export function ifctFoods(rows: IfctRow[]): CatalogFood[] {
         sourceId: x.code,
         per100g: { calories, proteinG, carbsG, fatG, fiberG },
         micros,
-        servings: [],
+        servings: PORTIONS[x.code] ?? [],
+        ...(/\b(raw|dal|fresh)\b/i.test(x.name) ? { state: 'raw' as const } : {}),
         rank: 60,
         reviewStatus: 'approved' as const,
         license: 'Indian Food Composition Tables 2017, National Institute of Nutrition (ICMR), Hyderabad',
@@ -337,6 +377,9 @@ export function dishFoods(table: IngredientTable): CatalogFood[] {
       rank: 90,
       reviewStatus: 'pending_review' as const,
       license: 'FitMe curated recipe (Sindulis Innovative Solutions); ingredient values IFCT 2017 / USDA FoodData Central',
+      ingredients: dish.recipe as Record<string, number>,
+      ...(dish.method ? { method: dish.method } : {}),
+      state: dish.state ?? ('cooked' as const),
       diet: dietClass(dish.recipe),
       allergens: allergensOf(dish.recipe),
       mealTypes: planSlots(dish.category, planRole(dish.category, dish.id) ?? 'full'),

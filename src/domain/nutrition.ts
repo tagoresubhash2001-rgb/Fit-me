@@ -112,7 +112,7 @@ export function normalize(s: string): string {
 export function foldWord(w: string): string {
   if (!/^[a-z0-9]+$/.test(w)) return w;
   let s = w;
-  if (s.length >= 4 && s.endsWith('s') && !s.endsWith('ss')) s = s.slice(0, -1);
+  if (s.length >= 4 && s.endsWith('s') && !s.endsWith('ss') && !s.endsWith('aas')) s = s.slice(0, -1);
   s = s
     .replace(/ee/g, 'i')
     .replace(/oo/g, 'u')

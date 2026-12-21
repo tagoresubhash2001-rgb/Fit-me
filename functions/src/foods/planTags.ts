@@ -15,7 +15,7 @@ const TREE_NUTS: Ingredient[] = ['cashew', 'almond'];
 /** Costlier ingredients: a dish without any of these is tagged "budget". A simple, documented heuristic, not prices. */
 const COSTLY: Ingredient[] = [...MEAT, ...SEAFOOD, 'paneer', 'khoa', 'cream', 'cheese', 'mozzarella', 'parmesan', 'cashew', 'almond', 'raisins', 'dates', 'avocado', 'apricotDried', 'oliveOil', 'mushroom', 'quinoa', 'butter'];
 /** Jain: no meat, fish, egg, honey, or root vegetables / onion / garlic. */
-const JAIN_EXCLUDED: Ingredient[] = ['onion', 'garlic', 'potato', 'carrot', 'beetroot', 'ginger', 'sweetPotato', 'colocasia', 'tapioca', 'honey'];
+const JAIN_EXCLUDED: Ingredient[] = ['onion', 'garlic', 'potato', 'carrot', 'beetroot', 'ginger', 'sweetPotato', 'colocasia', 'tapioca', 'yam', 'cassava', 'honey'];
 
 const ALLERGEN_INGREDIENTS: Record<string, Ingredient[]> = {
   peanuts: ['peanuts', 'peanutButter'],
@@ -34,7 +34,7 @@ const ALLERGEN_INGREDIENTS: Record<string, Ingredient[]> = {
   banana: ['banana', 'rawBanana'],
   tomato: ['tomato', 'tomatoPuree'],
   chickpea: ['chickpeas', 'besan', 'chanaDal', 'blackChana'],
-  lentils: ['chanaDal', 'uradDal', 'moongDal', 'moong', 'masoorDal', 'toorDal', 'horseGram'],
+  lentils: ['chanaDal', 'uradDal', 'moongDal', 'moong', 'masoorDal', 'toorDal', 'horseGram', 'cowpea'],
   oats: ['oats'],
   rice: ['rice', 'parboiledRice', 'brownRice', 'poha', 'puffedRice', 'riceNoodles'],
   chocolate: ['cocoa'],
@@ -68,7 +68,7 @@ export function isJain(recipe: Dish['recipe']): boolean {
 }
 
 /** Ingredients that make up the dish (salt, oil, spices and water left out), for "use what I have". */
-const MINOR: Ingredient[] = ['salt', 'oil', 'ghee', 'turmeric', 'cumin', 'mustardSeeds', 'pepper', 'redChilli', 'greenChilli', 'curryLeaves', 'coriander', 'ginger', 'garlic', 'sugar', 'lemon', 'mint'];
+const MINOR: Ingredient[] = ['salt', 'oil', 'ghee', 'turmeric', 'cumin', 'mustardSeeds', 'fenugreekSeeds', 'pepper', 'redChilli', 'greenChilli', 'curryLeaves', 'coriander', 'ginger', 'garlic', 'sugar', 'lemon', 'mint'];
 export function mainIngredients(recipe: Dish['recipe']): string[] {
   return (Object.entries(recipe) as Array<[Ingredient, number]>)
     .filter(([i, g]) => g > 0 && !MINOR.includes(i))

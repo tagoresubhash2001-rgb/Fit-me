@@ -29,7 +29,7 @@ async function overlay(sinceMs: number): Promise<{ upsert: IndexFood[]; hidden: 
   for (const d of snap.docs) {
     const f = d.data();
     latest = Math.max(latest, f.updatedAt?.toMillis?.() ?? sinceMs);
-    if (f.status === 'hidden') {
+    if (f.status === 'hidden' || (f.canonicalId && f.canonicalId !== d.id)) {
       hidden.add(d.id);
       continue;
     }
@@ -49,6 +49,8 @@ async function overlay(sinceMs: number): Promise<{ upsert: IndexFood[]; hidden: 
       per100g: f.per100g,
       servings: f.servings ?? [],
       reviewStatus: f.reviewStatus,
+      confidence: f.confidence,
+      state: f.state,
     });
   }
   return { upsert, hidden, latest };
