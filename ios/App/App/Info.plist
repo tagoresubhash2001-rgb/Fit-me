@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>NSHealthShareUsageDescription</key>
-	<string>FitMe reads your steps, distance, energy, heart rate, resting heart rate, heart rate variability, blood oxygen, sleep, workouts and weight from Apple Health to show your daily activity and progress. You choose what to share and can turn it off at any time in the Health app.</string>
+	<string>FitMe reads your steps, distance, energy, heart rate, resting heart rate, heart rate variability, blood oxygen, breathing rate, blood pressure, blood glucose, sleep, workouts, height, weight and body fat from Apple Health to show your daily activity and progress. You choose what to share and can turn it off at any time in the Health app.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>FitMe uses the camera when you choose to scan a meal or take a profile photo.</string>
 	<key>NSMotionUsageDescription</key>
@@ -20,9 +20,9 @@
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>FitMe opens your photo library when you choose a meal photo to scan or a profile photo.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>FitMe uses the microphone only when you tap Talk in the coach chat to transcribe your question before you send it.</string>
+	<string>FitMe uses the microphone only when you tap the microphone in the coach chat or when adding food, to turn what you say into text you can check.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>FitMe uses speech recognition to convert your spoken coach questions into editable text on your device.</string>
+	<string>FitMe uses speech recognition to turn your spoken questions and meals into text you can edit.</string>
   <key>CAPACITOR_DEBUG</key>
 	<string>$(CAPACITOR_DEBUG)</string>
 	<key>CFBundleDevelopmentRegion</key>

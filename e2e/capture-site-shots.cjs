@@ -30,7 +30,7 @@ initializeApp({ projectId: 'demo-fitmeai' });
 const SHOTS = [
   ['home', '/app/', async (p) => p.locator('#card-calories').waitFor()],
   ['food', '/app/food', async (p) => p.getByText('Idli with sambar').first().waitFor()],
-  ['activity', '/app/health/steps', async (p) => p.locator('#heart-rate-card').waitFor()],
+  ['activity', '/app/health/heart', async (p) => p.locator('#heart-rate-card').waitFor()],
   [
     'workouts',
     '/app/workouts',

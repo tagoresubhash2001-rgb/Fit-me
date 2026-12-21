@@ -14,7 +14,7 @@ import { db, storage } from '../lib/firebase';
 export const USER_COLLECTIONS = [
   'foodLogs', 'waterLogs', 'workoutLogs', 'weightLogs', 'sleepLogs', 'stepLogs',
   'plans', 'schedule', 'habits', 'reports', 'savedMeals', 'recipes', 'customFoods', 'healthDaily', 'progressPhotos',
-  'yogaRoutines', 'glucoseLogs', 'medications', 'medicationDoses', 'mealPlans', 'fitnessPlans', 'inbox',
+  'yogaRoutines', 'glucoseLogs', 'medications', 'medicationDoses', 'mealPlans', 'fitnessPlans', 'favoriteFoods', 'inbox',
 ] as const;
 /** Settings documents under users/{uid}/settings (must match firestore.rules). */
 export const SETTINGS_DOCS = ['consents', 'notifications', 'devices', 'privacy', 'activeTimer', 'yogaSafety', 'glucose', 'careConsent'] as const;

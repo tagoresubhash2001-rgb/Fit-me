@@ -5,16 +5,36 @@ import { singleFlight, withTimeout } from '../lib/capabilities';
 import { isNative, platform } from '../lib/platform';
 import { prefetchRange, upsertRecordStatus, userTz } from './records';
 import { currentUid } from './session';
-import { addDays, localDate, localMinutes } from '../domain/dates';
+import { addDays, localDate, localMinutes, startOfLocalDay } from '../domain/dates';
 import { validMgdl } from '../domain/glucose';
-import { byLocalDay, deviceRecordId, hourlyByLocalDay, pushHistory, sleepNights, sleepStageMinutes, workoutName, type SyncEntry } from '../domain/healthSync';
+import {
+  averageByDay,
+  byLocalDay,
+  collectSources,
+  deviceRecordId,
+  hourlyByLocalDay,
+  hourlyHeart,
+  newestHeart,
+  pushHistory,
+  sleepNights,
+  sleepSegments,
+  sleepStageMinutes,
+  sourceLabel,
+  totalFromOneSource,
+  validBloodPressure,
+  workoutActivity,
+  workoutName,
+  type SourceSeen,
+  type SourcedSample,
+  type SyncEntry,
+} from '../domain/healthSync';
 
 /**
  * Apple Health (iOS, includes Apple Watch) and Health Connect (Android, includes Wear OS, Samsung Health,
  * Fitbit and other apps that write to it). Google Fit is not used: its APIs are deprecated and shutting down.
  * Browsers cannot read watch or health-platform data, so on the web this module reports "unavailable".
  */
-const BASE_TYPES: HealthDataType[] = ['steps', 'distance', 'calories', 'totalCalories', 'heartRate', 'restingHeartRate', 'heartRateVariability', 'oxygenSaturation', 'respiratoryRate', 'sleep', 'workouts', 'weight', 'bodyFat', 'bloodGlucose'];
+const BASE_TYPES: HealthDataType[] = ['steps', 'distance', 'calories', 'totalCalories', 'heartRate', 'restingHeartRate', 'heartRateVariability', 'oxygenSaturation', 'respiratoryRate', 'sleep', 'workouts', 'weight', 'bodyFat', 'bloodGlucose', 'bloodPressure', 'height'];
 /** Exercise minutes and sleeping wrist temperature exist only in Apple Health (Health Connect has no such records). */
 const IOS_TYPES: HealthDataType[] = ['exerciseTime', 'appleSleepingWristTemperature'];
 export const HEALTH_TYPES: HealthDataType[] = platform() === 'ios' ? [...BASE_TYPES, ...IOS_TYPES] : BASE_TYPES;
@@ -31,6 +51,8 @@ export interface HealthStatus {
   denied: HealthDataType[];
   lastSyncAt: number | null;
   lastSyncCounts?: Record<string, number>;
+  /** Apps and watches whose data really arrived in the last sync. */
+  sources?: SourceSeen[];
   /** Newest first: when each sync ran and whether it worked. */
   history?: SyncEntry[];
 }
@@ -65,7 +87,7 @@ async function availability(): Promise<{ availability: HealthStatus['availabilit
 /** Current connection state: stored choice plus what the platform says is granted right now (revocation aware). */
 export async function healthStatus(): Promise<HealthStatus> {
   const [a, snap] = await Promise.all([availability(), withTimeout(getDoc(settingsRef()), 5000, 'health_settings').catch(() => null)]);
-  const stored = (snap?.get('health') ?? {}) as { connected?: boolean; lastSyncAt?: { toMillis(): number }; lastSyncCounts?: Record<string, number>; history?: SyncEntry[] };
+  const stored = (snap?.get('health') ?? {}) as { connected?: boolean; lastSyncAt?: { toMillis(): number }; lastSyncCounts?: Record<string, number>; history?: SyncEntry[]; sources?: SourceSeen[] };
   let granted: HealthDataType[] = [];
   let denied: HealthDataType[] = [];
   if (a.availability === 'ready' && stored.connected) {
@@ -85,14 +107,18 @@ export async function healthStatus(): Promise<HealthStatus> {
     denied,
     lastSyncAt: stored.lastSyncAt?.toMillis?.() ?? null,
     lastSyncCounts: stored.lastSyncCounts,
+    sources: Array.isArray(stored.sources) ? stored.sources : [],
     history: Array.isArray(stored.history) ? stored.history : [],
   };
 }
 
+/** The system screens are read and answered by the user (Health Connect shows an introduction the first time). */
+const HEALTH_DIALOG_MS = 5 * 60_000;
+
 export async function connectHealth(): Promise<'granted' | 'denied' | 'unavailable'> {
   return singleFlight('connect_health', async () => {
     if (!(await healthAvailable())) return 'unavailable';
-    const res = await withTimeout((await healthPlugin()).Health.requestAuthorization({ read: HEALTH_TYPES }), 45000, 'health_request_auth');
+    const res = await withTimeout((await healthPlugin()).Health.requestAuthorization({ read: HEALTH_TYPES }), HEALTH_DIALOG_MS, 'health_request_auth');
     // iOS does not reveal whether reading was allowed, so treat the completed request as connected.
     const ok = platform() === 'ios' || res.readAuthorized.length > 0;
     await saveState({ connected: ok, grantedTypes: res.readAuthorized, connectedAt: serverTimestamp() });
@@ -182,7 +208,7 @@ async function runSync(days: number): Promise<Record<string, number>> {
   const tz = userTz();
   const endDate = new Date().toISOString();
   const startDay = addDays(localDate(Date.now(), tz), -(days - 1));
-  const startDate = new Date(`${startDay}T00:00:00`).toISOString();
+  const startDate = startOfLocalDay(startDay, tz).toISOString();
   const deviceName = healthAppName() === 'healthKit' ? 'Apple Health' : 'Health Connect';
   const counts: Record<string, number> = {};
   const epoch = syncEpoch;
@@ -209,27 +235,79 @@ async function runSync(days: number): Promise<Record<string, number>> {
     const r = (await safe(() => h.queryAggregated({ dataType, startDate, endDate, bucket: 'day', aggregation: 'average' })))?.samples ?? [];
     return new Map(r.filter((x) => Number.isFinite(x.value) && x.value > 0).map((x) => [localDate(new Date(x.startDate).getTime(), tz), x.value]));
   };
-  const hourStart = new Date(`${addDays(localDate(Date.now(), tz), -1)}T00:00:00`).toISOString();
+  /**
+   * Single records of one type for the whole range, one day at a time, newest day first. Health Connect fills a page
+   * from the OLDEST record on, so one read over the range would lose the newest days as soon as the limit is reached
+   * (a watch writes blood oxygen every minute). Both platforms refuse daily averages for these types.
+   */
+  let sources: SourceSeen[] = [];
+  const perDay = async (dataType: HealthDataType, limit = 1000): Promise<SourcedSample[]> => {
+    const out: SourcedSample[] = [];
+    let missed = 0;
+    for (let i = days - 1; i >= 0; i--) {
+      const from = startOfLocalDay(addDays(startDay, i), tz);
+      const to = i === days - 1 ? endDate : startOfLocalDay(addDays(startDay, i + 1), tz).toISOString();
+      const r = await safe(() => h.readSamples({ dataType, startDate: from.toISOString(), endDate: to, limit, ascending: false }));
+      if (r) out.push(...(r.samples as SourcedSample[]));
+      // Not allowed or not supported fails for every day: do not ask 30 times.
+      else if (++missed >= 2 && !out.length) break;
+    }
+    sources = collectSources(sources, dataType, out);
+    return out;
+  };
+  const hourStart = startOfLocalDay(addDays(localDate(Date.now(), tz), -1), tz).toISOString();
+  const ios = platform() === 'ios';
+  const none = Promise.resolve([] as SourcedSample[]);
 
-  const [steps, distance, energy, totalEnergy, hrRes, resting, hrv, spo2, resp, wristTemp, exerciseMin, hourlyRes, fatRes, stepSamplesRes, latestHrRes] =
-    await Promise.all([
-      daily('steps'),
-      daily('distance'),
-      daily('calories'),
-      daily('totalCalories'),
-      safe(() => h.queryAggregated({ dataType: 'heartRate', startDate, endDate, bucket: 'day', aggregation: ['average', 'min', 'max'] })),
-      avgByDay('restingHeartRate'),
-      avgByDay('heartRateVariability'),
-      avgByDay('oxygenSaturation'),
-      avgByDay('respiratoryRate'),
-      platform() === 'ios' ? avgByDay('appleSleepingWristTemperature') : Promise.resolve(new Map<string, number>()),
-      platform() === 'ios' ? daily('exerciseTime') : Promise.resolve(new Map<string, number>()),
-      safe(() => h.queryAggregated({ dataType: 'steps', startDate: hourStart, endDate, bucket: 'hour', aggregation: 'sum' })),
-      safe(() => h.readSamples({ dataType: 'bodyFat', startDate, endDate, limit: 50 })),
-      safe(() => h.readSamples({ dataType: 'steps', startDate, endDate, limit: 1000 })),
-      // The newest single heart rate reading (newest first), shown with its time.
-      safe(() => h.readSamples({ dataType: 'heartRate', startDate, endDate, limit: 1, ascending: false })),
-    ]);
+  const [steps, distance, energy, hrRes, resting, hrvS, spo2S, respS, wristS, exerciseS, totalS, hourlyRes, hourlyHrRes, fatRes, stepSamples] = await Promise.all([
+    daily('steps'),
+    daily('distance'),
+    daily('calories'),
+    safe(() => h.queryAggregated({ dataType: 'heartRate', startDate, endDate, bucket: 'day', aggregation: ['average', 'min', 'max'] })),
+    avgByDay('restingHeartRate'),
+    perDay('heartRateVariability'),
+    perDay('oxygenSaturation'),
+    perDay('respiratoryRate'),
+    ios ? perDay('appleSleepingWristTemperature') : none,
+    ios ? perDay('exerciseTime') : none,
+    perDay('totalCalories'),
+    safe(() => h.queryAggregated({ dataType: 'steps', startDate: hourStart, endDate, bucket: 'hour', aggregation: 'sum' })),
+    safe(() => h.queryAggregated({ dataType: 'heartRate', startDate: hourStart, endDate, bucket: 'hour', aggregation: ['average', 'min', 'max'] })),
+    safe(() => h.readSamples({ dataType: 'bodyFat', startDate, endDate, limit: 50 })),
+    perDay('steps', 500),
+  ]);
+  // Blood pressure: the newest pair of each day, kept as measured. Height: the newest value, used for BMI only.
+  const [bpS, heightS] = await Promise.all([
+    perDay('bloodPressure', 200) as Promise<Array<SourcedSample & { systolic?: number; diastolic?: number }>>,
+    safe(() => h.readSamples({ dataType: 'height', startDate, endDate, limit: 20, ascending: false })).then((r) => r?.samples ?? []),
+  ]);
+  const bp = new Map<string, { bpSys: number; bpDia: number; bpAt: number }>();
+  for (const x of bpS) {
+    const at = Date.parse(x.startDate);
+    const d = localDate(at, tz);
+    if (validBloodPressure(x.systolic, x.diastolic) && at > (bp.get(d)?.bpAt ?? 0)) bp.set(d, { bpSys: Math.round(x.systolic!), bpDia: Math.round(x.diastolic!), bpAt: at });
+  }
+  const tall = heightS.find((x) => x.value >= 100 && x.value <= 250);
+  const height = tall ? new Map([[localDate(Date.parse(tall.startDate), tz), Math.round(tall.value * 10) / 10]]) : new Map<string, number>();
+  const hrv = averageByDay(hrvS, tz, { min: 1, max: 400 });
+  // Health Connect reports SpO2 as a percentage, HealthKit as a fraction.
+  const spo2 = averageByDay(spo2S.map((x) => ({ ...x, value: x.value <= 1 ? x.value * 100 : x.value })), tz, { min: 50, max: 100 });
+  const resp = averageByDay(respS, tz, { min: 4, max: 60 });
+  const wristTemp = averageByDay(wristS, tz, { min: 25, max: 45 });
+  const exerciseMin = totalFromOneSource(exerciseS, tz);
+  const totalEnergy = totalFromOneSource(totalS, tz);
+
+  /**
+   * The newest single heart rate reading. The hour it belongs to is found first (from the hourly, else daily, summary)
+   * and only that stretch is read: asking for "the newest 1" returns the oldest record of the range on Android.
+   */
+  const lastBucket = [...(hourlyHrRes?.samples ?? []), ...(hrRes?.samples ?? [])].reduce<{ startDate: string; endDate: string } | null>(
+    (best, x) => (!best || Date.parse(x.startDate) > Date.parse(best.startDate) ? x : best),
+    null,
+  );
+  const latestHrSamples = lastBucket ? ((await safe(() => h.readSamples({ dataType: 'heartRate', startDate: lastBucket.startDate, endDate: lastBucket.endDate, limit: 0, ascending: false })))?.samples ?? []) : [];
+  sources = collectSources(sources, 'heartRate', latestHrSamples as SourcedSample[]);
+  const hourlyHr = hourlyHeart(hourlyHrRes?.samples ?? [], tz);
 
   const hrByDay = new Map((hrRes?.samples ?? []).map((s) => [localDate(new Date(s.startDate).getTime(), tz), s]));
   // Steps by hour for the last two days (today's chart and yesterday's for comparison).
@@ -242,25 +320,25 @@ async function runSync(days: number): Promise<Record<string, number>> {
   }
 
   // Which apps and watches the steps came from (Samsung Health, Wear OS, Fitbit, Apple Watch ...), per day.
-  const stepSamples = stepSamplesRes?.samples ?? [];
   const sourcesByDay = new Map<string, Set<string>>();
   for (const x of stepSamples) {
-    if (!x.sourceName) continue;
+    const label = sourceLabel(x);
+    if (!label) continue;
     const d = localDate(new Date(x.startDate).getTime(), tz);
     if (!sourcesByDay.has(d)) sourcesByDay.set(d, new Set());
-    sourcesByDay.get(d)!.add(String(x.sourceName).slice(0, 40));
+    sourcesByDay.get(d)!.add(label);
   }
   const sourcesFor = (d: string) => [...(sourcesByDay.get(d) ?? [])].slice(0, 6);
 
   // Latest reading: kept on the day it was measured, only when it is a believable heart rate.
-  const lastHr = latestHrRes?.samples?.[0];
+  const lastHr = newestHeart(latestHrSamples as SourcedSample[]);
   const lastHrAt = lastHr ? new Date(lastHr.startDate).getTime() : NaN;
   const latest =
-    lastHr && Number.isFinite(lastHrAt) && lastHr.value >= 25 && lastHr.value <= 250
-      ? { date: localDate(lastHrAt, tz), latestHr: Math.round(lastHr.value), latestHrAt: lastHrAt, ...(lastHr.sourceName ? { latestHrSource: String(lastHr.sourceName).slice(0, 40) } : {}) }
+    lastHr && Number.isFinite(lastHrAt)
+      ? { date: localDate(lastHrAt, tz), latestHr: Math.round(lastHr.value), latestHrAt: lastHrAt, ...(sourceLabel(lastHr) ? { latestHrSource: sourceLabel(lastHr) } : {}) }
       : null;
 
-  const dates = new Set([...(latest ? [latest.date] : []), ...steps.keys(), ...distance.keys(), ...energy.keys(), ...hrByDay.keys(), ...resting.keys(), ...hrv.keys(), ...spo2.keys(), ...resp.keys(), ...wristTemp.keys(), ...exerciseMin.keys(), ...fatByDay.keys(), ...hourly.keys()]);
+  const dates = new Set([...(latest ? [latest.date] : []), ...steps.keys(), ...distance.keys(), ...energy.keys(), ...hrByDay.keys(), ...resting.keys(), ...hrv.keys(), ...spo2.keys(), ...resp.keys(), ...wristTemp.keys(), ...exerciseMin.keys(), ...fatByDay.keys(), ...hourly.keys(), ...hourlyHr.keys(), ...bp.keys(), ...height.keys()]);
   // One read per collection for the whole range instead of one per day (null: read each record on its own).
   const lastDay = localDate(Date.now(), tz);
   const [knownDaily, knownSteps] = await Promise.all([prefetchRange('healthDaily', startDay, lastDay), prefetchRange('stepLogs', startDay, lastDay)]);
@@ -277,13 +355,15 @@ async function runSync(days: number): Promise<Record<string, number>> {
       ...(totalEnergy.has(date) ? { totalKcal: Math.round(totalEnergy.get(date)!) } : {}),
       ...(resting.has(date) ? { restingHr: Math.round(resting.get(date)!) } : {}),
       ...(hrv.has(date) ? { hrvMs: Math.round(hrv.get(date)! * 10) / 10 } : {}),
-      // Health Connect reports SpO2 as a percentage, HealthKit as a fraction.
-      ...(spo2.has(date) ? { spo2: Math.round((spo2.get(date)! <= 1 ? spo2.get(date)! * 100 : spo2.get(date)!) * 10) / 10 } : {}),
+      ...(spo2.has(date) ? { spo2: Math.round(spo2.get(date)! * 10) / 10 } : {}),
       ...(resp.has(date) ? { respRate: Math.round(resp.get(date)! * 10) / 10 } : {}),
       ...(wristTemp.has(date) ? { wristTempC: Math.round(wristTemp.get(date)! * 100) / 100 } : {}),
       ...(exerciseMin.has(date) ? { activeMin: Math.round(exerciseMin.get(date)!) } : {}),
       ...(fatByDay.has(date) ? { bodyFatPct: fatByDay.get(date)! } : {}),
       ...(hourly.has(date) ? { hourlySteps: hourly.get(date)! } : {}),
+      ...(hourlyHr.has(date) ? { hourlyHr: hourlyHr.get(date)! } : {}),
+      ...(bp.get(date) ?? {}),
+      ...(height.has(date) ? { heightCm: height.get(date)! } : {}),
       ...(latest?.date === date ? { latestHr: latest.latestHr, latestHrAt: latest.latestHrAt, ...(latest.latestHrSource ? { latestHrSource: latest.latestHrSource } : {}) } : {}),
     };
     await put('healthDaily', `device-${date}`, summary, { date, source: 'device', keepDeleted: true, known: inRange(date) ? knownDaily : null });
@@ -291,19 +371,20 @@ async function runSync(days: number): Promise<Record<string, number>> {
   }
   counts.days = dates.size;
 
-  const sleep = (await safe(() => h.readSamples({ dataType: 'sleep', startDate: new Date(Date.parse(startDate) - 86400000).toISOString(), endDate, limit: 500, ascending: true })))?.samples ?? [];
-  const nights = sleepNights(
-    sleep.map((s) => ({ startDate: s.startDate, endDate: s.endDate, value: s.value, sourceName: s.sourceName, state: (s as { sleepState?: string }).sleepState })),
-    tz,
-  );
+  // Newest first with room for a week of Apple Watch stages: an oldest-first limit would cut off last night.
+  const sleepRes = (await safe(() => h.readSamples({ dataType: 'sleep', startDate: new Date(Date.parse(startDate) - 86400000).toISOString(), endDate, limit: 3000, ascending: false })))?.samples ?? [];
+  sources = collectSources(sources, 'sleep', sleepRes as SourcedSample[]);
+  const sleep = sleepSegments(sleepRes as Parameters<typeof sleepSegments>[0]);
+  const nights = sleepNights(sleep, tz).filter((x) => x.date >= startDay);
   for (const n of nights) {
-    await put('sleepLogs', `device-sleep-${n.date}`, { startMinutes: n.startMinutes, endMinutes: n.endMinutes, durationMin: n.durationMin }, { date: n.date, source: 'device', keepDeleted: true });
-    const stages = sleepStageMinutes(sleep.map((s) => ({ startDate: s.startDate, endDate: s.endDate, state: (s as { sleepState?: string }).sleepState })), n, tz);
+    await put('sleepLogs', `device-sleep-${n.date}`, { startMinutes: n.startMinutes, endMinutes: n.endMinutes, durationMin: n.durationMin, ...(n.source ? { deviceName: sourceLabel({ sourceName: n.source }) } : {}) }, { date: n.date, source: 'device', keepDeleted: true });
+    const stages = sleepStageMinutes(sleep, n, tz);
     if (Object.keys(stages).length) await put('healthDaily', `device-${n.date}`, { sleepMin: n.durationMin, ...stages }, { date: n.date, source: 'device', keepDeleted: true });
   }
   counts.sleep = nights.length;
 
   const weights = (await safe(() => h.readSamples({ dataType: 'weight', startDate, endDate, limit: 100 })))?.samples ?? [];
+  sources = collectSources(sources, 'weight', weights as SourcedSample[]);
   for (const w of weights) {
     if (!(w.value >= 20 && w.value <= 400)) continue;
     const date = localDate(new Date(w.startDate).getTime(), tz);
@@ -312,12 +393,24 @@ async function runSync(days: number): Promise<Record<string, number>> {
   counts.weight = weights.length;
 
   const workouts = (await safe(() => h.queryWorkouts({ startDate, endDate, limit: 100 })))?.workouts ?? [];
+  sources = collectSources(sources, 'workouts', workouts.map((w) => ({ ...w, value: 1 })) as SourcedSample[]);
+  // Heart rate during the newest workouts only: one extra read each.
+  const withHr = new Set([...workouts].sort((a, b) => Date.parse(b.startDate) - Date.parse(a.startDate)).slice(0, 10));
   for (const w of workouts) {
+    const bpm = withHr.has(w) ? ((await safe(() => h.readSamples({ dataType: 'heartRate', startDate: w.startDate, endDate: w.endDate, limit: 0 })))?.samples ?? []).map((x) => x.value).filter((v) => v >= 25 && v <= 250) : [];
+    const km = (w.totalDistance ?? 0) / 1000;
+    const activity = workoutActivity(String(w.workoutType));
     const date = localDate(new Date(w.startDate).getTime(), tz);
     await put(
       'workoutLogs',
       deviceRecordId('workout', w.platformId, w.startDate),
-      { name: workoutName(String(w.workoutType)), durationMin: Math.round(w.duration / 60), sets: [], caloriesEst: Math.min(5000, Math.round(w.totalEnergyBurned ?? 0)) },
+      { name: workoutName(String(w.workoutType)), durationMin: Math.round(w.duration / 60), sets: [], caloriesEst: Math.min(5000, Math.round(w.totalEnergyBurned ?? 0)),
+        timeMinutes: Math.min(1439, Math.floor(localMinutes(new Date(w.startDate).getTime(), tz))),
+        ...(activity ? { activity } : {}),
+        ...(km > 0 && km <= 1000 ? { distanceKm: Math.round(km * 100) / 100 } : {}),
+        ...(bpm.length ? { avgHr: Math.round(bpm.reduce((a, b) => a + b, 0) / bpm.length), maxHr: Math.round(Math.max(...bpm.slice(0, 20000))) } : {}),
+        ...(sourceLabel(w) ? { deviceName: sourceLabel(w) } : {}),
+      },
       { date, source: 'device', keepDeleted: true },
     );
   }
@@ -325,15 +418,15 @@ async function runSync(days: number): Promise<Record<string, number>> {
 
   // Blood glucose written by a meter or CGM app to Health Connect / Apple Health (mg/dL on both). Each sample is
   // its own record (stable id), labelled as from the device; context is unknown, so it is stored as "random".
-  const glucose = (await safe(() => h.readSamples({ dataType: 'bloodGlucose', startDate, endDate, limit: 500 })))?.samples ?? [];
+  const glucose = await perDay('bloodGlucose');
   let glucoseCount = 0;
   for (const g of glucose) {
     if (!validMgdl(g.value)) continue;
     const at = new Date(g.startDate).getTime();
     await put(
       'glucoseLogs',
-      deviceRecordId('glucose', g.platformId, g.startDate),
-      { mgdl: Math.round(g.value * 10) / 10, context: 'random', minutes: Math.min(1439, Math.floor(localMinutes(at, tz))), deviceName: g.sourceName ? String(g.sourceName).slice(0, 40) : deviceName },
+      deviceRecordId('glucose', (g as { platformId?: string }).platformId, g.startDate),
+      { mgdl: Math.round(g.value * 10) / 10, context: 'random', minutes: Math.min(1439, Math.floor(localMinutes(at, tz))), deviceName: sourceLabel(g) ?? deviceName },
       { date: localDate(at, tz), source: 'device', keepDeleted: true },
     );
     glucoseCount++;
@@ -345,6 +438,6 @@ async function runSync(days: number): Promise<Record<string, number>> {
   if (queries > 0 && failedQueries === queries) throw Object.assign(new Error('health_no_data'), { code: 'health/no-access' });
   counts.pending = pending;
   // Does not set "connected": only connect and disconnect change that, so a sync can never undo a disconnect.
-  await saveState({ lastSyncAt: serverTimestamp(), lastSyncCounts: counts });
+  await saveState({ lastSyncAt: serverTimestamp(), lastSyncCounts: counts, sources });
   return counts;
 }

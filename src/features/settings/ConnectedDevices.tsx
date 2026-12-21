@@ -144,6 +144,11 @@ export function ConnectedDevices() {
                 <Button id="devices-sync" loading={busy === 'sync'} icon={<RefreshCw className="h-[18px] w-[18px]" strokeWidth={1.75} />} onClick={() => void run('sync')}>
                   {t('devices.syncNow')}
                 </Button>
+                {healthAppName() === 'healthConnect' && status.granted.length > 0 && status.granted.length < HEALTH_TYPES.length && !refused && (
+                  <Button id="devices-allow-more" variant="secondary" loading={busy === 'connect'} onClick={() => void run('connect')}>
+                    {t('devices.allowMore')}
+                  </Button>
+                )}
                 <Button variant="secondary" onClick={() => void openHealthSettings().catch(() => undefined)}>
                   {t('devices.managePermissions')}
                 </Button>
@@ -169,6 +174,33 @@ export function ConnectedDevices() {
               {t('devices.refusedHint', { app: name })}
             </p>
           )}
+          {status.connected && !!status.lastSyncAt && (
+            <div id="devices-sources" className="rounded-input bg-raised p-3">
+              <p className="text-small font-semibold text-ink">{t('devices.sources')}</p>
+              {status.sources?.length ? (
+                <ul className="mt-1 flex flex-col gap-1.5">
+                  {status.sources.map((s) => (
+                    <li key={`${s.app}|${s.name}`} className="text-small text-ink">
+                      {s.name}
+                      <span className="block text-caption text-muted">
+                        {s.types.map((x) => t(`devices.types.${x}`)).join(', ')} · {dateTime(s.lastAt)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-1 text-small text-muted">{t('devices.noSources', { app: name })}</p>
+              )}
+            </div>
+          )}
+          <details id="devices-help">
+            <summary className="cursor-pointer text-small font-semibold text-ink">{t('devices.help')}</summary>
+            <ol className="mt-2 flex list-decimal flex-col gap-1 ps-5 text-small text-muted">
+              {['1', '2', '3', '4'].map((k) => (
+                <li key={k}>{t(`devices.helpSteps.${k}`, { app: name })}</li>
+              ))}
+            </ol>
+          </details>
           {!!status.history?.length && (
             <details id="devices-history">
               <summary className="cursor-pointer text-small font-semibold text-ink">{t('devices.history')}</summary>
@@ -187,7 +219,7 @@ export function ConnectedDevices() {
           <p className="text-caption text-muted">{t('devices.keepData')}</p>
         </div>
       )}
-      <SupportedWatches />
+      <SupportedWatches status={status} />
     </Card>
   );
 }

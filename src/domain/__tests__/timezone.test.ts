@@ -19,3 +19,14 @@ describe('time zone follows the phone', () => {
     expect(validTimeZone('Mars/Base')).toBe(false);
   });
 });
+
+describe('startOfLocalDay', () => {
+  it('is local midnight, also across a clock change and in another zone than the phone', async () => {
+    const { startOfLocalDay } = await import('../dates');
+    expect(startOfLocalDay('2026-12-21', 'Asia/Kolkata').toISOString()).toBe('2026-12-20T18:30:00.000Z');
+    expect(startOfLocalDay('2026-12-21', 'UTC').toISOString()).toBe('2026-12-21T00:00:00.000Z');
+    expect(startOfLocalDay('2026-03-29', 'Europe/London').toISOString()).toBe('2026-03-29T00:00:00.000Z');
+    expect(startOfLocalDay('2026-03-30', 'Europe/London').toISOString()).toBe('2026-03-29T23:00:00.000Z');
+    expect(startOfLocalDay('2026-11-01', 'America/New_York').toISOString()).toBe('2026-11-01T04:00:00.000Z');
+  });
+});

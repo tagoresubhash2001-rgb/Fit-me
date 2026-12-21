@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ChevronLeft, ChevronRight, Plus, BookmarkPlus } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Plus, BookmarkPlus, Copy, Trash2 } from 'lucide-react';
 import {
   Button,
   Card,
@@ -17,14 +17,19 @@ import {
   SwipeRow,
 } from '../../components/ui';
 import { AllergyWarning, QuantityEditor, quantityResult, useUnitOptions, type QuantityState } from './QuantityEditor';
+import { withLoggedUnit } from '../../domain/quantity';
 import { TimeField } from '../onboarding/BodyFields';
 import { useRecords } from '../../data/useRecords';
 import { useSession } from '../../data/session';
-import { createRecord, softDelete, restore, updateRecord } from '../../data/records';
-import { useToday, useFormat, nowMinutes } from '../../lib/hooks';
+import { createRecord, newId, softDelete, restore, updateRecord } from '../../data/records';
+import { updateProfileFields } from '../../data/auth';
+import { syncHistoryDay, type HistoryEntry } from '../../data/foodHistory';
+import { MAX_CUSTOM_MEALS, amountText, copyOf, entriesOf, mealSections, per100Of, snapshot, targetFields, targetKey, type CustomMeal, type MealTarget } from '../../domain/foodHistory';
+import { CopyDaySheet, useCopyEntries, useMealName } from './HistoryPanel';
+import { useToday, useFormat, useMountedWhile, nowMinutes } from '../../lib/hooks';
 import { addDays, formatMinutes } from '../../domain/dates';
 import { MEAL_SLOTS, type FoodLog, type MealSlot } from '../../domain/models';
-import { slotForMinutes, sumNutrients, totalsBySlot } from '../../domain/nutrition';
+import { slotForMinutes, sumNutrients } from '../../domain/nutrition';
 import { AddFoodSheet } from './AddFoodSheet';
 import { caloriesLeft } from '../../domain/energy';
 import { useMediaQuery } from '../../lib/breakpoints';
@@ -37,36 +42,50 @@ export default function FoodScreen() {
   const date = params.get('date') ?? today;
   const profile = useSession((s) => s.profile)!;
   const logs = useRecords<FoodLog>('foodLogs', date, date);
-  const [addSlot, setAddSlot] = useState<MealSlot | null>(null);
+  // Yesterday's entries (of the open day) for "copy yesterday's breakfast"; the listener is shared and cached.
+  const before = useRecords<FoodLog>('foodLogs', addDays(date, -1), addDays(date, -1));
+  const mealName = useMealName();
+  const copy = useCopyEntries(date);
+  const customMeals: CustomMeal[] = profile.customMeals ?? [];
+  const sections = mealSections(MEAL_SLOTS, customMeals);
+  const [addTarget, setAddTarget] = useState<MealTarget | null>(null);
+  const [copyDay, setCopyDay] = useState(false);
+  const [mealSheet, setMealSheet] = useState(false);
   const [editing, setEditing] = useState<FoodLog | null>(null);
   const [replacing, setReplacing] = useState<FoodLog | null>(null);
-  const [saveSlot, setSaveSlot] = useState<MealSlot | null>(null);
-  const bySlot = useMemo(() => totalsBySlot(logs.rows), [logs.rows]);
+  const [saving, setSaving] = useState<MealTarget | null>(null);
+  useEffect(() => {
+    if (!logs.loading && !logs.error) syncHistoryDay(date, logs.rows as HistoryEntry[]);
+  }, [date, logs]);
   const total = sumNutrients(logs.rows.map((l) => l.nutrients));
   const left = caloriesLeft(profile.targets.calories, total.calories);
   const go = (d: string) => setParams(d === today ? {} : { date: d });
-  const defaultSlot = slotForMinutes(nowMinutes());
+  const defaultSlot: MealTarget = { slot: slotForMinutes(nowMinutes()) };
   // Split view (list + quick-add / edit panel) from 1024 px: tablet landscape and desktop.
   const split = useMediaQuery('(min-width: 1024px)');
-  const [quickSlot, setQuickSlot] = useState<MealSlot | null>(null);
+  const [quickSlot, setQuickSlot] = useState<MealTarget | null>(null);
   const [quick, setQuick] = useState({ key: 0, q: '', focus: false });
   const [addQuery, setAddQuery] = useState('');
-  const openAdd = (slot: MealSlot, q = '') => {
+  const openAdd = (slot: MealTarget, q = '') => {
     if (split) {
       setEditing(null);
       setQuickSlot(slot);
       setQuick((x) => ({ key: x.key + 1, q, focus: true }));
     } else {
       setAddQuery(q);
-      setAddSlot(slot);
+      setAddTarget(slot);
     }
   };
+  // The sheet is only in the page while it is open: each one keeps its own listeners.
+  const addMounted = useMountedWhile(!split && !!addTarget);
+  const [lastAdd, setLastAdd] = useState<MealTarget>(defaultSlot);
+  if (addTarget && addTarget !== lastAdd) setLastAdd(addTarget);
   // Deep links from search, the N shortcut and Home: /food?add=auto|<slot>&q=...
   const addParam = params.get('add');
   const qParam = params.get('q') ?? '';
   useEffect(() => {
     if (!addParam) return;
-    const slot = (MEAL_SLOTS as string[]).includes(addParam) ? (addParam as MealSlot) : defaultSlot;
+    const slot = (MEAL_SLOTS as string[]).includes(addParam) ? { slot: addParam as MealSlot } : defaultSlot;
     openAdd(slot, qParam);
     const next = new URLSearchParams(params);
     next.delete('add');
@@ -130,21 +149,24 @@ export default function FoodScreen() {
 
             {logs.error && <p className="text-small text-danger-text">{t('errors.loadFailed')}</p>}
 
-            {MEAL_SLOTS.map((slot) => {
-              const items = logs.rows.filter((l) => l.slot === slot);
-              if (slot === 'other' && !items.length) return null;
+            {sections.map((section) => {
+              const { slot } = section;
+              const items = entriesOf(logs.rows, section, customMeals);
+              if (slot === 'other' && !section.mealId && !items.length) return null;
+              const label = mealName(section);
+              const past = items.length || logs.loading ? [] : entriesOf(before.rows, section, customMeals);
               return (
-                <Card key={slot} id={`slot-${slot}`} className={slot === defaultSlot && date === today ? 'border-primary/30' : undefined}>
+                <Card key={targetKey(section)} id={`slot-${targetKey(section)}`} className={slot === defaultSlot.slot && date === today ? 'border-primary/30' : undefined}>
                   <div className="mb-2 flex items-center justify-between gap-2">
                     <div className="min-w-0">
-                      <h2 className="truncate text-body font-semibold text-ink">{t(`slots.${slot}`)}</h2>
+                      <h2 className="truncate text-body font-semibold text-ink">{label}</h2>
                       <p className="text-caption text-muted tabular-nums">
-                        {n(bySlot[slot].calories)} {t('common.kcal')}
+                        {n(sumNutrients(items.map((l) => l.nutrients)).calories)} {t('common.kcal')}
                       </p>
                     </div>
                     <div className="flex items-center gap-1">
                       {items.length > 0 && (
-                        <IconButton label={t('food.saveMeal')} onClick={() => setSaveSlot(slot)}>
+                        <IconButton label={t('food.saveMeal')} onClick={() => setSaving(section)}>
                           <BookmarkPlus className="h-[18px] w-[18px]" strokeWidth={1.75} />
                         </IconButton>
                       )}
@@ -152,7 +174,7 @@ export default function FoodScreen() {
                         size="sm"
                         variant="secondary"
                         icon={<Plus className="h-4 w-4" strokeWidth={1.75} />}
-                        onClick={() => openAdd(slot)}
+                        onClick={() => openAdd(section)}
                       >
                         {t('common.add')}
                       </Button>
@@ -161,7 +183,24 @@ export default function FoodScreen() {
                   {logs.loading ? (
                     <Skeleton className="h-10" />
                   ) : items.length === 0 ? (
-                    <p className="text-small text-muted">{t('food.emptySlot')}</p>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                      <p className="text-small text-muted">{t('food.emptySlot')}</p>
+                      {past.length > 0 && date === today && (
+                        <button
+                          type="button"
+                          className="inline-flex min-h-10 items-center gap-1.5 text-start text-small font-medium text-primary-text hover:underline"
+                          onClick={() =>
+                            void copy(
+                              past.map((l) => copyOf(l, section)),
+                              t('food.copied', { items: t('food.itemCount', { count: past.length }), slot: label }),
+                            )
+                          }
+                        >
+                          <Copy className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+                          {t('food.copyYesterday', { slot: label, kcal: n(sumNutrients(past.map((l) => l.nutrients)).calories) })}
+                        </button>
+                      )}
+                    </div>
                   ) : (
                     <ul className="-mx-2 flex flex-col divide-y divide-line">
                       {items.map((l) => (
@@ -188,12 +227,7 @@ export default function FoodScreen() {
                             <span className="min-w-0 flex-1">
                               <span className="block truncate text-body text-ink">{l.name}</span>
                               <span className="block truncate text-caption text-muted">
-                                {l.unitId === 'g' || l.unitId === 'ml'
-                                  ? `${n(l.servings)} ${l.servingLabel}`
-                                  : l.servings === 1
-                                    ? l.servingLabel
-                                    : `${n(l.servings, 2)} × ${l.servingLabel}`}{' '}
-                                · {n(l.nutrients.calories)} {t('common.kcal')}
+                                {amountText(l, n)} · {n(l.nutrients.calories)} {t('common.kcal')}
                                 {(l as FoodLog & { timeMinutes?: number }).timeMinutes !== undefined &&
                                   ` · ${formatMinutes((l as FoodLog & { timeMinutes: number }).timeMinutes, lang)}`}
                               </span>
@@ -206,6 +240,15 @@ export default function FoodScreen() {
                 </Card>
               );
             })}
+
+            <div className="flex flex-wrap gap-2">
+              <Button id="copy-day" variant="secondary" icon={<Copy className="h-4 w-4" strokeWidth={1.75} />} onClick={() => setCopyDay(true)}>
+                {t('food.copyDay')}
+              </Button>
+              <Button id="add-meal" variant="ghost" icon={<Plus className="h-4 w-4" strokeWidth={1.75} />} onClick={() => setMealSheet(true)}>
+                {t('food.addMeal')}
+              </Button>
+            </div>
           </div>
         }
         detail={
@@ -220,16 +263,17 @@ export default function FoodScreen() {
                   setEditing(null);
                   setReplacing(l);
                 }}
+                sections={sections}
               />
             ) : (
               <AddFoodSheet
-                key={`${quick.key}-${quickSlot ?? defaultSlot}-${date}`}
+                key={`${quick.key}-${targetKey(quickSlot ?? defaultSlot)}-${date}`}
                 inline
                 open
                 autoFocusSearch={quick.focus}
                 initialQuery={quick.q}
                 onClose={() => setQuick((x) => ({ key: x.key + 1, q: '', focus: false }))}
-                slot={quickSlot ?? defaultSlot}
+                target={quickSlot ?? defaultSlot}
                 date={date}
                 dayLogs={logs.rows}
               />
@@ -237,33 +281,35 @@ export default function FoodScreen() {
           ) : undefined
         }
       />
-      <AddFoodSheet
-        open={!split && !!addSlot}
-        onClose={() => setAddSlot(null)}
-        slot={addSlot ?? defaultSlot}
-        date={date}
-        dayLogs={logs.rows}
-        initialQuery={addQuery}
-        key={`m-${addSlot ?? 'none'}-${addQuery}`}
-      />
-      <EditFoodSheet
-        key={`m-${editing?.id ?? 'none'}`}
-        log={split ? null : editing}
-        onClose={() => setEditing(null)}
-        onReplace={(l) => {
-          setEditing(null);
-          setReplacing(l);
-        }}
-      />
-      <AddFoodSheet
-        open={!!replacing}
-        onClose={() => setReplacing(null)}
-        slot={replacing?.slot ?? defaultSlot}
-        date={date}
-        dayLogs={logs.rows}
-        replaceId={replacing?.id}
-      />
-      <SaveMealSheet slot={saveSlot} items={logs.rows.filter((l) => l.slot === saveSlot)} onClose={() => setSaveSlot(null)} />
+      {addMounted && (
+        <AddFoodSheet
+          key={`m-${targetKey(lastAdd)}-${addQuery}`}
+          open={!split && !!addTarget}
+          onClose={() => setAddTarget(null)}
+          target={lastAdd}
+          date={date}
+          dayLogs={logs.rows}
+          initialQuery={addQuery}
+        />
+      )}
+      {!split && editing && (
+        <EditFoodSheet
+          key={`m-${editing.id}`}
+          log={editing}
+          sections={sections}
+          onClose={() => setEditing(null)}
+          onReplace={(l) => {
+            setEditing(null);
+            setReplacing(l);
+          }}
+        />
+      )}
+      {replacing && (
+        <AddFoodSheet open onClose={() => setReplacing(null)} target={targetFields(replacing)} date={date} dayLogs={logs.rows} replaceId={replacing.id} />
+      )}
+      {saving && <SaveMealSheet name={mealName(saving)} items={entriesOf(logs.rows, saving, customMeals)} onClose={() => setSaving(null)} />}
+      {copyDay && <CopyDaySheet open date={date} onClose={() => setCopyDay(false)} />}
+      {mealSheet && <CustomMealsSheet meals={customMeals} onClose={() => setMealSheet(false)} />}
     </>
   );
 }
@@ -273,50 +319,48 @@ type LogWithExtras = FoodLog & { timeMinutes?: number };
 /** Edit a food entry: quantity, unit, meal slot, time, or replace the food (owner correction 10). */
 function EditFoodSheet({
   log,
+  sections,
   onClose,
   onReplace,
   inline,
 }: {
-  log: LogWithExtras | null;
+  log: LogWithExtras;
+  /** Meals the entry can be moved to. */
+  sections: MealTarget[];
   onClose: () => void;
   onReplace: (l: FoodLog) => void;
   inline?: boolean;
 }) {
   const { t } = useTranslation();
   // Entries saved before units existed have no per-100 g values: derive them from grams, else scale by servings.
-  const per100g = useMemo(() => {
-    if (!log) return null;
-    if (log.per100g) return log.per100g;
-    if (log.grams && log.grams > 0) {
-      const f = 100 / log.grams;
-      return Object.fromEntries(Object.entries(log.nutrients).map(([k, v]) => [k, (v as number) * f])) as FoodLog['nutrients'];
-    }
-    return null;
-  }, [log]);
+  const per100g = useMemo(() => per100Of(log), [log]);
   const servings = useMemo(
     () =>
-      log?.servingsOptions?.length
+      log.servingsOptions?.length
         ? log.servingsOptions
-        : log && log.grams && log.servings
+        : log.grams && log.servings
           ? [{ label: log.servingLabel, grams: log.grams / log.servings }]
           : [],
     [log],
   );
-  const options = useUnitOptions({ servings });
+  const unitFood = useMemo(() => ({ servings, name: log.name, density: log.density }), [servings, log]);
+  const baseOptions = useUnitOptions(unitFood);
+  const options = useMemo(() => withLoggedUnit(baseOptions, log), [baseOptions, log]);
   // State starts from the entry itself (the sheet is keyed by entry id), so nothing the user does in the
   // first frames can be overwritten by a late initialising effect.
   const [state, setState] = useState<QuantityState>(() => {
-    if (!log) return { unitId: 'g', quantity: 1 };
     const match =
       log.unitId && options.some((o) => o.id === log.unitId)
         ? log.unitId
         : (options.find((o) => o.label === log.servingLabel)?.id ?? options[0]?.id ?? 'g');
-    return { unitId: match, quantity: log.servings };
+    return { unitId: match, quantity: log.servings, ...(match === 'custom' ? { customGrams: log.unitGrams } : {}) };
   });
-  const [legacyQty, setLegacyQty] = useState<number | ''>(() => log?.servings ?? '');
-  const [slot, setSlot] = useState<MealSlot>(() => log?.slot ?? 'breakfast');
-  const [time, setTime] = useState(() => log?.timeMinutes ?? nowMinutes());
-  if (!log) return null;
+  const [legacyQty, setLegacyQty] = useState<number | ''>(() => log.servings);
+  const mealName = useMealName();
+  const copy = useCopyEntries(log.date);
+  const [meal, setMeal] = useState(() => (sections.some((x) => targetKey(x) === targetKey(log)) ? targetKey(log) : 'other'));
+  const target = sections.find((x) => targetKey(x) === meal) ?? { slot: 'other' as const };
+  const [time, setTime] = useState(() => log.timeMinutes ?? nowMinutes());
   const exact = per100g ? quantityResult(per100g, options, state) : null;
   const factor = !exact && typeof legacyQty === 'number' && legacyQty > 0 ? legacyQty / log.servings : 1;
   const nutrients = exact
@@ -327,7 +371,8 @@ function EditFoodSheet({
   const valid = exact ? exact.quantity > 0 : typeof legacyQty === 'number' && legacyQty > 0;
   const save = () => {
     const patch: Record<string, unknown> = {
-      slot,
+      // Moving out of the user's own meal clears its name (empty text; the server has no undefined).
+      ...(meal === targetKey(log) ? {} : { mealId: '', mealName: '', ...targetFields(target) }),
       timeMinutes: time,
       nutrients: { ...nutrients, calories: Math.round(nutrients.calories) },
     };
@@ -363,7 +408,17 @@ function EditFoodSheet({
       }
     >
       <div className="flex flex-col gap-4">
-        <p className="text-title text-ink">{log.name}</p>
+        <div className="flex items-start justify-between gap-2">
+          <p className="text-title text-ink">{log.name}</p>
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={<Copy className="h-4 w-4" strokeWidth={1.75} />}
+            onClick={() => void copy([copyOf(log)], t('food.logged', { name: log.name, slot: mealName(targetFields(log)) }))}
+          >
+            {t('food.logAgain')}
+          </Button>
+        </div>
         <AllergyWarning names={[log.name]} />
         {exact ? (
           <QuantityEditor options={options} state={state} onChange={setState} />
@@ -380,10 +435,10 @@ function EditFoodSheet({
           />
         )}
         <div className="grid grid-cols-2 gap-2">
-          <Select label={t('food.mealSlot')} value={slot} onChange={(e) => setSlot(e.target.value as MealSlot)}>
-            {MEAL_SLOTS.map((s) => (
-              <option key={s} value={s}>
-                {t(`slots.${s}`)}
+          <Select label={t('food.mealSlot')} value={meal} onChange={(e) => setMeal(e.target.value)}>
+            {sections.map((s) => (
+              <option key={targetKey(s)} value={targetKey(s)}>
+                {mealName(s)}
               </option>
             ))}
           </Select>
@@ -399,13 +454,9 @@ function EditFoodSheet({
   );
 }
 
-function SaveMealSheet({ slot, items, onClose }: { slot: MealSlot | null; items: FoodLog[]; onClose: () => void }) {
+function SaveMealSheet({ name: initial, items, onClose }: { name: string; items: FoodLog[]; onClose: () => void }) {
   const { t } = useTranslation();
-  const [name, setName] = useState('');
-  React.useEffect(() => {
-    setName(slot ? t(`slots.${slot}`) : '');
-  }, [slot, t]);
-  if (!slot) return null;
+  const [name, setName] = useState(initial);
   return (
     <Sheet
       open
@@ -419,15 +470,7 @@ function SaveMealSheet({ slot, items, onClose }: { slot: MealSlot | null; items:
           onClick={async () => {
             await createRecord('savedMeals', {
               name: name.trim(),
-              items: items.map(({ foodId, name: nm, servingLabel, servings, grams, nutrients, foodSource }) => ({
-                foodId,
-                name: nm,
-                servingLabel,
-                servings,
-                grams,
-                nutrients,
-                foodSource: foodSource ?? 'custom',
-              })),
+              items: items.map(snapshot),
             });
             toast(t('food.mealSaved'));
             onClose();
@@ -437,7 +480,57 @@ function SaveMealSheet({ slot, items, onClose }: { slot: MealSlot | null; items:
         </Button>
       }
     >
-      <Input label={t('food.recipeName')} value={name} onChange={(e) => setName(e.target.value)} />
+      <Input label={t('food.mealName')} value={name} maxLength={60} onChange={(e) => setName(e.target.value)} />
+    </Sheet>
+  );
+}
+
+/** The user's own meals next to breakfast, lunch and dinner. Removing one keeps its entries (shown under Other). */
+function CustomMealsSheet({ meals, onClose }: { meals: CustomMeal[]; onClose: () => void }) {
+  const { t } = useTranslation();
+  const [name, setName] = useState('');
+  const clean = name.trim();
+  const taken = [...meals.map((m) => m.name), ...MEAL_SLOTS.map((s) => t(`slots.${s}`))].some((x) => x.toLowerCase() === clean.toLowerCase());
+  const full = meals.length >= MAX_CUSTOM_MEALS;
+  return (
+    <Sheet open onClose={onClose} closeLabel={t('common.close')} title={t('food.addMeal')}>
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!clean || taken || full) return;
+          void updateProfileFields({ customMeals: [...meals, { id: newId('foodLogs'), name: clean }] });
+          toast(t('common.saved'));
+          onClose();
+        }}
+      >
+        {meals.length > 0 && (
+          <ul className="flex flex-col divide-y divide-line">
+            {meals.map((m) => (
+              <li key={m.id} className="flex items-center gap-2 py-1.5">
+                <span className="min-w-0 flex-1 truncate text-body text-ink">{m.name}</span>
+                <IconButton
+                  label={`${t('food.removeMeal')}: ${m.name}`}
+                  onClick={() => {
+                    void updateProfileFields({ customMeals: meals.filter((x) => x.id !== m.id) });
+                    toast(t('food.mealRemoved', { name: m.name }), 'info', { label: t('common.undo'), onClick: () => void updateProfileFields({ customMeals: meals }) });
+                  }}
+                >
+                  <Trash2 className="h-4 w-4" strokeWidth={1.75} />
+                </IconButton>
+              </li>
+            ))}
+          </ul>
+        )}
+        {!full && (
+          <>
+            <Input label={t('food.mealName')} hint={t('food.mealNameHint')} value={name} maxLength={40} error={clean && taken ? t('food.mealExists') : undefined} onChange={(e) => setName(e.target.value)} />
+            <Button type="submit" fullWidth disabled={!clean || taken}>
+              {t('common.save')}
+            </Button>
+          </>
+        )}
+      </form>
     </Sheet>
   );
 }

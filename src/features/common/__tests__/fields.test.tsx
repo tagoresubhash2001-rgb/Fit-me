@@ -100,9 +100,12 @@ describe('QuantityEditor', () => {
     await u.click(screen.getByRole('button', { name: 'Increase' }));
     expect(screen.getByTestId('kcal')).toHaveTextContent('220');
     await u.selectOptions(screen.getByLabelText('Unit'), 'own-0');
-    // 110 g is kept and shown as roti (40 g), rounded to the 0.5 step: 3 roti = 120 g
-    expect(screen.getByLabelText('Quantity')).toHaveValue('3');
-    expect(screen.getByTestId('kcal')).toHaveTextContent('240');
+    // The same 110 g shown as roti (40 g each): the amount of food does not change with the unit.
+    expect(screen.getByLabelText('Quantity')).toHaveValue('2.75');
+    expect(screen.getByTestId('kcal')).toHaveTextContent('220');
+    await u.selectOptions(screen.getByLabelText('Unit'), 'g');
+    expect(screen.getByLabelText('Quantity')).toHaveValue('110');
+    await u.selectOptions(screen.getByLabelText('Unit'), 'own-0');
     await u.click(screen.getByRole('button', { name: '2×' }));
     expect(screen.getByTestId('kcal')).toHaveTextContent('160');
   });

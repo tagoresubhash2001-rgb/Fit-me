@@ -1,5 +1,27 @@
 # FitMe release readiness
 
+## Master repair, 21 December 2026 (branch `feature/master-audit-repair`)
+
+**Not released. Nothing was pushed, deployed, published or changed in production.** Code status: INTEGRATION VERIFIED on emulators. Not RELEASE READY, because
+real devices, iPhone, real speech and the real photo AI are not tested. Results: `FITME_TEST_RESULTS.md`.
+
+Order for a release, after the owner approves. Pushing the work branch alone does not deploy.
+
+1. Push the branch and open a pull request. CI (three browser engines, Android build) runs only on the pull request.
+2. Raise the version number. This branch keeps 2.12.11.
+3. Deploy **rules and functions before the website**, so favourites and the new search exist when the new screens arrive.
+4. Run the food seed on production (backup of `foods` first). This also repairs the carbohydrate values. The deploy does not do this step.
+5. Android: update the Health apps declaration in Play Console for blood pressure and height, then release.
+6. Test with one real Android phone and watch using `FITME_DEVICE_TEST_REPORT.md`.
+
+Way back: deploy the earlier commit `19999a1`. New fields are optional, so the older app can still read the data. Seeded foods stay; they do no harm.
+
+Before a wide launch: nutritionist review of the recipes, a native reader for Telugu, Tamil and Hindi, terms of use for IFCT 2017 data, Firebase package update.
+
+The text below is from 2.12.0. Its notes on switched-off billing were not checked again; later releases did run the deploy jobs.
+
+---
+
 Updated 6 December 2026 (version 2.12.0, Phase 10). Status labels follow `CLAUDE.md`. This page says what can ship today, what
 is blocked, and what still needs a real phone or watch. Details and evidence are in `FITME_PROGRESS.md`.
 

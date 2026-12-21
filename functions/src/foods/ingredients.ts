@@ -38,6 +38,7 @@ export const INGREDIENTS = {
   dryPeas: { ifct: 'B017' },
   rajma: { ifct: 'B020' },
   toorDal: { ifct: 'B021' },
+  cowpea: { ifct: 'B005' },
   soyaBean: { ifct: 'B024' },
   besan: { usda: 'Chickpea flour (besan)' },
   // Vegetables and greens
@@ -70,6 +71,15 @@ export const INGREDIENTS = {
   colocasia: { ifct: 'F004' },
   sweetPotato: { ifct: 'F013' },
   mushroom: { ifct: 'J001' },
+  yellowCucumber: { ifct: 'D045' },
+  snakeGourd: { ifct: 'D070' },
+  ashGourd: { ifct: 'D001' },
+  clusterBeans: { ifct: 'D039' },
+  fieldBeans: { ifct: 'D047' },
+  amaranth: { ifct: 'C002' },
+  drumstickLeaves: { ifct: 'C019' },
+  yam: { ifct: 'F017' },
+  cassava: { usda: 'Cassava, raw' },
   // Condiments and spices
   coriander: { ifct: 'G009' },
   curryLeaves: { ifct: 'G010' },
@@ -81,6 +91,7 @@ export const INGREDIENTS = {
   turmeric: { ifct: 'G033' },
   cumin: { ifct: 'G025' },
   mustardSeeds: { ifct: 'H013' },
+  fenugreekSeeds: { ifct: 'G026' },
   pepper: { ifct: 'G031' },
   salt: { usda: 'Salt, table' },
   // Fruits

@@ -1,5 +1,7 @@
 # FitMe wearable integration (Phase 5, version 2.7.0)
 
+> Newer vendor facts (December 2026) are in `FITME_WEARABLE_COMPATIBILITY.md`; that page wins where the two differ.
+
 Status of every row below: **AWAITING HARDWARE VERIFICATION**. FitMe has no real watch, ring or phone with these
 apps in the test lab. Nothing here is claimed as working until a real device test is written in
 `docs/FITME_DEVICE_TEST_REPORT.md`.

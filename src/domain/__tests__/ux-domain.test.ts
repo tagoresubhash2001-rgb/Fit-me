@@ -127,7 +127,9 @@ describe('quantity and units', () => {
     const opts = unitOptionsFor(idli, labels);
     expect(opts[0]).toMatchObject({ label: '1 piece', grams: 40, approximate: false });
     expect(opts.find((o) => o.id === 'piece')?.grams).toBe(40);
-    expect(opts.find((o) => o.id === 'katori')).toMatchObject({ grams: 150, approximate: true });
+    // Idli is eaten by the piece: a "cup of idli" is not offered.
+    expect(opts.find((o) => o.id === 'katori')).toBeUndefined();
+    expect(unitOptionsFor({ servings: [], name: 'Sambar' }, labels).find((o) => o.id === 'katori')).toMatchObject({ grams: 153, approximate: true });
     expect(unitOptionsFor({ servings: [] }, labels).find((o) => o.id === 'serving')).toMatchObject({ grams: 100, approximate: true });
   });
   it('nutrition follows quantity and unit', () => {
@@ -138,10 +140,11 @@ describe('quantity and units', () => {
   it('stepper steps and limits', () => {
     expect(stepFor('g')).toBe(10);
     expect(stepFor('own-0')).toBe(0.5);
-    expect(clampQuantity(0, 'own-0')).toBe(0.5);
-    expect(clampQuantity(1.26, 'own-0')).toBe(1.5);
-    expect(clampQuantity(99, 'own-0')).toBe(50);
-    expect(clampQuantity(12345, 'g')).toBe(5000);
+    const piece = { id: 'own-0', grams: 40 };
+    expect(clampQuantity(0, piece)).toBe(0.01);
+    expect(clampQuantity(1.26, piece)).toBe(1.26); // a typed amount is kept, not rounded to the button step
+    expect(clampQuantity(999, piece)).toBe(125); // 5 kg
+    expect(clampQuantity(12345, { id: 'g', grams: 1 })).toBe(5000);
   });
 });
 

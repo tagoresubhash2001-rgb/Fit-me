@@ -34,7 +34,12 @@ async function searchCached(q: string, extra: FoodItem[]): Promise<FoodItem[]> {
   const tokens = [...new Set(words.slice(0, 2).flatMap((w) => [w, foldWord(w)]).map((w) => [...w].slice(0, 15).join('')))];
   const snaps = await Promise.all(tokens.map((tok) => getDocs(query(collection(db(), 'foods'), where('searchTokens', 'array-contains', tok), limit(150)))));
   const seen = new Map<string, FoodItem>();
-  for (const snap of snaps) for (const d of snap.docs) seen.set(d.id, { id: d.id, ...(d.data() as Omit<FoodItem, 'id'>) });
+  for (const snap of snaps)
+    for (const d of snap.docs) {
+      const f = { id: d.id, ...(d.data() as Omit<FoodItem, 'id'>) };
+      // Older duplicates are kept for past logs only.
+      if (!f.canonicalId || f.canonicalId === f.id) seen.set(d.id, f);
+    }
   const { profile } = useSession.getState();
   const all = [...extra.filter((f) => matchesAllWords(f, words)), ...[...seen.values()].filter((f) => matchesAllWords(f, words))];
   return rankFoods(all, q, profile?.country ?? 'US', profile?.language ?? 'en');

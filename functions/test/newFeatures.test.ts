@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { canTransition, TestimonialInput } from '../src/testimonials/testimonials';
-import { bestMatch, parsePhotoEstimate, sniffImage } from '../src/ai/foodPhoto';
+import { bestMatch, parsePhotoEstimate, photoCandidates, sniffImage } from '../src/ai/foodPhoto';
 import { roleOf, roleStillCurrent } from '../src/lib/staff';
 import { canOpen } from '../src/lib/adminRoles';
 import { identityKey } from '../src/account/access';
@@ -58,6 +58,14 @@ describe('food photo scan', () => {
     expect(bestMatch(foods, 'masala dosa')?.id).toBe('b');
     expect(bestMatch(foods, 'dosai')?.id).toBe('b');
     expect(bestMatch(foods, 'pizza')).toBeNull();
+  });
+
+  it('offers the other dishes a photo could show, best first and without repeats', () => {
+    const f = (id: string, name: string) => ({ id, name }) as never;
+    const db: Record<string, never[]> = { dal: [f('tadka', 'Dal tadka'), f('makhani', 'Dal makhani'), f('x', 'Lemon rice')], 'sambar': [f('sambar', 'Sambar')], 'dal makhani': [f('makhani', 'Dal makhani')] };
+    const got = photoCandidates({ name: 'Dal', searchName: 'dal', alternatives: ['sambar', 'dal makhani', 'unknown dish'] }, (q) => db[q] ?? []);
+    expect(got.map((x) => x.id)).toEqual(['tadka', 'sambar', 'makhani']);
+    expect(photoCandidates({ name: 'Zzz', searchName: 'zzz' }, () => [])).toEqual([]);
   });
 });
 

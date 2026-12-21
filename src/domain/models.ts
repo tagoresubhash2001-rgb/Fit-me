@@ -40,14 +40,19 @@ export const FoodLog = BaseRecord.extend({
   foodId: z.string().nullable(),
   name: z.string().min(1).max(160),
   servingLabel: z.string().max(80),
-  servings: z.number().positive().max(100),
+  servings: z.number().positive().max(5000),
   grams: z.number().min(0).max(5000).nullable(),
   nutrients: Nutrients,
+  /** The user's own meal ("Pre-workout"); such entries have slot "other". */
+  mealId: z.string().max(40).optional(),
+  mealName: z.string().max(40).optional(),
   foodSource: z.string().max(40).optional(), // usda | off | curated | custom | ai
   /** Kept so an entry can be edited exactly later (owner corrections 8 and 10). */
   per100g: Nutrients.optional(),
   unitId: z.string().max(20).optional(),
   unitGrams: z.number().positive().max(5000).optional(),
+  /** Grams per ml used for cups and spoons, kept so an edit converts them the same way. */
+  density: z.number().positive().max(3).optional(),
   servingsOptions: z.array(z.object({ label: z.string(), grams: z.number() })).max(8).optional(),
   timeMinutes: z.number().int().min(0).max(1439).optional(),
   /** Product photo when the food has one (Open Food Facts), shown as a rounded thumbnail. */
@@ -97,6 +102,10 @@ export const WorkoutLog = BaseRecord.extend({
   activity: z.enum(['walk', 'run', 'ride']).optional(),
   distanceKm: z.number().min(0).max(1000).optional(),
   route: z.array(z.object({ lat: z.number(), lng: z.number() })).max(400).optional(),
+  /** Heart rate measured by the watch during the workout. */
+  avgHr: z.number().int().min(25).max(250).optional(),
+  maxHr: z.number().int().min(25).max(250).optional(),
+  deviceName: z.string().max(80).optional(),
 });
 export type WorkoutLog = z.infer<typeof WorkoutLog>;
 
@@ -141,6 +150,8 @@ export const UserProfile = z.object({
   timezone: z.string().min(1),
   weekStart: z.union([z.literal(0), z.literal(1), z.literal(6)]),
   coach: z.enum(['jai', 'jaya']),
+  /** Meals the user added next to breakfast, lunch and dinner. */
+  customMeals: z.array(z.object({ id: z.string().min(1).max(40), name: z.string().trim().min(1).max(40) })).max(6).optional(),
   waterTargetMl: z.number().int().min(500).max(8000).optional(),
   stepTarget: z.number().int().min(1000).max(50000).optional(),
   targets: z.object({

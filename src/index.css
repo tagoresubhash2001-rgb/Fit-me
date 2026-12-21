@@ -241,6 +241,13 @@
   --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
 }
 
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @layer base {
   /* The root carries the canvas colour too, so overscroll, the mobile address bar resizing and the first
      paint never show a white page (mobile Chrome white-flash fix). */

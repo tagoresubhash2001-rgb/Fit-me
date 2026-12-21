@@ -2,16 +2,17 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { httpsCallable } from 'firebase/functions';
-import { Camera, ImagePlus, Trash2, RotateCcw } from 'lucide-react';
-import { Button, Card, Skeleton, toast } from '../../components/ui';
+import { Camera, ImagePlus } from 'lucide-react';
+import { Button, Skeleton } from '../../components/ui';
 import { functions } from '../../lib/firebase';
 import { isNative } from '../../lib/platform';
 import { ImageInputError, pickNativePhoto, prepareImage, type PreparedImage } from '../../lib/image';
-import { createRecord } from '../../data/records';
 import { useAskPermission } from '../permissions/PermissionPrimer';
 import { useSession } from '../../data/session';
-import { displayName, scaleNutrients, sumNutrients, type FoodItem } from '../../domain/nutrition';
-import type { MealSlot, Nutrients } from '../../domain/models';
+import type { FoodItem } from '../../domain/nutrition';
+import type { MealTarget } from '../../domain/foodHistory';
+import { estimateAsFood, type ReviewRow } from '../../domain/foodReview';
+import { FoodReview } from './FoodReview';
 
 type Range = { min: number; max: number };
 interface ScanItem {
@@ -25,32 +26,30 @@ interface ScanItem {
   fatG: Range;
   fiberG: Range;
   confidence: 'low' | 'medium' | 'high';
-  match: (Pick<FoodItem, 'id' | 'name' | 'names' | 'source' | 'dataset' | 'per100g' | 'servings'>) | null;
+  alternatives?: string[];
+  match: FoodItem | null;
+  /** Database foods it could be, best first (servers before version 2.13 send only `match`). */
+  candidates?: FoodItem[];
 }
 interface ScanResult {
   isFood: boolean;
   quality: 'good' | 'dark' | 'blurry' | 'too_far' | 'partial';
   items: ScanItem[];
 }
-interface Row {
-  item: ScanItem;
-  grams: number;
-  keep: boolean;
-}
 
-const mid = (r: Range) => (r.min + r.max) / 2;
-
-/** Nutrients for a reviewed row: database values when matched, else the AI midpoint scaled to the grams. */
-export function rowNutrients(row: { item: ScanItem; grams: number }): Nutrients {
-  if (row.item.match) return scaleNutrients(row.item.match.per100g, row.grams);
-  const g = mid(row.item.grams) || 1;
-  const f = row.grams / g;
+/** A detected food with everything it could be. Only a clear, high-confidence match is chosen beforehand. */
+export function scanRow(item: ScanItem, i: number): ReviewRow {
+  const estimate = estimateAsFood(item);
+  const matches = item.candidates ?? (item.match ? [item.match] : []);
   return {
-    calories: Math.round(mid(row.item.calories) * f),
-    proteinG: Math.round(mid(row.item.proteinG) * f * 10) / 10,
-    carbsG: Math.round(mid(row.item.carbsG) * f * 10) / 10,
-    fatG: Math.round(mid(row.item.fatG) * f * 10) / 10,
-    fiberG: Math.round(mid(row.item.fiberG) * f * 10) / 10,
+    key: `${i}-${item.name}`,
+    heard: item.localName || item.name,
+    food: matches[0] ?? estimate,
+    candidates: [...matches, estimate],
+    confirmed: item.confidence === 'high' && matches.length > 0 && !item.alternatives?.length,
+    amountKnown: true,
+    state: { unitId: 'g', quantity: Math.round((item.grams.min + item.grams.max) / 2) || 100 },
+    keep: true,
   };
 }
 
@@ -105,16 +104,15 @@ function Webcam({ onShot, onClose }: { onShot: (b: Blob) => void; onClose: (erro
   );
 }
 
-export function ScanFood({ slot, date, onDone }: { slot: MealSlot; date: string; onDone: () => void }) {
+export function ScanFood({ target, date, localFoods, onDone }: { target: MealTarget; date: string; localFoods: FoodItem[]; onDone: () => void }) {
   const { t, i18n } = useTranslation();
   const profile = useSession((s) => s.profile);
   const ask = useAskPermission();
   const [stage, setStage] = useState<'pick' | 'webcam' | 'working' | 'review'>('pick');
   const [preview, setPreview] = useState<string | null>(null);
   const [result, setResult] = useState<ScanResult | null>(null);
-  const [rows, setRows] = useState<Row[]>([]);
+  const [rows, setRows] = useState<ReviewRow[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
   const cameraInput = useRef<HTMLInputElement>(null);
   const galleryInput = useRef<HTMLInputElement>(null);
 
@@ -150,7 +148,7 @@ export function ScanFood({ slot, date, onDone }: { slot: MealSlot; date: string;
         })
       ).data;
       setResult(r);
-      setRows(r.items.map((item) => ({ item, grams: Math.round(mid(item.grams)), keep: true })));
+      setRows(r.items.map(scanRow));
       if (!r.isFood || !r.items.length) return fail('not_food');
       setStage('review');
     } catch (e) {
@@ -198,39 +196,6 @@ export function ScanFood({ slot, date, onDone }: { slot: MealSlot; date: string;
     const f = e.target.files?.[0];
     e.target.value = '';
     if (f) void analyse(f);
-  };
-
-  const kept = rows.filter((r) => r.keep && r.grams > 0);
-  const total = sumNutrients(kept.map(rowNutrients));
-
-  const save = async () => {
-    setSaving(true);
-    try {
-      for (const r of kept) {
-        const m = r.item.match;
-        await createRecord(
-          'foodLogs',
-          {
-            slot,
-            foodId: m?.id ?? null,
-            name: m ? displayName(m, i18n.language) : r.item.localName || r.item.name,
-            servingLabel: `${r.grams} g`,
-            servings: 1,
-            grams: r.grams,
-            nutrients: rowNutrients(r),
-            foodSource: m?.source ?? 'ai',
-            ...(m ? { per100g: m.per100g } : {}),
-          },
-          { date, source: 'ai' },
-        );
-      }
-      toast(t('scan.logged', { count: kept.length, slot: t(`slots.${slot}`) }), 'success');
-      onDone();
-    } catch {
-      toast(t('errors.saveFailed'), 'error');
-    } finally {
-      setSaving(false);
-    }
   };
 
   return (
@@ -288,73 +253,25 @@ export function ScanFood({ slot, date, onDone }: { slot: MealSlot; date: string;
           {preview && <img src={preview} alt={t('scan.yourPhoto')} className="max-h-48 w-full rounded-card object-cover" />}
           {result.quality !== 'good' && <p className="text-small text-accent">{t(`scan.quality.${result.quality}`)}</p>}
           <p className="text-small text-muted">{t('scan.reviewHint')}</p>
-          {rows.some((r) => r.keep && r.item.confidence === 'low') && (
+          {result.items.some((x) => x.confidence === 'low') && (
             <p id="scan-low-confidence" role="note" className="rounded-input bg-accent-subtle px-3 py-2 text-small text-ink">
               {t('scan.lowConfidence')}
             </p>
           )}
-          <ul className="flex flex-col gap-2" id="scan-items">
-            {rows.map((r, i) => {
-              const n = rowNutrients(r);
-              return (
-                <li key={i}>
-                  <Card tone={r.keep ? 'default' : 'subtle'} padding="sm" className="flex flex-col gap-2">
-                    <div className="flex items-start gap-2">
-                      <div className="min-w-0 flex-1">
-                        <p className={r.keep ? 'text-body font-semibold text-ink' : 'text-body text-muted line-through'}>
-                          {r.item.match ? displayName(r.item.match, i18n.language) : r.item.localName || r.item.name}
-                        </p>
-                        <p className="text-caption text-muted">
-                          {r.item.match ? t('scan.matched', { source: t(`food.sources.${r.item.match.source}`, { defaultValue: r.item.match.source }) }) : t('scan.aiOnly')}
-                          {' · '}
-                          {t(`scan.confidence.${r.item.confidence}`)}
-                        </p>
-                      </div>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        aria-label={r.keep ? t('scan.remove', { name: r.item.name }) : t('scan.restore', { name: r.item.name })}
-                        icon={r.keep ? <Trash2 className="h-4 w-4" strokeWidth={1.75} /> : <RotateCcw className="h-4 w-4" strokeWidth={1.75} />}
-                        onClick={() => setRows((rs) => rs.map((x, j) => (j === i ? { ...x, keep: !x.keep } : x)))}
-                      />
-                    </div>
-                    {r.keep && (
-                      <div className="flex items-center gap-3">
-                        <label className="flex items-center gap-2 text-small text-muted">
-                          {t('scan.grams')}
-                          <input
-                            type="number"
-                            inputMode="numeric"
-                            min={1}
-                            max={3000}
-                            value={r.grams || ''}
-                            onChange={(e) => {
-                              const g = Math.max(0, Math.min(3000, Math.round(Number(e.target.value) || 0)));
-                              setRows((rs) => rs.map((x, j) => (j === i ? { ...x, grams: g } : x)));
-                            }}
-                            className="h-10 w-24 rounded-input border border-line bg-surface px-2 text-body text-ink tabular-nums focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
-                          />
-                        </label>
-                        <span className="text-caption text-muted">{t('scan.portionGuess', { portion: r.item.portion, min: Math.round(r.item.grams.min), max: Math.round(r.item.grams.max) })}</span>
-                        <span className="ms-auto text-body font-semibold text-ink tabular-nums">
-                          {n.calories} {t('common.kcal')}
-                        </span>
-                      </div>
-                    )}
-                  </Card>
-                </li>
-              );
-            })}
-          </ul>
-          <Card tone="subtle" padding="sm" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-small text-ink tabular-nums" id="scan-total">
-            <span className="font-semibold">{t('scan.total', { kcal: total.calories })}</span>
-            <span>{t('scan.macros', { p: total.proteinG, c: total.carbsG, f: total.fatG })}</span>
-          </Card>
           <p className="text-caption text-muted">{t('scan.estimateNote')}</p>
-          <div className="flex flex-wrap gap-2">
-            <Button id="scan-save" loading={saving} disabled={!kept.length} onClick={() => void save()}>
-              {t('scan.addItems', { count: kept.length, slot: t(`slots.${slot}`) })}
-            </Button>
+          <FoodReview
+            rows={rows}
+            setRows={setRows}
+            details={Object.fromEntries(
+              result.items.map((x, i) => [scanRow(x, i).key, `${t(`scan.confidence.${x.confidence}`)} · ${t('scan.portionGuess', { portion: x.portion, min: Math.round(x.grams.min), max: Math.round(x.grams.max) })}`]),
+            )}
+            amountFor={(row) => row.state}
+            target={target}
+            date={date}
+            localFoods={localFoods}
+            source="ai"
+            onDone={onDone}
+          >
             <Button
               variant="secondary"
               onClick={() => {
@@ -365,7 +282,7 @@ export function ScanFood({ slot, date, onDone }: { slot: MealSlot; date: string;
             >
               {t('scan.retake')}
             </Button>
-          </div>
+          </FoodReview>
         </>
       )}
     </div>

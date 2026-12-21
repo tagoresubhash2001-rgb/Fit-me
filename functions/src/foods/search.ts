@@ -22,6 +22,8 @@ export interface SearchFood {
   per100g: { calories: number; proteinG: number; carbsG: number; fatG: number; fiberG: number };
   servings: Array<{ label: string; labels?: Record<string, string>; grams: number }>;
   reviewStatus?: string;
+  confidence?: string;
+  state?: string;
 }
 
 export interface SearchOptions {
@@ -34,7 +36,7 @@ export interface SearchOptions {
 export interface SearchResult {
   items: SearchFood[];
   total: number;
-  /** True when no food matched every word and the results match all but one. */
+  /** True only when no food matched every word, so all results miss one word of the query. */
   partial: boolean;
 }
 
@@ -63,7 +65,7 @@ export function words(s: string): string[] {
 export function fold(w: string): string {
   if (!/^[a-z0-9]+$/.test(w)) return w;
   let s = w;
-  if (s.length >= 4 && s.endsWith('s') && !s.endsWith('ss')) s = s.slice(0, -1);
+  if (s.length >= 4 && s.endsWith('s') && !s.endsWith('ss') && !s.endsWith('aas')) s = s.slice(0, -1);
   s = s
     .replace(/ee/g, 'i')
     .replace(/oo/g, 'u')
@@ -78,6 +80,56 @@ export function fold(w: string): string {
   if (s.length >= 4) s = s.replace(/ai$/, 'a').replace(/y$/, 'i').replace(/e$/, 'a');
   return s;
 }
+
+/**
+ * Indian scripts share one layout (each Unicode block is 0x80 wide, with the same letter at the same offset), so one
+ * table romanises Devanagari, Telugu, Tamil, Kannada and Malayalam. "బీరకాయ" becomes "beerakaaya" and then folds to
+ * the same token as a typed "beerakaya", and native-script typing gets the same typo tolerance as Latin typing.
+ */
+const CONSONANTS: Record<number, string> = {
+  0x15: 'k', 0x16: 'kh', 0x17: 'g', 0x18: 'gh', 0x19: 'n', 0x1a: 'ch', 0x1b: 'ch', 0x1c: 'j', 0x1d: 'jh', 0x1e: 'n',
+  0x1f: 't', 0x20: 'th', 0x21: 'd', 0x22: 'dh', 0x23: 'n', 0x24: 't', 0x25: 'th', 0x26: 'd', 0x27: 'dh', 0x28: 'n', 0x29: 'n',
+  0x2a: 'p', 0x2b: 'ph', 0x2c: 'b', 0x2d: 'bh', 0x2e: 'm', 0x2f: 'y', 0x30: 'r', 0x31: 'r', 0x32: 'l', 0x33: 'l', 0x34: 'zh',
+  0x35: 'v', 0x36: 'sh', 0x37: 'sh', 0x38: 's', 0x39: 'h',
+};
+const VOWELS: Record<number, string> = {
+  0x05: 'a', 0x06: 'aa', 0x07: 'i', 0x08: 'i', 0x09: 'u', 0x0a: 'u', 0x0b: 'ru', 0x0d: 'e', 0x0e: 'e', 0x0f: 'e', 0x10: 'ai', 0x11: 'o', 0x12: 'o', 0x13: 'o', 0x14: 'au',
+};
+const VOWEL_SIGNS: Record<number, string> = {
+  0x3e: 'aa', 0x3f: 'i', 0x40: 'i', 0x41: 'u', 0x42: 'u', 0x43: 'ru', 0x45: 'e', 0x46: 'e', 0x47: 'e', 0x48: 'ai', 0x49: 'o', 0x4a: 'o', 0x4b: 'o', 0x4c: 'au',
+};
+const TAMIL_VOICED: Record<number, string> = { 0x15: 'g', 0x1f: 'd', 0x24: 'd', 0x2a: 'b' };
+const INDIC = /[\u0900-\u097f\u0b80-\u0d7f]/;
+
+/** Romanises one word written in an Indian script; other words come back unchanged. */
+export function romanize(word: string): string {
+  if (!INDIC.test(word)) return word;
+  const chars = [...word.normalize('NFC')];
+  let out = '';
+  chars.forEach((ch, i) => {
+    const cp = ch.codePointAt(0)!;
+    if (cp < 0x900 || cp > 0xd7f) {
+      out += ch === '\u200c' || ch === '\u200d' ? '' : ch;
+      return;
+    }
+    const at = cp & 0x7f;
+    const next = i + 1 < chars.length ? chars[i + 1].codePointAt(0)! & 0x7f : -1;
+    if (at === 0x02 || at === 0x01) out += [0x2a, 0x2b, 0x2c, 0x2d, 0x2e].includes(next) ? 'm' : 'n';
+    else if (CONSONANTS[at]) {
+      // Tamil writes one letter for k/g, t/d and p/b; after a nasal it is the voiced sound (வெண்டை = vendai).
+      const afterNasal = cp >= 0xb80 && cp < 0xc00 && i > 1 && (chars[i - 1].codePointAt(0)! & 0x7f) === 0x4d && [0x19, 0x1e, 0x23, 0x28, 0x29, 0x2e].includes(chars[i - 2].codePointAt(0)! & 0x7f);
+      out += (afterNasal && TAMIL_VOICED[at]) || CONSONANTS[at];
+      // The built-in "a" is silent before a vowel sign, a virama or a nukta, and at the end of a Hindi word.
+      const hindiEnd = cp < 0x980 && i === chars.length - 1;
+      if (!VOWEL_SIGNS[next] && next !== 0x4d && next !== 0x3c && !hindiEnd) out += 'a';
+    } else if (VOWELS[at]) out += VOWELS[at];
+    else if (VOWEL_SIGNS[at]) out += VOWEL_SIGNS[at];
+  });
+  return out;
+}
+
+/** The forms of one word that are indexed and searched: as written, and romanised when it is in an Indian script. */
+const forms = (w: string): string[] => (INDIC.test(w) ? [w, fold(romanize(w))] : [fold(w)]);
 
 /** Groups of words that mean the same food (folded forms are compared). */
 const SYNONYMS: string[][] = [
@@ -113,7 +165,33 @@ const SYNONYMS: string[][] = [
   ['oats', 'oatmeal', 'porridge'],
   ['semolina', 'rava', 'sooji', 'suji'],
   ['vermicelli', 'semiya', 'sevai', 'seviyan'],
+  ['tomato', 'tamata', 'thakkali', 'tamatar'],
+  ['drumstick', 'munakkaya', 'munagakaya', 'mulakkada', 'murungakkai', 'nuggekai', 'sahjan'],
+  ['sorakaya', 'anapakaya', 'lauki', 'suraikkai', 'sorekai', 'dudhi'],
+  ['beerakaya', 'turai', 'peerkangai', 'heerekai'],
+  ['kakarakaya', 'karela', 'pavakkai', 'hagalakai'],
+  ['dondakaya', 'tindora', 'kovakkai', 'tondekai', 'kundru'],
+  ['pumpkin', 'gummadikaya', 'kaddu', 'parangikai', 'mathanga'],
+  ['onion', 'ullipaya', 'vengayam', 'pyaz', 'eerulli'],
+  ['coconut', 'kobbari', 'thengai', 'nariyal'],
+  ['ginger', 'allam', 'inji', 'adrak'],
+  ['curry', 'kura', 'sabzi', 'kari'],
+  ['fry', 'vepudu', 'varuval'],
+  ['poriyal', 'palya', 'thoran'],
+  ['pachadi', 'chutney', 'thogayal', 'thuvaiyal'],
+  ['rasam', 'charu', 'saaru'],
 ];
+
+/**
+ * Words that say how a food is prepared or what kind of dish it is, not which food it is. A result may miss one of
+ * these, but never the food word itself: "sorakaya curry" must not answer with "Prawn curry".
+ */
+const KIND_WORDS = new Set(
+  [
+    'curry', 'kura', 'koora', 'sabzi', 'kari', 'fry', 'fried', 'vepudu', 'varuval', 'roast', 'poriyal', 'palya', 'thoran', 'kootu', 'kuzhambu', 'pulusu', 'gravy', 'masala', 'pachadi', 'chutney', 'thokku', 'pickle',
+    'rasam', 'charu', 'saaru', 'sambar', 'dal', 'pappu', 'paruppu', 'soup', 'salad', 'juice', 'cooked', 'boiled', 'raw', 'plain', 'fresh', 'home', 'homemade', 'andhra', 'south', 'north', 'indian', 'style', 'special', 'roti', 'rotte', 'bath', 'sadam', 'annam',
+  ].map((w) => fold(w)),
+);
 const SYN = new Map<string, Set<string>>();
 for (const group of SYNONYMS) {
   const folded = new Set(group.map(fold));
@@ -149,15 +227,31 @@ const FIELD_WEIGHT = [1, 0.92, 0.9, 0.6, 0.6];
 
 interface Entry {
   food: SearchFood;
-  nameNorm: string;
+  nameKey: string;
+  /** Folded phrases with the spaces removed, so "kandipappu", "kandi pappu" and "Kandi Pappu" are one name. */
+  phraseKeys: string[];
+  /** The same phrases with single spaces, for "starts with". */
   phrases: string[];
   firstToken: string;
+  nameLength: number;
 }
+
+/** Cuisines that get a small nudge for a speaker of the language, never enough to beat a better match. */
+const HOME_CUISINE: Record<string, string[]> = {
+  te: ['Andhra and Telangana'],
+  ta: ['Tamil Nadu'],
+  hi: ['North Indian', 'Punjabi'],
+};
+
+const phraseOf = (s: string) => words(s).map(fold).join(' ');
+const keyOf = (phrase: string) => phrase.replace(/ /g, '');
 
 export class FoodIndex {
   private entries: Entry[] = [];
   /** folded token -> entry index -> best field. */
   private postings = new Map<string, Map<number, Field>>();
+  /** joined name or alias ("kandipappu") -> entries carrying it. */
+  private exact = new Map<string, number[]>();
   private vocab: string[] = [];
 
   constructor(foods: SearchFood[]) {
@@ -171,21 +265,24 @@ export class FoodIndex {
 
   private add(food: SearchFood) {
     const i = this.entries.length;
-    const nameNorm = normalize(food.name);
-    const phrases = [nameNorm, ...(food.aliases ?? []).map(normalize), ...Object.values(food.names ?? {}).map(normalize)];
-    this.entries.push({ food, nameNorm, phrases, firstToken: fold(words(food.name)[0] ?? '') });
+    const natives = Object.values(food.names ?? {});
+    const phrases = [food.name, ...(food.aliases ?? []), ...natives, ...natives.map((n) => normalize(n).split(' ').map(romanize).join(' '))].map(phraseOf).filter(Boolean);
+    const phraseKeys = [...new Set(phrases.map(keyOf))];
+    const nameWords = words(food.name);
+    this.entries.push({ food, nameKey: keyOf(phraseOf(food.name)), phraseKeys, phrases, firstToken: fold(nameWords[0] ?? ''), nameLength: nameWords.length });
+    for (const k of phraseKeys) this.exact.set(k, [...(this.exact.get(k) ?? []), i]);
     const put = (text: string, field: Field) => {
-      for (const w of words(text)) {
-        const t = fold(w);
-        const m = this.postings.get(t) ?? new Map<number, Field>();
-        const prev = m.get(i);
-        if (prev === undefined || field < prev) m.set(i, field);
-        this.postings.set(t, m);
-      }
+      for (const w of words(text))
+        for (const t of forms(w)) {
+          const m = this.postings.get(t) ?? new Map<number, Field>();
+          const prev = m.get(i);
+          if (prev === undefined || field < prev) m.set(i, field);
+          this.postings.set(t, m);
+        }
     };
     put(food.name, 0);
     for (const a of food.aliases ?? []) put(a, 1);
-    for (const n of Object.values(food.names ?? {})) put(n, 2);
+    for (const n of natives) put(n, 2);
     if (food.brand) put(food.brand, 3);
     for (const k of food.keywords ?? []) put(k, 4);
   }
@@ -194,83 +291,111 @@ export class FoodIndex {
   private expand(q: string): Map<string, number> {
     const out = new Map<string, number>();
     const set = (t: string, s: number) => out.set(t, Math.max(out.get(t) ?? 0, s));
-    const fq = fold(q);
-    if (this.postings.has(fq)) set(fq, 1);
-    for (const syn of SYN.get(fq) ?? []) if (syn !== fq && this.postings.has(syn)) set(syn, 0.85);
-    const latin = /^[a-z0-9]+$/.test(fq);
-    const maxEdit = !latin || fq.length < 4 ? 0 : fq.length < 7 ? 1 : 2;
-    for (const t of this.vocab) {
-      if (t === fq) continue;
-      if (t.startsWith(fq) && fq.length >= 2) set(t, 0.78 - Math.min(0.2, (t.length - fq.length) * 0.02));
-      else if (fq.length >= 4 && t.includes(fq)) set(t, 0.55);
-      else if (maxEdit && Math.abs(t.length - fq.length) <= maxEdit && t[0] === fq[0]) {
-        const d = editDistance(fq, t, maxEdit);
-        if (d <= maxEdit) set(t, d === 1 ? 0.62 : 0.45);
+    let known = false;
+    for (const fq of forms(q)) {
+      if (this.postings.has(fq)) {
+        set(fq, 1);
+        known = true;
+      }
+      for (const syn of SYN.get(fq) ?? [])
+        if (syn !== fq && this.postings.has(syn)) {
+          set(syn, 0.85);
+          known = true;
+        }
+    }
+    for (const fq of forms(q)) {
+      const latin = /^[a-z0-9]+$/.test(fq);
+      // A word the catalogue knows is not a typo: do not mix in look-alikes (beerakaya must not find "Berikaya", pear).
+      const maxEdit = known || !latin || fq.length < 4 ? 0 : fq.length < 7 ? 1 : 2;
+      for (const t of this.vocab) {
+        if (t === fq) continue;
+        if (t.startsWith(fq) && fq.length >= 2) set(t, 0.78 - Math.min(0.2, (t.length - fq.length) * 0.02));
+        else if (!known && fq.length >= 4 && t.includes(fq)) set(t, 0.55);
+        else if (maxEdit && Math.abs(t.length - fq.length) <= maxEdit && t[0] === fq[0]) {
+          const d = editDistance(fq, t, maxEdit);
+          if (d <= maxEdit) set(t, d === 1 ? 0.62 : 0.45);
+        }
       }
     }
     return out;
   }
 
+  /** Splits a word typed without its space ("dosakayapappu") when both halves are words the catalogue knows. */
+  private split(w: string): string[] {
+    const f = fold(romanize(w));
+    if (f.length < 7 || this.postings.has(f) || SYN.has(f) || this.exact.has(f)) return [w];
+    for (let i = f.length - 3; i >= 4; i--) {
+      const a = f.slice(0, i);
+      const b = f.slice(i);
+      if (KIND_WORDS.has(b) && (this.postings.has(a) || SYN.has(a))) return [a, b];
+    }
+    return [w];
+  }
+
   search(query: string, opts: SearchOptions = {}): SearchResult {
-    const qWords = [...new Set(words(query))].slice(0, 8);
+    const qWords = [...new Set(words(query).flatMap((w) => this.split(w)))].slice(0, 8);
     if (!qWords.length) return { items: [], total: 0, partial: false };
-    const qNorm = normalize(query);
+    const qPhrase = phraseOf(query);
+    const qKeys = new Set([keyOf(qPhrase), keyOf(phraseOf(normalize(query).split(' ').map(romanize).join(' ')))]);
+    const need = qWords.length;
     // entry -> per query word best weighted strength
     const scores = new Map<number, number[]>();
     qWords.forEach((w, qi) => {
       for (const [token, strength] of this.expand(w)) {
         for (const [entry, field] of this.postings.get(token)!) {
           const s = strength * FIELD_WEIGHT[field];
-          const arr = scores.get(entry) ?? new Array<number>(qWords.length).fill(0);
+          const arr = scores.get(entry) ?? new Array<number>(need).fill(0);
           if (s > arr[qi]) arr[qi] = s;
           scores.set(entry, arr);
         }
       }
     });
-    const need = qWords.length;
-    const rankOf = (allowMissing: number) => {
+    // A full name typed with or without its spaces matches every word of the query.
+    for (const k of qKeys) for (const i of this.exact.get(k) ?? []) scores.set(i, new Array<number>(need).fill(1));
+
+    const isKind = qWords.map((w) => forms(w).some((f) => KIND_WORDS.has(f)));
+    const hasFoodWord = isKind.some((k) => !k);
+    const rankOf = (allowMissing: 0 | 1) => {
       const out: Array<{ i: number; score: number }> = [];
       for (const [i, arr] of scores) {
-        const matched = arr.filter((x) => x > 0).length;
-        if (matched < need - allowMissing) continue;
+        const missing = arr.flatMap((x, qi) => (x > 0 ? [] : [qi]));
+        if (missing.length !== allowMissing) continue;
+        // The missing word may only be a kind-of-dish word when the query also names the food.
+        if (missing.length && hasFoodWord && isKind.some((k) => k) && !isKind[missing[0]]) continue;
         const e = this.entries[i];
         const quality = arr.reduce((a, b) => a + b, 0) / need;
         // Country and dataset boosts count in proportion to how well the words matched, so a weak fuzzy match
         // of a local dish never outranks an exact match from elsewhere.
         const weight = quality * quality;
         let score = quality;
-        if (e.phrases.includes(qNorm)) score += e.nameNorm === qNorm ? 1 : 0.8;
-        else if (e.nameNorm.startsWith(qNorm)) score += 0.25;
-        else if (e.phrases.some((p) => p.startsWith(`${qNorm} `))) score += 0.2;
+        if (e.phraseKeys.some((k) => qKeys.has(k))) score += qKeys.has(e.nameKey) ? 1.5 : 1.3;
+        else if (e.phrases[0].startsWith(qPhrase)) score += 0.25;
+        else if (e.phrases.some((p) => p.startsWith(`${qPhrase} `))) score += 0.2;
         if (e.firstToken === fold(qWords[0])) score += 0.15;
         if (opts.country && e.food.countries?.length) score += e.food.countries.includes(opts.country) ? 0.5 * weight : -0.15;
-        if (opts.language && e.food.names?.[opts.language] && normalize(e.food.names[opts.language]).includes(qNorm)) score += 0.2;
+        if (opts.language && e.food.names?.[opts.language] && normalize(e.food.names[opts.language]).includes(normalize(query))) score += 0.2;
+        if (opts.language && e.food.cuisine && HOME_CUISINE[opts.language]?.includes(e.food.cuisine)) score += 0.08 * weight;
         score += ((e.food.rank ?? 50) / 250) * weight;
-        score -= Math.min(0.35, words(e.food.name).length / 28);
-        if (matched < need) score -= 0.6;
+        score -= Math.min(0.35, e.nameLength / 28);
         out.push({ i, score });
       }
-      return out;
+      return out.sort((a, b) => b.score - a.score || this.entries[a.i].food.name.length - this.entries[b.i].food.name.length);
     };
-    let ranked = rankOf(0);
-    let partial = false;
-    if (ranked.length < 3 && need >= 2) {
-      ranked = rankOf(1);
-      partial = ranked.length > 0;
-    }
-    ranked.sort((a, b) => b.score - a.score || this.entries[a.i].food.name.length - this.entries[b.i].food.name.length);
+    const full = rankOf(0);
+    // Few exact answers: also offer foods that miss one word, always after the ones that match everything.
+    const ranked = full.length < 3 && need >= 2 ? [...full, ...rankOf(1)] : full;
     // Collapse foods with the same name from different datasets: the best-ranked one stays.
     const seen = new Set<string>();
     const unique: SearchFood[] = [];
     for (const { i } of ranked) {
       const e = this.entries[i];
-      const key = `${e.nameNorm}|${e.food.brand ?? ''}`;
+      const key = `${e.nameKey}|${e.food.brand ?? ''}`;
       if (seen.has(key)) continue;
       seen.add(key);
       unique.push(e.food);
     }
     const offset = Math.max(0, opts.offset ?? 0);
     const limit = Math.min(100, Math.max(1, opts.limit ?? 30));
-    return { items: unique.slice(offset, offset + limit), total: unique.length, partial };
+    return { items: unique.slice(offset, offset + limit), total: unique.length, partial: !full.length && unique.length > 0 };
   }
 }

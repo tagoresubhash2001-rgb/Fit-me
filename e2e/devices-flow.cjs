@@ -216,7 +216,7 @@ async function widthSweep(browser) {
   const page = await ctx.newPage();
   await signUp(page, BASE, email);
   await onboard(page);
-  const routes = ['/', '/food', '/health/water', '/health/weight', '/health/sleep', '/health/steps', '/health/progress', '/workouts', '/planner', '/store', '/plans', '/settings'];
+  const routes = ['/', '/food', '/health/water', '/health/weight', '/health/sleep', '/health/steps', '/health/heart', '/health/progress', '/workouts', '/planner', '/store', '/plans', '/settings'];
   for (const w of [360, 768, 1024, 1280, 1920]) {
     await page.setViewportSize({ width: w, height: 900 });
     for (const r of routes) {

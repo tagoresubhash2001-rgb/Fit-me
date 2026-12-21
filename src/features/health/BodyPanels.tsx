@@ -1,6 +1,3 @@
-import { HeartRateCard } from './HeartRateCard';
-import { StressCard } from './StressCard';
-import { HealthMetricsCard } from './HealthMetricsCard';
 import { StepTrends } from './StepTrends';
 import { ProgressPhotos } from './ProgressPhotos';
 import React, { useEffect, useState } from 'react';
@@ -537,9 +534,6 @@ export function StepsPanel() {
         )}
       </Card>
       <StepTrends rows={logs.rows} from={from} today={today} goal={goal} loading={logs.loading} />
-      <HeartRateCard />
-      <StressCard />
-      <HealthMetricsCard />
       <Card>
         <CardHeader title={t('steps.title')} />
         <BarChart

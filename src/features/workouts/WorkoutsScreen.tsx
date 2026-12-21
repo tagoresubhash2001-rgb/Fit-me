@@ -600,10 +600,20 @@ function HistoryPanel() {
             <div className="py-2.5">
               <p className="truncate text-body font-medium text-ink">{w.name}</p>
               <p className="truncate text-caption text-muted">
-                {date(w.date, { weekday: 'short', day: 'numeric', month: 'short' })} · {n(w.durationMin)} {t('common.min')} · ~
+                {date(w.date, { weekday: 'short', day: 'numeric', month: 'short' })} · {n(w.durationMin)} {t('common.min')} ·{' '}
+                {w.source === 'device' ? '' : '~'}
                 {n(w.caloriesEst)} {t('common.kcal')}
               </p>
-              <ProvenanceTag kind="estimated" from={t('provenance.caloriesFromMet')} />
+              {w.source === 'device' ? (
+                <ProvenanceTag kind="device" from={w.deviceName} />
+              ) : (
+                <ProvenanceTag kind="estimated" from={t('provenance.caloriesFromMet')} />
+              )}
+              {(!!w.distanceKm || !!w.avgHr) && (
+                <p className="truncate text-caption text-muted">
+                  {[w.distanceKm ? `${n(w.distanceKm, 2)} ${t('steps.km')}` : null, w.avgHr ? `${n(w.avgHr)} ${t('heart.bpm')}` : null].filter(Boolean).join(' · ')}
+                </p>
+              )}
               {w.exercises && <p className="truncate text-caption text-muted">{w.exercises.map((e) => e.name).join(', ')}</p>}
             </div>
           </SwipeRow>

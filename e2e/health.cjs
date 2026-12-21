@@ -57,9 +57,10 @@ fs.mkdirSync(OUT, { recursive: true });
   });
 
   await step('metrics: device values are never invented', async () => {
+    await page.goto(`${BASE}/app/health/heart`);
     const card = page.locator('#health-metrics');
     await card.scrollIntoViewIfNeeded();
-    for (const k of ['restingHr', 'hrvMs', 'spo2', 'respRate', 'activeMin', 'bodyFatPct'])
+    for (const k of ['restingHr', 'hrvMs', 'spo2', 'respRate', 'activeMin', 'bodyFatPct', 'bloodPressure'])
       assert.match(await card.locator(`[data-metric="${k}"]`).textContent(), /Not available from your device/, k);
     await shot('metrics');
   });
@@ -68,7 +69,7 @@ fs.mkdirSync(OUT, { recursive: true });
     await page.goto(`${BASE}/app/settings#devices`);
     const list = page.locator('#supported-watches');
     await list.waitFor({ timeout: 20000 });
-    await list.locator('summary').click();
+    await list.locator('summary').first().click();
     for (const b of ['samsung', 'fitbit', 'garmin', 'apple', 'oura', 'noise'])
       assert.match(await list.locator(`[data-brand="${b}"]`).textContent(), /Awaiting hardware check/, b);
     assert.match(await list.locator('[data-brand="noise"]').textContent(), /Not confirmed yet/);

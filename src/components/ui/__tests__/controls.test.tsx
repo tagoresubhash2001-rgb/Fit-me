@@ -33,6 +33,24 @@ describe('Stepper', () => {
     await u.tab();
     expect(input).toHaveValue('3');
   });
+  it('keeps decimals while they are being typed', async () => {
+    const u = userEvent.setup();
+    render(<StepperHarness initial={1} step={0.5} max={50} />);
+    const input = screen.getByLabelText('Quantity');
+    for (const text of ['1.5', '0.75', '2,25', '10.05']) {
+      await u.clear(input);
+      await u.type(input, text);
+      expect(input).toHaveValue(text.replace(',', '.'));
+    }
+  });
+  it('ignores letters and signs', async () => {
+    const u = userEvent.setup();
+    render(<StepperHarness initial={1} max={50} />);
+    const input = screen.getByLabelText('Quantity');
+    await u.clear(input);
+    await u.type(input, '-2e1x');
+    expect(input).toHaveValue('21');
+  });
 });
 
 const COUNTRIES = [

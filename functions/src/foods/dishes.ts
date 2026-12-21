@@ -1,4 +1,7 @@
-import type { Ingredient } from './ingredients';
+import { AT, BV, IN, NI, SI, ST, SW, d, dosaBatter, idliBatter, masalaAloo, plus, tempering, type Dish } from './dishKit';
+import { REGIONAL_DISHES } from './regional';
+
+export type { Dish, Unit } from './dishKit';
 
 /**
  * Standard home recipes for regional and global dishes. Each recipe lists the raw ingredients (grams) for ONE
@@ -7,56 +10,8 @@ import type { Ingredient } from './ingredients';
  * national food composition tables. Water is not listed (no nutrients) but is part of the cooked weight.
  * Every computed dish starts as "pending_review" until a nutrition reviewer approves it in the admin panel.
  */
-export type Unit = 'piece' | 'plate' | 'bowl' | 'katori' | 'cup' | 'glass' | 'slice' | 'serving' | 'roll';
-export interface Dish {
-  id: string;
-  name: string;
-  aliases: string[];
-  names?: Partial<Record<'te' | 'hi' | 'ta' | 'ar' | 'es' | 'pt' | 'fr' | 'de' | 'id', string>>;
-  cuisine: string;
-  category: string;
-  countries: string[];
-  unit: Unit;
-  grams: number;
-  recipe: Partial<Record<Ingredient, number>>;
-}
-
-type R = Dish['recipe'];
-const IN = ['IN'];
-const SI = 'South Indian';
-const AT = 'Andhra and Telangana';
-const NI = 'North Indian';
-const ST = 'Indian street food';
-const SW = 'Indian sweets';
-const BV = 'Beverages';
-
-function d(
-  id: string,
-  name: string,
-  aliases: string[],
-  cuisine: string,
-  category: string,
-  countries: string[],
-  unit: Unit,
-  grams: number,
-  recipe: R,
-  names?: Dish['names'],
-): Dish {
-  return { id, name, aliases, names, cuisine, category, countries, unit, grams, recipe };
-}
-
-// Reusable recipe bases (per serving).
-const dosaBatter = (rice = 24, urad = 8): R => ({ rice, uradDal: urad, salt: 0.6 });
-const idliBatter: R = { parboiledRice: 11, uradDal: 4, salt: 0.3 };
-const tempering: R = { oil: 3, mustardSeeds: 0.5, curryLeaves: 0.5 };
-const masalaAloo: R = { potato: 60, onion: 15, oil: 3, greenChilli: 1, turmeric: 0.2, salt: 0.6 };
-const plus = (...parts: R[]): R => {
-  const out: R = {};
-  for (const p of parts) for (const [k, v] of Object.entries(p) as Array<[Ingredient, number]>) out[k] = (out[k] ?? 0) + v;
-  return out;
-};
-
 export const DISHES: Dish[] = [
+  ...REGIONAL_DISHES,
   // ---------- Dosa family ----------
   d('si-onion-dosa', 'Onion dosa', ['ulli dosa', 'vengaya dosai', 'onion dosai', 'eerulli dose'], SI, 'Breakfast', IN, 'piece', 110, plus(dosaBatter(), { onion: 25, greenChilli: 2, oil: 5 }), { te: 'ఉల్లి దోశ', hi: 'प्याज़ डोसा', ta: 'வெங்காய தோசை' }),
   d('si-rava-dosa', 'Rava dosa', ['sooji dosa', 'rava dosai', 'semolina dosa', 'rave dose'], SI, 'Breakfast', IN, 'piece', 90, { rava: 18, rice: 8, maida: 4, oil: 6, cumin: 0.3, salt: 0.6 }, { te: 'రవ్వ దోశ', hi: 'रवा डोसा', ta: 'ரவா தோசை' }),
@@ -115,7 +70,7 @@ export const DISHES: Dish[] = [
   d('si-bisi-bele-bath', 'Bisi bele bath', ['bisibele bath', 'sambar sadam', 'sambar rice'], SI, 'Rice dishes', IN, 'plate', 280, { rice: 45, toorDal: 20, onion: 15, carrot: 15, beans: 10, tamarind: 3, ghee: 5, oil: 3, salt: 1.2 }, { ta: 'சாம்பார் சாதம்', hi: 'बिसी बेले भात' }),
   d('si-kesari-bath', 'Kesari bath', ['rava kesari', 'sheera', 'sooji halwa', 'rava kesari bath'], SI, 'Sweets', IN, 'katori', 120, { rava: 25, sugar: 28, ghee: 12, cashew: 3, raisins: 2 }, { te: 'రవ్వ కేసరి', hi: 'सूजी हलवा', ta: 'ரவா கேசரி' }),
   d('si-khara-bath', 'Khara bath', ['masala upma', 'vegetable upma', 'rava bath'], SI, 'Breakfast', IN, 'bowl', 220, plus({ rava: 45, onion: 20, tomato: 15, carrot: 10, greenPeas: 8, oil: 7, salt: 1 }, tempering), { hi: 'खारा भात' }),
-  d('si-pongal-plate', 'Pongal with sambar and chutney', ['pongal vada', 'pongal plate', 'khara pongal'], SI, 'Breakfast', IN, 'plate', 330, { rice: 40, moongDal: 15, ghee: 8, pepper: 0.5, cashew: 3, toorDal: 10, tomato: 15, coconut: 10, salt: 1.5 }, { te: 'పొంగల్', ta: 'பொங்கல்' }),
+  d('si-pongal-plate', 'Pongal with sambar and chutney', ['pongal vada', 'pongal plate', 'pongal sambar'], SI, 'Breakfast', IN, 'plate', 330, { rice: 40, moongDal: 15, ghee: 8, pepper: 0.5, cashew: 3, toorDal: 10, tomato: 15, coconut: 10, salt: 1.5 }, { te: 'పొంగల్ సాంబార్ చట్నీ', ta: 'பொங்கல் சாம்பார் சட்னி' }),
   d('in-aloo-poha', 'Aloo poha', ['kanda batata poha', 'potato poha', 'atukula upma'], 'Maharashtrian', 'Breakfast', IN, 'bowl', 200, { poha: 45, potato: 30, onion: 15, peanuts: 6, oil: 6, lemon: 3, salt: 0.8 }, { te: 'అటుకుల ఉప్మా', hi: 'आलू पोहा', ta: 'அவல் உப்புமா' }),
   d('in-sabudana-khichdi', 'Sabudana khichdi', ['sago khichdi', 'javvarisi upma'], 'Maharashtrian', 'Breakfast', IN, 'bowl', 200, { tapioca: 45, potato: 30, peanuts: 15, ghee: 8, salt: 0.8 }, { hi: 'साबूदाना खिचड़ी', te: 'సగ్గుబియ్యం కిచిడీ' }),
 
@@ -141,27 +96,27 @@ export const DISHES: Dish[] = [
   d('in-dal-khichdi', 'Dal khichdi', ['moong dal khichdi', 'kichadi'], NI, 'Rice dishes', IN, 'bowl', 250, { rice: 40, moongDal: 20, ghee: 6, cumin: 0.5, turmeric: 0.3, salt: 1 }, { hi: 'दाल खिचड़ी', te: 'పెసరపప్పు కిచిడీ' }),
 
   // ---------- South Indian and Andhra curries, dals and sides ----------
-  d('si-tomato-chutney', 'Tomato chutney', ['thakkali chutney', 'tomato pachadi'], SI, 'Chutneys and pickles', IN, 'katori', 50, { tomato: 40, onion: 10, oil: 4, redChilli: 1, salt: 0.6 }, { te: 'టమాటా చట్నీ', hi: 'टमाटर चटनी', ta: 'தக்காளி சட்னி' }),
+  d('si-tomato-chutney', 'Tomato chutney', ['thakkali chutney'], SI, 'Chutneys and pickles', IN, 'katori', 50, { tomato: 40, onion: 10, oil: 4, redChilli: 1, salt: 0.6 }, { te: 'టమాటా చట్నీ', hi: 'टमाटर चटनी', ta: 'தக்காளி சட்னி' }),
   d('si-peanut-chutney', 'Peanut chutney', ['groundnut chutney', 'palli chutney', 'verkadalai chutney'], AT, 'Chutneys and pickles', IN, 'katori', 50, { peanuts: 20, greenChilli: 2, tamarind: 1, oil: 1, salt: 0.5 }, { te: 'పల్లి చట్నీ', hi: 'मूंगफली चटनी', ta: 'வேர்க்கடலை சட்னி' }),
   d('si-coriander-chutney', 'Coriander chutney', ['green chutney', 'hari chutney', 'kothamalli chutney', 'mint chutney', 'pudina chutney'], NI, 'Chutneys and pickles', IN, 'katori', 40, { coriander: 20, mint: 8, greenChilli: 3, lemon: 3, peanuts: 3, salt: 0.5 }, { te: 'కొత్తిమీర చట్నీ', hi: 'हरी चटनी', ta: 'கொத்தமல்லி சட்னி' }),
-  d('at-gongura-pachadi', 'Gongura pachadi', ['gongura chutney', 'pulicha keerai thokku', 'gongura pickle'], AT, 'Chutneys and pickles', IN, 'katori', 30, { gongura: 25, oil: 5, redChilli: 2, garlic: 2, salt: 1 }, { te: 'గోంగూర పచ్చడి' }),
+  d('at-gongura-pachadi', 'Gongura pachadi', ['gongura chutney', 'pulicha keerai thokku', 'gongura thokku', 'gongura pickle'], AT, 'Chutneys and pickles', IN, 'katori', 30, { gongura: 25, oil: 5, redChilli: 2, garlic: 2, salt: 1 }, { te: 'గోంగూర పచ్చడి' }),
   d('si-avial', 'Avial', ['aviyal', 'kerala avial'], 'Kerala', 'Curries', IN, 'katori', 150, { carrot: 20, beans: 20, drumstick: 15, rawBanana: 20, pumpkin: 15, coconut: 20, curd: 20, oil: 5, salt: 0.8 }, { ta: 'அவியல்', hi: 'अवियल' }),
   d('si-kootu', 'Kootu', ['koottu', 'dal vegetable kootu'], SI, 'Curries', IN, 'katori', 150, { moongDal: 15, bottleGourd: 60, coconut: 10, oil: 3, salt: 0.8 }, { ta: 'கூட்டு', te: 'కూటు' }),
-  d('si-beans-poriyal', 'Beans poriyal', ['beans thoran', 'beans palya', 'beans fry', 'beans kura'], SI, 'Curries', IN, 'katori', 100, plus({ beans: 85, coconut: 8, salt: 0.6 }, tempering), { te: 'బీన్స్ కూర', hi: 'बीन्स सब्ज़ी', ta: 'பீன்ஸ் பொரியல்' }),
-  d('si-cabbage-poriyal', 'Cabbage poriyal', ['cabbage thoran', 'cabbage fry', 'cabbage kura', 'patta gobi sabzi'], SI, 'Curries', IN, 'katori', 100, plus({ cabbage: 90, coconut: 6, chanaDal: 2, salt: 0.6 }, tempering), { te: 'క్యాబేజీ కూర', hi: 'पत्ता गोभी सब्ज़ी', ta: 'முட்டைக்கோஸ் பொரியல்' }),
-  d('at-gutti-vankaya', 'Gutti vankaya curry', ['stuffed brinjal curry', 'ennai kathirikai', 'bharwa baingan', 'brinjal curry'], AT, 'Curries', IN, 'katori', 150, { brinjal: 90, peanuts: 10, sesame: 4, onion: 20, oil: 10, salt: 0.8 }, { te: 'గుత్తి వంకాయ కూర', hi: 'भरवां बैंगन', ta: 'எண்ணெய் கத்திரிக்காய்' }),
+  d('si-beans-poriyal', 'Beans poriyal', ['beans thoran', 'beans palya', 'beans kura'], SI, 'Curries', IN, 'katori', 100, plus({ beans: 85, coconut: 8, salt: 0.6 }, tempering), { te: 'బీన్స్ కూర', hi: 'बीन्स सब्ज़ी', ta: 'பீன்ஸ் பொரியல்' }),
+  d('si-cabbage-poriyal', 'Cabbage poriyal', ['cabbage thoran', 'cabbage palya', 'cabbage fry'], SI, 'Curries', IN, 'katori', 100, plus({ cabbage: 90, coconut: 6, chanaDal: 2, salt: 0.6 }, tempering), { te: 'క్యాబేజీ కూర', hi: 'पत्ता गोभी सब्ज़ी', ta: 'முட்டைக்கோஸ் பொரியல்' }),
+  d('at-gutti-vankaya', 'Gutti vankaya curry', ['stuffed brinjal curry', 'ennai kathirikai', 'bharwa baingan', 'gutti vankaya kura'], AT, 'Curries', IN, 'katori', 150, { brinjal: 90, peanuts: 10, sesame: 4, onion: 20, oil: 10, salt: 0.8 }, { te: 'గుత్తి వంకాయ కూర', hi: 'भरवां बैंगन', ta: 'எண்ணெய் கத்திரிக்காய்' }),
   d('at-tomato-pappu', 'Tomato pappu', ['tomato dal', 'tomato pappu andhra', 'thakkali paruppu'], AT, 'Dals', IN, 'katori', 150, plus({ toorDal: 30, tomato: 40, salt: 0.8 }, tempering), { te: 'టమాటా పప్పు', hi: 'टमाटर दाल', ta: 'தக்காளி பருப்பு' }),
-  d('at-palakura-pappu', 'Palakura pappu', ['spinach dal', 'palak dal', 'keerai paruppu'], AT, 'Dals', IN, 'katori', 150, plus({ toorDal: 30, spinach: 50, salt: 0.8 }, tempering), { te: 'పాలకూర పప్పు', hi: 'पालक दाल', ta: 'கீரை பருப்பு' }),
-  d('at-mudda-pappu', 'Mudda pappu', ['plain toor dal', 'andhra plain dal', 'paruppu'], AT, 'Dals', IN, 'katori', 120, { toorDal: 30, ghee: 3, salt: 0.6 }, { te: 'ముద్ద పప్పు', ta: 'பருப்பு' }),
+  d('at-palakura-pappu', 'Palakura pappu', ['spinach dal', 'palak dal', 'palakoora pappu', 'keerai paruppu', 'pasalai keerai paruppu'], AT, 'Dals', IN, 'katori', 150, plus({ toorDal: 30, spinach: 50, salt: 0.8 }, tempering), { te: 'పాలకూర పప్పు', hi: 'पालक दाल', ta: 'கீரை பருப்பு' }),
+  d('at-mudda-pappu', 'Mudda pappu', ['plain toor dal', 'andhra plain dal'], AT, 'Dals', IN, 'katori', 120, { toorDal: 30, ghee: 3, salt: 0.6 }, { te: 'ముద్ద పప్పు', ta: 'பருப்பு' }),
   d('at-pachi-pulusu', 'Pachi pulusu', ['raw tamarind rasam', 'telangana pachi pulusu'], AT, 'Curries', IN, 'katori', 150, { tamarind: 8, onion: 20, greenChilli: 2, jaggery: 3, salt: 0.8 }, { te: 'పచ్చి పులుసు' }),
-  d('at-mudda-pulusu', 'Vegetable pulusu', ['mukkala pulusu', 'kuzhambu', 'vatha kuzhambu', 'sambar curry'], AT, 'Curries', IN, 'katori', 150, { bottleGourd: 30, drumstick: 20, onion: 20, tomato: 20, tamarind: 6, jaggery: 3, oil: 5, salt: 1 }, { te: 'ముక్కల పులుసు', ta: 'குழம்பு' }),
+  d('at-mudda-pulusu', 'Vegetable pulusu', ['mukkala pulusu', 'sambar curry'], AT, 'Curries', IN, 'katori', 150, { bottleGourd: 30, drumstick: 20, onion: 20, tomato: 20, tamarind: 6, jaggery: 3, oil: 5, salt: 1 }, { te: 'ముక్కల పులుసు', ta: 'குழம்பு' }),
   d('at-andhra-chicken-curry', 'Andhra chicken curry', ['kodi kura', 'chicken iguru', 'spicy chicken curry'], AT, 'Curries', IN, 'katori', 180, { chickenThigh: 100, onion: 35, tomato: 20, oil: 12, ginger: 3, garlic: 3, redChilli: 3, salt: 1.2 }, { te: 'కోడి కూర', hi: 'आंध्रा चिकन करी' }),
   d('si-chicken-chettinad', 'Chicken chettinad', ['chettinad chicken', 'chettinadu kozhi'], SI, 'Curries', IN, 'katori', 180, { chickenThigh: 100, onion: 30, tomato: 20, coconut: 10, oil: 12, pepper: 2, salt: 1.2 }, { ta: 'செட்டிநாடு சிக்கன்', hi: 'चेट्टीनाड चिकन' }),
   d('at-chepala-pulusu', 'Fish curry (Andhra pulusu)', ['chepala pulusu', 'meen kuzhambu', 'fish pulusu', 'andhra fish curry'], AT, 'Curries', IN, 'katori', 180, { fish: 90, onion: 25, tomato: 20, tamarind: 5, oil: 10, redChilli: 2, salt: 1.2 }, { te: 'చేపల పులుసు', hi: 'मछली करी', ta: 'மீன் குழம்பு' }),
   d('si-kerala-fish-curry', 'Kerala fish curry', ['meen curry', 'fish moilee', 'fish curry with coconut'], 'Kerala', 'Curries', IN, 'katori', 180, { fish: 90, coconutMilk: 50, onion: 20, tomato: 15, oil: 7, salt: 1 }, { ta: 'மீன் கறி', hi: 'केरल फिश करी' }),
   d('si-prawn-curry', 'Prawn curry', ['royyala kura', 'eral kuzhambu', 'shrimp curry', 'jhinga masala'], SI, 'Curries', IN, 'katori', 170, { prawns: 90, onion: 30, tomato: 25, oil: 10, coconut: 8, salt: 1.2 }, { te: 'రొయ్యల కూర', hi: 'झींगा करी', ta: 'இறால் குழம்பு' }),
   d('at-bendakaya-fry', 'Okra fry (bendakaya vepudu)', ['bendakaya fry', 'vendakkai poriyal', 'bhindi sabzi'], AT, 'Curries', IN, 'katori', 100, { okra: 100, oil: 9, onion: 10, salt: 0.6 }, { te: 'బెండకాయ వేపుడు', hi: 'भिंडी की सब्ज़ी', ta: 'வெண்டைக்காய் பொரியல்' }),
-  d('si-potato-fry', 'Potato fry', ['aloo fry', 'urulaikizhangu varuval', 'bangala dumpa vepudu', 'potato roast'], SI, 'Curries', IN, 'katori', 120, { potato: 120, oil: 10, redChilli: 1, salt: 0.8 }, { te: 'బంగాళాదుంప వేపుడు', hi: 'आलू फ्राई', ta: 'உருளைக்கிழங்கு வறுவல்' }),
+  d('si-potato-fry', 'Potato fry', ['aloo fry', 'urulaikizhangu varuval', 'bangaladumpa fry', 'bangala dumpa vepudu', 'aloo vepudu', 'potato roast'], SI, 'Curries', IN, 'katori', 120, { potato: 120, oil: 10, redChilli: 1, salt: 0.8 }, { te: 'బంగాళాదుంప వేపుడు', hi: 'आलू फ्राई', ta: 'உருளைக்கிழங்கு வறுவல்' }),
   d('at-dondakaya-fry', 'Ivy gourd fry (dondakaya vepudu)', ['dondakaya fry', 'kovakkai poriyal', 'tindora sabzi'], AT, 'Curries', IN, 'katori', 100, { ivyGourd: 100, oil: 9, peanuts: 5, salt: 0.6 }, { te: 'దొండకాయ వేపుడు', hi: 'टिंडोरा सब्ज़ी', ta: 'கோவைக்காய் பொரியல்' }),
   d('at-mirchi-ka-salan', 'Mirchi ka salan', ['mirchi salan'], AT, 'Curries', IN, 'katori', 120, { greenChilli: 40, peanuts: 12, sesame: 6, dryCoconut: 6, oil: 10, tamarind: 3, salt: 1 }, { hi: 'मिर्ची का सालन', te: 'మిర్చి కా సాలన్' }),
   d('at-bagara-baingan', 'Bagara baingan', ['baghare baingan'], AT, 'Curries', IN, 'katori', 150, { brinjal: 90, peanuts: 10, sesame: 6, dryCoconut: 6, oil: 12, tamarind: 3, salt: 1 }, { hi: 'बघारे बैंगन', te: 'బగారా బైంగన్' }),
@@ -195,14 +150,14 @@ export const DISHES: Dish[] = [
   // ---------- North Indian dals and curries ----------
   d('ni-dal-tadka', 'Dal tadka', ['dal fry', 'yellow dal', 'tadka dal', 'arhar dal'], NI, 'Dals', IN, 'katori', 150, { toorDal: 25, moongDal: 5, ghee: 5, onion: 10, tomato: 15, cumin: 0.5, salt: 0.8 }, { hi: 'दाल तड़का', te: 'దాల్ తడ్కా' }),
   d('ni-dal-makhani', 'Dal makhani', ['dal makhni', 'maa ki dal', 'black dal'], 'Punjabi', 'Dals', IN, 'katori', 150, { uradDal: 25, rajma: 5, butter: 8, cream: 10, tomato: 20, salt: 0.8 }, { hi: 'दाल मखनी' }),
-  d('ni-moong-dal', 'Moong dal', ['yellow moong dal', 'pesarapappu', 'moong dal tadka'], NI, 'Dals', IN, 'katori', 150, { moongDal: 28, ghee: 4, tomato: 10, cumin: 0.5, salt: 0.8 }, { hi: 'मूंग दाल', te: 'పెసర పప్పు', ta: 'பாசிப்பருப்பு' }),
+  d('ni-moong-dal', 'Moong dal', ['yellow moong dal', 'pesara pappu', 'pesarapappu', 'pasi paruppu', 'moong dal tadka'], NI, 'Dals', IN, 'katori', 150, { moongDal: 28, ghee: 4, tomato: 10, cumin: 0.5, salt: 0.8 }, { hi: 'मूंग दाल', te: 'పెసర పప్పు', ta: 'பாசிப்பருப்பு' }),
   d('ni-masoor-dal', 'Masoor dal', ['red lentil dal', 'lentil curry', 'masur dal'], NI, 'Dals', ['IN', 'GB', 'US'], 'katori', 150, { masoorDal: 28, oil: 4, onion: 10, tomato: 10, salt: 0.8 }, { hi: 'मसूर दाल' }),
   d('ni-chana-dal', 'Chana dal', ['bengal gram dal', 'senagapappu kura'], NI, 'Dals', IN, 'katori', 150, { chanaDal: 30, oil: 4, onion: 10, tomato: 10, salt: 0.8 }, { hi: 'चना दाल', te: 'శనగపప్పు' }),
   d('ni-kadhi-pakora', 'Kadhi pakora', ['kadhi', 'punjabi kadhi', 'gujarati kadhi'], NI, 'Curries', IN, 'katori', 180, { curd: 80, besan: 18, oil: 7, onion: 8, salt: 0.8 }, { hi: 'कढ़ी पकोड़ा' }),
   d('ni-aloo-gobi', 'Aloo gobi', ['aloo gobhi', 'potato cauliflower curry'], NI, 'Curries', ['IN', 'GB'], 'katori', 150, { potato: 60, cauliflower: 70, oil: 8, onion: 10, tomato: 10, salt: 0.8 }, { hi: 'आलू गोभी', te: 'ఆలూ గోబీ' }),
   d('ni-aloo-matar', 'Aloo matar', ['aloo mutter', 'potato peas curry'], NI, 'Curries', IN, 'katori', 150, { potato: 60, greenPeas: 40, onion: 15, tomato: 25, oil: 7, salt: 0.8 }, { hi: 'आलू मटर' }),
-  d('ni-baingan-bharta', 'Baingan bharta', ['baigan bharta', 'brinjal bharta', 'vankaya pachadi', 'eggplant mash'], NI, 'Curries', IN, 'katori', 150, { brinjal: 120, onion: 20, tomato: 20, oil: 7, salt: 0.8 }, { hi: 'बैंगन भरता', te: 'వంకాయ పచ్చడి' }),
-  d('ni-bhindi-masala', 'Bhindi masala', ['okra masala', 'bhindi do pyaza'], NI, 'Curries', IN, 'katori', 130, { okra: 90, onion: 25, tomato: 15, oil: 9, salt: 0.6 }, { hi: 'भिंडी मसाला' }),
+  d('ni-baingan-bharta', 'Baingan bharta', ['baigan bharta', 'brinjal bharta', 'eggplant mash'], NI, 'Curries', IN, 'katori', 150, { brinjal: 120, onion: 20, tomato: 20, oil: 7, salt: 0.8 }, { hi: 'बैंगन भरता', te: 'బైంగన్ భర్తా' }),
+  d('ni-bhindi-masala', 'Bhindi masala', ['okra masala', 'bhindi do pyaza', 'bendakaya masala'], NI, 'Curries', IN, 'katori', 130, { okra: 90, onion: 25, tomato: 15, oil: 9, salt: 0.6 }, { hi: 'भिंडी मसाला' }),
   d('ni-kadai-paneer', 'Kadai paneer', ['karahi paneer', 'paneer kadai'], NI, 'Curries', IN, 'katori', 160, { paneer: 70, capsicum: 30, onion: 25, tomato: 30, oil: 10, salt: 1 }, { hi: 'कड़ाही पनीर', te: 'కడాయి పనీర్' }),
   d('ni-shahi-paneer', 'Shahi paneer', ['paneer korma'], 'Mughlai', 'Curries', IN, 'katori', 160, { paneer: 70, cream: 15, cashew: 6, onion: 20, tomato: 25, butter: 6, salt: 1 }, { hi: 'शाही पनीर' }),
   d('ni-matar-paneer', 'Matar paneer', ['mutter paneer', 'paneer peas curry'], NI, 'Curries', IN, 'katori', 160, { paneer: 55, greenPeas: 40, onion: 20, tomato: 30, oil: 9, salt: 1 }, { hi: 'मटर पनीर', te: 'మటర్ పనీర్' }),
@@ -386,6 +341,22 @@ export const DISHES: Dish[] = [
   d('gl-rice-cooked', 'White rice (cooked)', ['boiled rice', 'plain rice', 'annam', 'chawal', 'sadam', 'nasi putih', 'arroz blanco'], 'Global', 'Rice dishes', ['IN', 'ID', 'US', 'BR', 'ES'], 'cup', 160, { rice: 55 }, { hi: 'चावल', te: 'అన్నం', ta: 'சாதம்', id: 'nasi putih', es: 'arroz blanco', pt: 'arroz branco' }),
 ];
 
+/**
+ * Older records that describe the same dish as another one. They stay in the database (people may have logged them)
+ * but search shows only the canonical record, which also answers to the old record's names.
+ */
+export const SUPERSEDED: Record<string, string> = {
+  'cur-in-rice': 'dish-gl-rice-cooked',
+  'cur-in-bhindi-fry': 'dish-at-bendakaya-fry',
+  'cur-gb-shepherds-pie': 'dish-gb-shepherds-pie',
+};
+
+/** Wrong names stored by an earlier release. The seed replaces a name only when it still equals `from`. */
+export const NAME_CORRECTIONS: Record<string, Record<string, { from: string; to: string }>> = {
+  'dish-si-pongal-plate': { te: { from: 'పొంగల్', to: 'పొంగల్ సాంబార్ చట్నీ' }, ta: { from: 'பொங்கல்', to: 'பொங்கல் சாம்பார் சட்னி' } },
+  'dish-ni-baingan-bharta': { te: { from: 'వంకాయ పచ్చడి', to: 'బైంగన్ భర్తా' } },
+};
+
 /** Extra aliases for the curated dishes that existed before this catalogue (ids in curated.ts). */
 export const CURATED_ALIASES: Record<string, string[]> = {
   'in-idli': ['idly', 'iddli', 'idlis', 'steamed rice cake', 'plain idli', 'idli plain'],
@@ -396,21 +367,21 @@ export const CURATED_ALIASES: Record<string, string[]> = {
   'in-pongal': ['khara pongal', 'pongali', 'ven pongal', 'pongal'],
   'in-poha': ['aval', 'atukulu', 'avalakki', 'beaten rice', 'pohe'],
   'in-medu-vada': ['vada', 'vadai', 'uddina vade', 'garelu', 'medhu vadai', 'urad vada', 'wada'],
-  'in-sambar': ['sambhar', 'saambar', 'sambaru'],
-  'in-rasam': ['charu', 'saaru', 'tomato rasam', 'chaaru'],
-  'in-rice': ['white rice', 'cooked rice', 'steamed rice'],
+  'in-sambar': ['sambhar', 'saambar', 'sambaru', 'huli', 'sambar plain'],
+  'in-rasam': ['charu', 'saaru', 'saru', 'tomato rasam', 'thakkali rasam', 'tomato charu', 'chaaru'],
+  'in-rice': ['rice', 'white rice', 'cooked rice', 'steamed rice', 'boiled rice', 'plain rice', 'annam', 'chawal', 'sadam', 'anna', 'choru'],
   'in-curd-rice': ['thayir sadam', 'daddojanam', 'mosaranna', 'perugu annam', 'dahi chawal'],
   'in-lemon-rice': ['chitranna', 'nimmakaya pulihora', 'elumichai sadam'],
-  'in-pulihora': ['puliyogare', 'puliyodarai', 'puli sadam', 'tamarind rice'],
+  'in-pulihora': ['pulihora', 'chintapandu pulihora', 'puliyogare', 'puliyodarai', 'puli sadam', 'tamarind rice'],
   'in-chicken-biryani': ['hyderabadi biryani', 'chicken dum biryani hyderabadi'],
   'in-veg-biryani': ['veg biryani', 'vegetable biriyani', 'veg dum biryani'],
   'in-khichdi': ['khichri', 'kitchari', 'kichdi'],
   'in-roti': ['chapati', 'chapathi', 'roti', 'phulka', 'rotli', 'fulka'],
-  'in-jowar-roti': ['jonna rotte', 'jolada rotti', 'jowar bhakri'],
+  'in-jowar-roti': ['jonna roti', 'jonna rotte', 'jonna rotti', 'jolada rotti', 'jowar bhakri'],
   'in-aloo-paratha': ['aloo parantha', 'potato paratha', 'alu paratha'],
-  'in-ragi-mudde': ['ragi ball', 'ragi sankati', 'ragi kali'],
-  'in-toor-dal': ['arhar dal', 'tuvar dal', 'kandi pappu', 'pappu', 'dal'],
-  'in-gongura-pappu': ['gongura dal', 'sorrel dal'],
+  'in-ragi-mudde': ['ragi mudde', 'ragi ball', 'ragi sangati', 'ragi sankati', 'ragi kali', 'finger millet ball'],
+  'in-toor-dal': ['arhar dal', 'tuvar dal', 'kandi pappu', 'kandipappu', 'thuvaram paruppu', 'togari bele', 'pappu', 'dal', 'paruppu'],
+  'in-gongura-pappu': ['gongura pappu', 'gongura dal', 'sorrel dal', 'pulicha keerai paruppu'],
   'in-chole': ['chana masala', 'chhole', 'chickpea curry', 'kabuli chana'],
   'in-rajma': ['rajma masala', 'rajma chawal', 'kidney beans curry'],
   'in-mixed-veg': ['mix veg', 'mixed vegetable sabzi', 'veg curry'],
@@ -422,7 +393,7 @@ export const CURATED_ALIASES: Record<string, string[]> = {
   'in-egg-curry': ['anda curry', 'egg masala', 'muttai kuzhambu', 'kodi guddu kura'],
   'in-fish-fry': ['meen varuval', 'chepa vepudu', 'machli fry', 'fried fish'],
   'in-samosa': ['samosas', 'aloo samosa', 'singara'],
-  'in-coconut-chutney': ['kobbari chutney', 'thengai chutney', 'chutney'],
+  'in-coconut-chutney': ['kobbari chutney', 'kobbari pachadi', 'kayi chutney', 'thengai chutney', 'chutney'],
   'in-avakaya': ['mango pickle', 'aavakaya', 'achar', 'pickle'],
   'in-buttermilk': ['chaas', 'majjiga', 'mor', 'chhach', 'sambaram'],
   'in-masala-chai': ['masala tea', 'chai', 'indian tea'],

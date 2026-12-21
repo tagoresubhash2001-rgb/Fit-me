@@ -426,7 +426,42 @@
     "saveAndAdd": "Save and add",
     "seePlans": "See plans",
     "leftToday": "{{kcal}} kcal left today",
-    "overToday": "{{kcal}} kcal over today's target"
+    "overToday": "{{kcal}} kcal over today's target",
+    "uncookedWeight": "These values are for the uncooked weight. For cooked food, choose the cooked version.",
+    "standardRecipe": "Worked out from a standard home recipe. Your recipe may differ.",
+    "recent": "Recent",
+    "frequent": "Often eaten",
+    "favorites": "Favourites",
+    "copyMeal": "Past meals",
+    "historyTabs": "Your foods",
+    "noRecent": "Foods you log will show here, so you can add them again in one tap.",
+    "noFrequent": "Foods you log two times or more will show here.",
+    "noFavorites": "Open a food and tap the heart to keep it here.",
+    "noPastMeals": "Meals from earlier days will show here.",
+    "timesEaten": "{{times}} times",
+    "addAgain": "Add {{name}} again",
+    "copy": "Copy",
+    "copied": "{{items}} added to {{slot}}",
+    "itemCount_one": "{{count}} food",
+    "itemCount_other": "{{count}} foods",
+    "copyYesterday": "Copy yesterday's {{slot}} ({{kcal}} kcal)",
+    "copyDay": "Copy a full day",
+    "copyDayHint": "All foods of that day are added to this day as new entries. Nothing already logged changes.",
+    "dayCopied": "{{items}} copied",
+    "showOlder": "Show older",
+    "favoriteAdd": "Add to favourites",
+    "favoriteRemove": "Remove from favourites",
+    "logAgain": "Log again",
+    "addMeal": "Add your own meal",
+    "mealName": "Meal name",
+    "mealNameHint": "For example Pre-workout or Late dinner",
+    "mealExists": "You already have a meal with this name.",
+    "removeMeal": "Remove this meal",
+    "mealRemoved": "{{name}} removed. Foods logged there now show under Other.",
+    "editMeal": "Edit meal",
+    "duplicateMeal": "Make a copy",
+    "copyName": "{{name}} (copy)",
+    "removeItem": "Remove {{name}}"
   },
   "water": {
     "title": "Water",
@@ -547,7 +582,8 @@
       "weight": "Weight",
       "sleep": "Sleep",
       "steps": "Steps",
-      "progress": "Progress"
+      "progress": "Progress",
+      "heart": "Heart"
     },
     "rangeLabel": "Time range",
     "range": {
@@ -1060,8 +1096,12 @@
       "cup": "cup",
       "tbsp": "tbsp",
       "tsp": "tsp",
-      "slice": "slice"
-    }
+      "slice": "slice",
+      "bowl": "bowl (250 ml)",
+      "glass": "glass (250 ml)",
+      "custom": "my own portion"
+    },
+    "customWeight": "Weight of one portion (g)"
   },
   "shell": {
     "collapse": "Collapse sidebar",
@@ -1175,7 +1215,9 @@
       "bodyFat": "Body fat",
       "exerciseTime": "Exercise minutes",
       "appleSleepingWristTemperature": "Sleeping wrist temperature",
-      "bloodGlucose": "Blood glucose"
+      "bloodGlucose": "Blood glucose",
+      "bloodPressure": "Blood pressure",
+      "height": "Height"
     },
     "iosPrivacy": "Apple Health does not tell apps which data you chose to share. If something is missing, check FitMe in the Health app under Sharing.",
     "syncNow": "Sync now",
@@ -1200,7 +1242,17 @@
     "refusedHint": "{{app}} did not ask again. Tap Open Health Connect, allow FitMe there, then tap Connect.",
     "syncedPartly": "Synced {{days}} days. {{pending}} items will retry automatically.",
     "historyPartly": "Synced {{days}} days, {{pending}} to retry",
-    "noAccess": "{{app}} did not share any data. Check FitMe's permissions in {{app}}."
+    "noAccess": "{{app}} did not share any data. Check FitMe's permissions in {{app}}.",
+    "allowMore": "Allow more data",
+    "sources": "Data received from",
+    "noSources": "{{app}} is allowed, but no app or watch has shared data in it for these days. Turn on sharing in your watch's app.",
+    "help": "Data missing? Try this",
+    "helpSteps": {
+      "1": "Open your watch's own app and let it sync with the watch.",
+      "2": "In that app, turn on sharing with {{app}}.",
+      "3": "In {{app}}, check that FitMe is allowed to read the data you want.",
+      "4": "Come back here and tap Sync now."
+    }
   },
   "access": {
     "title": "Your free access",
@@ -1362,7 +1414,7 @@
     "health": {
       "title": "Health data",
       "short": "Apple Health or Health Connect",
-      "why": "FitMe reads the health data you choose (steps, heart rate, sleep, workouts, weight) to show your activity and progress. It never writes to your health app."
+      "why": "FitMe reads the health data you choose (steps, heart rate, sleep, workouts, weight, blood pressure) to show your activity and progress. It never writes to your health app."
     },
     "notifications": {
       "title": "Notifications",
@@ -1371,8 +1423,8 @@
     },
     "microphone": {
       "title": "Microphone",
-      "short": "Talk to Jai and Jaya",
-      "why": "FitMe uses the microphone only while you hold or tap the microphone button in the coach chat, to turn what you say into text. You see the text before anything is sent. Nothing is recorded or stored."
+      "short": "Talk to Jai and Jaya, or say your meal",
+      "why": "FitMe uses the microphone only after you tap the microphone button, in the coach chat or when you say your meal, to turn your words into text. You see the text before anything is used. FitMe does not record or store your voice."
     }
   },
   "route": {
@@ -1510,7 +1562,17 @@
     },
     "zonesNote": "Based on your age (208 − 0.7 × age). Your real maximum can differ. Check with a doctor before hard exercise if you have a heart condition.",
     "latestAt": "Latest reading · {{when}}",
-    "history": "{{what}} heart rate over time"
+    "history": "{{what}} heart rate over time",
+    "state": {
+      "latest": "Latest recorded",
+      "historical": "Historical",
+      "unavailable": "Unavailable"
+    },
+    "byHour": "Average by hour",
+    "byHourNote": "An empty hour means the watch saved no reading.",
+    "notLive": "This is not live monitoring. Your watch's app shares its readings from time to time, and FitMe shows the newest one it received.",
+    "workouts": "Heart rate in workouts",
+    "workoutMax": "Highest {{bpm}}"
   },
   "updater": {
     "availableTitle": "Update available",
@@ -2281,7 +2343,11 @@
     "notAvailable": "Not available from your device",
     "noData": "No entry yet",
     "connectHint": "Connect Health Connect or Apple Health to see these from your watch or phone.",
-    "disclaimer": "For general wellness only, not a medical device. Talk to a doctor about any reading that worries you."
+    "disclaimer": "For general wellness only, not a medical device. Talk to a doctor about any reading that worries you.",
+    "steps": "Steps",
+    "distanceM": "Distance",
+    "totalKcal": "Total energy",
+    "bloodPressure": "Blood pressure"
   },
   "watches": {
     "title": "Which watches work with FitMe",
@@ -2299,7 +2365,14 @@
     },
     "howTo": "Open {{app}}, turn on sharing with {{hub}}, then connect {{hub}} above.",
     "tryIt": "{{app}} may share with {{hub}}. Turn it on in {{app}} if you see the option, then connect {{hub}} above.",
-    "cloudPending": "A direct connection to this brand's account is planned and needs FitMe's developer access first."
+    "cloudPending": "A direct connection to this brand's account is planned and needs FitMe's developer access first.",
+    "received": "Data received",
+    "receivedDetail": "Received: {{types}}. Newest: {{when}}",
+    "models": "For example: {{models}}",
+    "companion": "Needs this app on your phone: {{app}}",
+    "step1": "Pair the watch in {{app}}.",
+    "step2": "In {{app}}, turn on sharing with {{hub}}.",
+    "step3": "Connect {{hub}} above. This watch shows \"Data received\" after its first data arrives."
   },
   "glucose": {
     "open": "Glucose",
@@ -2678,5 +2751,39 @@
     "body": "You are using a guest profile. Add your mobile number or email so you never lose your data and can sign in on any device.",
     "action": "Add phone or email",
     "later": "Later"
+  },
+  "voiceFood": {
+    "title": "Say your meal",
+    "hint": "Say what you ate and how much. You check every food before it is saved.",
+    "example": "For example: 200 grams of rice and 2 idli",
+    "language": "I will speak in",
+    "speak": "Start speaking",
+    "stop": "Stop",
+    "listening": "Listening",
+    "words": "What you said (you can correct it)",
+    "find": "Find these foods",
+    "change": "Change the words",
+    "noMic": "Speaking does not work in this browser. Type your meal instead.",
+    "privacy": "Your phone or browser turns your voice into text. FitMe does not record or keep your voice.",
+    "reviewHint": "Check each food and amount. Nothing is saved until you tap Add.",
+    "savingTo": "Adding to {{meal}}, {{date}}",
+    "errors": {
+      "micDenied": "The microphone is not allowed. You can type your meal, or allow it in your device settings.",
+      "micFailed": "FitMe could not hear that. Try again, or type your meal.",
+      "nothingHeard": "Nothing was heard. Tap Start speaking and try again.",
+      "noFood": "No food was found in these words. Say or type the food names.",
+      "failed": "The foods could not be looked up. Check your connection and try again."
+    }
+  },
+  "review": {
+    "which": "Which one is \"{{heard}}\"?",
+    "other": "It is something else",
+    "searchOther": "Search for the right food",
+    "noneFound": "Nothing found. Try another name.",
+    "notFound": "Not found in the food database",
+    "checkAmount": "No amount was said. Please set it.",
+    "settle_one": "Choose or remove {{count}} food before adding.",
+    "settle_other": "Choose or remove {{count}} foods before adding.",
+    "unsettled": "Not chosen yet"
   }
 }

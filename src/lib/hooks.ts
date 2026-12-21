@@ -34,6 +34,17 @@ export function useFormat() {
   };
 }
 
+/** True while something is open and shortly after, so a closed sheet keeps its exit animation and then unmounts. */
+export function useMountedWhile(open: boolean, lingerMs = 250): boolean {
+  const [mounted, setMounted] = useState(open);
+  useEffect(() => {
+    if (open) return setMounted(true);
+    const id = setTimeout(() => setMounted(false), lingerMs);
+    return () => clearTimeout(id);
+  }, [open, lingerMs]);
+  return open || mounted;
+}
+
 export function useOnline(): boolean {
   const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine));
   useEffect(() => {

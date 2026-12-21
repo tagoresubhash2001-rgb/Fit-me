@@ -1,14 +1,15 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HeartPulse } from 'lucide-react';
-import { Card, CardHeader, EmptyState, LineChart, ProvenanceTag } from '../../components/ui';
+import { Badge, BarChart, Card, CardHeader, EmptyState, LineChart, ProvenanceTag } from '../../components/ui';
 import { useRecords } from '../../data/useRecords';
 import { useFormat, useToday } from '../../lib/hooks';
 import { addDays } from '../../domain/dates';
 import { Link } from 'react-router-dom';
 import { useSession } from '../../data/session';
 import { ageOn } from '../../domain/dob';
-import { estimatedMaxHr, heartSeriesKey, hrZones, hrvVsBaseline, latestReading, type HeartDay } from '../../domain/heart';
+import { estimatedMaxHr, heartSeriesKey, hrZones, hrvVsBaseline, latestReading, readingState, type HeartDay } from '../../domain/heart';
+import type { HourHeart } from '../../domain/healthSync';
 import { rangeStart, seriesFor } from '../../domain/series';
 import { useBucketLabel, useHealthRange } from './RangeFilter';
 
@@ -16,6 +17,7 @@ import { useBucketLabel, useHealthRange } from './RangeFilter';
 interface HealthDaily extends HeartDay {
   id: string;
   hrvMs?: number;
+  hourlyHr?: HourHeart[];
 }
 
 /**
@@ -45,6 +47,11 @@ export function HeartRateCard() {
   const hrvDays = days.rows.filter((d) => d.hrvMs).sort((a, b) => a.date.localeCompare(b.date));
   const hrvLatest = hrvDays[hrvDays.length - 1];
   const hrvTrend = hrvLatest ? hrvVsBaseline(hrvLatest.hrvMs, hrvDays.slice(0, -1).map((d) => d.hrvMs!)) : null;
+  const [openedAt] = useState(() => Date.now());
+  const state = readingState(reading?.at, openedAt);
+  // The newest day with hourly numbers (today or yesterday). An hour without readings stays empty.
+  const hourlyDay = [...days.rows].filter((d) => d.hourlyHr?.length).sort((a, b) => b.date.localeCompare(a.date))[0];
+  const byHour = new Map((hourlyDay?.hourlyHr ?? []).map((h) => [h.hour, h.avg]));
   if (days.loading) return null;
   return (
     <Card id="heart-rate-card">
@@ -61,7 +68,15 @@ export function HeartRateCard() {
             <div id="heart-latest" className="mb-3 flex items-baseline gap-2">
               <span className="text-display font-bold text-heart-text tabular-nums">{n(reading.bpm)}</span>
               <span className="text-small text-muted">{t('heart.bpm')}</span>
-              <span className="ms-auto text-caption text-muted">{t('heart.latestAt', { when: dateTime(reading.at) })}</span>
+              <Badge className="ms-auto" tone={state === 'latest' ? 'primary' : 'neutral'}>
+                <span data-reading-state={state}>{t(`heart.state.${state}`)}</span>
+              </Badge>
+            </div>
+          )}
+          {reading && (
+            <div className="mb-3">
+              <p className="text-caption text-muted">{t('heart.latestAt', { when: dateTime(reading.at) })}</p>
+              <ProvenanceTag kind="measured" from={reading.source} />
             </div>
           )}
           {latest && (
@@ -89,6 +104,19 @@ export function HeartRateCard() {
           </dl>
             </>
           )}
+          {hourlyDay && (
+            <div id="heart-hourly" className="mt-3">
+              <BarChart
+                ariaLabel={t('heart.byHour')}
+                colorClass="fill-heart"
+                points={Array.from({ length: 24 }, (_, h) => ({ label: String(h), value: byHour.get(h) ?? 0 }))}
+                formatValue={(v) => `${n(Math.round(v))} ${t('heart.bpm')}`}
+              />
+              <p className="text-caption text-muted">
+                {t('heart.byHour')} · {hourlyDay.date === today ? t('heart.today') : date(hourlyDay.date)}. {t('heart.byHourNote')}
+              </p>
+            </div>
+          )}
           {series.length > 1 && (
             <div id="heart-history" className="mt-3">
               <LineChart
@@ -115,6 +143,7 @@ export function HeartRateCard() {
           )}
         </>
       )}
+      <p className="mt-3 text-caption text-muted">{t('heart.notLive')}</p>
       {zones.length > 0 && (
         <details id="hr-zones" className="mt-3">
           <summary className="cursor-pointer text-small font-semibold text-ink">{t('heart.zones')}</summary>

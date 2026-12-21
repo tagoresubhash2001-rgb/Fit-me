@@ -1,5 +1,24 @@
 # FitMe feature inventory
 
+## Master repair, 21 December 2026 (branch `feature/master-audit-repair`, not released)
+
+| Feature | Status in 2.12.11 | Status on this branch |
+|---|---|---|
+| Food search in English, Telugu, Tamil, Hindi | IMPLEMENTED, many wrong answers | INTEGRATION VERIFIED |
+| Food values (USDA survey foods) | 4,944 without carbs | INTEGRATION VERIFIED (needs the seed) |
+| Amounts and units | Rounded typed values | INTEGRATION VERIFIED |
+| Recent, frequent, favourites, past meals, copy | NOT STARTED | INTEGRATION VERIFIED |
+| Own meal names, editing saved meals | NOT STARTED | INTEGRATION VERIFIED |
+| Voice food logging | NOT STARTED | INTEGRATION VERIFIED with typed words; microphone AWAITING HARDWARE VERIFICATION |
+| Photo review with choices | One guess | INTEGRATION VERIFIED for failure; real AI BLOCKED |
+| Health Connect sync | IMPLEMENTED, several types missing | INTEGRATION VERIFIED on an emulator |
+| Apple Health, iPhone steps | IMPLEMENTED | IMPLEMENTED; BLOCKED for testing |
+| Heart tab, workout heart rate, blood pressure | Cards inside Steps | INTEGRATION VERIFIED |
+| Watch directory with proof of received data | List only | INTEGRATION VERIFIED on an emulator |
+| Everything else | See below | Not changed; run-throughs pass |
+
+---
+
 Audit date: 5 December 2026. Code audited: commit `14c8fcd` (HEAD of `feature/phase-0-audit-guest-auth`, identical to
 `origin/ccr-e653337b-g4rwtg`, the repository's default branch and the source of production 2.1.0).
 This is the baseline before Phase 0. The Phase 0 sign-in changes (guest entry, Google hidden, new onboarding) are
