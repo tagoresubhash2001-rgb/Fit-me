@@ -115,7 +115,7 @@ export function VoiceFood({ target, date, localFoods, onDone }: { target: MealTa
             heard: f.heard,
             food,
             candidates: items,
-            confirmed: !!food && !partial && isExactName(food, said),
+            confirmed: !!food && !partial && [said, ...f.queries].some((q) => isExactName(food, q)),
             amountKnown: f.quantity !== null,
             state: food ? spokenAmount(unitOptionsFor(food, labels, i18n.language), f.quantity, f.unit) : { unitId: 'g', quantity: '' },
             keep: true,
