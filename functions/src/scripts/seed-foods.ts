@@ -46,6 +46,19 @@ export function mergeNames(id: string, stored: Names | undefined, built: Names |
   return out;
 }
 
+type Macros = CatalogFood['per100g'];
+
+/**
+ * Carbohydrate to store for a food that already exists. Catalogues built before 2.13 gave every USDA FNDDS food 0 g of
+ * carbs (catalog.ts, usdaNutrients). Only that known wrong value is replaced: the stored carbs must be 0 while the
+ * source has some, and the other values must still be the source's, so a food an admin edited is left alone.
+ */
+export function repairedMacros(dataset: string, stored: Macros | undefined, built: Macros): Macros | null {
+  if (!stored || !dataset.includes('FNDDS') || stored.carbsG !== 0 || !(built.carbsG > 0)) return null;
+  const same = (['calories', 'proteinG', 'fatG', 'fiberG'] as const).every((k) => stored[k] === built[k]);
+  return same ? { ...stored, carbsG: built.carbsG } : null;
+}
+
 async function main() {
   const project = arg('project');
   const catalogPath = arg('catalog');
@@ -56,15 +69,16 @@ async function main() {
   const db = getFirestore();
   const foods = JSON.parse(readFileSync(catalogPath, 'utf8')) as CatalogFood[];
 
-  const existing = new Map((await db.collection('foods').select('names').get()).docs.map((d) => [d.id, d.get('names') as Names | undefined]));
+  const existing = new Map((await db.collection('foods').select('names', 'per100g').get()).docs.map((d) => [d.id, { names: d.get('names') as Names | undefined, per100g: d.get('per100g') as Macros | undefined }]));
   const existingMicros = new Set((await db.collection('foodMicros').select().get()).docs.map((d) => d.id));
   let created = 0;
   let enriched = 0;
+  let repaired = 0;
   let micros = 0;
   const writer = db.bulkWriter();
   writer.onWriteError((e) => e.failedAttempts < 5);
   for (const f of foods) {
-    const names = mergeNames(f.id, existing.get(f.id), f.names);
+    const names = mergeNames(f.id, existing.get(f.id)?.names, f.names);
     const searchTokens = tokensFor({ ...f, names });
     const extra = {
       aliases: f.aliases,
@@ -83,7 +97,9 @@ async function main() {
     };
     if (existing.has(f.id)) {
       enriched++;
-      if (!DRY) writer.set(db.doc(`foods/${f.id}`), extra, { merge: true });
+      const per100g = repairedMacros(f.dataset, existing.get(f.id)?.per100g, f.per100g);
+      if (per100g) repaired++;
+      if (!DRY) writer.set(db.doc(`foods/${f.id}`), per100g ? { ...extra, per100g } : extra, { merge: true });
     } else {
       created++;
       const doc = {
@@ -109,7 +125,7 @@ async function main() {
     }
   }
   if (!DRY) await writer.close();
-  console.log(`${DRY ? '[dry run] ' : ''}foods created ${created}, existing enriched ${enriched}, micronutrient docs created ${micros}`);
+  console.log(`${DRY ? '[dry run] ' : ''}foods created ${created}, existing enriched ${enriched} (carbohydrate repaired in ${repaired}), micronutrient docs created ${micros}`);
 
   // Search index: existing foods keep their stored values, so read them back for the index.
   const stored = new Map<string, FirebaseFirestore.DocumentData>();

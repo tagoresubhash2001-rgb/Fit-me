@@ -16,6 +16,7 @@ import { buildUsdaFoods } from '../foods/usda';
 import {
   computeDish,
   dishFoods,
+  energyMismatch,
   finalizeCatalog,
   fnddsFoods,
   foundationFoods,
@@ -83,6 +84,8 @@ function main() {
     if (ids.has(f.id)) throw new Error(`duplicate id ${f.id}`);
     ids.add(f.id);
   }
+  // A dataset whose calories do not follow from its protein, carbs and fat was read wrongly: stop, do not ship it.
+  for (const [dataset, share] of energyMismatch(all)) if (share > 0.1) throw new Error(`${dataset}: calories do not match the macros in ${Math.round(share * 100)} % of foods`);
   const count = (s: string) => all.filter((f) => f.dataset.startsWith(s) || f.dataset.includes(`, ${s}`)).length;
   console.log(
     `catalogue: ${all.length} foods (recipes ${count('FitMe')}, IFCT ${count('IFCT')}, FNDDS ${count('FNDDS')}, Foundation ${count('Foundation')}, SR Legacy ${count('SR Legacy')}, Open Food Facts ${count('Open Food Facts')})`,

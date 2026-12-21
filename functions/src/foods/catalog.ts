@@ -199,9 +199,11 @@ function usdaNutrients(dir: string): Map<string, Per100> {
   const out = new Map<string, Per100>();
   const fallback = new Map<string, number>();
   // FNDDS files put the legacy nutrient number (208 = energy) in nutrient_id; map it back to the id.
+  // Only whole numbers: 205 is "Carbohydrate, by difference" and 205.2 "by summation", a different nutrient. Rounding
+  // 205.2 to 205 once sent every FNDDS carbohydrate value to the wrong id, so those foods showed 0 g of carbs.
   const byNumber = new Map<string, string>();
   if (existsSync(join(dir, 'nutrient.csv')))
-    for (const x of csvObjects(readFileSync(join(dir, 'nutrient.csv'), 'utf8'))) if (x.nutrient_nbr) byNumber.set(String(Math.round(Number(x.nutrient_nbr))), x.id);
+    for (const x of csvObjects(readFileSync(join(dir, 'nutrient.csv'), 'utf8'))) if (/^\d+(\.0+)?$/.test(x.nutrient_nbr ?? '')) byNumber.set(String(Number(x.nutrient_nbr)), x.id);
   for (const n of csvObjects(readFileSync(join(dir, 'food_nutrient.csv'), 'utf8'))) {
     const nid = USDA_IDS[n.nutrient_id] || ENERGY_FALLBACK.includes(n.nutrient_id) ? n.nutrient_id : (byNumber.get(n.nutrient_id) ?? n.nutrient_id);
     const key = USDA_IDS[nid];
@@ -482,4 +484,18 @@ export function legacyCuratedFoods(): CatalogFood[] {
     reviewStatus: doc.reviewStatus,
     license: 'FitMe curated dish (Sindulis Innovative Solutions)',
   }));
+}
+
+/** Share of foods per dataset whose calories differ by more than 25 % from 4 x protein + 4 x carbs + 9 x fat. */
+export function energyMismatch(foods: CatalogFood[]): Map<string, number> {
+  const seen = new Map<string, { n: number; bad: number }>();
+  for (const f of foods) {
+    const { calories, proteinG, carbsG, fatG } = f.per100g;
+    if (calories <= 20) continue;
+    const s = seen.get(f.dataset) ?? { n: 0, bad: 0 };
+    s.n++;
+    if (Math.abs(4 * proteinG + 4 * carbsG + 9 * fatG - calories) / calories > 0.25) s.bad++;
+    seen.set(f.dataset, s);
+  }
+  return new Map([...seen].map(([d, s]) => [d, s.bad / s.n]));
 }
