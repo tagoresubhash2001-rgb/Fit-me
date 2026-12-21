@@ -261,3 +261,6 @@ export function collectSources(prev: SourceSeen[] | undefined, type: string, sam
   }
   return [...map.values()].sort((a, b) => b.lastAt - a.lastAt).slice(0, 12);
 }
+
+/** A pair a cuff can really give; anything else is a broken record and is left out. */
+export const validBloodPressure = (sys?: number, dia?: number): boolean => !!sys && !!dia && sys >= 50 && sys <= 280 && dia >= 30 && dia <= 200 && sys > dia;

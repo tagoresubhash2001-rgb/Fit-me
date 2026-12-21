@@ -6,6 +6,7 @@ import { useRecords } from '../../data/useRecords';
 import { useSession } from '../../data/session';
 import { useFormat, useToday } from '../../lib/hooks';
 import { addDays } from '../../domain/dates';
+import { kmToMi } from '../../domain/units';
 import { bmi } from '../../domain/calculators';
 import { provenanceOf, type Provenance } from '../../domain/provenance';
 import type { WeightLog } from '../../domain/models';
@@ -26,10 +27,17 @@ export interface HealthDaily {
   distanceM?: number;
   sleepMin?: number;
   bodyFatPct?: number;
+  steps?: number;
+  totalKcal?: number;
+  heightCm?: number;
+  /** Blood pressure from a cuff's app: newest pair of the day. */
+  bpSys?: number;
+  bpDia?: number;
+  bpAt?: number;
 }
 
-type Key = 'restingHr' | 'hrvMs' | 'spo2' | 'respRate' | 'wristTempC' | 'activeKcal' | 'activeMin' | 'sleepMin' | 'bodyFatPct';
-const DEVICE_METRICS: Key[] = ['restingHr', 'hrvMs', 'spo2', 'respRate', 'wristTempC', 'activeKcal', 'activeMin', 'sleepMin', 'bodyFatPct'];
+type Key = 'restingHr' | 'hrvMs' | 'spo2' | 'respRate' | 'wristTempC' | 'steps' | 'distanceM' | 'activeKcal' | 'totalKcal' | 'activeMin' | 'sleepMin' | 'bodyFatPct';
+const DEVICE_METRICS: Key[] = ['restingHr', 'hrvMs', 'spo2', 'respRate', 'wristTempC', 'steps', 'distanceM', 'activeKcal', 'totalKcal', 'activeMin', 'sleepMin', 'bodyFatPct'];
 
 /**
  * Body and recovery numbers from the connected health app (phase 5). Each value shows where it came from and when;
@@ -38,8 +46,8 @@ const DEVICE_METRICS: Key[] = ['restingHr', 'hrvMs', 'spo2', 'respRate', 'wristT
  */
 export function HealthMetricsCard() {
   const { t } = useTranslation();
-  const { n, date } = useFormat();
-  const { wt } = useUnits();
+  const { n, date, dateTime } = useFormat();
+  const { wt, prefs } = useUnits();
   const today = useToday();
   const profile = useSession((s) => s.profile);
   const days = useRecords<HealthDaily>('healthDaily', addDays(today, -13), today);
@@ -48,7 +56,9 @@ export function HealthMetricsCard() {
   const sorted = [...days.rows].sort((a, b) => b.date.localeCompare(a.date));
   const latest = (k: Key) => sorted.find((d) => typeof d[k] === 'number' && (d[k] as number) > 0);
   const lastWeight = [...weights.rows].sort((a, b) => b.date.localeCompare(a.date))[0];
-  const bmiValue = lastWeight && profile?.heightCm && lastWeight.kg > 0 ? bmi(lastWeight.kg, profile.heightCm) : null;
+  const heightCm = profile?.heightCm ?? sorted.find((d) => d.heightCm)?.heightCm;
+  const bmiValue = lastWeight && heightCm && lastWeight.kg > 0 ? bmi(lastWeight.kg, heightCm) : null;
+  const bp = sorted.find((d) => d.bpSys && d.bpDia);
 
   const format = (k: Key, v: number) => {
     switch (k) {
@@ -63,7 +73,12 @@ export function HealthMetricsCard() {
         return `${n(v, 1)} ${t('metrics.perMin')}`;
       case 'wristTempC':
         return `${n(v, 2)} °C`;
+      case 'steps':
+        return n(v);
+      case 'distanceM':
+        return prefs.height === 'ftin' ? `${n(kmToMi(v / 1000), 2)} ${t('steps.mi')}` : `${n(v / 1000, 2)} ${t('steps.km')}`;
       case 'activeKcal':
+      case 'totalKcal':
         return `${n(v)} ${t('common.kcal')}`;
       case 'activeMin':
         return `${n(v)} ${t('metrics.min')}`;
@@ -82,6 +97,15 @@ export function HealthMetricsCard() {
       from: d?.deviceName,
       when: d ? (d.date === today ? t('heart.today') : date(d.date, { day: 'numeric', month: 'short' })) : undefined,
     };
+  });
+  // Shown as measured by the cuff, without judging the numbers.
+  rows.push({
+    id: 'bloodPressure',
+    label: t('metrics.bloodPressure'),
+    value: bp ? `${n(bp.bpSys!)}/${n(bp.bpDia!)} mmHg` : null,
+    kind: 'measured',
+    from: bp?.deviceName,
+    when: bp?.bpAt ? dateTime(bp.bpAt) : undefined,
   });
   rows.push({
     id: 'weight',

@@ -14,11 +14,15 @@ import type { WaterLog, FoodLog, WorkoutLog, SleepLog } from '../../domain/model
 import { useUnits } from '../common/useUnits';
 import { WaterPanel } from './WaterPanel';
 import { WeightPanel, SleepPanel, StepsPanel } from './BodyPanels';
+import { HeartRateCard } from './HeartRateCard';
+import { StressCard } from './StressCard';
+import { HealthMetricsCard } from './HealthMetricsCard';
+import { WorkoutHeartCard } from './WorkoutHeartCard';
 import { ReportsCard } from '../reports/ReportsCard';
 import { RangeFilter } from './RangeFilter';
 
-type Tab = 'water' | 'weight' | 'sleep' | 'steps' | 'progress';
-const TABS: Tab[] = ['water', 'weight', 'sleep', 'steps', 'progress'];
+type Tab = 'water' | 'weight' | 'sleep' | 'steps' | 'heart' | 'progress';
+const TABS: Tab[] = ['water', 'weight', 'sleep', 'steps', 'heart', 'progress'];
 
 export default function HealthScreen() {
   const { t } = useTranslation();
@@ -55,9 +59,22 @@ export default function HealthScreen() {
         {tab === 'weight' && <WeightPanel />}
         {tab === 'sleep' && <SleepPanel />}
         {tab === 'steps' && <StepsPanel />}
+        {tab === 'heart' && <HeartPanel />}
         {tab === 'progress' && <ProgressPanel />}
       </div>
     </div>
+  );
+}
+
+/** Heart rate, stress and the other numbers a watch gives, in one place. */
+function HeartPanel() {
+  return (
+    <>
+      <HeartRateCard />
+      <HealthMetricsCard />
+      <WorkoutHeartCard />
+      <StressCard />
+    </>
   );
 }
 

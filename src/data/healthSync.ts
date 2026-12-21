@@ -21,6 +21,7 @@ import {
   sleepStageMinutes,
   sourceLabel,
   totalFromOneSource,
+  validBloodPressure,
   workoutActivity,
   workoutName,
   type SourceSeen,
@@ -33,7 +34,7 @@ import {
  * Fitbit and other apps that write to it). Google Fit is not used: its APIs are deprecated and shutting down.
  * Browsers cannot read watch or health-platform data, so on the web this module reports "unavailable".
  */
-const BASE_TYPES: HealthDataType[] = ['steps', 'distance', 'calories', 'totalCalories', 'heartRate', 'restingHeartRate', 'heartRateVariability', 'oxygenSaturation', 'respiratoryRate', 'sleep', 'workouts', 'weight', 'bodyFat', 'bloodGlucose'];
+const BASE_TYPES: HealthDataType[] = ['steps', 'distance', 'calories', 'totalCalories', 'heartRate', 'restingHeartRate', 'heartRateVariability', 'oxygenSaturation', 'respiratoryRate', 'sleep', 'workouts', 'weight', 'bodyFat', 'bloodGlucose', 'bloodPressure', 'height'];
 /** Exercise minutes and sleeping wrist temperature exist only in Apple Health (Health Connect has no such records). */
 const IOS_TYPES: HealthDataType[] = ['exerciseTime', 'appleSleepingWristTemperature'];
 export const HEALTH_TYPES: HealthDataType[] = platform() === 'ios' ? [...BASE_TYPES, ...IOS_TYPES] : BASE_TYPES;
@@ -272,6 +273,19 @@ async function runSync(days: number): Promise<Record<string, number>> {
     safe(() => h.readSamples({ dataType: 'bodyFat', startDate, endDate, limit: 50 })),
     perDay('steps', 500),
   ]);
+  // Blood pressure: the newest pair of each day, kept as measured. Height: the newest value, used for BMI only.
+  const [bpS, heightS] = await Promise.all([
+    perDay('bloodPressure', 200) as Promise<Array<SourcedSample & { systolic?: number; diastolic?: number }>>,
+    safe(() => h.readSamples({ dataType: 'height', startDate, endDate, limit: 20, ascending: false })).then((r) => r?.samples ?? []),
+  ]);
+  const bp = new Map<string, { bpSys: number; bpDia: number; bpAt: number }>();
+  for (const x of bpS) {
+    const at = Date.parse(x.startDate);
+    const d = localDate(at, tz);
+    if (validBloodPressure(x.systolic, x.diastolic) && at > (bp.get(d)?.bpAt ?? 0)) bp.set(d, { bpSys: Math.round(x.systolic!), bpDia: Math.round(x.diastolic!), bpAt: at });
+  }
+  const tall = heightS.find((x) => x.value >= 100 && x.value <= 250);
+  const height = tall ? new Map([[localDate(Date.parse(tall.startDate), tz), Math.round(tall.value * 10) / 10]]) : new Map<string, number>();
   const hrv = averageByDay(hrvS, tz, { min: 1, max: 400 });
   // Health Connect reports SpO2 as a percentage, HealthKit as a fraction.
   const spo2 = averageByDay(spo2S.map((x) => ({ ...x, value: x.value <= 1 ? x.value * 100 : x.value })), tz, { min: 50, max: 100 });
@@ -321,7 +335,7 @@ async function runSync(days: number): Promise<Record<string, number>> {
       ? { date: localDate(lastHrAt, tz), latestHr: Math.round(lastHr.value), latestHrAt: lastHrAt, ...(sourceLabel(lastHr) ? { latestHrSource: sourceLabel(lastHr) } : {}) }
       : null;
 
-  const dates = new Set([...(latest ? [latest.date] : []), ...steps.keys(), ...distance.keys(), ...energy.keys(), ...hrByDay.keys(), ...resting.keys(), ...hrv.keys(), ...spo2.keys(), ...resp.keys(), ...wristTemp.keys(), ...exerciseMin.keys(), ...fatByDay.keys(), ...hourly.keys(), ...hourlyHr.keys()]);
+  const dates = new Set([...(latest ? [latest.date] : []), ...steps.keys(), ...distance.keys(), ...energy.keys(), ...hrByDay.keys(), ...resting.keys(), ...hrv.keys(), ...spo2.keys(), ...resp.keys(), ...wristTemp.keys(), ...exerciseMin.keys(), ...fatByDay.keys(), ...hourly.keys(), ...hourlyHr.keys(), ...bp.keys(), ...height.keys()]);
   // One read per collection for the whole range instead of one per day (null: read each record on its own).
   const lastDay = localDate(Date.now(), tz);
   const [knownDaily, knownSteps] = await Promise.all([prefetchRange('healthDaily', startDay, lastDay), prefetchRange('stepLogs', startDay, lastDay)]);
@@ -345,6 +359,8 @@ async function runSync(days: number): Promise<Record<string, number>> {
       ...(fatByDay.has(date) ? { bodyFatPct: fatByDay.get(date)! } : {}),
       ...(hourly.has(date) ? { hourlySteps: hourly.get(date)! } : {}),
       ...(hourlyHr.has(date) ? { hourlyHr: hourlyHr.get(date)! } : {}),
+      ...(bp.get(date) ?? {}),
+      ...(height.has(date) ? { heightCm: height.get(date)! } : {}),
       ...(latest?.date === date ? { latestHr: latest.latestHr, latestHrAt: latest.latestHrAt, ...(latest.latestHrSource ? { latestHrSource: latest.latestHrSource } : {}) } : {}),
     };
     await put('healthDaily', `device-${date}`, summary, { date, source: 'device', keepDeleted: true, known: inRange(date) ? knownDaily : null });

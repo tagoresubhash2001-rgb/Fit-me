@@ -12,7 +12,7 @@ const { DEVICES, signUp, onboard } = require('./helpers.cjs');
 
 const BASE = process.argv[2] || 'http://127.0.0.1:5173';
 const AXE = require.resolve('axe-core/axe.min.js');
-const ROUTES = ['/', '/food', '/health/water', '/health/weight', '/health/sleep', '/health/steps', '/health/progress', '/workouts', '/planner', '/store', '/plans', '/settings'];
+const ROUTES = ['/', '/food', '/health/water', '/health/weight', '/health/sleep', '/health/steps', '/health/heart', '/health/progress', '/workouts', '/planner', '/store', '/plans', '/settings'];
 
 const focused = (page) =>
   page.evaluate(() => {

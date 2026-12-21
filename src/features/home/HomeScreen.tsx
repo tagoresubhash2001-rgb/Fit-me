@@ -351,7 +351,7 @@ export default function HomeScreen() {
           title={t('heart.title')}
           value={heart ? `${n(heart.bpm)} ${t('heart.bpm')}` : undefined}
           sub={heart ? heart.when : t('home.noHeart')}
-          onPress={() => navigateWithTransition(() => navigate('/health/steps'))}
+          onPress={() => navigateWithTransition(() => navigate('/health/heart'))}
         />
 
         <StatCard
@@ -360,7 +360,7 @@ export default function HomeScreen() {
           title={t('stress.title')}
           value={stress ? `${n(stress.score)} · ${t(`stress.level.${stress.level}`)}` : undefined}
           sub={stress ? t(stress.kind === 'measured' ? 'provenance.measured' : 'provenance.estimated') : t('home.noStress')}
-          onPress={() => navigateWithTransition(() => navigate(stress ? '/health/steps' : '/breathe'))}
+          onPress={() => navigateWithTransition(() => navigate(stress ? '/health/heart' : '/breathe'))}
         />
 
         <StatCard

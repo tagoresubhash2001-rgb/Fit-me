@@ -582,7 +582,8 @@
       "weight": "Weight",
       "sleep": "Sleep",
       "steps": "Steps",
-      "progress": "Progress"
+      "progress": "Progress",
+      "heart": "Heart"
     },
     "rangeLabel": "Time range",
     "range": {
@@ -1214,7 +1215,9 @@
       "bodyFat": "Body fat",
       "exerciseTime": "Exercise minutes",
       "appleSleepingWristTemperature": "Sleeping wrist temperature",
-      "bloodGlucose": "Blood glucose"
+      "bloodGlucose": "Blood glucose",
+      "bloodPressure": "Blood pressure",
+      "height": "Height"
     },
     "iosPrivacy": "Apple Health does not tell apps which data you chose to share. If something is missing, check FitMe in the Health app under Sharing.",
     "syncNow": "Sync now",
@@ -1239,7 +1242,17 @@
     "refusedHint": "{{app}} did not ask again. Tap Open Health Connect, allow FitMe there, then tap Connect.",
     "syncedPartly": "Synced {{days}} days. {{pending}} items will retry automatically.",
     "historyPartly": "Synced {{days}} days, {{pending}} to retry",
-    "noAccess": "{{app}} did not share any data. Check FitMe's permissions in {{app}}."
+    "noAccess": "{{app}} did not share any data. Check FitMe's permissions in {{app}}.",
+    "allowMore": "Allow more data",
+    "sources": "Data received from",
+    "noSources": "{{app}} is allowed, but no app or watch has shared data in it for these days. Turn on sharing in your watch's app.",
+    "help": "Data missing? Try this",
+    "helpSteps": {
+      "1": "Open your watch's own app and let it sync with the watch.",
+      "2": "In that app, turn on sharing with {{app}}.",
+      "3": "In {{app}}, check that FitMe is allowed to read the data you want.",
+      "4": "Come back here and tap Sync now."
+    }
   },
   "access": {
     "title": "Your free access",
@@ -1401,7 +1414,7 @@
     "health": {
       "title": "Health data",
       "short": "Apple Health or Health Connect",
-      "why": "FitMe reads the health data you choose (steps, heart rate, sleep, workouts, weight) to show your activity and progress. It never writes to your health app."
+      "why": "FitMe reads the health data you choose (steps, heart rate, sleep, workouts, weight, blood pressure) to show your activity and progress. It never writes to your health app."
     },
     "notifications": {
       "title": "Notifications",
@@ -1549,7 +1562,17 @@
     },
     "zonesNote": "Based on your age (208 − 0.7 × age). Your real maximum can differ. Check with a doctor before hard exercise if you have a heart condition.",
     "latestAt": "Latest reading · {{when}}",
-    "history": "{{what}} heart rate over time"
+    "history": "{{what}} heart rate over time",
+    "state": {
+      "latest": "Latest recorded",
+      "historical": "Historical",
+      "unavailable": "Unavailable"
+    },
+    "byHour": "Average by hour",
+    "byHourNote": "An empty hour means the watch saved no reading.",
+    "notLive": "This is not live monitoring. Your watch's app shares its readings from time to time, and FitMe shows the newest one it received.",
+    "workouts": "Heart rate in workouts",
+    "workoutMax": "Highest {{bpm}}"
   },
   "updater": {
     "availableTitle": "Update available",
@@ -2320,7 +2343,11 @@
     "notAvailable": "Not available from your device",
     "noData": "No entry yet",
     "connectHint": "Connect Health Connect or Apple Health to see these from your watch or phone.",
-    "disclaimer": "For general wellness only, not a medical device. Talk to a doctor about any reading that worries you."
+    "disclaimer": "For general wellness only, not a medical device. Talk to a doctor about any reading that worries you.",
+    "steps": "Steps",
+    "distanceM": "Distance",
+    "totalKcal": "Total energy",
+    "bloodPressure": "Blood pressure"
   },
   "watches": {
     "title": "Which watches work with FitMe",
@@ -2338,7 +2365,14 @@
     },
     "howTo": "Open {{app}}, turn on sharing with {{hub}}, then connect {{hub}} above.",
     "tryIt": "{{app}} may share with {{hub}}. Turn it on in {{app}} if you see the option, then connect {{hub}} above.",
-    "cloudPending": "A direct connection to this brand's account is planned and needs FitMe's developer access first."
+    "cloudPending": "A direct connection to this brand's account is planned and needs FitMe's developer access first.",
+    "received": "Data received",
+    "receivedDetail": "Received: {{types}}. Newest: {{when}}",
+    "models": "For example: {{models}}",
+    "companion": "Needs this app on your phone: {{app}}",
+    "step1": "Pair the watch in {{app}}.",
+    "step2": "In {{app}}, turn on sharing with {{hub}}.",
+    "step3": "Connect {{hub}} above. This watch shows \"Data received\" after its first data arrives."
   },
   "glucose": {
     "open": "Glucose",

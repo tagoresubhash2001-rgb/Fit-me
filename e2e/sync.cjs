@@ -39,6 +39,7 @@ const today = new Date(Date.now() + 5.5 * 3600000).toISOString().slice(0, 10);
   await db.doc(`users/${uid}/stepLogs/device-${today}`).set(rec(`device-${today}`, { steps: 6543, deviceName: 'Pixel 7', sources: ['Health Connect'] }));
   await db.doc(`users/${uid}/healthDaily/device-${today}`).set(rec(`device-${today}`, { deviceName: 'Pixel 7', steps: 6543, heartRateAvg: 74, heartRateMin: 56, heartRateMax: 141, restingHr: 60 }));
   await web.getByText('6,543').first().waitFor({ timeout: 60000 });
+  await web.goto(`${BASE}/app/health/heart`);
   await web.locator('#heart-rate-card').getByText('60').first().waitFor({ timeout: 60000 });
   const phoneToWeb = ((Date.now() - t0) / 1000).toFixed(1);
   await web.screenshot({ path: path.join(OUT, 'sync-1-phone-steps-on-web.png') });

@@ -74,3 +74,13 @@ export function heartSeriesKey(days: HeartDay[]): 'heartRateAvg' | 'restingHr' |
   if (days.some((d) => d.restingHr)) return 'restingHr';
   return null;
 }
+
+/**
+ * How current a reading is. FitMe never says "live": Health Connect and Apple Health hand over what the watch's app
+ * saved earlier, so the newest value is "latest recorded" for a day and "historical" after that.
+ */
+export type ReadingState = 'latest' | 'historical' | 'unavailable';
+export function readingState(at: number | null | undefined, now: number): ReadingState {
+  if (!at) return 'unavailable';
+  return now - at <= 24 * 3600_000 ? 'latest' : 'historical';
+}

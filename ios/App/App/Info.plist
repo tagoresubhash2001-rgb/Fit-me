@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>NSHealthShareUsageDescription</key>
-	<string>FitMe reads your steps, distance, energy, heart rate, resting heart rate, heart rate variability, blood oxygen, sleep, workouts and weight from Apple Health to show your daily activity and progress. You choose what to share and can turn it off at any time in the Health app.</string>
+	<string>FitMe reads your steps, distance, energy, heart rate, resting heart rate, heart rate variability, blood oxygen, breathing rate, blood pressure, blood glucose, sleep, workouts, height, weight and body fat from Apple Health to show your daily activity and progress. You choose what to share and can turn it off at any time in the Health app.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>FitMe uses the camera when you choose to scan a meal or take a profile photo.</string>
 	<key>NSMotionUsageDescription</key>
