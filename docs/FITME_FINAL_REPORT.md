@@ -27,6 +27,6 @@
 11. **Failed:** `devices-flow`, an old browser script. It looks for a page title that the live version no longer has either.
 12. **Blocked device tests:** every real watch and phone, iPhone, microphone, real photo AI.
 13. **Known limits:** past diary entries saved with 0 g carbs stay so; about 940 texts each in Telugu, Tamil and Hindi are still English; "Add food" opens about 60 ms slower; Firebase packages have known security notices from before.
-14. **Remaining:** push, CI, version number, deploy, food seed, Play Console health form, one real phone and watch, nutritionist and language review.
+14. **Remaining:** push, pull request with CI, version number, deploy, food seed, Play Console health form, one real phone and watch, nutritionist and language review.
 15. **Git:** branch `feature/master-audit-repair`, local only, from `19999a1`. Commits: `1051a6f` `6f3622d` `287d5d4` `e7fa668` `1506c95` `f1f006a` `a6c7701` `d0abbe7` `003bce9` `0c0db41` `df4a096` and this report.
 16. **Production:** NOT deployed. Nothing pushed, published or changed.

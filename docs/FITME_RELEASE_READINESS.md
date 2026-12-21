@@ -7,7 +7,7 @@ real devices, iPhone, real speech and the real photo AI are not tested. Results:
 
 Order for a release, after the owner approves. Pushing the work branch alone does not deploy.
 
-1. Push the branch and let CI run (three browser engines, Android build).
+1. Push the branch and open a pull request. CI (three browser engines, Android build) runs only on the pull request.
 2. Raise the version number. This branch keeps 2.12.11.
 3. Deploy **rules and functions before the website**, so favourites and the new search exist when the new screens arrive.
 4. Run the food seed on production (backup of `foods` first). This also repairs the carbohydrate values. The deploy does not do this step.
