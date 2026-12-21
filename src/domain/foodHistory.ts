@@ -127,3 +127,9 @@ export function foodFromLog(l: FoodSnapshot): (FoodItem & { density?: number }) 
     ...(l.imageUrl ? { imageUrl: l.imageUrl } : {}),
   };
 }
+
+/** "133.5 g", "1 piece" or "2 × 1 piece": how a logged amount is shown everywhere. `n` formats numbers in the user's language. */
+export function amountText(e: Pick<FoodSnapshot, 'servings' | 'servingLabel' | 'unitId'>, n: (v: number, digits?: number) => string): string {
+  if (e.unitId === 'g' || e.unitId === 'ml') return `${n(e.servings, 1)} ${e.servingLabel}`;
+  return e.servings === 1 ? e.servingLabel : `${n(e.servings, 2)} × ${e.servingLabel}`;
+}

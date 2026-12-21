@@ -64,7 +64,7 @@ const step = async (name, fn) => {
     await page.locator('#scan-error').waitFor({ timeout: 90000 });
     const msg = await page.locator('#scan-error').innerText();
     results.push(`  message: ${msg.replace(/\s+/g, ' ').slice(0, 140)}`);
-    assert(!(await page.locator('#scan-items').count()), 'food items shown without an AI answer');
+    assert(!(await page.locator('#review-items').count()), 'food items shown without an AI answer');
   });
   await step('a file that is not a picture is refused', async () => {
     const bad = path.join(os.tmpdir(), `fitme-not-a-photo-${Date.now()}.jpg`);
@@ -73,7 +73,7 @@ const step = async (name, fn) => {
     await pick(bad);
     await page.locator('#scan-error').waitFor({ timeout: 30000 });
     results.push(`  message: ${(await page.locator('#scan-error').innerText()).replace(/\s+/g, ' ').slice(0, 140)}`);
-    assert(!(await page.locator('#scan-items').count()), 'food items shown for a non-image');
+    assert(!(await page.locator('#review-items').count()), 'food items shown for a non-image');
     fs.unlinkSync(bad);
   });
   await step('nothing was saved to the food diary', async () => {

@@ -6,7 +6,7 @@ import { createRecords, softDeleteMany, today } from '../../data/records';
 import { loadFoodHistory, useFoodHistoryStore } from '../../data/foodHistory';
 import { useAllRecords } from '../../data/useRecords';
 import { addDays } from '../../domain/dates';
-import { copyOf, frequentFoods, pastDays, pastMeals, recentFoods, type FoodSnapshot, type MealTarget } from '../../domain/foodHistory';
+import { amountText, copyOf, frequentFoods, pastDays, pastMeals, recentFoods, type FoodSnapshot, type MealTarget } from '../../domain/foodHistory';
 import { sumNutrients } from '../../domain/nutrition';
 import { useFormat } from '../../lib/hooks';
 
@@ -120,7 +120,7 @@ export function HistoryPanel({ target, date, onPick, onDone }: { target: MealTar
               <button type="button" onClick={() => onPick(food)} className="min-w-0 flex-1 py-2.5 text-start hover:bg-raised">
                 <span className="block truncate text-body text-ink">{food.name}</span>
                 <span className="block truncate text-caption text-muted">
-                  {n(food.servings, 2)} × {food.servingLabel} · {n(food.nutrients.calories)} {t('common.kcal')}
+                  {amountText(food, n)} · {n(food.nutrients.calories)} {t('common.kcal')}
                   {view === 'frequent' ? ` · ${t('food.timesEaten', { times: n(times) })}` : ''}
                 </span>
               </button>

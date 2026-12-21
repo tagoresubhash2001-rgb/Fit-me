@@ -24,7 +24,7 @@ import { useSession } from '../../data/session';
 import { createRecord, newId, softDelete, restore, updateRecord } from '../../data/records';
 import { updateProfileFields } from '../../data/auth';
 import { syncHistoryDay, type HistoryEntry } from '../../data/foodHistory';
-import { MAX_CUSTOM_MEALS, copyOf, entriesOf, mealSections, per100Of, snapshot, targetFields, targetKey, type CustomMeal, type MealTarget } from '../../domain/foodHistory';
+import { MAX_CUSTOM_MEALS, amountText, copyOf, entriesOf, mealSections, per100Of, snapshot, targetFields, targetKey, type CustomMeal, type MealTarget } from '../../domain/foodHistory';
 import { CopyDaySheet, useCopyEntries, useMealName } from './HistoryPanel';
 import { useToday, useFormat, useMountedWhile, nowMinutes } from '../../lib/hooks';
 import { addDays, formatMinutes } from '../../domain/dates';
@@ -227,12 +227,7 @@ export default function FoodScreen() {
                             <span className="min-w-0 flex-1">
                               <span className="block truncate text-body text-ink">{l.name}</span>
                               <span className="block truncate text-caption text-muted">
-                                {l.unitId === 'g' || l.unitId === 'ml'
-                                  ? `${n(l.servings, 1)} ${l.servingLabel}`
-                                  : l.servings === 1
-                                    ? l.servingLabel
-                                    : `${n(l.servings, 2)} × ${l.servingLabel}`}{' '}
-                                · {n(l.nutrients.calories)} {t('common.kcal')}
+                                {amountText(l, n)} · {n(l.nutrients.calories)} {t('common.kcal')}
                                 {(l as FoodLog & { timeMinutes?: number }).timeMinutes !== undefined &&
                                   ` · ${formatMinutes((l as FoodLog & { timeMinutes: number }).timeMinutes, lang)}`}
                               </span>

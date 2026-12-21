@@ -38,7 +38,10 @@ export function Tabs<T extends string>({
     if (!el) return;
     const measure = () => {
       const btn = el.querySelectorAll<HTMLButtonElement>('[role="tab"]')[index];
-      if (btn) setPill({ x: btn.offsetLeft, w: btn.offsetWidth });
+      if (!btn) return;
+      setPill({ x: btn.offsetLeft, w: btn.offsetWidth });
+      const hidden = btn.offsetLeft < el.scrollLeft || btn.offsetLeft + btn.offsetWidth > el.scrollLeft + el.clientWidth;
+      if (hidden) el.scrollLeft = btn.offsetLeft - (el.clientWidth - btn.offsetWidth) / 2;
     };
     measure();
     const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
@@ -62,7 +65,8 @@ export function Tabs<T extends string>({
         if (e.key === 'ArrowRight') move(rtl ? -1 : 1);
         else if (e.key === 'ArrowLeft') move(rtl ? 1 : -1);
       }}
-      className={cn('relative isolate flex w-full gap-1 rounded-button bg-raised p-1', className)}
+      // Names are never cut off: when they do not all fit, the bar scrolls sideways.
+      className={cn('no-scrollbar relative isolate flex w-full gap-1 overflow-x-auto rounded-button bg-raised p-1', className)}
     >
       {pill && (
         <span
@@ -83,13 +87,13 @@ export function Tabs<T extends string>({
             tabIndex={active ? 0 : -1}
             onClick={() => onChange(item.id)}
             className={cn(
-              'flex min-h-10 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[10px] px-2 text-small font-medium transition-colors duration-200 active:scale-[0.97]',
+              'flex min-h-10 min-w-fit flex-1 shrink-0 items-center justify-center gap-1.5 rounded-[10px] px-2 text-small font-medium transition-colors duration-200 active:scale-[0.97]',
               active ? 'text-ink' : 'text-muted hover:text-ink',
               !pill && active && 'bg-surface shadow-card',
             )}
           >
             {item.icon}
-            <span className="min-w-0 truncate">{item.label}</span>
+            <span className="whitespace-nowrap">{item.label}</span>
           </button>
         );
       })}

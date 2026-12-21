@@ -73,7 +73,7 @@ function RowCard({ row, options, localFoods, detail, onChange, onPick }: { row: 
       </div>
       {row.keep && (
         <>
-          {(row.candidates.length > 1 || !row.confirmed) && row.candidates.length > 0 && (
+          {(!row.confirmed || other) && row.candidates.length > 0 && (
             <div className="flex flex-col gap-2">
               {!row.confirmed && <p className="text-small font-medium text-ink">{t('review.which', { heard: row.heard })}</p>}
               <div className="flex flex-wrap gap-2" role="group" aria-label={t('review.which', { heard: row.heard })}>
@@ -84,7 +84,10 @@ function RowCard({ row, options, localFoods, detail, onChange, onPick }: { row: 
                       key={f.id}
                       type="button"
                       aria-pressed={on}
-                      onClick={() => onPick(row, f)}
+                      onClick={() => {
+                        setOther(false);
+                        onPick(row, f);
+                      }}
                       className={cn('inline-flex min-h-11 items-center gap-1.5 rounded-button border px-3 py-1.5 text-start text-small', on ? 'border-primary bg-primary-subtle text-primary-text' : 'border-line bg-surface text-ink hover:bg-raised')}
                     >
                       {on && <Check className="h-4 w-4 shrink-0" strokeWidth={2} aria-hidden />}
