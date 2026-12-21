@@ -6,6 +6,10 @@ DEVICE VERIFIED, QA PASSED, QC PASSED, RELEASE READY, BLOCKED.
 
 ## Resume point
 
+- **Master audit and repair (21 Dec 2026): INTEGRATION VERIFIED on emulators, not pushed, not released.** Branch `feature/master-audit-repair` from
+  2.12.11 (`19999a1`). Start with `FITME_ROOT_CAUSE_ANALYSIS.md`, `FITME_TEST_RESULTS.md` and the release order in `FITME_RELEASE_READINESS.md`.
+  The owner must approve the push, the deploy and the food seed.
+
 - Current state (6 Dec 2026): **all phases 0-10 merged and live on the web, version 2.12.0** (PR #17, d55040a).
   Live check 15/15 PASS. Everything left needs the owner: billing (Blockers), a real phone and watch
   (`FITME_DEVICE_TEST_REPORT.md`), store accounts and console forms (`FITME_RELEASE_READINESS.md`).

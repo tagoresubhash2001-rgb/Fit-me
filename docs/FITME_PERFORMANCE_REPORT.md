@@ -1,5 +1,28 @@
 # FitMe performance report (Phase 10)
 
+## Master repair, 21 December 2026 (branch `feature/master-audit-repair`)
+
+Live code 2.12.11 and this branch, measured on the same Mac with the same emulators: Pixel 7 size, processor slowed 4 times, development build. Two
+runs each. The food test had 600 diary entries over 60 days.
+
+| Measure | Live code | This branch | Change |
+|---|---|---|---|
+| Open Health, first time | 835, 844 ms | 853, 841 ms | same |
+| Open Workouts, first time | 838, 830 ms | 838, 845 ms | same |
+| Open Planner, first time | 837, 839 ms | 880, 846 ms | same within noise |
+| Back to Home | 179, 181 ms | 191, 217 ms | 10 to 36 ms slower |
+| Home scrolling | 59.4 frames a second, 0 dropped | same | same |
+| Open the food diary | 142, 131 ms | 123, 128 ms | same |
+| Open "Add food" | 97, 89 ms | 158, 149 ms | **about 60 ms slower**: it now loads recent, frequent and favourite foods. Still well under a quarter of a second |
+| One key in the search box | 12, 11 ms | 16, 16 ms | 4 ms slower |
+| Typing to first result | 317, 316 ms | 317, 313 ms | same |
+| Server search, average of 25 searches | 0.41 ms | 0.26 ms | faster |
+
+There was no general slowness to repair in these numbers, and none is claimed. Not measured: a real phone, battery, memory, the live network. Lighthouse
+was not run again. The rest of this page is from 2.12.0.
+
+---
+
 6 December 2026. Measured, not estimated. Lighthouse 12 in headless Chrome, simulated mid-range phone on a slow 4G
 network ("mobile") and a desktop profile. Raw JSON results were kept outside the repository (scratch folder).
 
