@@ -8,6 +8,15 @@ export function localDate(at: Date | number, timeZone: string): string {
   }
 }
 
+/** The instant a calendar date begins in a time zone (which may differ from the phone's own zone). */
+export function startOfLocalDay(date: string, timeZone: string): Date {
+  const target = Date.parse(`${date}T00:00:00Z`);
+  let t = target;
+  // Twice, because the offset at the first guess can differ from the one at midnight on a clock-change day.
+  for (let i = 0; i < 2; i++) t -= Date.parse(`${localDate(t, timeZone)}T00:00:00Z`) + localMinutes(t, timeZone) * 60_000 - target;
+  return new Date(t);
+}
+
 export function addDays(date: string, n: number): string {
   const d = new Date(`${date}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + n);

@@ -102,6 +102,10 @@ export const WorkoutLog = BaseRecord.extend({
   activity: z.enum(['walk', 'run', 'ride']).optional(),
   distanceKm: z.number().min(0).max(1000).optional(),
   route: z.array(z.object({ lat: z.number(), lng: z.number() })).max(400).optional(),
+  /** Heart rate measured by the watch during the workout. */
+  avgHr: z.number().int().min(25).max(250).optional(),
+  maxHr: z.number().int().min(25).max(250).optional(),
+  deviceName: z.string().max(80).optional(),
 });
 export type WorkoutLog = z.infer<typeof WorkoutLog>;
 
