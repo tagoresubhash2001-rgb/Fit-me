@@ -1423,8 +1423,8 @@
     },
     "microphone": {
       "title": "Microphone",
-      "short": "Talk to Jai and Jaya",
-      "why": "FitMe uses the microphone only while you hold or tap the microphone button in the coach chat, to turn what you say into text. You see the text before anything is sent. Nothing is recorded or stored."
+      "short": "Talk to Jai and Jaya, or say your meal",
+      "why": "FitMe uses the microphone only after you tap the microphone button, in the coach chat or when you say your meal, to turn your words into text. You see the text before anything is used. FitMe does not record or store your voice."
     }
   },
   "route": {
@@ -2751,5 +2751,38 @@
     "body": "You are using a guest profile. Add your mobile number or email so you never lose your data and can sign in on any device.",
     "action": "Add phone or email",
     "later": "Later"
+  },
+  "voiceFood": {
+    "title": "Say your meal",
+    "hint": "Say what you ate and how much. You check every food before it is saved.",
+    "example": "For example: 200 grams of rice and 2 idli",
+    "language": "I will speak in",
+    "speak": "Start speaking",
+    "stop": "Stop",
+    "listening": "Listening",
+    "words": "What you said (you can correct it)",
+    "find": "Find these foods",
+    "change": "Change the words",
+    "noMic": "Speaking does not work in this browser. Type your meal instead.",
+    "privacy": "Your phone or browser turns your voice into text. FitMe does not record or keep your voice.",
+    "reviewHint": "Check each food and amount. Nothing is saved until you tap Add.",
+    "savingTo": "Adding to {{meal}}, {{date}}",
+    "errors": {
+      "micDenied": "The microphone is not allowed. You can type your meal, or allow it in your device settings.",
+      "micFailed": "FitMe could not hear that. Try again, or type your meal.",
+      "nothingHeard": "Nothing was heard. Tap Start speaking and try again.",
+      "noFood": "No food was found in these words. Say or type the food names.",
+      "failed": "The foods could not be looked up. Check your connection and try again."
+    }
+  },
+  "review": {
+    "which": "Which one is \"{{heard}}\"?",
+    "other": "It is something else",
+    "searchOther": "Search for the right food",
+    "noneFound": "Nothing found. Try another name.",
+    "notFound": "Not found in the food database",
+    "checkAmount": "No amount was said. Please set it.",
+    "settle_one": "Choose or remove {{count}} food before adding.",
+    "settle_other": "Choose or remove {{count}} foods before adding."
   }
 }

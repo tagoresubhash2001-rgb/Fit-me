@@ -13,6 +13,7 @@ import {
   stepFor,
   switchUnit,
   unitOptionsFor,
+  type GenericUnit,
   type QuantityState,
   type UnitFood,
   type UnitOption,
@@ -21,12 +22,15 @@ import { matchAllergens, matchRestrictions } from '../../domain/allergens';
 
 export { quantityResult, type QuantityState } from '../../domain/quantity';
 
+export function useUnitLabels(): Record<GenericUnit, string> {
+  const { t } = useTranslation();
+  return useMemo(() => Object.fromEntries(GENERIC_UNITS.map((u) => [u, t(`qty.units.${u}`)])) as Record<GenericUnit, string>, [t]);
+}
+
 export function useUnitOptions(food: UnitFood): UnitOption[] {
-  const { t, i18n } = useTranslation();
-  return useMemo(() => {
-    const labels = Object.fromEntries(GENERIC_UNITS.map((u) => [u, t(`qty.units.${u}`)])) as Record<(typeof GENERIC_UNITS)[number], string>;
-    return unitOptionsFor(food, labels, i18n.language);
-  }, [food, t, i18n.language]);
+  const { i18n } = useTranslation();
+  const labels = useUnitLabels();
+  return useMemo(() => unitOptionsFor(food, labels, i18n.language), [food, labels, i18n.language]);
 }
 
 /** Allergy / restriction warning for a food (owner correction 4). Name-based, so worded as a caution. */

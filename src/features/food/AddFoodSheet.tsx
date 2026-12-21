@@ -1,8 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Search, Plus, Trash2, Lock, AlertTriangle, Calculator, Camera, Heart, ScanBarcode } from 'lucide-react';
+import { Search, Plus, Trash2, Lock, AlertTriangle, Calculator, Camera, Heart, Mic, ScanBarcode } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { ScanFood } from './ScanFood';
+import { VoiceFood } from './VoiceFood';
+import { entryFor, forPlan } from './foodEntry';
 import { BarcodeScan } from './BarcodeScan';
 import { httpsCallable } from 'firebase/functions';
 import { functions } from '../../lib/firebase';
@@ -10,7 +12,7 @@ import { useFeatures } from '../../data/appConfig';
 import { Button, Card, EmptyState, IconButton, Input, Sheet, Skeleton, Tabs, Badge, SwipeRow, cn, toast } from '../../components/ui';
 import { AllergyWarning, QuantityEditor, quantityResult, useUnitOptions, type QuantityState } from './QuantityEditor';
 import { matchAllergens, matchRestrictions } from '../../domain/allergens';
-import { densityFor, withLoggedUnit } from '../../domain/quantity';
+import { withLoggedUnit } from '../../domain/quantity';
 import { copyOf, foodFromLog, snapshot, targetFields, type FoodSnapshot, type MealTarget } from '../../domain/foodHistory';
 import { HistoryPanel, useCopyEntries, useFavorites, useMealName } from './HistoryPanel';
 import {
@@ -29,7 +31,7 @@ import { displayName, isLikelyDuplicate, isUncooked, scaleNutrients, sumNutrient
 import type { FoodLog, MealSlot, Nutrients } from '../../domain/models';
 import { useFormat } from '../../lib/hooks';
 
-type Mode = 'search' | 'saved' | 'recipes' | 'manual' | 'scan' | 'barcode';
+type Mode = 'search' | 'saved' | 'recipes' | 'manual' | 'scan' | 'barcode' | 'voice';
 interface SavedMeal {
   id: string;
   name: string;
@@ -98,38 +100,7 @@ export function NutrientRows({ n, showMicros }: { n: Nutrients; showMicros: bool
   );
 }
 
-const density = (f: FoodItem) => {
-  const d = densityFor(f);
-  return d ? { density: Math.round(d.gPerMl * 1000) / 1000 } : {};
-};
-
-/** Strips micronutrients for Free users before saving (Premium data is computed but not stored or shown). */
-function forPlan(n: Nutrients, premium: boolean): Nutrients {
-  if (premium) return n;
-  const { sugarG: _s, sodiumMg: _n, ...rest } = n;
-  return rest;
-}
-
 type Picked = { food: FoodItem & { density?: number }; /** The amount used last time, when picked from the history. */ last?: FoodSnapshot };
-
-/** What gets saved for a food and an amount: enough to show, edit and copy the entry later without the database. */
-function entryFor(food: Picked['food'], name: string, r: ReturnType<typeof quantityResult>, premium: boolean): FoodSnapshot {
-  return {
-    foodId: food.id.startsWith('name:') ? null : food.id,
-    name,
-    servingLabel: r.option.label,
-    servings: r.quantity,
-    grams: r.grams,
-    nutrients: forPlan(r.nutrients, premium),
-    foodSource: food.source,
-    ...(food.imageUrl ? { imageUrl: food.imageUrl } : {}),
-    per100g: forPlan(food.per100g, premium),
-    unitId: r.option.id,
-    unitGrams: r.option.grams,
-    ...density(food),
-    servingsOptions: food.servings.slice(0, 8).map(({ label, grams }) => ({ label, grams })),
-  };
-}
 
 /** Heart button: keeps the food with the amount shown, or removes it. */
 function FavoriteButton({ entry }: { entry: FoodSnapshot }) {
@@ -323,7 +294,7 @@ export function AddFoodSheet({
       className={inline ? 'max-h-[calc(100dvh-8rem)]' : undefined}
     >
       <div className="flex flex-col gap-4">
-        {!picked && mode !== 'scan' && mode !== 'barcode' && (
+        {!picked && mode !== 'scan' && mode !== 'barcode' && mode !== 'voice' && (
           <Tabs
             value={mode}
             onChange={setMode}
@@ -396,6 +367,11 @@ export function AddFoodSheet({
               >
                 {t('barcode.title')}
               </Button>
+              {!replaceId && (
+                <Button id="open-voice" variant="secondary" icon={<Mic className="h-[18px] w-[18px]" strokeWidth={1.75} />} onClick={() => setMode('voice')}>
+                  {t('voiceFood.title')}
+                </Button>
+              )}
             </div>
             {searching && (
               <div className="flex flex-col gap-2">
@@ -499,7 +475,16 @@ export function AddFoodSheet({
 
         {mode === 'scan' && !picked && (
           <>
-            <ScanFood target={target} date={date} onDone={onClose} />
+            <ScanFood target={target} date={date} localFoods={localFoods} onDone={onClose} />
+            <Button variant="ghost" onClick={() => setMode('search')}>
+              {t('common.back')}
+            </Button>
+          </>
+        )}
+
+        {mode === 'voice' && !picked && (
+          <>
+            <VoiceFood target={target} date={date} localFoods={localFoods} onDone={onClose} />
             <Button variant="ghost" onClick={() => setMode('search')}>
               {t('common.back')}
             </Button>

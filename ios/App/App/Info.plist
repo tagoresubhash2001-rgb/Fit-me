@@ -20,9 +20,9 @@
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>FitMe opens your photo library when you choose a meal photo to scan or a profile photo.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>FitMe uses the microphone only when you tap Talk in the coach chat to transcribe your question before you send it.</string>
+	<string>FitMe uses the microphone only when you tap the microphone in the coach chat or when adding food, to turn what you say into text you can check.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>FitMe uses speech recognition to convert your spoken coach questions into editable text on your device.</string>
+	<string>FitMe uses speech recognition to turn your spoken questions and meals into text you can edit.</string>
   <key>CAPACITOR_DEBUG</key>
 	<string>$(CAPACITOR_DEBUG)</string>
 	<key>CFBundleDevelopmentRegion</key>

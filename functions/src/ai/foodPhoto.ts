@@ -26,6 +26,8 @@ export const PhotoEstimate = z.object({
         name: z.string().min(1).max(120),
         searchName: z.string().min(1).max(80),
         localName: z.string().max(120).optional(),
+        /** Other dishes it could be, when the photo alone cannot tell them apart. */
+        alternatives: z.array(z.string().min(1).max(80)).max(4).optional(),
         portion: z.string().min(1).max(120),
         grams: Range,
         calories: Range,
@@ -54,6 +56,7 @@ const PHOTO_JSON_SCHEMA = {
           name: { type: 'string' },
           searchName: { type: 'string' },
           localName: { type: 'string' },
+          alternatives: { type: 'array', items: { type: 'string' } },
           portion: { type: 'string' },
           grams: range,
           calories: range,
@@ -87,6 +90,22 @@ export function bestMatch(results: SearchFood[], name: string): SearchFood | nul
     if (have.some((w) => want.has(w))) return f;
   }
   return null;
+}
+
+type Search = (q: string) => SearchFood[];
+export const MAX_CANDIDATES = 5;
+/**
+ * Database foods a detected item could be, best first: the match for its own name, then one for each other dish the
+ * model named, then more results of the same name ("dal" -> several dals). Only foods that share a real word are kept.
+ */
+export function photoCandidates(it: { name: string; searchName: string; alternatives?: string[] }, search: Search): SearchFood[] {
+  const own = search(it.searchName);
+  const first = bestMatch(own, it.searchName) ?? bestMatch(own, it.name) ?? bestMatch(search(it.name), it.name);
+  const others = (it.alternatives ?? []).map((a) => bestMatch(search(a), a));
+  const similar = own.filter((f) => bestMatch([f], it.searchName));
+  const out: SearchFood[] = [];
+  for (const f of [first, ...others, ...similar]) if (f && !out.some((x) => x.id === f.id)) out.push(f);
+  return out.slice(0, MAX_CANDIDATES);
 }
 
 const MAX_BASE64 = 2_800_000; // about 2 MB of JPEG after client compression
@@ -128,6 +147,7 @@ export const analyzeFoodPhoto = onCall(callableOptions({ secrets: [GEMINI_API_KE
     'List each distinct food or drink separately (e.g. "Masala dosa", "Coconut chutney", "Sambar").',
     'name: the common dish name in English. searchName: 1 to 4 plain English words to look the dish up in a food database (no brand, no adjectives such as "delicious").',
     `localName: the dish name in ${languageName(language)} if it has one, else omit. portion: a household measure (e.g. "1 piece", "1 katori", "1 cup").`,
+    'alternatives: only when the photo cannot settle which dish it is, up to 3 other common dishes it could be, in the same short English form as searchName; else omit. If you are not sure, set confidence to "low" or "medium", never "high".',
     `Give ranges (min and max) for grams, calories, protein, carbs, fat and fiber that reflect real uncertainty; typical portions for country ${country ?? 'unknown'}.`,
     'Never invent foods you cannot see. No health claims. No emojis.',
   ].join('\n');
@@ -157,12 +177,10 @@ export const analyzeFoodPhoto = onCall(callableOptions({ secrets: [GEMINI_API_KE
     logger.warn('food index unavailable for photo matching', { error: (e as Error).message });
   }
   const items = estimate.items.map((it) => {
-    const results = index ? index.search(it.searchName, { country, language, limit: 5 }).items : [];
-    const m = bestMatch(results, it.searchName) ?? bestMatch(results, it.name);
-    return {
-      ...it,
-      match: m ? { id: m.id, name: m.name, names: m.names, source: m.source, dataset: m.dataset, per100g: m.per100g, servings: m.servings } : null,
-    };
+    const found = photoCandidates(it, (q) => index?.search(q, { country, language, limit: 8 }).items ?? []);
+    const candidates = found.map((m) => ({ id: m.id, name: m.name, names: m.names, source: m.source, dataset: m.dataset, category: m.category, per100g: m.per100g, servings: m.servings }));
+    // `match` stays for app versions that show a single food.
+    return { ...it, candidates, match: candidates[0] ?? null };
   });
   await db()
     .collection('aiUsage')
