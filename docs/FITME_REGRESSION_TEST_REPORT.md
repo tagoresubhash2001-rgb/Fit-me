@@ -42,4 +42,4 @@
 
 - `render-check.cjs` is the gate before and after a website release. Its change (accept either the language screen or the sign-in screen) was not run against a built site here; the first pull request preview will run it.
 - The Android release scripts were tried on a local Android 16 emulator, not on the CI emulators they are written for.
-- The button robot's last full run finished before two tiny fixes were made after it? No: the final run was started after all fixes; see the audit report for its date.
+- The button robot's final pass was started after the last code change; its date and numbers are in `FITME_UI_ELEMENT_AND_BUTTON_AUDIT.md`.
