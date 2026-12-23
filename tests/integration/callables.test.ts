@@ -33,6 +33,33 @@ describe('callable functions (emulator)', () => {
     await expect(call('coachChat', { threadId: 'bad id!', coach: 'x', message: '' })).rejects.toMatchObject({ code: 'functions/invalid-argument' });
   });
 
+  it('FitMe Points: the server awards from the person\'s own records, once, and the app cannot write points', async () => {
+    const cred = await createUserWithEmailAndPassword(getAuth(app), `pts${Date.now()}@example.test`, 'password123');
+    const uid = cred.user.uid;
+    const db = getFirestore(app);
+    const now = Timestamp.now();
+    const today = new Date().toISOString().slice(0, 10);
+    const rec = (id: string, extra: object) => ({ id, uid, createdAt: now, updatedAt: now, date: today, tz: 'UTC', source: 'manual', status: 'active', ...extra });
+    await setDoc(doc(db, `users/${uid}`), { uid, name: 'Test', timezone: 'UTC', waterTargetMl: 2000, stepTarget: 8000 });
+    const empty = (await call('memberAction', { action: 'points.claim' })).data as { balance: number; awarded: unknown[] };
+    expect(empty).toMatchObject({ balance: 0, awarded: [] });
+    await setDoc(doc(db, `users/${uid}/waterLogs/w1`), rec('w1', { ml: 1500 }));
+    await setDoc(doc(db, `users/${uid}/waterLogs/w2`), rec('w2', { ml: 500 }));
+    await setDoc(doc(db, `users/${uid}/waterLogs/w3`), { ...rec('w3', { ml: 4000 }), status: 'deleted' });
+    await setDoc(doc(db, `users/${uid}/stepLogs/s1`), rec('s1', { steps: 7999 }));
+    const [a, b] = await Promise.all([call('memberAction', { action: 'points.claim' }), call('memberAction', { action: 'points.claim' })]);
+    const first = a.data as { balance: number; lifetime: number };
+    const second = b.data as { balance: number };
+    // Two claims at the same moment: the water goal is paid exactly once, the missed step goal not at all.
+    expect(Math.max(first.balance, second.balance)).toBe(5);
+    const third = (await call('memberAction', { action: 'points.claim' })).data as { balance: number; awarded: unknown[] };
+    expect(third).toMatchObject({ balance: 5, lifetime: 5, awarded: [] });
+    expect((await getDoc(doc(db, `users/${uid}/points/_balance`))).get('balance')).toBe(5);
+    expect((await getDoc(doc(db, `users/${uid}/points/water_goal-${today}`))).get('points')).toBe(5);
+    await expect(setDoc(doc(db, `users/${uid}/points/_balance`), { balance: 1000 })).rejects.toMatchObject({ code: 'permission-denied' });
+    await expect(setDoc(doc(db, `users/${uid}/points/steps_goal-${today}`), { kind: 'earn', rule: 'steps_goal', points: 5, date: today })).rejects.toMatchObject({ code: 'permission-denied' });
+  });
+
   it('exports and then deletes all of the user data', async () => {
     const cred = await createUserWithEmailAndPassword(getAuth(app), `del${Date.now()}@example.test`, 'password123');
     const uid = cred.user.uid;

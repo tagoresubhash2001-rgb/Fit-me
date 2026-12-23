@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
+import { pushBackHandler } from '../../lib/backButton';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { IconButton } from './Button';
@@ -84,11 +85,14 @@ export function Sheet({ open, onClose, title, closeLabel, children, footer, clas
       }
     };
     document.addEventListener('keydown', onKey);
+    // Android: the phone's Back button closes this sheet instead of leaving the screen behind it.
+    const offBack = pushBackHandler(() => onCloseRef.current());
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     panelRef.current?.focus({ preventScroll: true });
     return () => {
       document.removeEventListener('keydown', onKey);
+      offBack();
       document.body.style.overflow = prev;
       if (opener && document.contains(opener)) opener.focus({ preventScroll: true });
     };

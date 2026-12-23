@@ -24,8 +24,15 @@ async function tap(page, locator) {
   await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
 }
 
+/** First visit on a device: the language screen comes before sign-in. Keeps the selected language and continues. */
+async function passLanguage(page) {
+  await page.locator('#language-continue, button:has-text("Continue with email")').first().waitFor({ timeout: 30000 });
+  if (await page.locator('#language-continue').count()) await page.locator('#language-continue').click();
+}
+
 async function signUp(page, base, email, name = 'Ravi') {
   await page.goto(appUrl(base), { waitUntil: 'domcontentloaded' });
+  await passLanguage(page);
   await page.getByRole('button', { name: 'Continue with email' }).click();
   await page.getByRole('button', { name: 'New here? Create an account' }).click();
   await page.getByLabel('Your name').fill(name);
@@ -103,6 +110,7 @@ module.exports = { DEVICES, tap, signUp, onboard, onboardIntro, assertNoHorizont
 
 async function signIn(page, base, email) {
   await page.goto(appUrl(base), { waitUntil: 'domcontentloaded' });
+  await passLanguage(page);
   await page.getByRole('button', { name: 'Continue with email' }).click();
   await page.getByLabel('Email').fill(email);
   await page.getByRole('textbox', { name: 'Password' }).fill('a-long-test-password');
@@ -110,6 +118,7 @@ async function signIn(page, base, email) {
   await page.locator('#card-calories').waitFor({ timeout: 30000 });
 }
 module.exports.signIn = signIn;
+module.exports.passLanguage = passLanguage;
 module.exports.appUrl = appUrl;
 
 /**

@@ -9,6 +9,7 @@ import { applyCoupon, Coupon, marketFor, PAID_PLANS, PERIODS, quote } from '../b
 import { loadPricing } from '../billing/store';
 import { getMessaging } from 'firebase-admin/messaging';
 import { LANGS, topicFor } from '../releases/announce';
+import { claimPoints } from './points';
 
 /**
  * Small member actions in one callable: diagnostics report, contact message, coupon check, push registration.
@@ -116,6 +117,11 @@ export const memberAction = onCall(opts, async (req: CallableRequest<{ action?: 
       if (!p.data.remove && (await msg.subscribeToTopic([p.data.token], topicFor(p.data.platform, lang)).then((r) => r.successCount > 0).catch(() => false)))
         await db().doc(`users/${uid}/settings/push`).set({ topics: true }, { merge: true });
       return { ok: true };
+    }
+    case 'points.claim': {
+      // Takes no input: the server reads the person's own records and decides. 60 claims a day is plenty for app opens.
+      await consume(uid, 'points', 60);
+      return claimPoints(db(), uid);
     }
     default:
       throw new HttpsError('invalid-argument', 'unknown_action');

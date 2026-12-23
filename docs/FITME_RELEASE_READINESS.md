@@ -1,5 +1,48 @@
 # FitMe release readiness
 
+## Product review, 23 December 2026 (branch `feature/product-review`)
+
+**Not released. Nothing was pushed, deployed or published, and no production record or setting was read or changed.** Live version stays 2.13.0.
+
+| Question | Answer |
+|---|---|
+| Code status | INTEGRATION VERIFIED on the Firebase emulators, in Chrome and on an Android 16 emulator |
+| RELEASE READY? | No. Missing: checks in the other browser engines (they run on a pull request), a real phone, native review of the translations |
+| Safe to put on a preview link? | Yes. A pull request publishes a temporary website preview and runs the full CI |
+
+### What a release would change for users
+
+Language screen before sign-in; notification list behind the bell; FitMe Points; second ring on the calorie card; calorie card first on phones; profile completeness and Your data in Settings; many more texts in Telugu, Tamil, Hindi, Kannada and Malayalam; Malayalam food search; Android Back button behaviour.
+
+### Order for a release, after the owner approves
+
+1. Push the branch and open a pull request (CI runs; a preview link is published).
+2. Look at the preview. Sign-in on the preview uses the live accounts and the live database, so use a test account.
+3. Raise the version number (this branch keeps 2.13.0). Raising it in `android/app/build.gradle` on the default branch also builds, tests and publishes the Android app and notifies every user.
+4. Merge. The merge deploys Security Rules and Cloud Functions with the website. The Points tile and the reminder history need the new rules, so rules must not be skipped.
+5. Check live: language screen on a fresh browser, bell, Points tile, no console errors, function log for `memberAction`.
+6. Separately, still open from 2.13.0: the food seed on production (backup and trial run first).
+
+### Way back
+
+Redeploy commit `df8f041`. The new collection and fields are optional and ignored by the older app. Points already awarded stay in the database and do no harm.
+
+### Risks to know before releasing
+
+| Risk | Why | Mitigation |
+|---|---|---|
+| Every existing user on a new device or after clearing data sees the language screen once | By design | One tap |
+| Existing installs are not asked again | The flag is per device; people who already use the app keep their language | - |
+| Translations are unreviewed | Written by the assistant | Native review, medical texts first |
+| Points cost server calls | One call after diary entries and on app open | Delayed, merged, 60 a day per user |
+| "Free plan" and "Upgrade" still show | Owner decision pending | Decide before release |
+
+### Blocked or not done
+
+Real phone and watch, iPhone, microphone speech, photo AI, slow-network simulation, other browser engines on this Mac, reminder history on a device, live Analytics events.
+
+---
+
 ## Master repair, 21 December 2026 (branch `feature/master-audit-repair`)
 
 **Not released. Nothing was pushed, deployed, published or changed in production.** Code status: INTEGRATION VERIFIED on emulators. Not RELEASE READY, because

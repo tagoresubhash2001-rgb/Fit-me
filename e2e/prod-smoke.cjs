@@ -42,6 +42,7 @@ const ok = (m) => {
     ok('site loads; Google sign-in button shown');
     // 2. Sign in (email) and onboard.
     await p.getByRole('button', { name: 'I already have an account' }).click();
+    /* First visit on a device: the language screen comes first. */ await p.locator('#language-continue, button:has-text("Continue with email")').first().waitFor({ timeout: 30000 }); if (await p.locator('#language-continue').count()) await p.locator('#language-continue').click();
     await p.getByRole('button', { name: 'Continue with email' }).click();
     await p.getByLabel('Email').fill(memberEmail);
     await p.getByLabel('Password').fill(pw);

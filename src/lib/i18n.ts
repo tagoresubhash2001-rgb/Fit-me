@@ -49,6 +49,28 @@ export async function setLanguage(lang: Language) {
   }
 }
 
+const CHOSEN_KEY = 'fit_me_language_chosen';
+/** Fired when the first-run language screen is passed (tips wait for it). */
+export const LANGUAGE_CHOSEN_EVENT = 'fitme:language-chosen';
+
+/** True once a person has picked or confirmed a language on this device (the first-run language screen). */
+export function languageChosen(): boolean {
+  try {
+    return localStorage.getItem(CHOSEN_KEY) === '1';
+  } catch {
+    return true; // storage is blocked: do not ask on every visit
+  }
+}
+
+export function markLanguageChosen() {
+  try {
+    localStorage.setItem(CHOSEN_KEY, '1');
+  } catch {
+    /* ignore */
+  }
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(LANGUAGE_CHOSEN_EVENT));
+}
+
 export async function initI18n() {
   await i18n.use(initReactI18next).init({
     resources: { en: { translation: en } },

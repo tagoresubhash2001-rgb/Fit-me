@@ -26,3 +26,19 @@ export function deviceActiveFor(rows: Array<{ date: string; activeKcal?: number 
 export function caloriesLeft(targetKcal: number, eatenKcal: number): number {
   return Math.round((Number.isFinite(targetKcal) ? targetKcal : 0) - (Number.isFinite(eatenKcal) ? eatenKcal : 0));
 }
+
+/**
+ * Daily activity energy goal for the inner calorie ring, from the person's own targets. A goal is never invented:
+ * null when the targets are general ones (no BMR / TDEE) or the numbers do not make sense.
+ * - A watch reports all energy above rest, so with watch data the goal is daily use minus resting use.
+ * - Without a watch only logged workouts are counted, so the goal is the part above a sedentary day
+ *   (daily use minus 1.2 x resting). Comparing workouts with the whole-day figure would leave the ring
+ *   almost empty every day, which is wrong and discouraging.
+ */
+export function activeEnergyGoal(targets: { bmr?: number; tdee?: number } | null | undefined, source: 'device' | 'workouts' | null = 'device'): number | null {
+  const bmr = targets?.bmr;
+  const tdee = targets?.tdee;
+  if (!bmr || !tdee || !(tdee > bmr)) return null;
+  const goal = Math.round((tdee - bmr * (source === 'device' ? 1 : 1.2)) / 10) * 10;
+  return goal >= 50 && goal <= 3000 ? goal : null;
+}

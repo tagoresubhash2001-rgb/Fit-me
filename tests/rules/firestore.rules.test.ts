@@ -362,6 +362,28 @@ describe('v4 admin and member collections', () => {
     await assertFails(setDoc(doc(alice(), 'users/alice/inbox/i2'), { title: { en: 'fake' } }));
     await assertFails(getDoc(doc(bob(), 'users/alice/inbox/i1')));
   });
+  it('inbox: the app may keep a reminder it showed, but cannot forge a message from FitMe', async () => {
+    const local = { kind: 'local', category: 'water', title: { en: 'Time for water' }, body: { en: 'A glass now keeps you on track.' }, createdAt: serverTimestamp(), shownAt: new Date(Date.now() - 60000), readAt: null };
+    await assertSucceeds(setDoc(doc(alice(), 'users/alice/inbox/local-1'), local));
+    await assertFails(setDoc(doc(alice(), 'users/alice/inbox/x1'), { ...local, kind: 'admin' }));
+    await assertFails(setDoc(doc(alice(), 'users/alice/inbox/x2'), { ...local, kind: 'support' }));
+    await assertFails(setDoc(doc(alice(), 'users/alice/inbox/x3'), { ...local, link: 'https://example.com' }));
+    await assertFails(setDoc(doc(alice(), 'users/alice/inbox/x4'), { ...local, shownAt: new Date(Date.now() + 3600000) }));
+    await assertFails(setDoc(doc(bob(), 'users/alice/inbox/x5'), local));
+    await assertSucceeds(deleteDoc(doc(alice(), 'users/alice/inbox/local-1')));
+  });
+  it('points: the owner reads the ledger and balance; no app can write a point', async () => {
+    await seed('users/alice/points/_balance', { kind: 'balance', balance: 10, lifetime: 10 });
+    await seed('users/alice/points/food_logged-2026-12-23', { kind: 'earn', rule: 'food_logged', points: 5, date: '2026-12-23' });
+    await assertSucceeds(getDoc(doc(alice(), 'users/alice/points/_balance')));
+    await assertSucceeds(getDoc(doc(alice(), 'users/alice/points/food_logged-2026-12-23')));
+    await assertFails(setDoc(doc(alice(), 'users/alice/points/_balance'), { kind: 'balance', balance: 99999, lifetime: 99999 }));
+    await assertFails(updateDoc(doc(alice(), 'users/alice/points/_balance'), { balance: 99999 }));
+    await assertFails(setDoc(doc(alice(), 'users/alice/points/water_goal-2026-12-23'), { kind: 'earn', rule: 'water_goal', points: 500, date: '2026-12-23' }));
+    await assertFails(deleteDoc(doc(alice(), 'users/alice/points/food_logged-2026-12-23')));
+    await assertFails(getDoc(doc(bob(), 'users/alice/points/_balance')));
+    await assertFails(setDoc(doc(bob(), 'users/alice/points/x'), { kind: 'earn', points: 5 }));
+  });
   it('published pages are public; drafts are not; public config readable before sign-in', async () => {
     await seed('pages/faq-1', { published: true, title: { en: 'Q' } });
     await seed('pages/draft', { published: false });

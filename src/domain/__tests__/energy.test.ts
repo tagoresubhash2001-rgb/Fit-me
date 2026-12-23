@@ -28,3 +28,26 @@ describe('calories left (one rule for Home and Food)', () => {
     expect(caloriesLeft(2000, NaN)).toBe(2000);
   });
 });
+
+describe('activity goal for the inner calorie ring', () => {
+  it('is daily energy use minus resting energy, rounded to 10', async () => {
+    const { activeEnergyGoal } = await import('../energy');
+    expect(activeEnergyGoal({ bmr: 1500, tdee: 2325 })).toBe(830);
+    expect(activeEnergyGoal({ bmr: 1650, tdee: 1980 })).toBe(330);
+  });
+  it('without a watch it is only the part above a sedentary day', async () => {
+    const { activeEnergyGoal } = await import('../energy');
+    expect(activeEnergyGoal({ bmr: 1500, tdee: 2325 }, 'workouts')).toBe(530);
+    expect(activeEnergyGoal({ bmr: 1500, tdee: 2325 }, null)).toBe(530);
+    // Sedentary level and no watch: there is no exercise goal to draw.
+    expect(activeEnergyGoal({ bmr: 1500, tdee: 1800 }, 'workouts')).toBeNull();
+  });
+  it('is never invented when the targets are general or the numbers are wrong', async () => {
+    const { activeEnergyGoal } = await import('../energy');
+    expect(activeEnergyGoal({})).toBeNull();
+    expect(activeEnergyGoal(null)).toBeNull();
+    expect(activeEnergyGoal({ bmr: 1500 })).toBeNull();
+    expect(activeEnergyGoal({ bmr: 2000, tdee: 1800 })).toBeNull();
+    expect(activeEnergyGoal({ bmr: 1500, tdee: 1520 })).toBeNull();
+  });
+});

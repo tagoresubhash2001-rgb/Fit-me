@@ -12,6 +12,7 @@ const OUT = path.join(__dirname, '..', 'docs', 'screenshots', 'live');
     page.on('pageerror', (e) => errors.push(e.message));
     await page.addInitScript((t) => localStorage.setItem('fit_me_theme', t), theme);
     await page.goto(URL, { waitUntil: 'networkidle' });
+    /* First visit on a device: the language screen comes first. */ await page.locator('#language-continue, button:has-text("Continue with email")').first().waitFor({ timeout: 30000 }); if (await page.locator('#language-continue').count()) await page.locator('#language-continue').click();
     await page.getByRole('button', { name: 'Continue with email' }).waitFor({ timeout: 20000 });
     await page.screenshot({ path: path.join(OUT, `${theme}-sign-in.png`) });
     await page.getByRole('button', { name: 'Continue with email' }).click();

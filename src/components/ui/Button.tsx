@@ -25,7 +25,8 @@ const variants: Record<ButtonVariant, string> = {
 
 const sizes: Record<ButtonSize, string> = {
   md: 'h-12 px-5 text-body rounded-button',
-  sm: 'h-9 px-3.5 text-small rounded-[10px]',
+  // Looks 36 px high; the invisible ::after stretches the tap area to 48 px (touch target), without changing the design.
+  sm: "relative h-9 px-3.5 text-small rounded-[10px] after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-['']",
 };
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function Button(
@@ -56,7 +57,8 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
         onClick?.(e);
       }}
       className={cn(
-        'inline-flex items-center justify-center gap-2 font-semibold select-none',
+        // max-w-full: a long label in any language shortens with an ellipsis instead of widening the page.
+        'inline-flex max-w-full items-center justify-center gap-2 font-semibold select-none',
         'transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.98]',
         'disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100',
         variants[variant],

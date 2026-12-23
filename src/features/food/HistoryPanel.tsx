@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { track } from '../../lib/track';
 import { useTranslation } from 'react-i18next';
 import { Plus } from 'lucide-react';
 import { Button, IconButton, Sheet, Skeleton, cn, toast } from '../../components/ui';
@@ -29,6 +30,7 @@ export function useCopyEntries(date: string) {
     running.current = true;
     try {
       const ids = await createRecords('foodLogs', entries, { date });
+      track('food_repeated');
       toast(message, 'success', { label: t('common.undo'), onClick: () => void softDeleteMany('foodLogs', ids) });
       return true;
     } finally {

@@ -865,7 +865,7 @@
     }
   },
   "inbox": {
-    "title": "Pesan",
+    "title": "Notifikasi",
     "titleUnread_one": "Pesan, {{count}} baru",
     "titleUnread_other": "Pesan, {{count}} baru",
     "empty": "Belum ada pesan",
@@ -1222,5 +1222,11 @@
     "body": "Anda memakai profil tamu. Tambahkan nomor ponsel atau email agar data tidak pernah hilang dan Anda bisa masuk di perangkat mana pun.",
     "action": "Tambah ponsel atau email",
     "later": "Nanti"
+  },
+  "language": {
+    "chooseTitle": "Pilih bahasa Anda",
+    "chooseBody": "FitMe akan berbicara dengan Anda dalam bahasa ini.",
+    "continue": "Lanjutkan",
+    "changeLater": "Anda dapat mengubahnya nanti di Pengaturan."
   }
 }

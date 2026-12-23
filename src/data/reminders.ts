@@ -10,6 +10,8 @@ import { planReminders, resolveReminderSettings, type PlannedItem, type PlannedR
 import { createRecord, updateRecord, userTz } from './records';
 import { NativeNotify, hasNativeNotify, useLive, type PendingAction } from './notify';
 import { currentUid, useSession } from './session';
+import { recordShownReminder } from './inbox';
+import i18n from '../lib/i18n';
 
 /**
  * Reminders on the device (owner decisions, 29 Nov 2026). Settings: users/{uid}/settings/notifications (Firestore,
@@ -145,6 +147,8 @@ function scheduleWeb(list: PlannedReminder[], t: TFunction) {
         const { title, body } = text(t, r);
         const actions = r.actions === 'water' ? [{ action: 'water_add', title: t('reminders.actions.add', { ml: r.params.ml }) }] : r.actions === 'planner' ? [{ action: 'planner_done', title: t('reminders.actions.done') }] : [];
         await reg.showNotification(title, { body, tag: r.key, icon: '/icons/icon-192.png', badge: '/icons/badge-96.png', data: { route: `/app${r.route === '/' ? '/' : r.route}`, extra: r.extra }, ...(actions.length ? { actions } : {}) } as NotificationOptions);
+        const uid = currentUid();
+        if (uid) void recordShownReminder(uid, { key: r.key, category: r.category, title, body, shownAt: Date.now(), language: i18n.language });
       }, r.at - Date.now()),
     );
   }

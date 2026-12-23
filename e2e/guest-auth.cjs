@@ -47,6 +47,7 @@ fs.mkdirSync(OUT, { recursive: true });
 
   await step('sign-in screen: Google, mobile number and email, no guest entry', async () => {
     await page.goto(appUrl(BASE), { waitUntil: 'domcontentloaded' });
+    /* First visit on a device: the language screen comes first. */ await page.locator('#language-continue, button:has-text("Continue with email")').first().waitFor({ timeout: 30000 }); if (await page.locator('#language-continue').count()) await page.locator('#language-continue').click();
     await page.getByRole('button', { name: 'Continue with email' }).waitFor({ timeout: 30000 });
     assert((await body()).includes('Continue with Google'), 'Google button must be available');
     assert((await body()).includes('Continue with phone'), 'mobile number sign-in must be on the first screen');

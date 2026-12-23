@@ -241,6 +241,10 @@ describe('regional catalogue and search (owner list)', () => {
     expect(fold(romanize('సాంబార్'))).toBe(fold('sambar'));
     expect(fold(romanize('வெண்டைக்காய்'))).toBe(fold('vendaikkaay'));
     expect(romanize('dosa')).toBe('dosa');
+    // Malayalam: chillu letters and voicing after a nasal.
+    expect(fold(romanize('സാമ്പാർ'))).toBe(fold('sambar'));
+    expect(romanize('ചോറ്')).toBe('chor');
+    expect(fold(romanize('അവിയൽ'))).toBe(fold('aviyal'));
   });
 
   it('every record says how its values were obtained', () => {

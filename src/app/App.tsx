@@ -1,4 +1,5 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react';
+import { initBackButton } from '../lib/backButton';
 import { retryImport } from '../lib/lazyRetry';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useSession } from '../data/session';
@@ -82,6 +83,10 @@ function useAppChrome(noindex: boolean) {
   useEffect(() => {
     applyTheme();
   }, [theme, applyTheme]);
+  // Android: one handler for the phone's Back button (closes the open sheet first; see lib/backButton).
+  useEffect(() => {
+    void initBackButton();
+  }, []);
   // The profile language wins over the device language once the user has chosen one.
   useEffect(() => {
     if (profile?.language) void setLanguage(profile.language);

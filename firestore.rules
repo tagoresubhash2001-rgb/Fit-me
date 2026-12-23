@@ -175,9 +175,26 @@ service cloud.firestore {
       // read (readAt only) or deletes it.
       match /inbox/{id} {
         allow read, delete: if isOwner(uid);
+        // A reminder that this device showed is kept as history by the app itself (kind 'local'). Messages from
+        // FitMe and its staff (every other kind) are still created only by Cloud Functions.
+        allow create: if isOwner(uid)
+          && request.resource.data.keys().hasOnly(['kind', 'category', 'title', 'body', 'createdAt', 'readAt', 'shownAt'])
+          && request.resource.data.kind == 'local'
+          && request.resource.data.category is string && request.resource.data.category.size() <= 30
+          && request.resource.data.title is map && request.resource.data.body is map
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.shownAt is timestamp && request.resource.data.shownAt <= request.time
+          && request.resource.data.readAt == null;
         allow update: if isOwner(uid)
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['readAt'])
           && request.resource.data.readAt is timestamp;
+      }
+
+      // FitMe Points: the ledger and the balance are written only by Cloud Functions (memberAction points.claim).
+      // The owner can read them; nobody can create, change or delete a point from an app.
+      match /points/{id} {
+        allow read: if isOwner(uid);
+        allow write: if false;
       }
 
       match /aiThreads/{threadId} {

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { LANGUAGE_CHOSEN_EVENT, languageChosen } from '../../lib/i18n';
 import { useTranslation } from 'react-i18next';
 import { registerPlugin } from '@capacitor/core';
 import { BatteryCharging, ExternalLink, X } from 'lucide-react';
@@ -35,8 +36,16 @@ export function batteryAdviceKey(manufacturer: string): 'xiaomi' | 'samsung' | '
 export function BatteryOptimizationPrompt() {
   const { t } = useTranslation();
   const [details, setDetails] = useState<DeviceDetails | null>(null);
+  // Never before the person has chosen a language: a tip in the wrong language must not cover the language screen.
+  const [ready, setReady] = useState(languageChosen);
   useEffect(() => {
-    if (!isNative() || platform() !== 'android') return;
+    if (ready) return;
+    const on = () => setReady(true);
+    window.addEventListener(LANGUAGE_CHOSEN_EVENT, on);
+    return () => window.removeEventListener(LANGUAGE_CHOSEN_EVENT, on);
+  }, [ready]);
+  useEffect(() => {
+    if (!ready || !isNative() || platform() !== 'android') return;
     try {
       if (localStorage.getItem(SEEN) === 'true') return;
     } catch {
@@ -46,7 +55,7 @@ export function BatteryOptimizationPrompt() {
       withTimeout(Native.batteryStatus(), 3500, 'battery_status').catch(() => ({ optimised: false })),
       withTimeout(Native.getDeviceDetails(), 3500, 'device_details').catch(() => ({ manufacturer: '', brand: '', model: '', sdkInt: 0 })),
     ]).then(([s, d]) => s.optimised && setDetails(d));
-  }, []);
+  }, [ready]);
   if (!details) return null;
   const dismiss = () => {
     try {
@@ -57,7 +66,7 @@ export function BatteryOptimizationPrompt() {
     setDetails(null);
   };
   return (
-    <div role="dialog" aria-labelledby="battery-title" className="glass glass-strong fixed inset-x-4 bottom-24 z-40 mx-auto max-w-lg rounded-card border p-5 shadow-float">
+    <div role="dialog" aria-labelledby="battery-title" className="glass glass-strong fixed inset-x-4 bottom-24 z-[55] mx-auto max-w-lg rounded-card border p-5 shadow-float">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary-subtle text-primary-text">

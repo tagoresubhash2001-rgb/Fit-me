@@ -865,7 +865,7 @@
     }
   },
   "inbox": {
-    "title": "Messages",
+    "title": "Notifications",
     "titleUnread_one": "Messages, {{count}} nouveau",
     "titleUnread_other": "Messages, {{count}} nouveaux",
     "empty": "Aucun message pour l'instant",
@@ -1222,5 +1222,11 @@
     "body": "Vous utilisez un profil invité. Ajoutez votre numéro de mobile ou votre e-mail pour ne jamais perdre vos données et vous connecter sur n’importe quel appareil.",
     "action": "Ajouter téléphone ou e-mail",
     "later": "Plus tard"
+  },
+  "language": {
+    "chooseTitle": "Choisissez votre langue",
+    "chooseBody": "FitMe vous parlera dans cette langue.",
+    "continue": "Continuer",
+    "changeLater": "Vous pourrez la changer plus tard dans les Réglages."
   }
 }

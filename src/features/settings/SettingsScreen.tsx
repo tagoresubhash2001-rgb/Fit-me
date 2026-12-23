@@ -1,6 +1,8 @@
 import { SITE_ORIGIN } from '../website/meta';
 import { isNative } from '../../lib/platform';
 import React, { useState } from 'react';
+import { YourData } from './YourData';
+import { PROFILE_ITEMS, profileStatus } from '../../domain/profileStatus';
 import { useTranslation } from 'react-i18next';
 import { Download, FileSpreadsheet, LogOut, Trash2, User, ShieldCheck } from 'lucide-react';
 import { ConnectedDevices } from './ConnectedDevices';
@@ -9,7 +11,7 @@ import { ProfilePhoto } from './ProfilePhoto';
 import { PermissionsSettings } from '../permissions/PermissionsSettings';
 import { AccessStageCard } from '../plans/PlanPrompts';
 import { useFeatures } from '../../data/appConfig';
-import { Badge, Button, Card, CardHeader, Choice, Input, Select, Sheet, Tabs, cn, toast } from '../../components/ui';
+import { Badge, Button, Card, CardHeader, Choice, Input, ProgressBar, Select, Sheet, Tabs, cn, toast } from '../../components/ui';
 import { useSession } from '../../data/session';
 import { ReminderSettingsCard } from './ReminderSettings';
 import { CareTeamCard } from './CareTeamCard';
@@ -49,6 +51,7 @@ export default function SettingsScreen() {
   const theme = useThemeStore((s) => s.theme);
   const setTheme = useThemeStore((s) => s.setTheme);
   const [editing, setEditing] = useState(() => new URLSearchParams(window.location.search).get('edit') === 'profile');
+  const status = profileStatus(profile);
   const [exporting, setExporting] = useState<false | 'json' | 'csv'>(false);
   const [deleting, setDeleting] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -98,6 +101,7 @@ export default function SettingsScreen() {
     ['devices', t('devices.title')],
     ['permissions', t('permissions.title')],
     ['reminders', t('settings.notifications')],
+    ['your-data', t('yourData.title')],
     ['privacy', t('settings.privacy')],
     ['about', t('settings.about')],
   ] as const;
@@ -157,6 +161,25 @@ export default function SettingsScreen() {
             </div>
           </div>
         </Card>
+
+        {status.missing.length > 0 && (
+          <Card id="profile-status" tone="subtle" className="flex flex-col gap-2">
+            <div className="flex items-baseline justify-between gap-2">
+              <p className="text-body font-semibold text-ink">{t('profileStatus.title', { percent: status.percent })}</p>
+              <span className="text-caption text-muted tabular-nums">{t('profileStatus.count', { done: PROFILE_ITEMS.length - status.missing.length, total: PROFILE_ITEMS.length })}</span>
+            </div>
+            <ProgressBar value={status.percent} max={100} label={t('profileStatus.title', { percent: status.percent })} />
+            <p className="text-small text-muted">{t(status.personalTargets ? 'profileStatus.bodyPersonal' : 'profileStatus.bodyGeneral')}</p>
+            <p className="text-small text-ink">
+              {t('profileStatus.missing')} {status.missing.map((k) => t(`profileStatus.item.${k}`)).join(', ')}
+            </p>
+            <div>
+              <Button id="profile-complete" size="sm" onClick={() => setEditing(true)}>
+                {t('profileStatus.action')}
+              </Button>
+            </div>
+          </Card>
+        )}
 
         <VerifyEmailBanner />
         {isGuestUser(user) && <GuestCreateAccount />}
@@ -257,6 +280,8 @@ export default function SettingsScreen() {
         {features.reminders && <ReminderSettingsCard />}
 
         <CareTeamCard />
+
+        <YourData />
 
         <Card id="privacy" className="flex scroll-mt-24 flex-col gap-3">
           <CardHeader title={t('settings.privacy')} icon={<ShieldCheck className="h-5 w-5" strokeWidth={1.75} />} />

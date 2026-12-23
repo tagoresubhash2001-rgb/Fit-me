@@ -1,6 +1,6 @@
 import { screenshotMode } from '../../lib/screenshotMode';
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CircleArrowUp, Clock, X } from 'lucide-react';
 import { Button, IconButton } from '../../components/ui';
@@ -122,6 +122,8 @@ function StageEndingBannerInner() {
 function AccessStageCardInner({ compact = false }: { compact?: boolean }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  // On the Plans screen itself "See plans" would lead nowhere, so it is not shown there.
+  const onPlans = useLocation().pathname === '/plans';
   const access = useSession((s) => s.access);
   const accessPending = useSession((s) => s.accessPending);
   const isGuest = useSession((s) => !!s.user?.isAnonymous);
@@ -166,7 +168,7 @@ function AccessStageCardInner({ compact = false }: { compact?: boolean }) {
               {t('createAccount.title')}
             </Button>
           )}
-          {subscription === 'free' && (
+          {subscription === 'free' && !onPlans && (
             <Button size="sm" variant={info.stage === 'ended' && !accessPending ? 'primary' : 'secondary'} onClick={() => navigate('/plans')}>
               {t('access.seePlans')}
             </Button>

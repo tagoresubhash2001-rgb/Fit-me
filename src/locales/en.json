@@ -347,7 +347,11 @@
     "generalTargetsAction": "Add my details",
     "noHeart": "No heart rate data. Connect a watch in Settings.",
     "noStress": "No watch data. Tap for a breathing exercise.",
-    "burnedIncluded": "Your calorie target already includes your daily activity, so burned calories are not added on top."
+    "burnedIncluded": "Your calorie target already includes your daily activity, so burned calories are not added on top.",
+    "ringEaten": "Food: {{eaten}} of {{target}} kcal eaten",
+    "ringBurned": "Activity: {{burned}} of {{goal}} kcal burned",
+    "activeGoal": "Inner ring: {{goal}} kcal of exercise a day, from your activity level",
+    "activeGoalDevice": "Inner ring: {{goal}} kcal of activity a day, measured by your watch"
   },
   "food": {
     "title": "Food log",
@@ -1497,11 +1501,18 @@
     }
   },
   "inbox": {
-    "title": "Messages",
-    "titleUnread_one": "Messages, {{count}} new",
-    "titleUnread_other": "Messages, {{count}} new",
-    "empty": "No messages yet",
-    "delete": "Delete message"
+    "title": "Notifications",
+    "titleUnread_one": "Notifications, {{count}} new",
+    "titleUnread_other": "Notifications, {{count}} new",
+    "empty": "No notifications yet",
+    "delete": "Delete notification",
+    "emptyBody": "Reminders you receive and messages from FitMe are kept here, so you can find them again.",
+    "settings": "Reminder settings",
+    "clear": "Clear all",
+    "clearConfirm_one": "Delete {{count}} notification",
+    "clearConfirm_other": "Delete {{count}} notifications",
+    "kindReminder": "Reminder",
+    "kindMessage": "Message from FitMe"
   },
   "pages": {
     "notFound": "Page not found",
@@ -2785,5 +2796,94 @@
     "settle_one": "Choose or remove {{count}} food before adding.",
     "settle_other": "Choose or remove {{count}} foods before adding.",
     "unsettled": "Not chosen yet"
+  },
+  "points": {
+    "title": "FitMe Points",
+    "balance": "Your points",
+    "today_one": "{{count}} point earned today",
+    "today_other": "{{count}} points earned today",
+    "todayNone": "Log a meal or reach a goal to earn points",
+    "unavailable": "Points will show when you are online",
+    "what": "A thank-you for looking after yourself. Points cannot be bought and are never taken away.",
+    "how": "How to earn points",
+    "history": "Points history",
+    "rule": {
+      "food_logged": "Log a meal",
+      "water_goal": "Reach your water goal",
+      "steps_goal": "Reach your step goal",
+      "sleep_logged": "Log your sleep",
+      "workout_done": "Do a workout",
+      "steady_week": "A steady week"
+    },
+    "hint": {
+      "food_logged": "Once a day, for the first food you log",
+      "water_goal": "Once a day, when you reach your goal",
+      "steps_goal": "Once a day, when you reach your goal",
+      "sleep_logged": "Once a day, typed in or from your watch",
+      "workout_done": "Once a day, any workout or walk",
+      "steady_week": "Once a week, when you used FitMe on 5 of the last 7 days"
+    },
+    "doneToday": "Earned today",
+    "doneWeek": "Earned this week",
+    "fair": "Each one counts once a day. Eating less, losing weight or exercising beyond your goal never earns more, and rest days do not cost you anything.",
+    "emptyTitle": "No points yet",
+    "emptyBody": "Your first points appear here after you log a meal or reach a goal.",
+    "earnedToast_one": "+{{count}} point: {{what}}",
+    "earnedToast_other": "+{{count}} points: {{what}}",
+    "future": "Rewards are not available yet. When they are, you will choose whether to use your points. Everything in FitMe stays free."
+  },
+  "language": {
+    "chooseTitle": "Choose your language",
+    "chooseBody": "FitMe will speak to you in this language.",
+    "continue": "Continue",
+    "changeLater": "You can change it later in Settings."
+  },
+  "profileStatus": {
+    "title": "Your profile is {{percent}}% complete",
+    "count": "{{done}} of {{total}}",
+    "bodyGeneral": "Your calorie and water targets are general ones for now. Add your age, sex, height and weight to get targets made for you.",
+    "bodyPersonal": "Your targets are already made for you. The rest helps FitMe suggest foods and plans that suit you.",
+    "missing": "Still to add:",
+    "action": "Complete my profile",
+    "item": {
+      "name": "name",
+      "birth": "date of birth",
+      "sex": "sex",
+      "height": "height",
+      "weight": "weight",
+      "activity": "activity level",
+      "goal": "goal",
+      "diet": "food preference",
+      "country": "country"
+    }
+  },
+  "yourData": {
+    "title": "Your data",
+    "intro": "This is everything FitMe keeps for you, counted from the database right now.",
+    "group": {
+      "food": "Food",
+      "body": "Weight, water and sleep",
+      "activity": "Steps and workouts",
+      "device": "Days from your watch or phone",
+      "care": "Blood sugar and medicines",
+      "other": "Plans, reminders and points"
+    },
+    "from": {
+      "food": "Meals you log, your saved meals, recipes and favourites",
+      "body": "Entered by you, or sleep from your watch",
+      "activity": "Counted by your phone or watch, or entered by you",
+      "device": "Heart rate, sleep and energy read from Health Connect or Apple Health",
+      "care": "Entered by you, or read from your meter's app",
+      "other": "Your planner, notifications kept for you and FitMe Points"
+    },
+    "records_one": "{{formatted}} record",
+    "records_other": "{{formatted}} records",
+    "offline": "Shown when online",
+    "onlyYou": "Only you can open these records. To help you, FitMe support can see your account and profile details and how many records you have, but not what is in them.",
+    "sharedOff": "You are not sharing anything with a nutritionist or coach.",
+    "sharedOn": "You are sharing some records with your care team. You can stop this in Care team above.",
+    "notSold": "FitMe does not sell your data or send health details to advertisers.",
+    "control": "You can download everything or delete your account at any time.",
+    "controlLink": "Go to Privacy"
   }
 }
