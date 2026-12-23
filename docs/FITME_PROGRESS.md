@@ -6,7 +6,7 @@ DEVICE VERIFIED, QA PASSED, QC PASSED, RELEASE READY, BLOCKED.
 
 ## Resume point
 
-- **Product review (23 Dec 2026): INTEGRATION VERIFIED on emulators (Chrome and Android 16 emulator), not pushed, not released.** Branch
+- **Product review (23 Dec 2026): released as 2.14.0 at the owner's request (push, pull request, website and Android app). INTEGRATION VERIFIED on emulators before release.** Branch
   `feature/product-review` from 2.13.0 (`df8f041`). New: language screen before sign-in, notification centre, FitMe Points (server ledger),
   dual calorie ring, profile completeness, Your data card, Android Back button, product events, 1,800+ translated texts.
   Start with `FITME_IMPLEMENTATION_SUMMARY.md`, `FITME_BUG_AND_DEFECT_REGISTER.md` and the release order in `FITME_RELEASE_READINESS.md`.
