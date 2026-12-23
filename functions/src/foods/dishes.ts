@@ -338,7 +338,7 @@ export const DISHES: Dish[] = [
   d('gl-peanut-butter-toast', 'Peanut butter toast', ['pb toast', 'toast with peanut butter'], 'Global', 'Breakfast', ['US', 'GB', 'IN'], 'slice', 50, { wholeBread: 32, peanutButter: 16 }),
   d('gl-bread-butter', 'Bread with butter', ['buttered toast', 'toast butter', 'bread butter'], 'Global', 'Breakfast', ['US', 'GB', 'IN', 'DE', 'FR'], 'slice', 35, { bread: 28, butter: 6 }),
   d('gl-bread-omelette', 'Bread omelette', ['bread omlet', 'egg bread toast'], ST, 'Breakfast', IN, 'plate', 200, { bread: 60, egg: 100, onion: 15, butter: 6, salt: 0.6 }, { hi: 'ब्रेड ऑमलेट' }),
-  d('gl-rice-cooked', 'White rice (cooked)', ['boiled rice', 'plain rice', 'annam', 'chawal', 'sadam', 'nasi putih', 'arroz blanco'], 'Global', 'Rice dishes', ['IN', 'ID', 'US', 'BR', 'ES'], 'cup', 160, { rice: 55 }, { hi: 'चावल', te: 'అన్నం', ta: 'சாதம்', id: 'nasi putih', es: 'arroz blanco', pt: 'arroz branco' }),
+  d('gl-rice-cooked', 'White rice (cooked)', ['boiled rice', 'plain rice', 'annam', 'chawal', 'sadam', 'choru', 'chor', 'anna', 'bhaat', 'nasi putih', 'arroz blanco'], 'Global', 'Rice dishes', ['IN', 'ID', 'US', 'BR', 'ES'], 'cup', 160, { rice: 55 }, { hi: 'चावल', te: 'అన్నం', ta: 'சாதம்', id: 'nasi putih', es: 'arroz blanco', pt: 'arroz branco' }),
 ];
 
 /**

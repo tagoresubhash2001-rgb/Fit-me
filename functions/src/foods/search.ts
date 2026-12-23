@@ -99,6 +99,8 @@ const VOWEL_SIGNS: Record<number, string> = {
   0x3e: 'aa', 0x3f: 'i', 0x40: 'i', 0x41: 'u', 0x42: 'u', 0x43: 'ru', 0x45: 'e', 0x46: 'e', 0x47: 'e', 0x48: 'ai', 0x49: 'o', 0x4a: 'o', 0x4b: 'o', 0x4c: 'au',
 };
 const TAMIL_VOICED: Record<number, string> = { 0x15: 'g', 0x1f: 'd', 0x24: 'd', 0x2a: 'b' };
+/** U+0D7A to U+0D7F: ൺ ൻ ർ ൽ ൾ ൿ. */
+const CHILLU = ['n', 'n', 'r', 'l', 'l', 'k'];
 const INDIC = /[\u0900-\u097f\u0b80-\u0d7f]/;
 
 /** Romanises one word written in an Indian script; other words come back unchanged. */
@@ -112,12 +114,18 @@ export function romanize(word: string): string {
       out += ch === '\u200c' || ch === '\u200d' ? '' : ch;
       return;
     }
+    // Malayalam chillu letters: a consonant with no vowel, written as one sign (സാമ്പാർ ends in ർ = r).
+    if (cp >= 0xd7a && cp <= 0xd7f) {
+      out += CHILLU[cp - 0xd7a];
+      return;
+    }
     const at = cp & 0x7f;
     const next = i + 1 < chars.length ? chars[i + 1].codePointAt(0)! & 0x7f : -1;
     if (at === 0x02 || at === 0x01) out += [0x2a, 0x2b, 0x2c, 0x2d, 0x2e].includes(next) ? 'm' : 'n';
     else if (CONSONANTS[at]) {
       // Tamil writes one letter for k/g, t/d and p/b; after a nasal it is the voiced sound (வெண்டை = vendai).
-      const afterNasal = cp >= 0xb80 && cp < 0xc00 && i > 1 && (chars[i - 1].codePointAt(0)! & 0x7f) === 0x4d && [0x19, 0x1e, 0x23, 0x28, 0x29, 0x2e].includes(chars[i - 2].codePointAt(0)! & 0x7f);
+      // Malayalam says the same letters voiced after a nasal (സാമ്പാർ = sambar, ചെമ്പ = chemba).
+      const afterNasal = ((cp >= 0xb80 && cp < 0xc00) || (cp >= 0xd00 && cp < 0xd80)) && i > 1 && (chars[i - 1].codePointAt(0)! & 0x7f) === 0x4d && [0x19, 0x1e, 0x23, 0x28, 0x29, 0x2e].includes(chars[i - 2].codePointAt(0)! & 0x7f);
       out += (afterNasal && TAMIL_VOICED[at]) || CONSONANTS[at];
       // The built-in "a" is silent before a vowel sign, a virama or a nukta, and at the end of a Hindi word.
       const hindiEnd = cp < 0x980 && i === chars.length - 1;
