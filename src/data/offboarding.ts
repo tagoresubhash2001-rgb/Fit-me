@@ -59,6 +59,8 @@ export async function collectExport(uid: string): Promise<ExportData> {
   ]);
   out.profile = profile;
   USER_COLLECTIONS.forEach((c, i) => (out[c] = lists[i]));
+  // FitMe Points: readable by the owner, written and deleted only by the server (see firestore.rules).
+  out.points = await readAll(uid, 'points').catch(() => [] as Row[]);
   out.settings = Object.fromEntries(SETTINGS_DOCS.map((s, i) => [s, settingsList[i]]));
   out.aiThreads = threads;
   const messages = await Promise.all(threads.map((t) => readAll(uid, `aiThreads/${t.id}/messages`).catch(() => [] as Row[])));

@@ -2837,5 +2837,53 @@
     "chooseBody": "FitMe will speak to you in this language.",
     "continue": "Continue",
     "changeLater": "You can change it later in Settings."
+  },
+  "profileStatus": {
+    "title": "Your profile is {{percent}}% complete",
+    "count": "{{done}} of {{total}}",
+    "bodyGeneral": "Your calorie and water targets are general ones for now. Add your age, sex, height and weight to get targets made for you.",
+    "bodyPersonal": "Your targets are already made for you. The rest helps FitMe suggest foods and plans that suit you.",
+    "missing": "Still to add:",
+    "action": "Complete my profile",
+    "item": {
+      "name": "name",
+      "birth": "date of birth",
+      "sex": "sex",
+      "height": "height",
+      "weight": "weight",
+      "activity": "activity level",
+      "goal": "goal",
+      "diet": "food preference",
+      "country": "country"
+    }
+  },
+  "yourData": {
+    "title": "Your data",
+    "intro": "This is everything FitMe keeps for you, counted from the database right now.",
+    "group": {
+      "food": "Food",
+      "body": "Weight, water and sleep",
+      "activity": "Steps and workouts",
+      "device": "Days from your watch or phone",
+      "care": "Blood sugar and medicines",
+      "other": "Plans, reminders and points"
+    },
+    "from": {
+      "food": "Meals you log, your saved meals, recipes and favourites",
+      "body": "Entered by you, or sleep from your watch",
+      "activity": "Counted by your phone or watch, or entered by you",
+      "device": "Heart rate, sleep and energy read from Health Connect or Apple Health",
+      "care": "Entered by you, or read from your meter's app",
+      "other": "Your planner, notifications kept for you and FitMe Points"
+    },
+    "records_one": "{{formatted}} record",
+    "records_other": "{{formatted}} records",
+    "offline": "Shown when online",
+    "onlyYou": "Only you can open these records. To help you, FitMe support can see your account and profile details and how many records you have, but not what is in them.",
+    "sharedOff": "You are not sharing anything with a nutritionist or coach.",
+    "sharedOn": "You are sharing some records with your care team. You can stop this in Care team above.",
+    "notSold": "FitMe does not sell your data or send health details to advertisers.",
+    "control": "You can download everything or delete your account at any time.",
+    "controlLink": "Go to Privacy"
   }
 }
