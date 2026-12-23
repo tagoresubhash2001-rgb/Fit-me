@@ -2,7 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Languages } from 'lucide-react';
 import { SUPPORTED_LANGUAGES, LANGUAGE_LABELS, type Language } from '../../domain/locale';
-import { setLanguage } from '../../lib/i18n';
+import { markLanguageChosen, setLanguage } from '../../lib/i18n';
 import { Select } from '../../components/ui';
 
 export function LanguagePicker({ compact, onChange }: { compact?: boolean; onChange?: (l: Language) => void }) {
@@ -16,6 +16,7 @@ export function LanguagePicker({ compact, onChange }: { compact?: boolean; onCha
       onChange={(e) => {
         const l = e.target.value as Language;
         void setLanguage(l);
+        markLanguageChosen();
         onChange?.(l);
       }}
     >

@@ -36,6 +36,7 @@ const full = async (page, name) => {
 
   // 1. Sign up with email
   await page.goto(BASE);
+  /* First visit on a device: the language screen comes first. */ await page.locator('#language-continue, button:has-text("Continue with email")').first().waitFor({ timeout: 30000 }); if (await page.locator('#language-continue').count()) await page.locator('#language-continue').click();
   await page.getByRole('button', { name: 'Continue with email' }).waitFor();
   await shot(page, 'light-01-sign-in');
   await page.getByRole('button', { name: 'Continue with email' }).click();

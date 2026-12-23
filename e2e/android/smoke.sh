@@ -27,6 +27,8 @@ if old_webview; then
   echo "SKIP: sign-in and onboarding need WebView 111+"
   exit $fail
 fi
+# A new install shows the language screen first: keep the selected language and continue.
+for i in $(seq 1 30); do $UI has "Continue with email" && break; $UI has "Choose your language" && { $UI tapx "Continue"; sleep 2; break; }; sleep 2; done
 MSG="sign-in screen appears (Continue with email)"; check waitfor "Continue with email" 45
 MSG="no guest entry for new people (owner decision, Dec 2026)"; check bash -c "! $UI has 'Get started'"
 MSG="mobile number sign-in on the first screen"; check $UI has "Continue with phone"

@@ -21,6 +21,8 @@ adb install -r "$APK" >/dev/null || { echo "FAIL: install"; exit 1; }
 $FB signup "$EMAIL" "$PASS" >/dev/null && $FB profile >/dev/null || { echo "FAIL: test account"; exit 1; }
 adb shell pm clear $PKG >/dev/null
 adb shell am start -n $PKG/.MainActivity >/dev/null
+# A new install shows the language screen first: keep the selected language and continue.
+for i in $(seq 1 30); do $UI has "Continue with email" && break; $UI has "Choose your language" && { $UI tapx "Continue"; sleep 2; break; }; sleep 2; done
 waitfor "Continue with email" 45
 $UI has "Later" && $UI tap "Later"
 $UI tap "Continue with email"; sleep 2

@@ -23,6 +23,8 @@ import { reportError } from '../../lib/errors';
 import { DEFAULT_DIAL, toE164, validNational } from '../../domain/phone';
 import { DialNumberField } from './DialNumberField';
 import { LanguagePicker } from '../settings/LanguagePicker';
+import { LanguageFirst } from './LanguageFirst';
+import { languageChosen } from '../../lib/i18n';
 
 type Mode = 'choose' | 'email' | 'phone';
 
@@ -125,6 +127,9 @@ export default function SignInScreen() {
   const blocked = !!busy && busy !== 'google';
 
   const configured = isConfigured();
+  const [languageDone, setLanguageDone] = useState(languageChosen);
+
+  if (!languageDone) return <LanguageFirst onDone={() => setLanguageDone(true)} />;
 
   return (
     <div className="flex min-h-dvh flex-col bg-canvas px-4 pb-8 pt-[max(24px,env(safe-area-inset-top))]">

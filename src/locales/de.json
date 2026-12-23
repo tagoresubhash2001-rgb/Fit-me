@@ -1222,5 +1222,11 @@
     "body": "Du nutzt ein Gastprofil. Füge deine Handynummer oder E-Mail hinzu, damit deine Daten nie verloren gehen und du dich auf jedem Gerät anmelden kannst.",
     "action": "Telefon oder E-Mail hinzufügen",
     "later": "Später"
+  },
+  "language": {
+    "chooseTitle": "Wähle deine Sprache",
+    "chooseBody": "FitMe spricht mit dir in dieser Sprache.",
+    "continue": "Weiter",
+    "changeLater": "Du kannst sie später in den Einstellungen ändern."
   }
 }

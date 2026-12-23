@@ -49,6 +49,25 @@ export async function setLanguage(lang: Language) {
   }
 }
 
+const CHOSEN_KEY = 'fit_me_language_chosen';
+
+/** True once a person has picked or confirmed a language on this device (the first-run language screen). */
+export function languageChosen(): boolean {
+  try {
+    return localStorage.getItem(CHOSEN_KEY) === '1';
+  } catch {
+    return true; // storage is blocked: do not ask on every visit
+  }
+}
+
+export function markLanguageChosen() {
+  try {
+    localStorage.setItem(CHOSEN_KEY, '1');
+  } catch {
+    /* ignore */
+  }
+}
+
 export async function initI18n() {
   await i18n.use(initReactI18next).init({
     resources: { en: { translation: en } },

@@ -38,6 +38,7 @@ const tap = async (page, loc) => {
   try {
     // Sign up
     await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+    /* First visit on a device: the language screen comes first. */ await page.locator('#language-continue, button:has-text("Continue with email")').first().waitFor({ timeout: 30000 }); if (await page.locator('#language-continue').count()) await page.locator('#language-continue').click();
     await page.getByRole('button', { name: 'Continue with email' }).click();
     await page.getByRole('button', { name: 'New here? Create an account' }).click();
     await page.getByLabel('Your name').fill('Live Test');

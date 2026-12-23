@@ -2831,5 +2831,11 @@
     "earnedToast_one": "+{{count}} point: {{what}}",
     "earnedToast_other": "+{{count}} points: {{what}}",
     "future": "Rewards are not available yet. When they are, you will choose whether to use your points. Everything in FitMe stays free."
+  },
+  "language": {
+    "chooseTitle": "Choose your language",
+    "chooseBody": "FitMe will speak to you in this language.",
+    "continue": "Continue",
+    "changeLater": "You can change it later in Settings."
   }
 }

@@ -53,6 +53,9 @@ beforeEach(() => {
   googleHangs = false;
 });
 
+// These tests are about the sign-in screen itself: the device has already chosen its language.
+beforeEach(() => localStorage.setItem('fit_me_language_chosen', '1'));
+
 describe('Sign-in screen (no guest entry since Dec 2026)', () => {
   it('offers no guest entry: only Google, phone and email', async () => {
     features = { googleSignIn: true };

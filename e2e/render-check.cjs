@@ -26,8 +26,11 @@ async function check() {
       .catch(() => problems.push(`${name}: website home did not render`));
     if ((await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)) > 1) problems.push(`${name}: horizontal scroll on /`);
     await page.goto(`${base}/app/`, { waitUntil: 'load' });
+    // A new device sees the language screen first; either screen proves the app rendered.
     await page
-      .getByRole('button', { name: 'Continue with email' })
+      .locator('#language-continue')
+      .or(page.getByRole('button', { name: 'Continue with email' }))
+      .first()
       .waitFor({ timeout: 30000 })
       .catch(() => problems.push(`${name}: sign-in screen did not render`));
     const { sw, cw } = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth }));

@@ -1222,5 +1222,11 @@
     "body": "Estás usando un perfil de invitado. Añade tu número de móvil o tu correo para no perder nunca tus datos e iniciar sesión en cualquier dispositivo.",
     "action": "Añadir teléfono o correo",
     "later": "Más tarde"
+  },
+  "language": {
+    "chooseTitle": "Elige tu idioma",
+    "chooseBody": "FitMe te hablará en este idioma.",
+    "continue": "Continuar",
+    "changeLater": "Puedes cambiarlo más tarde en Ajustes."
   }
 }
