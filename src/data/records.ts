@@ -1,4 +1,5 @@
 import { requestPointsClaim } from './points';
+import { track } from '../lib/track';
 import {
   collection,
   doc,
@@ -60,6 +61,8 @@ export async function createRecord<T extends object>(
   const { id, uid, rec } = buildRecord(c, data, opts);
   setDoc(doc(db(), `users/${uid}/${c}/${id}`), rec).catch(writeFailed(c));
   if (POINT_COLLECTIONS.has(c)) requestPointsClaim();
+  if (c === 'foodLogs') track('food_logged');
+  else if (c === 'waterLogs') track('water_logged');
   return id;
 }
 
@@ -95,6 +98,7 @@ export async function createRecords<T extends object>(c: RecordCollection, items
     return id;
   });
   batch.commit().catch(writeFailed(c));
+  if (POINT_COLLECTIONS.has(c)) requestPointsClaim();
   return ids;
 }
 

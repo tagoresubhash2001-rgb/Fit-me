@@ -1,4 +1,5 @@
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
+import { track } from '../lib/track';
 import type { HealthDataType } from '@capgo/capacitor-health';
 import { db } from '../lib/firebase';
 import { singleFlight, withTimeout } from '../lib/capabilities';
@@ -117,11 +118,16 @@ const HEALTH_DIALOG_MS = 5 * 60_000;
 
 export async function connectHealth(): Promise<'granted' | 'denied' | 'unavailable'> {
   return singleFlight('connect_health', async () => {
-    if (!(await healthAvailable())) return 'unavailable';
+    if (!(await healthAvailable())) {
+      track('device_connection_completed', { result: 'unavailable' });
+      return 'unavailable';
+    }
+    track('device_connection_started');
     const res = await withTimeout((await healthPlugin()).Health.requestAuthorization({ read: HEALTH_TYPES }), HEALTH_DIALOG_MS, 'health_request_auth');
     // iOS does not reveal whether reading was allowed, so treat the completed request as connected.
     const ok = platform() === 'ios' || res.readAuthorized.length > 0;
     await saveState({ connected: ok, grantedTypes: res.readAuthorized, connectedAt: serverTimestamp() });
+    track('device_connection_completed', { result: ok ? 'granted' : 'denied' });
     return ok ? 'granted' : 'denied';
   });
 }

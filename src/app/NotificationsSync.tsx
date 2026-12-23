@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { track } from '../lib/track';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { toast } from '../components/ui';
@@ -112,6 +113,7 @@ export function NotificationsSync() {
         void LocalNotifications.addListener('localNotificationReceived', (n) => keep(n as Shown)).then((h) => (alive ? cleanups.push(() => void h.remove()) : void h.remove()));
         return LocalNotifications.addListener('localNotificationActionPerformed', (e) => {
           keep(e.notification as Shown);
+          track('notification_opened', { kind: 'reminder' });
           const extra = (e.notification.extra ?? {}) as { route?: string };
           if (e.actionId === 'tap' && extra.route?.startsWith('/')) navigate(extra.route);
         }).then((h) => (alive ? cleanups.push(() => void h.remove()) : void h.remove()));

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { track } from '../../lib/track';
 import { useTranslation } from 'react-i18next';
 import { Award, Check, ChevronRight } from 'lucide-react';
 import { Card, CountUp, EmptyState, Sheet, Skeleton, toast } from '../../components/ui';
@@ -20,6 +21,9 @@ export function PointsSync() {
   useEffect(() => {
     if (!news.length) return;
     const total = news.reduce((a, n) => a + n.points, 0);
+    track('points_earned');
+    if (news.some((n) => n.rule === 'water_goal')) track('daily_goal_completed', { goal: 'water' });
+    if (news.some((n) => n.rule === 'steps_goal')) track('daily_goal_completed', { goal: 'steps' });
     toast(t('points.earnedToast', { count: total, what: news.map((n) => t(`points.rule.${n.rule}`)).join(', ') }), 'success');
     clear([]);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one message per batch of awards

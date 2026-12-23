@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { track } from '../../lib/track';
 import { useTranslation } from 'react-i18next';
 import { Check, Languages } from 'lucide-react';
 import { BrandLogo, Button } from '../../components/ui';
@@ -17,6 +18,7 @@ export function LanguageFirst({ onDone }: { onDone: () => void }) {
     setBusy(l);
     try {
       await setLanguage(l);
+      track('language_changed', { language: l });
     } finally {
       setBusy(null);
     }

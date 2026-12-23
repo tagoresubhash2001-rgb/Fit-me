@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { track } from '../../lib/track';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { Bell, BellRing, MessageSquare, Trash2 } from 'lucide-react';
@@ -34,6 +35,7 @@ export function InboxButton() {
         id="inbox-button"
         onClick={() => {
           setOpen(true);
+          track('notification_opened', { kind: 'list' });
           void markAllRead(uid, items).catch(() => undefined);
         }}
         aria-label={unread ? t('inbox.titleUnread', { count: unread }) : t('inbox.title')}

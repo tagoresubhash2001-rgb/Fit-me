@@ -1,8 +1,9 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BrandLogo, Button, Card, Choice, Input, ProgressBar, Select, toast } from '../../components/ui';
 import { TimeField } from './BodyFields';
 import { LanguagePicker } from '../settings/LanguagePicker';
+import { track } from '../../lib/track';
 import { DobPicker, MeasureInput, dobError, dobToIso, type DobValue } from '../common/fields';
 import { CountryField, RegionField } from '../common/location';
 import { GoalPicker } from '../common/goals';
@@ -39,6 +40,9 @@ export default function Onboarding() {
   const todayIso = useMemo(() => localDate(Date.now(), device.timezone), [device.timezone]);
   const initialUnits = defaultUnitPrefs(device.country);
   const [step, setStep] = useState(1);
+  useEffect(() => {
+    track('onboarding_started');
+  }, []);
   const id: StepId = STEPS[step - 1];
   const [saving, setSaving] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
@@ -175,6 +179,7 @@ export default function Onboarding() {
     try {
       await saveProfile(profile, true);
       useThemeStore.getState().applyTheme();
+      track('onboarding_completed', { skipped: 'yes' });
     } catch {
       toast(t('onboarding.saveFailed'), 'error');
     } finally {
@@ -230,6 +235,7 @@ export default function Onboarding() {
     try {
       await saveProfile(profile, true);
       useThemeStore.getState().applyTheme();
+      track('onboarding_completed', { skipped: 'no' });
     } catch {
       toast(t('onboarding.saveFailed'), 'error');
     } finally {

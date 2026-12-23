@@ -66,7 +66,7 @@ export function BatteryOptimizationPrompt() {
     setDetails(null);
   };
   return (
-    <div role="dialog" aria-labelledby="battery-title" className="glass glass-strong fixed inset-x-4 bottom-24 z-40 mx-auto max-w-lg rounded-card border p-5 shadow-float">
+    <div role="dialog" aria-labelledby="battery-title" className="glass glass-strong fixed inset-x-4 bottom-24 z-[55] mx-auto max-w-lg rounded-card border p-5 shadow-float">
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary-subtle text-primary-text">

@@ -63,6 +63,8 @@ const collect = (page) =>
       loaded = true;
     }
     await page.locator('main').first().waitFor({ timeout: 30000 });
+    // The screen's own code may still be loading: wait for its first heading or control, then let it settle.
+    await page.locator('main h1, main h2, main button, main a[href]').first().waitFor({ timeout: 15000 }).catch(() => undefined);
     await page.waitForTimeout(inApp ? 700 : 1500);
     if (await page.getByRole('dialog').count()) await page.keyboard.press('Escape').catch(() => undefined);
     // Tips and banners that cover the page are closed the way a person would.
