@@ -65,10 +65,11 @@ const KEEP = /^(FitMe|Google|Apple|Health|Connect|kcal|Premium|USDA|IFCT|Open|Fo
       if (/Continue with/.test(buttons)) throw new Error(`sign-in buttons still English: ${buttons.slice(0, 120)}`);
       // The rest of sign-up is driven through the database (the form labels are translated).
       const email = `fitme-e2e-journey-${lang}-${Date.now()}@example.com`;
-      await page.locator('button').filter({ hasText: /@|ಇಮೇಲ್|ఇమెయిల్|மின்னஞ்சல்|ईमेल|ഇമെയിൽ/ }).last().click();
-      await page.locator('form button[type=button], button').filter({ hasText: /\?/ }).last().click();
-      const inputs = page.locator('input');
-      await inputs.nth(0).fill('Ravi');
+      await page.locator('#auth-email').click();
+      // Two text buttons end the form: "New here? Create an account" comes before "Forgot password?".
+      await page.locator('button').filter({ hasText: /\?/ }).first().click();
+      await page.locator('input[type=email]').waitFor();
+      await page.locator('input:not([type=email]):not([type=password])').first().fill('Ravi');
       await page.locator('input[type=email]').fill(email);
       await page.locator('input[type=password]').fill('a-long-test-password');
       await page.locator('button[type=submit]').click();
@@ -135,8 +136,8 @@ const KEEP = /^(FitMe|Google|Apple|Health|Connect|kcal|Premium|USDA|IFCT|Open|Fo
     await sheet.getByLabel('Month', { exact: true }).selectOption('2');
     await sheet.getByLabel('Year', { exact: true }).selectOption('1994');
     await sheet.getByRole('radio', { name: 'Male', exact: true }).click();
-    await sheet.getByLabel('Height (cm)').fill('175');
-    await sheet.getByLabel('Weight (kg)').fill('72');
+    await sheet.getByRole('textbox', { name: /^Height/ }).first().fill('175');
+    await sheet.getByRole('textbox', { name: /^Current weight/ }).first().fill('72');
     await sheet.locator('#profile-save').click();
     await page.waitForFunction(() => !document.querySelector('[role=dialog] #profile-save'), null, { timeout: 15000 });
     for (let i = 0; i < 30 && (await profile()).targetsSource !== 'personal'; i++) await page.waitForTimeout(300);
@@ -178,9 +179,11 @@ const KEEP = /^(FitMe|Google|Apple|Health|Connect|kcal|Premium|USDA|IFCT|Open|Fo
 
   await step('notifications not allowed: Settings says so plainly and nothing else breaks', async () => {
     await go(page, '/settings');
+    await page.locator('#reminders').getByText('All reminders').waitFor({ timeout: 20000 });
     await page.locator('#reminders').scrollIntoViewIfNeeded();
-    const text = await page.locator('#reminders').innerText();
-    if (!/Allow notifications|cannot show notifications|Notifications are off/i.test(text)) throw new Error(`reminders card: ${text.slice(0, 120)}`);
+    // textContent: parts of this long card are skipped by innerText while they are off screen.
+    const text = (await page.locator('#reminders').textContent()) || '';
+    if (!/Allow notifications|cannot show notifications|Notifications are (off|turned off)/i.test(text)) throw new Error(`reminders card: ${text.slice(0, 120)}`);
   }, page);
 
   await step('language changed in Settings stays after a reload and after signing in again', async () => {

@@ -57,7 +57,8 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function 
         onClick?.(e);
       }}
       className={cn(
-        'inline-flex items-center justify-center gap-2 font-semibold select-none',
+        // max-w-full: a long label in any language shortens with an ellipsis instead of widening the page.
+        'inline-flex max-w-full items-center justify-center gap-2 font-semibold select-none',
         'transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.98]',
         'disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100',
         variants[variant],
