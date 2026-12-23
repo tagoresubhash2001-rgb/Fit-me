@@ -241,7 +241,8 @@ export default function HomeScreen() {
                 </span>
                 <span className="text-caption text-muted">{remaining >= 0 ? t('home.remaining') : t('home.overBy')}</span>
               </ProgressRing>
-              <dl className="flex min-w-0 flex-1 flex-col gap-2">
+              <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <dl className="flex min-w-0 flex-col gap-2">
                 {(
                   [
                     ['home.target', target, null],
@@ -260,9 +261,11 @@ export default function HomeScreen() {
                     </dd>
                   </div>
                 ))}
-                {activeGoal ? <p id="ring-active-goal" className="text-caption text-muted">{t(burnedToday.source === 'device' ? 'home.activeGoalDevice' : 'home.activeGoal', { goal: n(activeGoal) })}</p> : null}
-                {burned > 0 && <p className="text-caption text-muted">{t('home.burnedIncluded')}</p>}
               </dl>
+              {/* Notes belong beside the list, not inside it (a list of terms may only hold term rows). */}
+              {activeGoal ? <p id="ring-active-goal" className="text-caption text-muted">{t(burnedToday.source === 'device' ? 'home.activeGoalDevice' : 'home.activeGoal', { goal: n(activeGoal) })}</p> : null}
+              {burned > 0 && <p className="text-caption text-muted">{t('home.burnedIncluded')}</p>}
+              </div>
             </div>
           )}
           {sec('macros').show && (
