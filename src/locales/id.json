@@ -865,7 +865,7 @@
     }
   },
   "inbox": {
-    "title": "Pesan",
+    "title": "Notifikasi",
     "titleUnread_one": "Pesan, {{count}} baru",
     "titleUnread_other": "Pesan, {{count}} baru",
     "empty": "Belum ada pesan",

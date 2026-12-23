@@ -865,7 +865,7 @@
     }
   },
   "inbox": {
-    "title": "Messages",
+    "title": "Notifications",
     "titleUnread_one": "Messages, {{count}} nouveau",
     "titleUnread_other": "Messages, {{count}} nouveaux",
     "empty": "Aucun message pour l'instant",

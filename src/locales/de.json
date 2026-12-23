@@ -865,7 +865,7 @@
     }
   },
   "inbox": {
-    "title": "Nachrichten",
+    "title": "Benachrichtigungen",
     "titleUnread_one": "Nachrichten, {{count}} neu",
     "titleUnread_other": "Nachrichten, {{count}} neu",
     "empty": "Noch keine Nachrichten",

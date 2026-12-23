@@ -70,10 +70,25 @@ const collect = (page) =>
         const again = await collect(page);
         const same = again[el.i] && again[el.i].name === el.name ? again[el.i] : again.find((x) => x.name === el.name && x.tag === el.tag);
         if (!same) { el.press = 'not found again'; continue; }
+        // A call to a Cloud Function counts as an effect; the database's own background channel does not.
         let net = 0;
-        const onReq = (r) => { if (!/\.(js|css|png|svg|woff2?)(\?|$)/.test(r.url()) && !r.url().includes('/@')) net++; };
+        const onReq = (r) => { if (/cloudfunctions|\/demo-fitmeai\/asia-south1\//.test(r.url())) net++; };
         page.on('request', onReq);
-        const before = await page.evaluate(() => ({ url: location.href, html: document.body.innerHTML.length, dialogs: document.querySelectorAll('[role=dialog],[role=menu],[role=listbox]').length, scroll: scrollY, title: document.title }));
+        const snap = () =>
+          page.evaluate(() => ({
+            url: location.href,
+            text: document.body.innerText,
+            states: [...document.querySelectorAll('[aria-pressed],[aria-checked],[aria-selected],[aria-expanded],details,input,select,textarea')].map((e) => `${e.getAttribute('aria-pressed')}${e.getAttribute('aria-checked')}${e.getAttribute('aria-selected')}${e.getAttribute('aria-expanded')}${e.open ?? ''}${e.value ?? ''}${e.checked ?? ''}`).join('|'),
+            dialogs: document.querySelectorAll('[role=dialog],[role=menu],[role=listbox]').length,
+            scroll: scrollY,
+            toasts: document.querySelectorAll('[role=status],[role=alert]').length,
+          }));
+        // Screens with a running clock or counter change by themselves: there, digits are ignored in the comparison.
+        const idle1 = await snap();
+        await page.waitForTimeout(350);
+        const before = await snap();
+        const noisy = idle1.text !== before.text;
+        const norm = (t) => (noisy ? t.replace(/\d+/g, '#') : t);
         const popup = ctx.waitForEvent('page', { timeout: 900 }).then((p) => p.close().then(() => true)).catch(() => false);
         try {
           await page.locator(SEL).filter({ visible: true }).nth(same.i).click({ timeout: 2500 });
@@ -83,14 +98,15 @@ const collect = (page) =>
           continue;
         }
         await page.waitForTimeout(700);
-        const after = await page.evaluate(() => ({ url: location.href, html: document.body.innerHTML.length, dialogs: document.querySelectorAll('[role=dialog],[role=menu],[role=listbox]').length, scroll: scrollY, focus: document.activeElement?.tagName }));
+        const after = await snap();
         page.off('request', onReq);
         const what = [];
         if (after.url !== before.url) what.push(`goes to ${new URL(after.url).pathname.replace('/app', '') || '/'}${new URL(after.url).hash}`);
         if (await popup) what.push('opens a new tab');
         if (after.dialogs > before.dialogs) what.push('opens a sheet or menu');
-        if (Math.abs(after.html - before.html) > 20) what.push('changes the screen');
-        if (net) what.push(`${net} network call(s)`);
+        if (norm(after.text) !== norm(before.text) || after.states !== before.states) what.push('changes the screen');
+        if (after.toasts > before.toasts) what.push('shows a message');
+        if (net) what.push('calls the server');
         if (Math.abs(after.scroll - before.scroll) > 40) what.push('scrolls');
         if (same.href && /^(mailto:|tel:|https?:)/.test(same.href)) what.push('external link');
         el.press = what.length ? what.join(', ') : 'NOTHING HAPPENED';

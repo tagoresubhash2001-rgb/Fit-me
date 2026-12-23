@@ -1014,7 +1014,7 @@
     }
   },
   "inbox": {
-    "title": "الرسائل",
+    "title": "الإشعارات",
     "titleUnread_one": "الرسائل، {{count}} جديدة",
     "titleUnread_other": "الرسائل، {{count}} جديدة",
     "empty": "لا توجد رسائل بعد",
