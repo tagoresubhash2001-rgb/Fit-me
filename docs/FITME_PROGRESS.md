@@ -6,6 +6,13 @@ DEVICE VERIFIED, QA PASSED, QC PASSED, RELEASE READY, BLOCKED.
 
 ## Resume point
 
+- **Product review (23 Dec 2026): INTEGRATION VERIFIED on emulators (Chrome and Android 16 emulator), not pushed, not released.** Branch
+  `feature/product-review` from 2.13.0 (`df8f041`). New: language screen before sign-in, notification centre, FitMe Points (server ledger),
+  dual calorie ring, profile completeness, Your data card, Android Back button, product events, 1,800+ translated texts.
+  Start with `FITME_IMPLEMENTATION_SUMMARY.md`, `FITME_BUG_AND_DEFECT_REGISTER.md` and the release order in `FITME_RELEASE_READINESS.md`.
+  Still open from before: the production food seed (backup and trial run first; needs the owner's GitHub "workflow" permission step).
+  2.13.0 (master audit and repair) is merged and live since 21 Dec 2026.
+
 - **Master audit and repair (21 Dec 2026): INTEGRATION VERIFIED on emulators, not pushed, not released.** Branch `feature/master-audit-repair` from
   2.12.11 (`19999a1`). Start with `FITME_ROOT_CAUSE_ANALYSIS.md`, `FITME_TEST_RESULTS.md` and the release order in `FITME_RELEASE_READINESS.md`.
   The owner must approve the push, the deploy and the food seed.
