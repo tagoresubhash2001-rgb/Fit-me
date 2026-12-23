@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { POINT_RULES as SERVER } from '../../../functions/src/member/points';
+import { POINT_RULES as SERVER } from '../../../functions/src/member/pointRules';
 import { POINT_VALUES } from '../points';
 
 describe('FitMe Points shown in the app', () => {

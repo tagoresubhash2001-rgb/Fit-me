@@ -1,5 +1,6 @@
 import { FieldValue, type Firestore } from 'firebase-admin/firestore';
 import { daysBefore, localDate } from '../lib/time';
+import { POINT_RULES } from './pointRules';
 
 /**
  * FitMe Points (December 2026). Points are a thank-you for healthy routines; they have no money value and nothing in
@@ -12,14 +13,7 @@ import { daysBefore, localDate } from '../lib/time';
  * The evidence is the person's own records. They can write those themselves, so points measure routine, not proof;
  * a future reward shop must add its own checks before points can be exchanged for anything of value.
  */
-export const POINT_RULES = {
-  food_logged: 5,
-  water_goal: 5,
-  steps_goal: 5,
-  sleep_logged: 3,
-  workout_done: 5,
-  steady_week: 20,
-} as const;
+export { POINT_RULES } from './pointRules';
 export type PointRule = keyof typeof POINT_RULES;
 export const STEADY_WEEK_DAYS = 5;
 
