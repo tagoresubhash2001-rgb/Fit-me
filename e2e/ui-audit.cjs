@@ -31,6 +31,8 @@ const collect = (page) =>
     };
     return [...document.querySelectorAll(sel)].filter(vis).map((e, i) => {
       const r = e.getBoundingClientRect();
+      // Marked so that the press goes to exactly this element, never to a neighbour.
+      e.setAttribute('data-audit', String(i));
       // A small control inside a larger label or with padding from ::before still has a larger tap area; report the raw box.
       return { i, tag: e.tagName.toLowerCase(), role: e.getAttribute('role') || '', type: e.getAttribute('type') || '', id: e.id || '', name: name(e), w: Math.round(r.width), h: Math.round(r.height), disabled: e.disabled === true || e.getAttribute('aria-disabled') === 'true', inMain: !!e.closest('main'), href: e.getAttribute('href') || '' };
     });
@@ -53,12 +55,20 @@ const collect = (page) =>
   let loaded = false;
   const open = async (route) => {
     const inApp = loaded && new URL(page.url()).pathname.startsWith('/app') && (await page.locator('main').count());
+    let hopped = false;
     if (inApp) {
-      await page.keyboard.press('Escape').catch(() => undefined);
-      await hop('/app/help');
-      await page.waitForTimeout(150);
-      await hop(`/app/${route}`);
-    } else {
+      try {
+        await page.keyboard.press('Escape').catch(() => undefined);
+        await hop('/app/help');
+        await page.waitForTimeout(150);
+        await hop(`/app/${route}`);
+        hopped = true;
+      } catch {
+        // The last press started a page load: wait for it and open the screen with a normal load instead.
+        await page.waitForLoadState('domcontentloaded').catch(() => undefined);
+      }
+    }
+    if (!hopped) {
       await page.goto(`${BASE}/app/${route}`, { waitUntil: 'domcontentloaded' });
       loaded = true;
     }
@@ -73,8 +83,17 @@ const collect = (page) =>
   const out = { base: BASE, at: new Date().toISOString(), viewport: 'Pixel 7', screens: [] };
   const save = () => fs.writeFileSync(path.join(__dirname, '..', 'docs', `ui-audit${ONLY ? '-part' : ''}.json`), JSON.stringify(out, null, 1));
   for (const route of ONLY ? ONLY.split(',').map((x) => (x === 'home' ? '' : x)) : ROUTES) {
-    await open(route);
-    const els = await collect(page);
+    let els = [];
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        await open(route);
+        els = await collect(page);
+        break;
+      } catch {
+        loaded = false;
+        await page.waitForTimeout(1500);
+      }
+    }
     const screen = { route: `/${route}`, landed: new URL(page.url()).pathname, elements: els };
     if (PRESS)
       for (const el of els) {
@@ -89,7 +108,7 @@ const collect = (page) =>
         }
         try {
           const again = await collect(page);
-          const same = again[el.i] && again[el.i].name === el.name ? again[el.i] : again.find((x) => x.name === el.name && x.tag === el.tag);
+          const same = again[el.i] && again[el.i].name === el.name && again[el.i].tag === el.tag ? again[el.i] : again.find((x) => x.name === el.name && x.tag === el.tag && x.id === el.id);
           if (!same) { el.press = 'not found again'; continue; }
           // A call to a Cloud Function counts as an effect; the database's own background channel does not.
           let net = 0;
@@ -112,7 +131,8 @@ const collect = (page) =>
           const norm = (t) => (noisy ? t.replace(/\d+/g, '#') : t);
           const popup = ctx.waitForEvent('page', { timeout: 900 }).then((p) => p.close().then(() => true)).catch(() => false);
           try {
-            await page.locator(SEL).filter({ visible: true }).nth(same.i).click({ timeout: 2500 });
+            if (SKIP.test(same.name)) throw new Error('refused: a control that ends the session');
+          await page.locator(`[data-audit="${same.i}"]`).first().click({ timeout: 2500 });
           } catch (e) {
             el.press = `cannot be pressed: ${e.message.split('\n')[0].slice(0, 80)}`;
             page.off('request', onReq);
