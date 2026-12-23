@@ -25,7 +25,8 @@ const variants: Record<ButtonVariant, string> = {
 
 const sizes: Record<ButtonSize, string> = {
   md: 'h-12 px-5 text-body rounded-button',
-  sm: 'h-9 px-3.5 text-small rounded-[10px]',
+  // Looks 36 px high; the invisible ::after stretches the tap area to 48 px (touch target), without changing the design.
+  sm: "relative h-9 px-3.5 text-small rounded-[10px] after:absolute after:inset-x-0 after:-inset-y-1.5 after:content-['']",
 };
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(function Button(
