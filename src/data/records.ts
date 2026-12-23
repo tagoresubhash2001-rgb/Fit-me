@@ -1,3 +1,4 @@
+import { requestPointsClaim } from './points';
 import {
   collection,
   doc,
@@ -48,6 +49,9 @@ export function newId(c: RecordCollection): string {
  * Creates a record with the required base fields (PRD section 13). Writes go to the local cache
  * first and sync when online, so this resolves immediately offline.
  */
+/** Records that can earn FitMe Points: after one is saved, the server is asked to check (debounced, silent). */
+const POINT_COLLECTIONS = new Set<string>(['foodLogs', 'waterLogs', 'stepLogs', 'sleepLogs', 'workoutLogs']);
+
 export async function createRecord<T extends object>(
   c: RecordCollection,
   data: T,
@@ -55,6 +59,7 @@ export async function createRecord<T extends object>(
 ) {
   const { id, uid, rec } = buildRecord(c, data, opts);
   setDoc(doc(db(), `users/${uid}/${c}/${id}`), rec).catch(writeFailed(c));
+  if (POINT_COLLECTIONS.has(c)) requestPointsClaim();
   return id;
 }
 

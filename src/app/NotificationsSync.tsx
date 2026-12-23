@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { toast } from '../components/ui';
-import { useCanUse, useSession } from '../data/session';
+import { currentUid, useCanUse, useSession } from '../data/session';
+import { recordShownReminder } from '../data/inbox';
 import { useAllRecords, useRecords } from '../data/useRecords';
 import { NOTIFICATIONS_PERMISSION_EVENT } from '../data/permissions';
 import { applyReminders, drainNativeActions, handleReminderAction, useReminderSettings } from '../data/reminders';
@@ -93,12 +94,28 @@ export function NotificationsSync() {
       cleanups.push(() => document.removeEventListener('visibilitychange', onVisible));
     }
     if (isNative()) {
-      void import('@capacitor/local-notifications').then(({ LocalNotifications }) =>
-        LocalNotifications.addListener('localNotificationActionPerformed', (e) => {
+      // History: a reminder is kept only when this phone showed it (still in the tray, shown while FitMe was open, or tapped).
+      type Shown = { id: number; title?: string; body?: string; extra?: unknown; schedule?: { at?: Date | string } };
+      const keep = (n: Shown) => {
+        const extra = (n.extra ?? {}) as { kind?: string; category?: string };
+        const uid = currentUid();
+        if (!uid || extra.kind !== 'reminder' || !n.title) return;
+        const at = n.schedule?.at ? new Date(n.schedule.at).getTime() : Date.now();
+        void recordShownReminder(uid, { key: String(n.id), category: extra.category ?? 'reminder', title: n.title, body: n.body ?? '', shownAt: Number.isFinite(at) ? at : Date.now(), language: i18n.language });
+      };
+      void import('@capacitor/local-notifications').then(({ LocalNotifications }) => {
+        const delivered = () => void LocalNotifications.getDeliveredNotifications().then((r) => r.notifications.forEach((n) => keep(n as Shown))).catch(() => undefined);
+        delivered();
+        const onVisible = () => document.visibilityState === 'visible' && delivered();
+        document.addEventListener('visibilitychange', onVisible);
+        cleanups.push(() => document.removeEventListener('visibilitychange', onVisible));
+        void LocalNotifications.addListener('localNotificationReceived', (n) => keep(n as Shown)).then((h) => (alive ? cleanups.push(() => void h.remove()) : void h.remove()));
+        return LocalNotifications.addListener('localNotificationActionPerformed', (e) => {
+          keep(e.notification as Shown);
           const extra = (e.notification.extra ?? {}) as { route?: string };
           if (e.actionId === 'tap' && extra.route?.startsWith('/')) navigate(extra.route);
-        }).then((h) => (alive ? cleanups.push(() => void h.remove()) : void h.remove())),
-      );
+        }).then((h) => (alive ? cleanups.push(() => void h.remove()) : void h.remove()));
+      });
     } else if ('serviceWorker' in navigator) {
       const onMessage = (e: MessageEvent) => {
         const d = e.data as { type?: string; action?: string; extra?: Record<string, string>; at?: number; route?: string } | null;

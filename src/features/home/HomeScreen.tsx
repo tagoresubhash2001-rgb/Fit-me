@@ -91,6 +91,8 @@ function StatCard({
   );
 }
 
+import { PointsCard } from '../points/PointsCard';
+
 export default function HomeScreen() {
   const { t } = useTranslation();
   const { n, lang, date, dateTime } = useFormat();
@@ -371,6 +373,8 @@ export default function HomeScreen() {
           onPress={() => navigateWithTransition(() => navigate('/health/weight'))}
           vt="tile-weight"
         />
+
+        <PointsCard />
 
         <StatCard
           icon={<Flame className="h-[18px] w-[18px] text-accent" strokeWidth={1.75} />}
