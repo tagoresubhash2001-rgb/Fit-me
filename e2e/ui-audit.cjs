@@ -12,7 +12,8 @@ const BASE = (process.argv[2] && !process.argv[2].startsWith('--') ? process.arg
 const PRESS = !process.argv.includes('--no-press');
 const ROUTES = ['', 'food', 'planner', 'planner/create', 'health/water', 'health/weight', 'health/sleep', 'health/steps', 'health/heart', 'health/progress', 'workouts', 'yoga', 'breathe', 'glucose', 'medicines', 'store', 'settings', 'plans', 'stories', 'help', 'ai'];
 /** Never pressed by the robot: they end the session or the account. */
-const SKIP = /sign out|delete (my )?account|delete everything|disconnect/i;
+const SKIP = /sign out|log out|delete (my )?account|delete everything|delete my data|disconnect|create account|leave/i;
+const ONLY = (process.argv.find((a) => a.startsWith('--routes=')) || '').slice(9);
 const SEL = 'button, a[href], input, select, textarea, [role=button], [role=tab], [role=radio], [role=checkbox], [role=switch], [role=menuitem], [role=link], summary, [tabindex]:not([tabindex="-1"])';
 
 const collect = (page) =>
@@ -51,7 +52,8 @@ const collect = (page) =>
     for (const n of ['Later', 'Not now']) await page.getByRole('button', { name: n, exact: true }).first().click({ timeout: 300 }).catch(() => undefined);
   };
   const out = { base: BASE, at: new Date().toISOString(), viewport: 'Pixel 7', screens: [] };
-  for (const route of ROUTES) {
+  const save = () => fs.writeFileSync(path.join(__dirname, '..', 'docs', `ui-audit${ONLY ? '-part' : ''}.json`), JSON.stringify(out, null, 1));
+  for (const route of ONLY ? ONLY.split(',').map((x) => (x === 'home' ? '' : x)) : ROUTES) {
     await open(route);
     const els = await collect(page);
     const screen = { route: `/${route}`, landed: new URL(page.url()).pathname, elements: els };
@@ -59,7 +61,12 @@ const collect = (page) =>
       for (const el of els) {
         // The shell (header, bottom bar, coach button) is pressed once, on Home.
         if ((!el.inMain && route !== '') || el.disabled || SKIP.test(el.name) || ['input', 'select', 'textarea'].includes(el.tag)) continue;
-        await open(route);
+        try {
+          await open(route);
+        } catch {
+          el.press = 'screen did not open again after the previous press';
+          break;
+        }
         const again = await collect(page);
         const same = again[el.i] && again[el.i].name === el.name ? again[el.i] : again.find((x) => x.name === el.name && x.tag === el.tag);
         if (!same) { el.press = 'not found again'; continue; }
@@ -89,10 +96,11 @@ const collect = (page) =>
         el.press = what.length ? what.join(', ') : 'NOTHING HAPPENED';
       }
     out.screens.push(screen);
+    out.pageErrors = errors;
+    save();
     console.log(`/${route}: ${els.length} elements${PRESS ? `, nothing happened: ${els.filter((e) => e.press === 'NOTHING HAPPENED').length}` : ''}`);
   }
-  out.pageErrors = errors;
-  fs.writeFileSync(path.join(__dirname, '..', 'docs', 'ui-audit.json'), JSON.stringify(out, null, 1));
+  save();
   await browser.close();
 })().catch((e) => {
   console.error('UI AUDIT FAILED:', e.message.split('\n')[0]);
