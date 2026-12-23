@@ -30,6 +30,8 @@ export interface ProgressRingProps {
   label?: string;
   children?: React.ReactNode;
   className?: string;
+  /** A second, thinner ring inside the first (the dual calorie ring: eaten outside, burned inside). */
+  inner?: { value: number; max: number; colorClass?: string; label: string };
 }
 
 export function ProgressRing({
@@ -41,6 +43,7 @@ export function ProgressRing({
   label,
   children,
   className,
+  inner,
 }: ProgressRingProps) {
   const ratio = useFillIn(max > 0 ? Math.min(1, Math.max(0, value / max)) : 0);
   // Thick rounded strokes with a metric-colour gradient (tokens --grad-<metric>-from/to).
@@ -49,6 +52,11 @@ export function ProgressRing({
   stroke = Math.round(stroke * 1.25);
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
+  const innerRatio = useFillIn(inner && inner.max > 0 ? Math.min(1, Math.max(0, inner.value / inner.max)) : 0);
+  const innerStroke = Math.max(4, Math.round(stroke * 0.6));
+  const ri = r - stroke / 2 - 3 - innerStroke / 2;
+  const ci = 2 * Math.PI * ri;
+  const innerTone = ringTone(inner?.colorClass ?? 'stroke-accent');
   return (
     <div
       className={cn('relative inline-flex shrink-0 items-center justify-center', className)}
@@ -79,7 +87,31 @@ export function ProgressRing({
           stroke={`url(#ring-${id})`}
           className="transition-[stroke-dashoffset] duration-1000 ease-[var(--ease-emphasized)] motion-reduce:transition-none"
         />
+        {inner && (
+          <>
+            <defs>
+              <linearGradient id={`ring-in-${id}`} x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" style={{ stopColor: `var(--grad-${innerTone}-from)` }} />
+                <stop offset="100%" style={{ stopColor: `var(--grad-${innerTone}-to)` }} />
+              </linearGradient>
+            </defs>
+            <circle cx={size / 2} cy={size / 2} r={ri} fill="none" strokeWidth={innerStroke} className="stroke-track" />
+            <circle
+              cx={size / 2}
+              cy={size / 2}
+              r={ri}
+              fill="none"
+              strokeWidth={innerStroke}
+              strokeLinecap="round"
+              strokeDasharray={ci}
+              strokeDashoffset={ci * (1 - innerRatio)}
+              stroke={`url(#ring-in-${id})`}
+              className="transition-[stroke-dashoffset] duration-1000 ease-[var(--ease-emphasized)] motion-reduce:transition-none"
+            />
+          </>
+        )}
       </svg>
+      {inner && <span role="progressbar" aria-label={inner.label} aria-valuemin={0} aria-valuemax={Math.round(inner.max)} aria-valuenow={Math.round(inner.value)} className="sr-only" />}
       {children && <div className="absolute inset-0 flex flex-col items-center justify-center text-center">{children}</div>}
     </div>
   );

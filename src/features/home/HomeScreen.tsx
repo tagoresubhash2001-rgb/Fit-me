@@ -92,6 +92,7 @@ function StatCard({
 }
 
 import { PointsCard } from '../points/PointsCard';
+import { activeEnergyGoal } from '../../domain/energy';
 
 export default function HomeScreen() {
   const { t } = useTranslation();
@@ -120,6 +121,9 @@ export default function HomeScreen() {
   const burnedToday = burnedFor(deviceActiveFor(healthDays.rows, today), workouts.rows.map((w) => w.caloriesEst));
   const burned = burnedToday.kcal;
   const target = profile.targets.calories;
+  // Inner ring: energy the person's chosen activity level stands for (daily use minus resting use). Without personal
+  // targets there is no such number, so only the food ring is drawn.
+  const activeGoal = activeEnergyGoal(profile.targets, burnedToday.source);
   // Burned calories are shown but not added: the target already includes the activity level (domain/energy).
   const remaining = caloriesLeft(target, totals.calories);
   const waterMl = water.rows.reduce((a, w) => a + w.ml, 0);
@@ -206,18 +210,6 @@ export default function HomeScreen() {
           </div>
         </Card>
       )}
-      <VerifyEmailBanner />
-      <GuestUpgradePrompt />
-      {sec('access').show && <AccessStageCard compact />}
-      <ReminderPrimerCard />
-      <UpgradeNudge />
-
-      {nothingToday && (
-        <Card tone="sage" className="md:col-span-12">
-          <p className="text-small text-ink">{t('home.emptyDay')}</p>
-        </Card>
-      )}
-
       {sec('calories').show && (
         <Card
           id="card-calories"
@@ -238,10 +230,11 @@ export default function HomeScreen() {
               <ProgressRing
                 value={totals.calories}
                 max={target}
-                size={128}
+                size={136}
                 stroke={11}
-                label={t('home.caloriesCard')}
-                colorClass={remaining < 0 ? 'stroke-accent-fill' : 'stroke-primary'}
+                label={t('home.ringEaten', { eaten: n(Math.round(totals.calories)), target: n(target) })}
+                colorClass="stroke-primary"
+                inner={activeGoal ? { value: burned, max: activeGoal, colorClass: 'stroke-accent', label: t('home.ringBurned', { burned: n(Math.round(burned)), goal: n(activeGoal) }) } : undefined}
               >
                 <span className="text-title text-ink">
                   <CountUp value={Math.abs(remaining)} format={(v) => n(Math.round(v))} />
@@ -251,18 +244,23 @@ export default function HomeScreen() {
               <dl className="flex min-w-0 flex-1 flex-col gap-2">
                 {(
                   [
-                    ['home.target', target],
-                    ['home.eaten', totals.calories],
-                    ['home.burned', burned],
+                    ['home.target', target, null],
+                    ['home.eaten', totals.calories, 'bg-primary'],
+                    ['home.burned', burned, activeGoal ? 'bg-accent-fill' : null],
                   ] as const
-                ).map(([k, v]) => (
+                ).map(([k, v, dot]) => (
                   <div key={k} className="flex items-baseline justify-between gap-2">
-                    <dt className="truncate text-small text-muted">{t(k)}</dt>
+                    <dt className="flex min-w-0 items-center gap-1.5 text-small text-muted">
+                      {/* The dot ties the row to its ring; the words carry the meaning for people who cannot tell the colours apart. */}
+                      {dot && <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${dot}`} aria-hidden />}
+                      <span className="truncate">{t(k)}</span>
+                    </dt>
                     <dd className="text-body font-semibold text-ink">
                       <CountUp value={v} format={(x) => n(Math.round(x))} />
                     </dd>
                   </div>
                 ))}
+                {activeGoal ? <p id="ring-active-goal" className="text-caption text-muted">{t(burnedToday.source === 'device' ? 'home.activeGoalDevice' : 'home.activeGoal', { goal: n(activeGoal) })}</p> : null}
                 {burned > 0 && <p className="text-caption text-muted">{t('home.burnedIncluded')}</p>}
               </dl>
             </div>
@@ -275,6 +273,19 @@ export default function HomeScreen() {
               {macro('fiberG', t('onboarding.fiber'), profile.targets.fiberG, 'bg-primary')}
             </div>
           )}
+        </Card>
+      )}
+
+      {/* Phones: today's numbers come first; account notices follow. Wider screens keep them on top (they have no order class). */}
+      <VerifyEmailBanner />
+      <GuestUpgradePrompt />
+      {sec('access').show && <AccessStageCard compact />}
+      <ReminderPrimerCard />
+      <UpgradeNudge />
+
+      {nothingToday && (
+        <Card tone="sage" className="md:col-span-12">
+          <p className="text-small text-ink">{t('home.emptyDay')}</p>
         </Card>
       )}
 

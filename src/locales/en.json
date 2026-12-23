@@ -347,7 +347,11 @@
     "generalTargetsAction": "Add my details",
     "noHeart": "No heart rate data. Connect a watch in Settings.",
     "noStress": "No watch data. Tap for a breathing exercise.",
-    "burnedIncluded": "Your calorie target already includes your daily activity, so burned calories are not added on top."
+    "burnedIncluded": "Your calorie target already includes your daily activity, so burned calories are not added on top.",
+    "ringEaten": "Food: {{eaten}} of {{target}} kcal eaten",
+    "ringBurned": "Activity: {{burned}} of {{goal}} kcal burned",
+    "activeGoal": "Inner ring: {{goal}} kcal of exercise a day, from your activity level",
+    "activeGoalDevice": "Inner ring: {{goal}} kcal of activity a day, measured by your watch"
   },
   "food": {
     "title": "Food log",
