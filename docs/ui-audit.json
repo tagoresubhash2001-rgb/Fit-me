@@ -1,6 +1,6 @@
 {
  "base": "http://127.0.0.1:5173",
- "at": "2026-12-23T14:31:31.394Z",
+ "at": "2026-12-23T14:42:45.122Z",
  "viewport": "Pixel 7",
  "screens": [
   {
@@ -47,7 +47,7 @@
      "disabled": false,
      "inMain": false,
      "href": "",
-     "press": "opens a sheet or menu, changes the screen, calls the server"
+     "press": "opens a sheet or menu, changes the screen"
     },
     {
      "i": 3,
@@ -61,7 +61,7 @@
      "disabled": false,
      "inMain": false,
      "href": "",
-     "press": "goes to /settings, changes the screen, shows a message, calls the server"
+     "press": "goes to /settings, changes the screen, shows a message"
     },
     {
      "i": 4,
@@ -75,7 +75,7 @@
      "disabled": false,
      "inMain": false,
      "href": "",
-     "press": "goes to /food, changes the screen, calls the server"
+     "press": "goes to /food, changes the screen"
     },
     {
      "i": 5,
@@ -89,7 +89,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "goes to /food, changes the screen, calls the server"
+     "press": "goes to /food, changes the screen"
     },
     {
      "i": 6,
@@ -103,7 +103,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "changes the screen, calls the server"
+     "press": "changes the screen"
     },
     {
      "i": 7,
@@ -158,7 +158,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "goes to /health/water, changes the screen, calls the server"
+     "press": "goes to /health/water, changes the screen"
     },
     {
      "i": 11,
@@ -172,7 +172,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "changes the screen, shows a message, calls the server, scrolls"
+     "press": "changes the screen, shows a message, scrolls"
     },
     {
      "i": 12,
@@ -186,7 +186,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "goes to /health/steps, changes the screen, calls the server"
+     "press": "goes to /health/steps, changes the screen"
     },
     {
      "i": 13,
@@ -214,7 +214,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "goes to /health/sleep, changes the screen, calls the server"
+     "press": "goes to /health/sleep, changes the screen, scrolls"
     },
     {
      "i": 15,
@@ -228,7 +228,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "goes to /health/heart, changes the screen, calls the server"
+     "press": "goes to /health/heart, changes the screen, scrolls"
     },
     {
      "i": 16,
@@ -242,7 +242,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "goes to /breathe, changes the screen, shows a message, calls the server"
+     "press": "goes to /breathe, changes the screen, shows a message"
     },
     {
      "i": 17,
@@ -256,7 +256,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "goes to /health/weight, changes the screen, calls the server"
+     "press": "goes to /health/weight, changes the screen, scrolls"
     },
     {
      "i": 18,
@@ -270,7 +270,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "opens a sheet or menu, changes the screen, calls the server, scrolls"
+     "press": "opens a sheet or menu, changes the screen, scrolls"
     },
     {
      "i": 19,
@@ -284,7 +284,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "goes to /health/progress, changes the screen, calls the server"
+     "press": "goes to /health/progress, changes the screen"
     },
     {
      "i": 20,
@@ -298,7 +298,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "goes to /planner, changes the screen, calls the server"
+     "press": "goes to /planner, changes the screen"
     },
     {
      "i": 21,
@@ -326,7 +326,7 @@
      "disabled": false,
      "inMain": false,
      "href": "",
-     "press": "opens a sheet or menu, changes the screen, calls the server"
+     "press": "opens a sheet or menu, changes the screen"
     },
     {
      "i": 23,
@@ -340,7 +340,7 @@
      "disabled": false,
      "inMain": false,
      "href": "/app",
-     "press": "goes to /, calls the server"
+     "press": "goes to /"
     },
     {
      "i": 24,
@@ -354,7 +354,7 @@
      "disabled": false,
      "inMain": false,
      "href": "/app/planner",
-     "press": "goes to /planner, changes the screen, calls the server"
+     "press": "goes to /planner, changes the screen"
     },
     {
      "i": 25,
@@ -368,7 +368,7 @@
      "disabled": false,
      "inMain": false,
      "href": "/app/health",
-     "press": "goes to /health, changes the screen, calls the server"
+     "press": "goes to /health, changes the screen"
     },
     {
      "i": 26,
@@ -382,7 +382,7 @@
      "disabled": false,
      "inMain": false,
      "href": "/app/workouts",
-     "press": "goes to /workouts, changes the screen, calls the server"
+     "press": "goes to /workouts, changes the screen"
     },
     {
      "i": 27,
@@ -396,7 +396,7 @@
      "disabled": false,
      "inMain": false,
      "href": "/app/store",
-     "press": "goes to /store, changes the screen, calls the server"
+     "press": "goes to /store, changes the screen"
     }
    ]
   },
@@ -508,7 +508,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "opens a sheet or menu, changes the screen, calls the server"
+     "press": "opens a sheet or menu, changes the screen"
     },
     {
      "i": 8,
@@ -522,7 +522,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "opens a sheet or menu, changes the screen, calls the server"
+     "press": "opens a sheet or menu, changes the screen"
     },
     {
      "i": 9,
@@ -536,7 +536,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "opens a sheet or menu, changes the screen, calls the server"
+     "press": "opens a sheet or menu, changes the screen"
     },
     {
      "i": 10,
@@ -550,7 +550,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "opens a sheet or menu, changes the screen, calls the server"
+     "press": "opens a sheet or menu, changes the screen"
     },
     {
      "i": 11,
@@ -564,7 +564,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "opens a sheet or menu, changes the screen, calls the server, scrolls"
+     "press": "opens a sheet or menu, changes the screen, scrolls"
     },
     {
      "i": 12,
@@ -578,7 +578,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "opens a sheet or menu, changes the screen, calls the server, scrolls"
+     "press": "opens a sheet or menu, changes the screen, scrolls"
     },
     {
      "i": 13,
@@ -592,7 +592,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "opens a sheet or menu, changes the screen, calls the server, scrolls"
+     "press": "opens a sheet or menu, changes the screen, scrolls"
     },
     {
      "i": 14,
@@ -769,7 +769,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "goes to /planner, calls the server"
+     "press": "goes to /planner"
     },
     {
      "i": 7,
@@ -783,7 +783,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "goes to /planner, changes the screen, calls the server"
+     "press": "goes to /planner, changes the screen"
     },
     {
      "i": 8,
@@ -797,7 +797,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "goes to /planner, changes the screen, calls the server"
+     "press": "goes to /planner, changes the screen"
     },
     {
      "i": 9,
@@ -824,7 +824,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "goes to /planner, calls the server"
+     "press": "goes to /planner"
     },
     {
      "i": 11,
@@ -838,7 +838,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "changes the screen, calls the server"
+     "press": "changes the screen"
     },
     {
      "i": 12,
@@ -852,7 +852,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "changes the screen, calls the server"
+     "press": "changes the screen"
     },
     {
      "i": 13,
@@ -866,7 +866,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "changes the screen, calls the server"
+     "press": "changes the screen"
     },
     {
      "i": 14,
@@ -880,7 +880,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "calls the server"
+     "press": "NOTHING HAPPENED"
     },
     {
      "i": 15,
@@ -933,7 +933,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "goes to /food, changes the screen, calls the server"
+     "press": "goes to /food, changes the screen"
     },
     {
      "i": 19,
@@ -1110,7 +1110,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "goes to /planner/create, calls the server"
+     "press": "goes to /planner/create"
     },
     {
      "i": 6,
@@ -1124,7 +1124,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "goes to /planner/create, changes the screen, calls the server"
+     "press": "goes to /planner/create, changes the screen"
     },
     {
      "i": 7,
@@ -1138,7 +1138,7 @@
      "disabled": false,
      "inMain": true,
      "href": "/app/settings#profile",
-     "press": "goes to /settings#profile, changes the screen, shows a message, calls the server, scrolls"
+     "press": "goes to /settings#profile, changes the screen, shows a message, scrolls"
     },
     {
      "i": 8,
@@ -1152,7 +1152,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "changes the screen, calls the server"
+     "press": "changes the screen"
     },
     {
      "i": 9,
@@ -1166,7 +1166,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "calls the server"
+     "press": "NOTHING HAPPENED"
     },
     {
      "i": 10,
@@ -1180,7 +1180,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "changes the screen, calls the server"
+     "press": "changes the screen"
     },
     {
      "i": 11,
@@ -1194,7 +1194,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "changes the screen, calls the server"
+     "press": "changes the screen"
     },
     {
      "i": 12,
@@ -1208,7 +1208,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "changes the screen, calls the server"
+     "press": "changes the screen"
     },
     {
      "i": 13,
@@ -1222,7 +1222,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "changes the screen, calls the server"
+     "press": "changes the screen"
     },
     {
      "i": 14,
@@ -1236,7 +1236,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "changes the screen, calls the server"
+     "press": "changes the screen"
     },
     {
      "i": 15,
@@ -1250,7 +1250,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "changes the screen, calls the server"
+     "press": "changes the screen"
     },
     {
      "i": 16,
@@ -1264,7 +1264,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "changes the screen, calls the server"
+     "press": "changes the screen"
     },
     {
      "i": 17,
@@ -1278,7 +1278,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "changes the screen, calls the server"
+     "press": "changes the screen"
     },
     {
      "i": 18,
@@ -1292,7 +1292,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "changes the screen, calls the server"
+     "press": "changes the screen"
     },
     {
      "i": 19,
@@ -1306,7 +1306,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "changes the screen, calls the server, scrolls"
+     "press": "changes the screen, scrolls"
     },
     {
      "i": 20,
@@ -1320,7 +1320,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "changes the screen, calls the server, scrolls"
+     "press": "changes the screen, scrolls"
     },
     {
      "i": 21,
@@ -1334,7 +1334,7 @@
      "disabled": false,
      "inMain": true,
      "href": "",
-     "press": "screen did not open again after the previous press"
+     "press": "changes the screen, scrolls"
     },
     {
      "i": 22,
@@ -1347,7 +1347,8 @@
      "h": 40,
      "disabled": false,
      "inMain": true,
-     "href": ""
+     "href": "",
+     "press": "changes the screen, scrolls"
     },
     {
      "i": 23,
@@ -1360,7 +1361,8 @@
      "h": 40,
      "disabled": false,
      "inMain": true,
-     "href": ""
+     "href": "",
+     "press": "changes the screen, scrolls"
     },
     {
      "i": 24,
@@ -1373,7 +1375,8 @@
      "h": 40,
      "disabled": false,
      "inMain": true,
-     "href": ""
+     "href": "",
+     "press": "changes the screen, scrolls"
     },
     {
      "i": 25,
@@ -1386,7 +1389,8 @@
      "h": 40,
      "disabled": false,
      "inMain": true,
-     "href": ""
+     "href": "",
+     "press": "changes the screen, scrolls"
     },
     {
      "i": 26,
@@ -1399,7 +1403,8 @@
      "h": 40,
      "disabled": false,
      "inMain": true,
-     "href": ""
+     "href": "",
+     "press": "changes the screen, scrolls"
     },
     {
      "i": 27,
@@ -1412,7 +1417,8 @@
      "h": 40,
      "disabled": false,
      "inMain": true,
-     "href": ""
+     "href": "",
+     "press": "changes the screen, scrolls"
     },
     {
      "i": 28,
@@ -1425,7 +1431,8 @@
      "h": 40,
      "disabled": false,
      "inMain": true,
-     "href": ""
+     "href": "",
+     "press": "changes the screen, scrolls"
     },
     {
      "i": 29,
@@ -1438,7 +1445,8 @@
      "h": 40,
      "disabled": false,
      "inMain": true,
-     "href": ""
+     "href": "",
+     "press": "changes the screen, scrolls"
     },
     {
      "i": 30,
@@ -1451,7 +1459,8 @@
      "h": 40,
      "disabled": false,
      "inMain": true,
-     "href": ""
+     "href": "",
+     "press": "changes the screen, scrolls"
     },
     {
      "i": 31,
@@ -1464,7 +1473,8 @@
      "h": 40,
      "disabled": false,
      "inMain": true,
-     "href": ""
+     "href": "",
+     "press": "changes the screen, scrolls"
     },
     {
      "i": 32,
@@ -1477,7 +1487,8 @@
      "h": 40,
      "disabled": false,
      "inMain": true,
-     "href": ""
+     "href": "",
+     "press": "changes the screen, scrolls"
     },
     {
      "i": 33,
@@ -1490,7 +1501,8 @@
      "h": 40,
      "disabled": false,
      "inMain": true,
-     "href": ""
+     "href": "",
+     "press": "changes the screen, scrolls"
     },
     {
      "i": 34,
@@ -1503,7 +1515,8 @@
      "h": 40,
      "disabled": false,
      "inMain": true,
-     "href": ""
+     "href": "",
+     "press": "changes the screen, scrolls"
     },
     {
      "i": 35,
@@ -1516,7 +1529,8 @@
      "h": 40,
      "disabled": false,
      "inMain": true,
-     "href": ""
+     "href": "",
+     "press": "changes the screen, scrolls"
     },
     {
      "i": 36,
@@ -1529,7 +1543,8 @@
      "h": 40,
      "disabled": false,
      "inMain": true,
-     "href": ""
+     "href": "",
+     "press": "changes the screen, scrolls"
     },
     {
      "i": 37,
@@ -1542,7 +1557,8 @@
      "h": 40,
      "disabled": false,
      "inMain": true,
-     "href": ""
+     "href": "",
+     "press": "changes the screen, scrolls"
     },
     {
      "i": 38,
@@ -1555,7 +1571,8 @@
      "h": 32,
      "disabled": false,
      "inMain": true,
-     "href": ""
+     "href": "",
+     "press": "changes the screen, scrolls"
     },
     {
      "i": 39,
@@ -1568,7 +1585,8 @@
      "h": 32,
      "disabled": false,
      "inMain": true,
-     "href": ""
+     "href": "",
+     "press": "changes the screen, scrolls"
     },
     {
      "i": 40,
@@ -1581,7 +1599,8 @@
      "h": 48,
      "disabled": false,
      "inMain": true,
-     "href": ""
+     "href": "",
+     "press": "changes the screen, scrolls"
     },
     {
      "i": 41,
@@ -1650,6 +1669,2642 @@
     },
     {
      "i": 46,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-store",
+     "name": "Store",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app/store"
+    }
+   ]
+  },
+  {
+   "route": "/health/water",
+   "landed": "/app/health/water",
+   "elements": []
+  },
+  {
+   "route": "/health/weight",
+   "landed": "/app/health/weight",
+   "elements": [
+    {
+     "i": 0,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "",
+     "name": "Skip to content",
+     "w": 32,
+     "h": 16,
+     "disabled": false,
+     "inMain": false,
+     "href": "#main"
+    },
+    {
+     "i": 1,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "header-upgrade",
+     "name": "Upgrade",
+     "w": 78,
+     "h": 36,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 2,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "inbox-button",
+     "name": "Notifications",
+     "w": 40,
+     "h": 40,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 3,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "avatar-button",
+     "name": "Profile, Settings",
+     "w": 40,
+     "h": 40,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 4,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "",
+     "name": "2,164kcal left",
+     "w": 151,
+     "h": 32,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 5,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "open-glucose",
+     "name": "Glucose",
+     "w": 127,
+     "h": 48,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /glucose, changes the screen"
+    },
+    {
+     "i": 6,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "open-medicines",
+     "name": "Medicines",
+     "w": 143,
+     "h": 48,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /medicines, changes the screen"
+    },
+    {
+     "i": 7,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "",
+     "name": "Get the app",
+     "w": 320,
+     "h": 34,
+     "disabled": false,
+     "inMain": true,
+     "href": "/download",
+     "press": "goes to /download, changes the screen"
+    },
+    {
+     "i": 8,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "Water",
+     "w": 55,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /health/water, changes the screen, calls the server"
+    },
+    {
+     "i": 9,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "Weight",
+     "w": 60,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "NOTHING HAPPENED"
+    },
+    {
+     "i": 10,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "Sleep",
+     "w": 55,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /health/sleep, changes the screen"
+    },
+    {
+     "i": 11,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "Steps",
+     "w": 55,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /health/steps, changes the screen"
+    },
+    {
+     "i": 12,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "Heart",
+     "w": 55,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /health/heart, changes the screen"
+    },
+    {
+     "i": 13,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "Progress",
+     "w": 72,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /health/progress, changes the screen"
+    },
+    {
+     "i": 14,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "7 days",
+     "w": 90,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "NOTHING HAPPENED"
+    },
+    {
+     "i": 15,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "30 days",
+     "w": 90,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /health/weight, changes the screen"
+    },
+    {
+     "i": 16,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "90 days",
+     "w": 90,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /health/weight, changes the screen"
+    },
+    {
+     "i": 17,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "1 year",
+     "w": 90,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /health/weight, changes the screen"
+    },
+    {
+     "i": 18,
+     "tag": "input",
+     "role": "",
+     "type": "",
+     "id": "",
+     "name": "Weight (kg)",
+     "w": 226,
+     "h": 48,
+     "disabled": false,
+     "inMain": true,
+     "href": ""
+    },
+    {
+     "i": 19,
+     "tag": "select",
+     "role": "",
+     "type": "",
+     "id": "",
+     "name": "Weight: Unit",
+     "w": 112,
+     "h": 48,
+     "disabled": false,
+     "inMain": true,
+     "href": ""
+    },
+    {
+     "i": 20,
+     "tag": "input",
+     "role": "",
+     "type": "range",
+     "id": "",
+     "name": "Weight Adjust with slider",
+     "w": 346,
+     "h": 32,
+     "disabled": false,
+     "inMain": true,
+     "href": ""
+    },
+    {
+     "i": 21,
+     "tag": "input",
+     "role": "",
+     "type": "date",
+     "id": "_r_6_",
+     "name": "Date",
+     "w": 346,
+     "h": 48,
+     "disabled": false,
+     "inMain": true,
+     "href": ""
+    },
+    {
+     "i": 22,
+     "tag": "input",
+     "role": "",
+     "type": "",
+     "id": "_r_7_",
+     "name": "Waist",
+     "w": 110,
+     "h": 48,
+     "disabled": false,
+     "inMain": true,
+     "href": ""
+    },
+    {
+     "i": 23,
+     "tag": "input",
+     "role": "",
+     "type": "",
+     "id": "_r_8_",
+     "name": "Chest",
+     "w": 110,
+     "h": 48,
+     "disabled": false,
+     "inMain": true,
+     "href": ""
+    },
+    {
+     "i": 24,
+     "tag": "input",
+     "role": "",
+     "type": "",
+     "id": "_r_9_",
+     "name": "Hip",
+     "w": 110,
+     "h": 48,
+     "disabled": false,
+     "inMain": true,
+     "href": ""
+    },
+    {
+     "i": 25,
+     "tag": "button",
+     "role": "",
+     "type": "submit",
+     "id": "",
+     "name": "Save",
+     "w": 346,
+     "h": 48,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "changes the screen, shows a message, scrolls"
+    },
+    {
+     "i": 26,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "photo-add",
+     "name": "Add photo",
+     "w": 141,
+     "h": 48,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "opens a sheet or menu, changes the screen, scrolls"
+    },
+    {
+     "i": 27,
+     "tag": "button",
+     "role": "switch",
+     "type": "button",
+     "id": "photo-blur",
+     "name": "Blur until tappedPhotos stay blurred until you tap them.",
+     "w": 56,
+     "h": 32,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "changes the screen, scrolls"
+    },
+    {
+     "i": 28,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "coach-button",
+     "name": "Talk to Jai or Jaya",
+     "w": 56,
+     "h": 56,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 29,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-home",
+     "name": "Home",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app"
+    },
+    {
+     "i": 30,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-planner",
+     "name": "Planner",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app/planner"
+    },
+    {
+     "i": 31,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-health",
+     "name": "Health",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app/health"
+    },
+    {
+     "i": 32,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-workouts",
+     "name": "Workouts",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app/workouts"
+    },
+    {
+     "i": 33,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-store",
+     "name": "Store",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app/store"
+    }
+   ]
+  },
+  {
+   "route": "/health/sleep",
+   "landed": "/app/health/sleep",
+   "elements": [
+    {
+     "i": 0,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "",
+     "name": "Skip to content",
+     "w": 32,
+     "h": 16,
+     "disabled": false,
+     "inMain": false,
+     "href": "#main"
+    },
+    {
+     "i": 1,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "header-upgrade",
+     "name": "Upgrade",
+     "w": 78,
+     "h": 36,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 2,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "inbox-button",
+     "name": "Notifications",
+     "w": 40,
+     "h": 40,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 3,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "avatar-button",
+     "name": "Profile, Settings",
+     "w": 40,
+     "h": 40,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 4,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "",
+     "name": "2,164kcal left",
+     "w": 151,
+     "h": 32,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 5,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "open-glucose",
+     "name": "Glucose",
+     "w": 127,
+     "h": 48,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /glucose, changes the screen"
+    },
+    {
+     "i": 6,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "open-medicines",
+     "name": "Medicines",
+     "w": 143,
+     "h": 48,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /medicines, changes the screen"
+    },
+    {
+     "i": 7,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "",
+     "name": "Get the app",
+     "w": 320,
+     "h": 34,
+     "disabled": false,
+     "inMain": true,
+     "href": "/download",
+     "press": "goes to /download, changes the screen"
+    },
+    {
+     "i": 8,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "Water",
+     "w": 55,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /health/water, changes the screen, calls the server"
+    },
+    {
+     "i": 9,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "Weight",
+     "w": 60,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /health/weight, changes the screen"
+    },
+    {
+     "i": 10,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "Sleep",
+     "w": 55,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "NOTHING HAPPENED"
+    },
+    {
+     "i": 11,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "Steps",
+     "w": 55,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /health/steps, changes the screen"
+    },
+    {
+     "i": 12,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "Heart",
+     "w": 55,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /health/heart, changes the screen"
+    },
+    {
+     "i": 13,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "Progress",
+     "w": 72,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /health/progress, changes the screen"
+    },
+    {
+     "i": 14,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "7 days",
+     "w": 90,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "NOTHING HAPPENED"
+    },
+    {
+     "i": 15,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "30 days",
+     "w": 90,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /health/sleep, changes the screen"
+    },
+    {
+     "i": 16,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "90 days",
+     "w": 90,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /health/sleep, changes the screen"
+    },
+    {
+     "i": 17,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "1 year",
+     "w": 90,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /health/sleep, changes the screen"
+    },
+    {
+     "i": 18,
+     "tag": "input",
+     "role": "",
+     "type": "date",
+     "id": "_r_6_",
+     "name": "Morning of",
+     "w": 346,
+     "h": 48,
+     "disabled": false,
+     "inMain": true,
+     "href": ""
+    },
+    {
+     "i": 19,
+     "tag": "input",
+     "role": "",
+     "type": "time",
+     "id": "_r_7_",
+     "name": "Went to bed",
+     "w": 169,
+     "h": 48,
+     "disabled": false,
+     "inMain": true,
+     "href": ""
+    },
+    {
+     "i": 20,
+     "tag": "input",
+     "role": "",
+     "type": "time",
+     "id": "_r_8_",
+     "name": "Woke up",
+     "w": 169,
+     "h": 48,
+     "disabled": false,
+     "inMain": true,
+     "href": ""
+    },
+    {
+     "i": 21,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "",
+     "name": "Very poorly",
+     "w": 66,
+     "h": 48,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "changes the screen, scrolls"
+    },
+    {
+     "i": 22,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "",
+     "name": "Poorly",
+     "w": 66,
+     "h": 48,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "changes the screen, scrolls"
+    },
+    {
+     "i": 23,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "",
+     "name": "OK",
+     "w": 66,
+     "h": 48,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "scrolls"
+    },
+    {
+     "i": 24,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "",
+     "name": "Well",
+     "w": 66,
+     "h": 48,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "changes the screen, scrolls"
+    },
+    {
+     "i": 25,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "",
+     "name": "Very well",
+     "w": 66,
+     "h": 48,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "changes the screen, scrolls"
+    },
+    {
+     "i": 26,
+     "tag": "button",
+     "role": "",
+     "type": "submit",
+     "id": "",
+     "name": "Save",
+     "w": 346,
+     "h": 48,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "changes the screen, shows a message, scrolls"
+    },
+    {
+     "i": 27,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "coach-button",
+     "name": "Talk to Jai or Jaya",
+     "w": 56,
+     "h": 56,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 28,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-home",
+     "name": "Home",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app"
+    },
+    {
+     "i": 29,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-planner",
+     "name": "Planner",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app/planner"
+    },
+    {
+     "i": 30,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-health",
+     "name": "Health",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app/health"
+    },
+    {
+     "i": 31,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-workouts",
+     "name": "Workouts",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app/workouts"
+    },
+    {
+     "i": 32,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-store",
+     "name": "Store",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app/store"
+    }
+   ]
+  },
+  {
+   "route": "/health/steps",
+   "landed": "/app/health/steps",
+   "elements": [
+    {
+     "i": 0,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "",
+     "name": "Skip to content",
+     "w": 32,
+     "h": 16,
+     "disabled": false,
+     "inMain": false,
+     "href": "#main"
+    },
+    {
+     "i": 1,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "header-upgrade",
+     "name": "Upgrade",
+     "w": 78,
+     "h": 36,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 2,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "inbox-button",
+     "name": "Notifications",
+     "w": 40,
+     "h": 40,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 3,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "avatar-button",
+     "name": "Profile, Settings",
+     "w": 40,
+     "h": 40,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 4,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "",
+     "name": "2,164kcal left",
+     "w": 151,
+     "h": 32,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 5,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "open-glucose",
+     "name": "Glucose",
+     "w": 127,
+     "h": 48,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /glucose, changes the screen, shows a message, calls the server"
+    },
+    {
+     "i": 6,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "open-medicines",
+     "name": "Medicines",
+     "w": 143,
+     "h": 48,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /medicines, changes the screen"
+    },
+    {
+     "i": 7,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "",
+     "name": "Get the app",
+     "w": 320,
+     "h": 34,
+     "disabled": false,
+     "inMain": true,
+     "href": "/download",
+     "press": "goes to /download, changes the screen"
+    },
+    {
+     "i": 8,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "Water",
+     "w": 55,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /health/water, changes the screen, calls the server"
+    },
+    {
+     "i": 9,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "Weight",
+     "w": 60,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /health/weight, changes the screen"
+    },
+    {
+     "i": 10,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "Sleep",
+     "w": 55,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /health/sleep, changes the screen"
+    },
+    {
+     "i": 11,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "Steps",
+     "w": 55,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "NOTHING HAPPENED"
+    },
+    {
+     "i": 12,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "Heart",
+     "w": 55,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /health/heart, changes the screen"
+    },
+    {
+     "i": 13,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "Progress",
+     "w": 72,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /health/progress, changes the screen"
+    },
+    {
+     "i": 14,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "7 days",
+     "w": 90,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "NOTHING HAPPENED"
+    },
+    {
+     "i": 15,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "30 days",
+     "w": 90,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /health/steps, changes the screen"
+    },
+    {
+     "i": 16,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "90 days",
+     "w": 90,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /health/steps, changes the screen"
+    },
+    {
+     "i": 17,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "1 year",
+     "w": 90,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "not found again"
+    },
+    {
+     "i": 18,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "",
+     "name": "Connected devices",
+     "w": 122,
+     "h": 16,
+     "disabled": false,
+     "inMain": true,
+     "href": "/app/settings#devices",
+     "press": "goes to /settings#devices, changes the screen, shows a message, calls the server, scrolls"
+    },
+    {
+     "i": 19,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "",
+     "name": "Decrease",
+     "w": 44,
+     "h": 44,
+     "disabled": true,
+     "inMain": true,
+     "href": ""
+    },
+    {
+     "i": 20,
+     "tag": "input",
+     "role": "",
+     "type": "",
+     "id": "_r_6_",
+     "name": "Steps",
+     "w": 242,
+     "h": 48,
+     "disabled": false,
+     "inMain": true,
+     "href": ""
+    },
+    {
+     "i": 21,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "",
+     "name": "Increase",
+     "w": 44,
+     "h": 44,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "changes the screen, scrolls"
+    },
+    {
+     "i": 22,
+     "tag": "input",
+     "role": "",
+     "type": "date",
+     "id": "_r_7_",
+     "name": "Date",
+     "w": 346,
+     "h": 48,
+     "disabled": false,
+     "inMain": true,
+     "href": ""
+    },
+    {
+     "i": 23,
+     "tag": "button",
+     "role": "",
+     "type": "submit",
+     "id": "",
+     "name": "Save",
+     "w": 346,
+     "h": 48,
+     "disabled": true,
+     "inMain": true,
+     "href": ""
+    },
+    {
+     "i": 24,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "coach-button",
+     "name": "Talk to Jai or Jaya",
+     "w": 56,
+     "h": 56,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 25,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-home",
+     "name": "Home",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app"
+    },
+    {
+     "i": 26,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-planner",
+     "name": "Planner",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app/planner"
+    },
+    {
+     "i": 27,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-health",
+     "name": "Health",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app/health"
+    },
+    {
+     "i": 28,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-workouts",
+     "name": "Workouts",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app/workouts"
+    },
+    {
+     "i": 29,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-store",
+     "name": "Store",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app/store"
+    }
+   ]
+  },
+  {
+   "route": "/health/heart",
+   "landed": "/app/health/heart",
+   "elements": [
+    {
+     "i": 0,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "",
+     "name": "Skip to content",
+     "w": 32,
+     "h": 16,
+     "disabled": false,
+     "inMain": false,
+     "href": "#main"
+    },
+    {
+     "i": 1,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "header-upgrade",
+     "name": "Upgrade",
+     "w": 78,
+     "h": 36,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 2,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "inbox-button",
+     "name": "Notifications",
+     "w": 40,
+     "h": 40,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 3,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "avatar-button",
+     "name": "Profile, Settings",
+     "w": 40,
+     "h": 40,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 4,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "",
+     "name": "2,164kcal left",
+     "w": 151,
+     "h": 32,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 5,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "open-glucose",
+     "name": "Glucose",
+     "w": 127,
+     "h": 48,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /glucose, changes the screen, calls the server"
+    },
+    {
+     "i": 6,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "open-medicines",
+     "name": "Medicines",
+     "w": 143,
+     "h": 48,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /medicines, changes the screen"
+    },
+    {
+     "i": 7,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "",
+     "name": "Get the app",
+     "w": 320,
+     "h": 34,
+     "disabled": false,
+     "inMain": true,
+     "href": "/download",
+     "press": "goes to /download, changes the screen"
+    },
+    {
+     "i": 8,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "Water",
+     "w": 55,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /health/water, changes the screen, calls the server"
+    },
+    {
+     "i": 9,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "Weight",
+     "w": 60,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /health/weight, changes the screen"
+    },
+    {
+     "i": 10,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "Sleep",
+     "w": 55,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /health/sleep, changes the screen"
+    },
+    {
+     "i": 11,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "Steps",
+     "w": 55,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /health/steps, changes the screen"
+    },
+    {
+     "i": 12,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "Heart",
+     "w": 55,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "NOTHING HAPPENED"
+    },
+    {
+     "i": 13,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "Progress",
+     "w": 72,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /health/progress, changes the screen"
+    },
+    {
+     "i": 14,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "7 days",
+     "w": 90,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "NOTHING HAPPENED"
+    },
+    {
+     "i": 15,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "30 days",
+     "w": 90,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /health/heart, changes the screen"
+    },
+    {
+     "i": 16,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "90 days",
+     "w": 90,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /health/heart, changes the screen"
+    },
+    {
+     "i": 17,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "1 year",
+     "w": 90,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /health/heart, changes the screen"
+    },
+    {
+     "i": 18,
+     "tag": "summary",
+     "role": "",
+     "type": "",
+     "id": "",
+     "name": "Heart rate zones",
+     "w": 346,
+     "h": 18,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "changes the screen, scrolls"
+    },
+    {
+     "i": 19,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "",
+     "name": "Connected devices",
+     "w": 272,
+     "h": 34,
+     "disabled": false,
+     "inMain": true,
+     "href": "/app/settings#devices",
+     "press": "goes to /settings#devices, changes the screen, shows a message, scrolls"
+    },
+    {
+     "i": 20,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "stress-breathe",
+     "name": "Start a breathing exercise",
+     "w": 196,
+     "h": 44,
+     "disabled": false,
+     "inMain": true,
+     "href": "/app/breathe",
+     "press": "goes to /breathe, changes the screen, shows a message"
+    },
+    {
+     "i": 21,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "coach-button",
+     "name": "Talk to Jai or Jaya",
+     "w": 56,
+     "h": 56,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 22,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-home",
+     "name": "Home",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app"
+    },
+    {
+     "i": 23,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-planner",
+     "name": "Planner",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app/planner"
+    },
+    {
+     "i": 24,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-health",
+     "name": "Health",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app/health"
+    },
+    {
+     "i": 25,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-workouts",
+     "name": "Workouts",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app/workouts"
+    },
+    {
+     "i": 26,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-store",
+     "name": "Store",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app/store"
+    }
+   ]
+  },
+  {
+   "route": "/health/progress",
+   "landed": "/app/health/progress",
+   "elements": []
+  },
+  {
+   "route": "/workouts",
+   "landed": "/app/workouts",
+   "elements": [
+    {
+     "i": 0,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "",
+     "name": "Skip to content",
+     "w": 32,
+     "h": 16,
+     "disabled": false,
+     "inMain": false,
+     "href": "#main"
+    },
+    {
+     "i": 1,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "header-upgrade",
+     "name": "Upgrade",
+     "w": 78,
+     "h": 36,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 2,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "inbox-button",
+     "name": "Notifications",
+     "w": 40,
+     "h": 40,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 3,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "avatar-button",
+     "name": "Profile, Settings",
+     "w": 40,
+     "h": 40,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 4,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "",
+     "name": "2,164kcal left",
+     "w": 151,
+     "h": 32,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 5,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "open-yoga",
+     "name": "Yoga",
+     "w": 104,
+     "h": 48,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /yoga, changes the screen"
+    },
+    {
+     "i": 6,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "open-fitness-plan",
+     "name": "Fitness plan",
+     "w": 156,
+     "h": 48,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "goes to /planner/create, changes the screen"
+    },
+    {
+     "i": 7,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "open-timer",
+     "name": "Timer",
+     "w": 110,
+     "h": 48,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "opens a sheet or menu, changes the screen"
+    },
+    {
+     "i": 8,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "open-route",
+     "name": "Track a route",
+     "w": 163,
+     "h": 48,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "opens a sheet or menu, changes the screen"
+    },
+    {
+     "i": 9,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "Start workout",
+     "w": 121,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "NOTHING HAPPENED"
+    },
+    {
+     "i": 10,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "Exercise library",
+     "w": 121,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "changes the screen"
+    },
+    {
+     "i": 11,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "History",
+     "w": 121,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "changes the screen"
+    },
+    {
+     "i": 12,
+     "tag": "input",
+     "role": "",
+     "type": "",
+     "id": "_r_8_",
+     "name": "Workout name",
+     "w": 346,
+     "h": 48,
+     "disabled": false,
+     "inMain": true,
+     "href": ""
+    },
+    {
+     "i": 13,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "",
+     "name": "Start workout",
+     "w": 346,
+     "h": 48,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "changes the screen"
+    },
+    {
+     "i": 14,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "",
+     "name": "AI workout generator",
+     "w": 378,
+     "h": 90,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "not found again"
+    },
+    {
+     "i": 15,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "",
+     "name": "See plans",
+     "w": 56,
+     "h": 28,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "not found again"
+    },
+    {
+     "i": 16,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "coach-button",
+     "name": "Talk to Jai or Jaya",
+     "w": 56,
+     "h": 56,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 17,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-home",
+     "name": "Home",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app"
+    },
+    {
+     "i": 18,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-planner",
+     "name": "Planner",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app/planner"
+    },
+    {
+     "i": 19,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-health",
+     "name": "Health",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app/health"
+    },
+    {
+     "i": 20,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-workouts",
+     "name": "Workouts",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app/workouts"
+    },
+    {
+     "i": 21,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-store",
+     "name": "Store",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app/store"
+    }
+   ]
+  },
+  {
+   "route": "/yoga",
+   "landed": "/app/yoga",
+   "elements": []
+  },
+  {
+   "route": "/breathe",
+   "landed": "/app/breathe",
+   "elements": [
+    {
+     "i": 0,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "",
+     "name": "Skip to content",
+     "w": 32,
+     "h": 16,
+     "disabled": false,
+     "inMain": false,
+     "href": "#main"
+    },
+    {
+     "i": 1,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "header-upgrade",
+     "name": "Upgrade",
+     "w": 78,
+     "h": 36,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 2,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "inbox-button",
+     "name": "Notifications",
+     "w": 40,
+     "h": 40,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 3,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "avatar-button",
+     "name": "Profile, Settings",
+     "w": 40,
+     "h": 40,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 4,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "",
+     "name": "Workouts0:05",
+     "w": 161,
+     "h": 40,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 5,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "",
+     "name": "Pause",
+     "w": 40,
+     "h": 40,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 6,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "Calm 4-6",
+     "w": 110,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "NOTHING HAPPENED"
+    },
+    {
+     "i": 7,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "Box 4-4-4-4",
+     "w": 110,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "changes the screen"
+    },
+    {
+     "i": 8,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "Relax 4-7-8",
+     "w": 110,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "changes the screen"
+    },
+    {
+     "i": 9,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "1 min",
+     "w": 110,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "changes the screen"
+    },
+    {
+     "i": 10,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "3 min",
+     "w": 110,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "NOTHING HAPPENED"
+    },
+    {
+     "i": 11,
+     "tag": "button",
+     "role": "tab",
+     "type": "button",
+     "id": "",
+     "name": "5 min",
+     "w": 110,
+     "h": 40,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "changes the screen"
+    },
+    {
+     "i": 12,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "breathe-start",
+     "name": "Start",
+     "w": 75,
+     "h": 48,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "changes the screen"
+    },
+    {
+     "i": 13,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "coach-button",
+     "name": "Talk to Jai or Jaya",
+     "w": 56,
+     "h": 56,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 14,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-home",
+     "name": "Home",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app"
+    },
+    {
+     "i": 15,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-planner",
+     "name": "Planner",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app/planner"
+    },
+    {
+     "i": 16,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-health",
+     "name": "Health",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app/health"
+    },
+    {
+     "i": 17,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-workouts",
+     "name": "Workouts",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app/workouts"
+    },
+    {
+     "i": 18,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-store",
+     "name": "Store",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app/store"
+    }
+   ]
+  },
+  {
+   "route": "/glucose",
+   "landed": "/app/glucose",
+   "elements": []
+  },
+  {
+   "route": "/medicines",
+   "landed": "/app/medicines",
+   "elements": [
+    {
+     "i": 0,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "",
+     "name": "Skip to content",
+     "w": 32,
+     "h": 16,
+     "disabled": false,
+     "inMain": false,
+     "href": "#main"
+    },
+    {
+     "i": 1,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "header-upgrade",
+     "name": "Upgrade",
+     "w": 78,
+     "h": 36,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 2,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "inbox-button",
+     "name": "Notifications",
+     "w": 40,
+     "h": 40,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 3,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "avatar-button",
+     "name": "Profile, Settings",
+     "w": 40,
+     "h": 40,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 4,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "",
+     "name": "Workouts0:23",
+     "w": 161,
+     "h": 40,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 5,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "",
+     "name": "Pause",
+     "w": 40,
+     "h": 40,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 6,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "meds-add",
+     "name": "Add medicine",
+     "w": 166,
+     "h": 48,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "opens a sheet or menu, changes the screen"
+    },
+    {
+     "i": 7,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "coach-button",
+     "name": "Talk to Jai or Jaya",
+     "w": 56,
+     "h": 56,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 8,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-home",
+     "name": "Home",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app"
+    },
+    {
+     "i": 9,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-planner",
+     "name": "Planner",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app/planner"
+    },
+    {
+     "i": 10,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-health",
+     "name": "Health",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app/health"
+    },
+    {
+     "i": 11,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-workouts",
+     "name": "Workouts",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app/workouts"
+    },
+    {
+     "i": 12,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-store",
+     "name": "Store",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app/store"
+    }
+   ]
+  },
+  {
+   "route": "/store",
+   "landed": "/app/store",
+   "elements": [
+    {
+     "i": 0,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "",
+     "name": "Skip to content",
+     "w": 32,
+     "h": 16,
+     "disabled": false,
+     "inMain": false,
+     "href": "#main"
+    },
+    {
+     "i": 1,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "header-upgrade",
+     "name": "Upgrade",
+     "w": 78,
+     "h": 36,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 2,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "inbox-button",
+     "name": "Notifications",
+     "w": 40,
+     "h": 40,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 3,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "avatar-button",
+     "name": "Profile, Settings",
+     "w": 40,
+     "h": 40,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 4,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "",
+     "name": "Workouts0:28",
+     "w": 161,
+     "h": 40,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 5,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "",
+     "name": "Pause",
+     "w": 40,
+     "h": 40,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 6,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "store-notify",
+     "name": "Notify me",
+     "w": 137,
+     "h": 48,
+     "disabled": false,
+     "inMain": true,
+     "href": "",
+     "press": "changes the screen, shows a message, calls the server"
+    },
+    {
+     "i": 7,
+     "tag": "button",
+     "role": "",
+     "type": "button",
+     "id": "coach-button",
+     "name": "Talk to Jai or Jaya",
+     "w": 56,
+     "h": 56,
+     "disabled": false,
+     "inMain": false,
+     "href": ""
+    },
+    {
+     "i": 8,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-home",
+     "name": "Home",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app"
+    },
+    {
+     "i": 9,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-planner",
+     "name": "Planner",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app/planner"
+    },
+    {
+     "i": 10,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-health",
+     "name": "Health",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app/health"
+    },
+    {
+     "i": 11,
+     "tag": "a",
+     "role": "",
+     "type": "",
+     "id": "nav-workouts",
+     "name": "Workouts",
+     "w": 72,
+     "h": 57,
+     "disabled": false,
+     "inMain": false,
+     "href": "/app/workouts"
+    },
+    {
+     "i": 12,
      "tag": "a",
      "role": "",
      "type": "",

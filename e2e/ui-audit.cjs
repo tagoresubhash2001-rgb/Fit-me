@@ -44,12 +44,29 @@ const collect = (page) =>
   page.on('pageerror', (e) => errors.push({ url: page.url(), error: e.message.slice(0, 200) }));
   await signUp(page, BASE, `fitme-e2e-uiaudit-${Date.now()}@example.com`);
   await onboard(page);
+  // In-app navigation (no page reload) through a neutral screen, so the screen under test is mounted fresh each time.
+  const hop = (to) =>
+    page.evaluate((path) => {
+      history.pushState({}, '', path);
+      dispatchEvent(new PopStateEvent('popstate', { state: {} }));
+    }, to);
+  let loaded = false;
   const open = async (route) => {
-    await page.goto(`${BASE}/app/${route}`, { waitUntil: 'domcontentloaded' });
+    const inApp = loaded && new URL(page.url()).pathname.startsWith('/app') && (await page.locator('main').count());
+    if (inApp) {
+      await page.keyboard.press('Escape').catch(() => undefined);
+      await hop('/app/help');
+      await page.waitForTimeout(150);
+      await hop(`/app/${route}`);
+    } else {
+      await page.goto(`${BASE}/app/${route}`, { waitUntil: 'domcontentloaded' });
+      loaded = true;
+    }
     await page.locator('main').first().waitFor({ timeout: 30000 });
-    await page.waitForTimeout(1200);
+    await page.waitForTimeout(inApp ? 700 : 1500);
+    if (await page.getByRole('dialog').count()) await page.keyboard.press('Escape').catch(() => undefined);
     // Tips and banners that cover the page are closed the way a person would.
-    for (const n of ['Later', 'Not now']) await page.getByRole('button', { name: n, exact: true }).first().click({ timeout: 300 }).catch(() => undefined);
+    for (const n of ['Later', 'Not now']) if (await page.getByRole('button', { name: n, exact: true }).count()) await page.getByRole('button', { name: n, exact: true }).first().click({ timeout: 500 }).catch(() => undefined);
   };
   const out = { base: BASE, at: new Date().toISOString(), viewport: 'Pixel 7', screens: [] };
   const save = () => fs.writeFileSync(path.join(__dirname, '..', 'docs', `ui-audit${ONLY ? '-part' : ''}.json`), JSON.stringify(out, null, 1));
@@ -65,51 +82,59 @@ const collect = (page) =>
           await open(route);
         } catch {
           el.press = 'screen did not open again after the previous press';
-          break;
-        }
-        const again = await collect(page);
-        const same = again[el.i] && again[el.i].name === el.name ? again[el.i] : again.find((x) => x.name === el.name && x.tag === el.tag);
-        if (!same) { el.press = 'not found again'; continue; }
-        // A call to a Cloud Function counts as an effect; the database's own background channel does not.
-        let net = 0;
-        const onReq = (r) => { if (/cloudfunctions|\/demo-fitmeai\/asia-south1\//.test(r.url())) net++; };
-        page.on('request', onReq);
-        const snap = () =>
-          page.evaluate(() => ({
-            url: location.href,
-            text: document.body.innerText,
-            states: [...document.querySelectorAll('[aria-pressed],[aria-checked],[aria-selected],[aria-expanded],details,input,select,textarea')].map((e) => `${e.getAttribute('aria-pressed')}${e.getAttribute('aria-checked')}${e.getAttribute('aria-selected')}${e.getAttribute('aria-expanded')}${e.open ?? ''}${e.value ?? ''}${e.checked ?? ''}`).join('|'),
-            dialogs: document.querySelectorAll('[role=dialog],[role=menu],[role=listbox]').length,
-            scroll: scrollY,
-            toasts: document.querySelectorAll('[role=status],[role=alert]').length,
-          }));
-        // Screens with a running clock or counter change by themselves: there, digits are ignored in the comparison.
-        const idle1 = await snap();
-        await page.waitForTimeout(350);
-        const before = await snap();
-        const noisy = idle1.text !== before.text;
-        const norm = (t) => (noisy ? t.replace(/\d+/g, '#') : t);
-        const popup = ctx.waitForEvent('page', { timeout: 900 }).then((p) => p.close().then(() => true)).catch(() => false);
-        try {
-          await page.locator(SEL).filter({ visible: true }).nth(same.i).click({ timeout: 2500 });
-        } catch (e) {
-          el.press = `cannot be pressed: ${e.message.split('\n')[0].slice(0, 80)}`;
-          page.off('request', onReq);
+          loaded = false;
           continue;
         }
-        await page.waitForTimeout(700);
-        const after = await snap();
-        page.off('request', onReq);
-        const what = [];
-        if (after.url !== before.url) what.push(`goes to ${new URL(after.url).pathname.replace('/app', '') || '/'}${new URL(after.url).hash}`);
-        if (await popup) what.push('opens a new tab');
-        if (after.dialogs > before.dialogs) what.push('opens a sheet or menu');
-        if (norm(after.text) !== norm(before.text) || after.states !== before.states) what.push('changes the screen');
-        if (after.toasts > before.toasts) what.push('shows a message');
-        if (net) what.push('calls the server');
-        if (Math.abs(after.scroll - before.scroll) > 40) what.push('scrolls');
-        if (same.href && /^(mailto:|tel:|https?:)/.test(same.href)) what.push('external link');
-        el.press = what.length ? what.join(', ') : 'NOTHING HAPPENED';
+        try {
+          const again = await collect(page);
+          const same = again[el.i] && again[el.i].name === el.name ? again[el.i] : again.find((x) => x.name === el.name && x.tag === el.tag);
+          if (!same) { el.press = 'not found again'; continue; }
+          // A call to a Cloud Function counts as an effect; the database's own background channel does not.
+          let net = 0;
+          const onReq = (r) => { if (/cloudfunctions|\/demo-fitmeai\/asia-south1\//.test(r.url())) net++; };
+          page.on('request', onReq);
+          const snap = () =>
+            page.evaluate(() => ({
+              url: location.href,
+              text: document.body.innerText,
+              states: [...document.querySelectorAll('[aria-pressed],[aria-checked],[aria-selected],[aria-expanded],details,input,select,textarea')].map((e) => `${e.getAttribute('aria-pressed')}${e.getAttribute('aria-checked')}${e.getAttribute('aria-selected')}${e.getAttribute('aria-expanded')}${e.open ?? ''}${e.value ?? ''}${e.checked ?? ''}`).join('|'),
+              dialogs: document.querySelectorAll('[role=dialog],[role=menu],[role=listbox]').length,
+              scroll: scrollY,
+              toasts: document.querySelectorAll('[role=status],[role=alert]').length,
+            }));
+          // Screens with a running clock or counter change by themselves: there, digits are ignored in the comparison.
+          const idle1 = await snap();
+          await page.waitForTimeout(350);
+          const before = await snap();
+          const noisy = idle1.text !== before.text;
+          const norm = (t) => (noisy ? t.replace(/\d+/g, '#') : t);
+          const popup = ctx.waitForEvent('page', { timeout: 900 }).then((p) => p.close().then(() => true)).catch(() => false);
+          try {
+            await page.locator(SEL).filter({ visible: true }).nth(same.i).click({ timeout: 2500 });
+          } catch (e) {
+            el.press = `cannot be pressed: ${e.message.split('\n')[0].slice(0, 80)}`;
+            page.off('request', onReq);
+            continue;
+          }
+          await page.waitForTimeout(700);
+          const after = await snap();
+          page.off('request', onReq);
+          const what = [];
+          if (after.url !== before.url) what.push(`goes to ${new URL(after.url).pathname.replace('/app', '') || '/'}${new URL(after.url).hash}`);
+          if (await popup) what.push('opens a new tab');
+          if (after.dialogs > before.dialogs) what.push('opens a sheet or menu');
+          if (norm(after.text) !== norm(before.text) || after.states !== before.states) what.push('changes the screen');
+          if (after.toasts > before.toasts) what.push('shows a message');
+          if (net) what.push('calls the server');
+          if (Math.abs(after.scroll - before.scroll) > 40) what.push('scrolls');
+          if (same.href && /^(mailto:|tel:|https?:)/.test(same.href)) what.push('external link');
+          el.press = what.length ? what.join(', ') : 'NOTHING HAPPENED';
+        } catch (e) {
+          // The press left the app or reloaded it: that is an effect, and the next element starts from a fresh load.
+          el.press = `leaves or reloads the app (${e.message.split('\n')[0].slice(0, 60)})`;
+          page.removeAllListeners('request');
+          loaded = false;
+        }
       }
     out.screens.push(screen);
     out.pageErrors = errors;
