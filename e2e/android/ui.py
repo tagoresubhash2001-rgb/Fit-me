@@ -4,6 +4,7 @@
   ui.py dump                      -> prints visible texts
   ui.py has "<text>"              -> exit 0 when some node's text/content-desc contains it
   ui.py tap "<text>"              -> taps the centre of the first node containing it
+  ui.py reach "<text>"            -> scrolls until the node with exactly this label is on screen (exit 1 if never)
   ui.py tapx "<text>" [n]         -> taps the n-th node (0-based, -1 = last) whose label is exactly the text
   ui.py type "<text>"             -> types into the focused field
   ui.py shot <name>               -> saves screenshots/<name>.png
@@ -65,6 +66,20 @@ def main():
             sys.exit(1)
         x1, y1, x2, y2 = map(int, re.findall(r'\d+', hits[idx].get('bounds')))
         adb('shell', 'input', 'tap', str((x1 + x2) // 2), str((y1 + y2) // 2))
+    elif cmd == 'reach':
+        # Scrolls the page up until a node whose label is exactly the text is fully on screen, clear of the bottom
+        # bar (cards further down the page, such as the reminder primer below the calorie card).
+        size = re.findall(r'\d+', adb('shell', 'wm', 'size').stdout or '')
+        width, height = (int(size[-2]), int(size[-1])) if len(size) >= 2 else (1080, 2400)
+        for _ in range(8):
+            hits = [n for n in nodes() if label(n) == arg]
+            if hits:
+                x1, y1, x2, y2 = map(int, re.findall(r'\d+', hits[-1].get('bounds')))
+                if y2 - y1 > 20 and y1 > height * 0.15 and y2 < height * 0.78:
+                    sys.exit(0)
+            adb('shell', 'input', 'swipe', str(width // 2), str(int(height * 0.65)), str(width // 2), str(int(height * 0.40)), '400')
+            time.sleep(1.2)
+        sys.exit(1)
     elif cmd == 'field':
         # Tap the N-th text box (0-based) on screen, then type the given text and close the keyboard.
         idx, text = int(arg), sys.argv[3]

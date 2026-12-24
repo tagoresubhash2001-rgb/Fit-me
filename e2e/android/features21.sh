@@ -37,6 +37,8 @@ granted() { adb shell dumpsys package $PKG | grep -q 'android.permission.POST_NO
 if [ "$API" -ge 33 ]; then
   MSG="reminder primer on Home"; check waitfor "Gentle reminders for your day" 20
   shotp 11-primer
+  # Since 2.14.0 the primer sits below the calorie card: bring its button on screen before tapping it.
+  $UI reach "Allow notifications"; shotp 11a-primer-in-view
   $UI tapx "Allow notifications"; sleep 2
   waitfor "Continue" 5 && { shotp 11b-explanation; $UI tapx "Continue"; }
   sleep 2; shotp 11c-system-prompt
