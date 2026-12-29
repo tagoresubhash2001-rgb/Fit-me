@@ -122,7 +122,7 @@ export function watchSession() {
       (snap) =>
         void import('../domain/policySchema').then(({ AccessPolicy }) => {
           const parsed = snap.exists() ? AccessPolicy.safeParse(snap.data()) : null;
-          set({ policy: parsed?.success ? parsed.data : EMPTY_POLICY });
+          set({ policy: parsed?.success ? parsed.data : EMPTY_POLICY, policyLoaded: snap.exists() });
           recomputePlan();
         }),
       () => {

@@ -11,12 +11,27 @@ function useFillIn(target: number) {
 }
 import { cn } from './cn';
 
-/** Gradient for a ring from its colour class (stroke-water -> water, stroke-sleep -> sleep, ...). */
-export function ringTone(colorClass: string): 'steps' | 'water' | 'sleep' | 'calories' | 'heart' {
+export type RingTone =
+  | 'steps'
+  | 'stepsComplete'
+  | 'water'
+  | 'sleep'
+  | 'calories'
+  | 'heart'
+  | 'consumed'
+  | 'consumedWarn'
+  | 'danger';
+
+/** Gradient for a ring from its colour class (stroke-water -> water, stroke-consumed -> consumed, ...). */
+export function ringTone(colorClass: string): RingTone {
   if (/water/.test(colorClass)) return 'water';
   if (/sleep/.test(colorClass)) return 'sleep';
+  if (/consumed-warn/.test(colorClass)) return 'consumedWarn';
+  if (/consumed/.test(colorClass)) return 'consumed';
+  if (/danger/.test(colorClass)) return 'danger';
   if (/accent|calor|carbs/.test(colorClass)) return 'calories';
-  if (/heart|danger/.test(colorClass)) return 'heart';
+  if (/heart/.test(colorClass)) return 'heart';
+  if (/complete/.test(colorClass)) return 'stepsComplete';
   return 'steps';
 }
 
@@ -30,7 +45,7 @@ export interface ProgressRingProps {
   label?: string;
   children?: React.ReactNode;
   className?: string;
-  /** A second, thinner ring inside the first (the dual calorie ring: eaten outside, burned inside). */
+  /** A second, thinner ring inside the first (the dual calorie ring: burned outside in green, consumed inside in red). */
   inner?: { value: number; max: number; colorClass?: string; label: string };
 }
 
@@ -85,6 +100,7 @@ export function ProgressRing({
           strokeDasharray={c}
           strokeDashoffset={c * (1 - ratio)}
           stroke={`url(#ring-${id})`}
+          data-ring-tone={tone}
           className="transition-[stroke-dashoffset] duration-1000 ease-[var(--ease-emphasized)] motion-reduce:transition-none"
         />
         {inner && (
@@ -106,6 +122,7 @@ export function ProgressRing({
               strokeDasharray={ci}
               strokeDashoffset={ci * (1 - innerRatio)}
               stroke={`url(#ring-in-${id})`}
+              data-inner-tone={innerTone}
               className="transition-[stroke-dashoffset] duration-1000 ease-[var(--ease-emphasized)] motion-reduce:transition-none"
             />
           </>

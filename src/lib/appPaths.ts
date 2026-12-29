@@ -7,7 +7,7 @@ import { isNative } from './platform';
 export const APP_BASE = '/app';
 
 /** Paths the member app used before it moved under /app; they redirect there. */
-export const LEGACY_APP_PATHS = ['food', 'planner', 'health', 'workouts', 'store', 'settings', 'plans', 'stories', 'help', 'onboarding', 'sign-in', 'login'];
+export const LEGACY_APP_PATHS = ['food', 'planner', 'health', 'water', 'workouts', 'store', 'settings', 'plans', 'stories', 'help', 'onboarding', 'sign-in', 'login'];
 
 export const isAppPath = (pathname: string) => pathname === APP_BASE || pathname.startsWith(`${APP_BASE}/`);
 

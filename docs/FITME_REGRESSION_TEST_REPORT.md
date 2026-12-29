@@ -1,5 +1,18 @@
 # FitMe regression test report
 
+## Verified Pass — 29 December 2026 (`feat/master-2.14-qa`)
+
+| Existing Area Checked | Verification | Outcome |
+|---|---|---|
+| Shared policy & domain mirrors (`policy`, `access`, `billing`, `appConfig`) | `config-mirror.test.ts` (`7`), `billing-mirror.test.ts` (`1`), `policy.test.ts` (`8`) | PASS — zero mirror drift or broken rules |
+| Locale parity & zero-emoji / zero-sparkle guards | `keys.test.ts`, `locales.test.ts`, `no-sparkles.test.ts` | PASS — all 12 languages valid (`en/te/ta/hi/kn/ml` updated cleanly) |
+| Legacy `/health/water` & `/water` routing | `appPaths.test.ts` (`4`), `App.tsx` `<Navigate to="/water" replace />`, Playwright Chrome check | PASS — old `/water` & `/health/water` paths resolve cleanly to `/app/water` |
+| Calorie energy & dual ring math (`caloriesLeft`, `burnedFor`, `activeEnergyGoal`) | `energy.test.ts` (`7`), `CalorieRing.test.tsx` (`3`) | PASS — active burned outer green, consumed inner semantic red, center deficit unchanged |
+| Food search & multilingual Indian regional dishes | `foodSearch.test.ts` (`123`), `food-fold-mirror.test.ts` (`22`), `FoodIndex` 15-query check | PASS — no regression |
+| Cloud Functions build, billing, points, food modules | `functions` lint + tsc + `vitest` (`19` files, `219` tests) | PASS — no regression |
+
+---
+
 23 December 2026. Question: did anything that worked in 2.13.0 stop working?
 
 ## Method

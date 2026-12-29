@@ -308,7 +308,8 @@
     "ringEaten": "ఆహారం: {{target}} కి.కే లో {{eaten}} తిన్నారు",
     "ringBurned": "కదలిక: {{goal}} కి.కే లో {{burned}} ఖర్చయింది",
     "activeGoal": "లోపలి వలయం: మీ చురుకుదనం స్థాయి ప్రకారం రోజుకు {{goal}} కి.కే వ్యాయామం",
-    "activeGoalDevice": "లోపలి వలయం: మీ వాచ్ కొలిచే రోజువారీ కదలిక {{goal}} కి.కే"
+    "activeGoalDevice": "లోపలి వలయం: మీ వాచ్ కొలిచే రోజువారీ కదలిక {{goal}} కి.కే",
+    "openFoodActivity": "ఆహారం మరియు కార్యాచరణను తెరవండి"
   },
   "food": {
     "title": "ఆహార లాగ్",
@@ -447,7 +448,11 @@
     "bottle": "సీసా",
     "addedToast": "{{amount}} జోడించాము",
     "editTarget": "లక్ష్యం మార్చు",
-    "empty": "ఈరోజు నీరు నమోదు చేయలేదు."
+    "empty": "ఈరోజు నీరు నమోదు చేయలేదు.",
+    "subtitle": "రోజువారీ నీటి లక్ష్యం మరియు లాగ్",
+    "remaining": "ఇంకా {{amount}} మిగిలి ఉంది",
+    "hydrated": "లక్ష్యంలో {{pct}}%",
+    "goalReached": "రోజువారీ నీటి లక్ష్యం పూర్తయింది"
   },
   "health": {
     "title": "ఆరోగ్యం",
@@ -457,7 +462,8 @@
       "sleep": "నిద్ర",
       "steps": "అడుగులు",
       "progress": "పురోగతి",
-      "heart": "గుండె"
+      "heart": "గుండె",
+      "overview": "సారాంశం"
     },
     "rangeLabel": "కాల వ్యవధి",
     "range": {
@@ -1452,7 +1458,10 @@
     "clearConfirm_one": "{{count}} నోటిఫికేషన్ తొలగించు",
     "clearConfirm_other": "{{count}} నోటిఫికేషన్లు తొలగించు",
     "kindReminder": "రిమైండర్",
-    "kindMessage": "FitMe నుండి సందేశం"
+    "kindMessage": "FitMe నుండి సందేశం",
+    "markAllRead": "అన్నీ చదివినట్లు గుర్తించు",
+    "markRead": "చదివినట్లు గుర్తించు",
+    "unreadBadge": "కొత్తది"
   },
   "pages": {
     "notFound": "పేజీ కనిపించలేదు",

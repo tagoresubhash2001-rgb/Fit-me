@@ -226,7 +226,7 @@ export function planReminders(s: ReminderSettings, ctx: PlanContext): PlannedRem
       const span = (s.water.to - s.water.from + DAY) % DAY;
       const every = clamp(s.water.everyMin, 30, 480);
       for (let k = 0; k * every <= span; k++)
-        add('water', date, s.water.from + k * every, { title: 'reminders.n.waterTitle', body: 'reminders.n.waterBody', params: { ml: s.glassMl }, route: '/health/water', actions: 'water', extra: { ml: String(s.glassMl) } }, String(k));
+        add('water', date, s.water.from + k * every, { title: 'reminders.n.waterTitle', body: 'reminders.n.waterBody', params: { ml: s.glassMl }, route: '/water', actions: 'water', extra: { ml: String(s.glassMl) } }, String(k));
     }
     for (const meal of MEAL_REMINDERS) {
       const r = s[meal];

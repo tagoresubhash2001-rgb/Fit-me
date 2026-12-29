@@ -17,6 +17,7 @@ const Onboarding = lazy(retryImport(() => import('../features/onboarding/Onboard
 const HomeScreen = lazy(routeLoaders.home);
 const FoodScreen = lazy(routeLoaders.food);
 const HealthScreen = lazy(routeLoaders.health);
+const WaterScreen = lazy(routeLoaders.water);
 const WorkoutsScreen = lazy(routeLoaders.workouts);
 const YogaScreen = lazy(routeLoaders.yoga);
 const BreathingScreen = lazy(routeLoaders.breathe);
@@ -194,7 +195,9 @@ function MemberGate() {
           <Route path="food" element={<FoodScreen />} />
           <Route path="planner" element={<PlannerScreen />} />
           <Route path="health" element={<HealthScreen />} />
+          <Route path="health/water" element={<Navigate to="/water" replace />} />
           <Route path="health/:tab" element={<HealthScreen />} />
+          <Route path="water" element={<WaterScreen />} />
           <Route path="workouts" element={<WorkoutsScreen />} />
           <Route path="yoga" element={<YogaScreen />} />
           <Route path="breathe" element={<BreathingScreen />} />

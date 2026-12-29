@@ -227,27 +227,48 @@ export default function HomeScreen() {
             <Skeleton className="h-36 w-full" />
           ) : (
             <div className="flex items-center gap-4 md:gap-6">
-              <ProgressRing
-                value={totals.calories}
-                max={target}
-                size={136}
-                stroke={11}
-                label={t('home.ringEaten', { eaten: n(Math.round(totals.calories)), target: n(target) })}
-                colorClass="stroke-primary"
-                inner={activeGoal ? { value: burned, max: activeGoal, colorClass: 'stroke-accent', label: t('home.ringBurned', { burned: n(Math.round(burned)), goal: n(activeGoal) }) } : undefined}
-              >
-                <span className="text-title text-ink">
-                  <CountUp value={Math.abs(remaining)} format={(v) => n(Math.round(v))} />
-                </span>
-                <span className="text-caption text-muted">{remaining >= 0 ? t('home.remaining') : t('home.overBy')}</span>
-              </ProgressRing>
+              {(() => {
+                const eatenRatio = target > 0 ? totals.calories / target : 0;
+                const innerColor = eatenRatio > 1 ? 'stroke-danger' : eatenRatio >= 0.85 ? 'stroke-consumed-warn' : 'stroke-consumed';
+                const burnGoal = activeGoal || Math.max(300, Math.round(burned));
+                const burnDone = burnGoal > 0 && burned >= burnGoal;
+                return (
+                  <button
+                    type="button"
+                    id="calories-ring-button"
+                    onClick={() => navigateWithTransition(() => navigate('/food'))}
+                    aria-label={t('home.openFoodActivity')}
+                    className="shrink-0 rounded-full p-0.5 transition-transform duration-150 hover:scale-[1.02] active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  >
+                    <ProgressRing
+                      value={burned}
+                      max={burnGoal}
+                      size={136}
+                      stroke={11}
+                      label={t('home.ringBurned', { burned: n(Math.round(burned)), goal: n(Math.round(burnGoal)) })}
+                      colorClass={burnDone ? 'stroke-steps-complete' : 'stroke-primary'}
+                      inner={{
+                        value: totals.calories,
+                        max: target,
+                        colorClass: innerColor,
+                        label: t('home.ringEaten', { eaten: n(Math.round(totals.calories)), target: n(target) }),
+                      }}
+                    >
+                      <span className="text-title text-ink">
+                        <CountUp value={Math.abs(remaining)} format={(v) => n(Math.round(v))} />
+                      </span>
+                      <span className="text-caption text-muted">{remaining >= 0 ? t('home.remaining') : t('home.overBy')}</span>
+                    </ProgressRing>
+                  </button>
+                );
+              })()}
               <div className="flex min-w-0 flex-1 flex-col gap-2">
               <dl className="flex min-w-0 flex-col gap-2">
                 {(
                   [
                     ['home.target', target, null],
-                    ['home.eaten', totals.calories, 'bg-primary'],
-                    ['home.burned', burned, activeGoal ? 'bg-accent-fill' : null],
+                    ['home.burned', burned, 'bg-primary'],
+                    ['home.eaten', totals.calories, totals.calories > target ? 'bg-danger' : 'bg-heart'],
                   ] as const
                 ).map(([k, v, dot]) => (
                   <div key={k} className="flex items-baseline justify-between gap-2">
@@ -302,7 +323,7 @@ export default function HomeScreen() {
             title={t('home.waterCard')}
             value={vol(waterMl)}
             sub={`${t('common.of')} ${vol(waterTarget)}`}
-            onPress={() => navigateWithTransition(() => navigate('/health/water'))}
+            onPress={() => navigateWithTransition(() => navigate('/water'))}
             vt="tile-water"
           >
             <ProgressBar value={waterMl} max={waterTarget} colorClass="bg-water" label={t('home.waterCard')} />

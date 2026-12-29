@@ -34,19 +34,20 @@ import { useUnits } from '../common/useUnits';
 import { TimeField } from '../onboarding/BodyFields';
 
 type Entry = WaterLog & { timeMinutes?: number };
-const PRESETS: Array<{ ml: number; key: string }> = [
-  { ml: 100, key: 'small' },
+const PRESETS: Array<{ ml: number; key?: 'glass' | 'bottle' }> = [
+  { ml: 100 },
+  { ml: 150 },
+  { ml: 200 },
   { ml: 250, key: 'glass' },
+  { ml: 300 },
   { ml: 500, key: 'bottle' },
-  { ml: 750, key: 'large' },
-  { ml: 1000, key: 'litre' },
 ];
 const STEP_ML = 250;
 
-/** Water (owner correction 9): big − / +, presets, custom amount with units, editable history. */
+/** Water (owner correction 9): big − / +, presets, custom amount with units, editable history, duplicate-tap lock. */
 export function WaterPanel() {
   const { t } = useTranslation();
-  const { lang } = useFormat();
+  const { lang, n } = useFormat();
   const { prefs, vol } = useUnits();
   const profile = useSession((s) => s.profile)!;
   const today = useToday();
@@ -58,18 +59,26 @@ export function WaterPanel() {
   const [customUnit, setCustomUnit] = useState<VolumeUnit>(prefs.volume);
   const [editing, setEditing] = useState<Entry | null>(null);
   const [editTarget, setEditTarget] = useState(false);
+  const [adding, setAdding] = useState(false);
   const goal = profile.waterTargetMl ?? profile.targets.waterMl;
   const todayLogs = logs.rows.filter((l) => l.date === today).sort((a, b) => (b.timeMinutes ?? 0) - (a.timeMinutes ?? 0));
   const total = todayLogs.reduce((a, l) => a + l.ml, 0);
+  const remaining = Math.max(0, goal - total);
+  const hydrationPct = goal > 0 ? Math.min(999, Math.round((total / goal) * 100)) : 0;
 
-  const add = (ml: number) => {
+  const add = async (ml: number) => {
+    if (adding) return;
+    setAdding(true);
     haptic();
-    void createRecord('waterLogs', { ml: Math.round(ml) }).then((id) =>
+    try {
+      const id = await createRecord('waterLogs', { ml: Math.round(ml) });
       toast(t('water.addedToast', { amount: vol(ml) }), 'success', {
         label: t('common.undo'),
         onClick: () => void softDelete('waterLogs', id),
-      }),
-    );
+      });
+    } finally {
+      setAdding(false);
+    }
   };
   const remove = (l: Entry) => {
     void softDelete('waterLogs', l.id);
@@ -117,28 +126,37 @@ export function WaterPanel() {
               <span className="text-caption text-muted">
                 {t('common.of')} {vol(goal)}
               </span>
+              <span className="text-caption font-medium text-water-text tabular-nums" id="water-pct">
+                {t('water.hydrated', { pct: n(hydrationPct) })}
+              </span>
             </ProgressRing>
             <button
               type="button"
               id="water-plus"
               aria-label={t('water.add', { amount: vol(STEP_ML) })}
-              onClick={() => add(STEP_ML)}
-              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary shadow-card transition-transform duration-150 hover:bg-primary-pressed active:scale-90"
+              disabled={adding}
+              onClick={() => void add(STEP_ML)}
+              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary shadow-card transition-transform duration-150 hover:bg-primary-pressed active:scale-90 disabled:opacity-50"
             >
               <Plus className="h-6 w-6" strokeWidth={1.75} />
             </button>
           </div>
         )}
+        <p className="text-small text-muted tabular-nums" id="water-remaining">
+          {remaining > 0 ? t('water.remaining', { amount: vol(remaining) }) : t('water.goalReached')}
+        </p>
         <div className="flex w-full flex-wrap justify-center gap-2" role="group" aria-label={t('water.presets')}>
           {PRESETS.map((p) => (
             <button
               key={p.ml}
+              id={`water-preset-${p.ml}`}
               type="button"
-              onClick={() => add(p.ml)}
-              className="flex h-10 items-center gap-1 rounded-full border border-line bg-surface px-3.5 text-small text-ink transition-[background-color,transform] duration-150 hover:bg-raised active:scale-95"
+              disabled={adding}
+              onClick={() => void add(p.ml)}
+              className="flex h-10 items-center gap-1 rounded-full border border-line bg-surface px-3.5 text-small text-ink transition-[background-color,transform] duration-150 hover:bg-raised active:scale-95 disabled:opacity-50"
             >
               <span className="font-semibold">{vol(p.ml)}</span>
-              {p.key !== 'small' && p.key !== 'litre' && p.key !== 'large' && <span className="text-muted">· {t(`water.${p.key}`)}</span>}
+              {p.key && <span className="text-muted">· {t(`water.${p.key}`)}</span>}
             </button>
           ))}
         </div>
@@ -146,8 +164,8 @@ export function WaterPanel() {
           className="flex w-full items-end gap-2"
           onSubmit={(e) => {
             e.preventDefault();
-            if (typeof customMl === 'number' && customMl > 0 && customMl <= 5000) {
-              add(customMl);
+            if (!adding && typeof customMl === 'number' && customMl > 0 && customMl <= 5000) {
+              void add(customMl);
               setCustomMl('');
             }
           }}
@@ -155,7 +173,7 @@ export function WaterPanel() {
           <div className="min-w-0 flex-1">
             <VolumeInput label={t('water.custom')} ml={customMl} unit={customUnit} onUnitChange={setCustomUnit} onChange={setCustomMl} />
           </div>
-          <Button type="submit" disabled={typeof customMl !== 'number' || customMl <= 0 || customMl > 5000}>
+          <Button type="submit" disabled={adding || typeof customMl !== 'number' || customMl <= 0 || customMl > 5000}>
             {t('common.add')}
           </Button>
         </form>

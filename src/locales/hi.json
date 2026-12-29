@@ -308,7 +308,8 @@
     "ringEaten": "खाना: {{target}} कि.कै. में से {{eaten}} खाया",
     "ringBurned": "गतिविधि: {{goal}} कि.कै. में से {{burned}} खर्च हुई",
     "activeGoal": "अंदर का घेरा: आपकी सक्रियता के स्तर के अनुसार रोज़ {{goal}} कि.कै. व्यायाम",
-    "activeGoalDevice": "अंदर का घेरा: आपकी घड़ी से मापी गई रोज़ की गतिविधि {{goal}} कि.कै."
+    "activeGoalDevice": "अंदर का घेरा: आपकी घड़ी से मापी गई रोज़ की गतिविधि {{goal}} कि.कै.",
+    "openFoodActivity": "भोजन और गतिविधि खोलें"
   },
   "food": {
     "title": "खाने का लॉग",
@@ -447,7 +448,11 @@
     "bottle": "बोतल",
     "addedToast": "{{amount}} जोड़ा गया",
     "editTarget": "लक्ष्य बदलें",
-    "empty": "आज पानी दर्ज नहीं हुआ।"
+    "empty": "आज पानी दर्ज नहीं हुआ।",
+    "subtitle": "दैनिक पानी का लक्ष्य और लॉग",
+    "remaining": "{{amount}} बाकी है",
+    "hydrated": "लक्ष्य का {{pct}}%",
+    "goalReached": "दैनिक लक्ष्य पूरा हुआ"
   },
   "health": {
     "title": "सेहत",
@@ -457,7 +462,8 @@
       "sleep": "नींद",
       "steps": "कदम",
       "progress": "प्रगति",
-      "heart": "हृदय"
+      "heart": "हृदय",
+      "overview": "सारांश"
     },
     "rangeLabel": "समय सीमा",
     "range": {
@@ -1452,7 +1458,10 @@
     "clearConfirm_one": "{{count}} सूचना मिटाएं",
     "clearConfirm_other": "{{count}} सूचनाएं मिटाएं",
     "kindReminder": "याद",
-    "kindMessage": "FitMe का संदेश"
+    "kindMessage": "FitMe का संदेश",
+    "markAllRead": "सभी को पढ़ा हुआ चिह्नित करें",
+    "markRead": "पढ़ा हुआ चिह्नित करें",
+    "unreadBadge": "नया"
   },
   "pages": {
     "notFound": "पेज नहीं मिला",

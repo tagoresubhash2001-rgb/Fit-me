@@ -8,13 +8,13 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PERIODS, PricingConfig, quote } from '../src/domain/billing.ts';
-import { PLAN_FEATURES, formatPrice } from '../src/domain/pricing.ts';
+import { PLAN_FEATURES } from '../src/domain/pricing.ts';
 import { AppSettings } from '../src/domain/appConfig.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist');
 const ORIGIN = 'https://fit-me1.web.app';
+const enMain = JSON.parse(readFileSync(join(root, 'src/locales/en.json'), 'utf8'));
 const site = JSON.parse(readFileSync(join(root, 'src/locales/site.en.json'), 'utf8')).site;
 const metaSrc = readFileSync(join(root, 'src/features/website/meta.ts'), 'utf8');
 const pages = [...metaSrc.matchAll(/\{\s*path:\s*'([^']+)',\s*key:\s*'([^']+)'\s*\}/g)].map((m) => ({ path: m[1], key: m[2] }));
@@ -38,9 +38,6 @@ async function configDoc(id) {
     return null;
   }
 }
-const pricingParsed = PricingConfig.safeParse(await configDoc('pricing'));
-const pricing = pricingParsed.success ? pricingParsed.data : null;
-if (!pricing) console.warn('prerender: appConfig/pricing not available; /pricing is prerendered without prices (they load with JavaScript)');
 const business = AppSettings.parse((await configDoc('app')) ?? {}).business;
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -74,19 +71,8 @@ function contactBody() {
 function pricingBody() {
   const p = site.pricing;
   const plans = ['free', 'premium', 'pro'];
-  const loc = 'en-IN';
-  const priceRows = pricing && pricing.markets.IN
-    ? `<table class="w-full border-collapse text-start" id="pricing-table"><thead><tr><th class="p-3 text-start">${esc(p.feature)}</th>${PERIODS.map((x) => `<th class="p-3 text-center">${esc(p.period[x])}</th>`).join('')}</tr></thead><tbody>${['premium', 'pro']
-        .map((plan) => `<tr><th class="p-3 text-start">${esc(p[plan])}</th>${PERIODS.map((x) => {
-          const q = quote(pricing, 'IN', plan, x, Date.now());
-          return `<td class="p-3 text-center tabular-nums">${q ? `${esc(formatPrice(q.total, 'INR', loc))} ${esc(p.perPeriod[x])}${q.regularMonthly !== null ? ` <s>${esc(formatPrice(q.regularMonthly, 'INR', loc))}</s>` : ''}` : ''}</td>`;
-        }).join('')}</tr>`)
-        .join('')}</tbody></table><p class="mt-3 text-small text-muted">${esc(pricing.markets.IN.tax.percent > 0 ? (pricing.markets.IN.tax.inclusive ? p.tax.inclusive : p.tax.exclusive).replace('{{name}}', pricing.markets.IN.tax.name).replace('{{percent}}', String(pricing.markets.IN.tax.percent)) : p.tax.none)} ${esc(p.paymentsBy)}</p>`
-    : `<p class="text-body text-muted">${esc(p.loading)}</p>`;
   const features = `<table class="w-full border-collapse text-start" id="pricing-compare"><thead><tr><th class="p-3 text-start">${esc(p.feature)}</th>${plans.map((x) => `<th class="p-3 text-center">${esc(p[x])}</th>`).join('')}</tr></thead><tbody>${PLAN_FEATURES.map((f) => `<tr><th class="p-3 text-start font-normal">${esc(p.features[f.id])}</th>${plans.map((x) => `<td class="p-3 text-center">${f.plans.includes(x) ? esc(p.included) : esc(p.notIncluded)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
-  // The live price list for the first frame (the page reads it at once, then refreshes from Firestore).
-  const data = pricing ? `<script type="application/json" id="pricing-data">${JSON.stringify(pricing).replace(/</g, '\\u003c')}</script>` : '';
-  return `${data}${head(p.title, p.subtitle)}<div class="${C} flex flex-col gap-8 py-8"><section class="overflow-x-auto rounded-3xl border border-line bg-surface p-4"><h2 class="mb-3 text-xl font-bold text-ink">${esc(p.free)}: ${esc(p.freePrice)}</h2>${priceRows}</section><section class="rounded-3xl border border-line bg-surface p-6"><h2 class="mb-2 text-xl font-bold text-ink">${esc(p.renewTitle)}</h2><p class="text-body text-muted">${esc(p.renewBody)}</p></section><section class="overflow-x-auto rounded-3xl border border-line bg-surface p-4"><h2 class="mb-3 text-xl font-bold text-ink">${esc(p.compareTitle)}</h2>${features}</section></div>`;
+  return `${head(p.title, p.subtitle)}<div class="${C} flex flex-col gap-8 py-8"><section id="pricing-free-banner" class="rounded-[2rem] border border-brand/30 bg-primary-subtle p-6 sm:p-8"><h2 class="text-xl font-bold text-ink">${esc(enMain.plans.freeLaunch)}</h2><p class="mt-1 text-body text-ink">${esc(enMain.plans.freeLaunchBody)}</p><div class="mt-3 flex flex-wrap gap-3"><a href="/app/" class="inline-flex min-h-12 items-center justify-center rounded-full bg-primary px-6 font-semibold text-on-primary">${esc(p.startFree)}</a></div></section><section class="rounded-3xl border border-line bg-surface p-6"><h2 class="mb-2 text-xl font-bold text-ink">${esc(p.renewTitle)}</h2><p class="text-body text-muted">${esc(p.renewBody)}</p></section><section class="overflow-x-auto rounded-3xl border border-line bg-surface p-4"><h2 class="mb-3 text-xl font-bold text-ink">${esc(p.compareTitle)}</h2>${features}</section></div>`;
 }
 
 /** Footer links every prerendered page carries (payment gateway reviewers read pages without JavaScript). */

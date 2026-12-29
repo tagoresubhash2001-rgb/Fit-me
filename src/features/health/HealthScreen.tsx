@@ -10,9 +10,8 @@ import { useToday, useFormat } from '../../lib/hooks';
 import { addDays, dateRange } from '../../domain/dates';
 import { currentStreak, earnedBadges, type BadgeId } from '../../domain/progress';
 import { sumNutrients } from '../../domain/nutrition';
-import type { WaterLog, FoodLog, WorkoutLog, SleepLog } from '../../domain/models';
+import type { FoodLog, WorkoutLog, SleepLog, WaterLog } from '../../domain/models';
 import { useUnits } from '../common/useUnits';
-import { WaterPanel } from './WaterPanel';
 import { WeightPanel, SleepPanel, StepsPanel } from './BodyPanels';
 import { HeartRateCard } from './HeartRateCard';
 import { StressCard } from './StressCard';
@@ -21,15 +20,15 @@ import { WorkoutHeartCard } from './WorkoutHeartCard';
 import { ReportsCard } from '../reports/ReportsCard';
 import { RangeFilter } from './RangeFilter';
 
-type Tab = 'water' | 'weight' | 'sleep' | 'steps' | 'heart' | 'progress';
-const TABS: Tab[] = ['water', 'weight', 'sleep', 'steps', 'heart', 'progress'];
+type Tab = 'overview' | 'heart' | 'steps' | 'sleep' | 'weight' | 'progress';
+const TABS: Tab[] = ['overview', 'heart', 'steps', 'sleep', 'weight', 'progress'];
 
 export default function HealthScreen() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const params = useParams();
   const location = useLocation();
-  const tab = (TABS.includes(params.tab as Tab) ? params.tab : 'water') as Tab;
+  const tab = (TABS.includes(params.tab as Tab) ? params.tab : 'overview') as Tab;
   return (
     <div className="stagger flex flex-col gap-4">
       <div className="card-enter flex flex-wrap items-center justify-between gap-2">
@@ -55,7 +54,7 @@ export default function HealthScreen() {
         {tab !== 'progress' && <RangeFilter className="md:w-80 md:shrink-0" />}
       </div>
       <div key={tab} className="stagger page-enter grid grid-cols-1 items-start gap-4 md:grid-cols-2 md:gap-5">
-        {tab === 'water' && <WaterPanel />}
+        {tab === 'overview' && <OverviewPanel />}
         {tab === 'weight' && <WeightPanel />}
         {tab === 'sleep' && <SleepPanel />}
         {tab === 'steps' && <StepsPanel />}
@@ -63,6 +62,16 @@ export default function HealthScreen() {
         {tab === 'progress' && <ProgressPanel />}
       </div>
     </div>
+  );
+}
+
+/** Health Overview: latest metrics, heart rate & watch summaries with timestamps, sources and unavailable states. */
+function OverviewPanel() {
+  return (
+    <>
+      <HeartRateCard />
+      <HealthMetricsCard />
+    </>
   );
 }
 

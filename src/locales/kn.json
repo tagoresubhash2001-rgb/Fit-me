@@ -162,7 +162,8 @@
     "ringEaten": "ಆಹಾರ: {{target}} kcal ನಲ್ಲಿ {{eaten}} ತಿಂದಿದ್ದೀರಿ",
     "ringBurned": "ಚಟುವಟಿಕೆ: {{goal}} kcal ನಲ್ಲಿ {{burned}} ಖರ್ಚಾಗಿದೆ",
     "activeGoal": "ಒಳಗಿನ ವೃತ್ತ: ನಿಮ್ಮ ಚಟುವಟಿಕೆ ಮಟ್ಟದ ಪ್ರಕಾರ ದಿನಕ್ಕೆ {{goal}} kcal ವ್ಯಾಯಾಮ",
-    "activeGoalDevice": "ಒಳಗಿನ ವೃತ್ತ: ನಿಮ್ಮ ವಾಚ್ ಅಳೆಯುವ ದಿನದ ಚಟುವಟಿಕೆ {{goal}} kcal"
+    "activeGoalDevice": "ಒಳಗಿನ ವೃತ್ತ: ನಿಮ್ಮ ವಾಚ್ ಅಳೆಯುವ ದಿನದ ಚಟುವಟಿಕೆ {{goal}} kcal",
+    "openFoodActivity": "ಆಹಾರ ಮತ್ತು ಚಟುವಟಿಕೆಯನ್ನು ತೆರೆಯಿರಿ"
   },
   "units": {
     "metric": "ಮೆಟ್ರಿಕ್",
@@ -916,7 +917,11 @@
     "useSuggested": "ಸೂಚಿಸಿದ {{amount}} ಬಳಸಿ",
     "small": "ಸಣ್ಣ",
     "large": "ದೊಡ್ಡ",
-    "litre": "ಲೀಟರ್"
+    "litre": "ಲೀಟರ್",
+    "subtitle": "ದೈನಂದಿನ ನೀರಿನ ಗುರಿ ಮತ್ತು ಲಾಗ್",
+    "remaining": "{{amount}} ಬಾಕಿ ಇದೆ",
+    "hydrated": "ಗುರಿಯ {{pct}}%",
+    "goalReached": "ದೈನಂದಿನ ಗುರಿ ತಲುಪಿದೆ"
   },
   "weight": {
     "title": "ತೂಕ",
@@ -1470,7 +1475,10 @@
     "titleUnread_one": "ಸೂಚನೆಗಳು, {{count}} ಹೊಸದು",
     "titleUnread_other": "ಸೂಚನೆಗಳು, {{count}} ಹೊಸವು",
     "empty": "ಇನ್ನೂ ಸೂಚನೆಗಳಿಲ್ಲ",
-    "delete": "ಸೂಚನೆ ಅಳಿಸಿ"
+    "delete": "ಸೂಚನೆ ಅಳಿಸಿ",
+    "markAllRead": "ಎಲ್ಲವನ್ನೂ ಓದಿದಂತೆ ಗುರುತಿಸಿ",
+    "markRead": "ಓದಿದಂತೆ ಗುರುತಿಸಿ",
+    "unreadBadge": "ಹೊಸದು"
   },
   "points": {
     "title": "FitMe ಪಾಯಿಂಟ್‌ಗಳು",
@@ -1582,7 +1590,8 @@
       "sleep": "ನಿದ್ರೆ",
       "steps": "ಹೆಜ್ಜೆಗಳು",
       "progress": "ಪ್ರಗತಿ",
-      "heart": "ಹೃದಯ"
+      "heart": "ಹೃದಯ",
+      "overview": "ಸಾರಾಂಶ"
     },
     "rangeLabel": "ಕಾಲಾವಧಿ",
     "range": {

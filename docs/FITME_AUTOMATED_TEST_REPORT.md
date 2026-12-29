@@ -1,5 +1,20 @@
 # FitMe automated test report
 
+## Verified Run — 29 December 2026 (`feat/master-2.14-qa`)
+
+| Suite | Command | Result | Scope / Notes |
+|---|---|---|---|
+| Frontend typecheck & lint | `npm run lint` (`tsc --noEmit && eslint src`) | PASS (`0`) | Clean across all source and test files |
+| App unit & component tests | `npm test` (`vitest run`) | PASS (`77` files, `488` tests) | Includes `CalorieRing`, `WaterAndHealth`, `InboxButton`, `PricingPageFreeLaunch`, `keys.test.ts`, `locales.test.ts`, `config-mirror.test.ts`, `no-sparkles.test.ts`, `layout-guard.test.ts` |
+| Cloud Functions lint, build & tests | `npm --prefix functions run lint && build && test` | PASS (`19` files, `219` tests) | Full server compile & unit verification |
+| Production build & static prerender | `npm run build` | PASS (`0`) | `dist/sw.js` + `12` prerendered website pages + `app-shell.html` + `404.html` + `sitemap.xml` |
+| Regional food search script (EN/TE/TA) | `npx tsx` (`FoodIndex` over `legacyCuratedFoods` + `dishFoods(INGREDIENTS)`) | PASS (`15/15`) | Exact & disambiguated matches for `Pappu`, `Tomato Pappu`, `Palakura Pappu`, `Tomato Pachadi`, `Aloo Curry`, `Aloo Fry`, `Tomato Potato Curry`, `Munakkaya Tomato` in EN/TE/TA |
+| Headless Chrome verification (`dist/`) | Node HTTP static server + Playwright Chromium (`390x844`, `1280x800`) | PASS (`0` errors) | Verified all 11 site routes, `/pricing` zero Cashfree controls & static HTML free banner, `LanguageFirst` across 6 scripts (`EN/TE/TA/HI/KN/ML`), `/water` -> `/app/water` redirect |
+| Rules & Functions emulators | `npm run test:rules` / `test:integration` | BLOCKED (Host JDK) | Windows host only has OpenJDK `17.0.21`; Firebase emulators require JDK 21 |
+| Android Capacitor 8 APK build & device QA | Gradle / APK install | BLOCKED (Host JDK & Hardware) | Missing JDK 21 + physical Android device for live Google/Phone OTP & sensor checks |
+
+---
+
 23 December 2026, on the owner's Mac. Branch `feature/product-review`. The project's existing test tools were used; no new framework was added. Browser tests ran in the installed Google Chrome against the Firebase emulators (project `demo-fitmeai`), never against production.
 
 | Suite | Command | 2.13.0 | This branch | Result |

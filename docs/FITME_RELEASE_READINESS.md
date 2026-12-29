@@ -1,5 +1,28 @@
 # FitMe release readiness
 
+## QA & Free-Launch Pass, 29 December 2026 (branch `feat/master-2.14-qa`)
+
+**STATUS: NO-GO FOR PRODUCTION DEPLOYMENT OR APK PUBLISHING.**
+**Nothing was deployed to Firebase Hosting, Cloud Functions, Firestore Rules, or APK distribution. Prior local work on the older `2.12.4` worktree (`36` files) is preserved separately on branch `wip/local-dec29` (`b8bd8a7`).**
+
+### Gate Status
+
+| Gate | Status | Notes |
+|---|---|---|
+| Branch / baseline hygiene | PASS | Built on `feat/master-2.14-qa` from `origin/ccr-e653337b-g4rwtg` (`6c3def7`, `2.14.0`) |
+| Free-at-launch & no Cashfree checkout | PASS | Cold-start `policyLoaded` gate avoids paywall flashes; `PricingPage` and `prerender-site.mjs` remove Cashfree checkout triggers |
+| Home Dual Calorie Ring (burned outer / consumed inner) | PASS | Green outer burned ring + semantic red inner consumed ring + tap ring -> `/food` (`CalorieRing.test.tsx`) |
+| Dedicated Water (`/water`) & Health Overview | PASS | `/water` screen with `100/150/200/250/300/500 ml` presets & double-tap guard; Health defaults to `Overview` (`WaterAndHealth.test.tsx`) |
+| Persistent Notification Center | PASS | Unread count pill, preserved unread state until read, Mark All / Mark Single, date grouping, reading never deletes (`InboxButton.test.tsx`) |
+| Regional Food Search (EN / TE / TA) | PASS | 15/15 target dish & transliteration queries verified via `FoodIndex` |
+| App unit & component suite (`npm test`) | PASS | `77` files / `488` tests passed (`npm run lint` clean, `npm run build` clean) |
+| Server build & tests (`functions`) | PASS | `19` files / `219` tests passed (`lint` & `tsc` clean) |
+| Headless Chrome browser QA (`dist/`) | PASS | `390x844` mobile & `1280x800` desktop (`EN/TE/TA/HI/KN/ML`, `/pricing`, `/water` redirect) |
+| Android Capacitor 8 APK build | BLOCKED | Only OpenJDK `17.0.21` installed on Windows host; Capacitor 8 Gradle / Firebase emulators require JDK 21 |
+| Installed APK Google / Phone OTP / device sensors verification | BLOCKED | Requires JDK 21 APK artifact + physical Android device + test OTP / interactive OAuth session |
+
+---
+
 ## Product review, 23 December 2026 (branch `feature/product-review`)
 
 **Not released. Nothing was pushed, deployed or published, and no production record or setting was read or changed.** Live version stays 2.13.0.

@@ -1,5 +1,20 @@
 # FitMe product review: implementation summary
 
+## Pass on `feat/master-2.14-qa`, 29 December 2026
+
+Built directly onto `origin/ccr-e653337b-g4rwtg` (`6c3def7`, `2.14.0`) without duplicating existing collections, auth architecture, or components. **Not deployed (`NO-GO`).**
+
+| Area | Change Summary | Key Files |
+|---|---|---|
+| Free Launch & Zero Cashfree Redirects | Added `policyLoaded` guard in session state so cold starts/offline loads never flash paywalls; disabled active Cashfree checkout modal on `/pricing` in runtime & static prerender (`PricingPage` links straight to `/app/` free use). | `src/data/session.ts`, `src/data/auth.ts`, `src/features/plans/PlanPrompts.tsx`, `src/features/website/pages/PricingPage.tsx`, `scripts/prerender-site.mjs` |
+| Home Dual Calorie Ring | Assigned **Outer Ring = Calories Burned** (green -> completed green at goal) and **Inner Ring = Calories Consumed** (semantic red `<85%`, deeper warning red `85–100%`, over-target red `>100%`); wrapped ring in button opening `/food`; matched legend dots. | `src/index.css`, `src/components/ui/ProgressRing.tsx`, `src/features/home/HomeScreen.tsx` |
+| Dedicated Water Screen & Health Overview | Created standalone `/water` route (`WaterScreen`) with `100, 150, 200, 250, 300, 500 ml` presets, remaining ml + hydration %, duplicate-tap guard; redirected `/health/water` -> `/water`; changed `/health` default tab from `water` to `overview` showing heart & watch metrics cleanly. | `src/features/health/WaterScreen.tsx`, `src/features/health/WaterPanel.tsx`, `src/features/health/HealthScreen.tsx`, `src/app/App.tsx`, `src/app/routes.ts`, `src/lib/appPaths.ts`, `vite.config.ts`, `src/domain/reminders.ts` |
+| Persistent Notification Center | Numeric unread count badge; opening sheet preserves unread state (`data-unread="true"`) until explicit Mark Read / Mark All Read; today/yesterday/date grouping; tap-to-navigate by category without deleting notifications. | `src/features/inbox/InboxButton.tsx` |
+| Multilingual Resources | Added & translated new keys cleanly across `en`, `te`, `ta`, `hi`, `kn`, `ml`. | `src/locales/{en,te,ta,hi,kn,ml}.json` |
+| Automated Verification | Added 4 Vitest component suites and ran Chrome headless verification on built `dist/` across `390x844` and `1280x800`. | `src/features/home/__tests__/CalorieRing.test.tsx`, `src/features/health/__tests__/WaterAndHealth.test.tsx`, `src/features/inbox/__tests__/InboxButton.test.tsx`, `src/features/website/__tests__/PricingPageFreeLaunch.test.tsx` |
+
+---
+
 23 December 2026. Branch `feature/product-review` from 2.13.0 (`df8f041`). Local only: not pushed, not deployed, not published. Version number unchanged.
 
 ## The 27 required features

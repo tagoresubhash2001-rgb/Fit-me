@@ -38,6 +38,8 @@ interface SessionState {
   grant: Grant | null;
   /** Admin access policy (Free Launch Mode, feature tiers per country). */
   policy: AccessPolicy;
+  /** True once appConfig/policy has arrived from Firestore (cache or server); avoids paywall flashes on cold start. */
+  policyLoaded: boolean;
   /** Subscription + stage + grant, before Free Launch Mode (what feature tiers compare against). */
   basePlan: Plan;
   set: (s: Partial<Omit<SessionState, 'set'>>) => void;
@@ -57,6 +59,7 @@ export const useSession = create<SessionState>((set) => ({
   authRev: 0,
   grant: null,
   policy: EMPTY_POLICY,
+  policyLoaded: false,
   basePlan: 'free',
   set: (s) => set(s),
 }));
@@ -69,7 +72,7 @@ export const currentUid = () => {
 
 /** Can the signed-in user use this feature (tier, per-country override, Free Launch Mode)? Display only. */
 export function useCanUse(feature: GatedFeature): boolean {
-  return useSession((s) => canUse(s.policy, s.basePlan, feature, s.profile?.country));
+  return useSession((s) => (!s.policyLoaded ? true : canUse(s.policy, s.basePlan, feature, s.profile?.country)));
 }
 /** True while Free Launch Mode applies to the user's country. */
 export function useFreeLaunch(): boolean {

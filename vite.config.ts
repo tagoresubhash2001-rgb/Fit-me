@@ -120,7 +120,7 @@ export default defineConfig(() => {
           ],
           shortcuts: [
             { name: 'Log food', url: '/app/food?add=auto', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
-            { name: 'Water', url: '/app/health/water', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
+            { name: 'Water', url: '/app/water', icons: [{ src: '/icons/icon-192.png', sizes: '192x192' }] },
           ],
         },
       }),

@@ -17,6 +17,7 @@ describe('member app paths (web)', () => {
   });
   it('redirects old member paths to /app, never to /download', () => {
     expect(legacyTarget('/food')).toBe('/app/food');
+    expect(legacyTarget('/water')).toBe('/app/water');
     expect(legacyTarget('/health/water')).toBe('/app/health/water');
     expect(legacyTarget('/settings')).toBe('/app/settings');
     expect(legacyTarget('/sign-in')).toBe('/app/');

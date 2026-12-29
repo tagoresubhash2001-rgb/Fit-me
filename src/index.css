@@ -90,6 +90,14 @@
   --grad-sleep-to: #6e4fd0;
   --grad-heart-from: #ff8aa0;
   --grad-heart-to: #e5484d;
+  --grad-stepsComplete-from: #22c55e;
+  --grad-stepsComplete-to: #157a43;
+  --grad-consumed-from: #f87171;
+  --grad-consumed-to: #e53935;
+  --grad-consumedWarn-from: #ef5350;
+  --grad-consumedWarn-to: #c62828;
+  --grad-danger-from: #d32f2f;
+  --grad-danger-to: #991b1b;
   /* Website: graphite island navbar and the hero mesh. */
   --island: #141a17;
   --island-ink: #f2f5f3;
@@ -156,6 +164,14 @@
   --glass-edge: rgba(0, 0, 0, 0.3);
   color-scheme: dark;
   --primary-text: #3dbe77;
+  --grad-stepsComplete-from: #4ade80;
+  --grad-stepsComplete-to: #1fa45b;
+  --grad-consumed-from: #fca5a5;
+  --grad-consumed-to: #f87171;
+  --grad-consumedWarn-from: #f87171;
+  --grad-consumedWarn-to: #ef4444;
+  --grad-danger-from: #ff6b7a;
+  --grad-danger-to: #dc2626;
 }
 
 @theme inline {

@@ -26,7 +26,9 @@ function TrialEndingBannerInner() {
   const ent = useSession((s) => s.entitlement);
   const [hidden, setHidden] = useState(false);
   const end = ent?.status === 'trialing' ? ent.trialEndsAt : null;
-  if (hidden || !end || end - Date.now() > 3 * DAY || end < Date.now()) return null;
+  const freeLaunch = useFreeLaunch();
+  const policyLoaded = useSession((s) => s.policyLoaded);
+  if (freeLaunch || !policyLoaded || hidden || !end || end - Date.now() > 3 * DAY || end < Date.now()) return null;
   return (
     <div role="status" id="trial-ending" className="card-enter mx-4 mt-3 flex items-center gap-3 rounded-card border border-card-border bg-accent-subtle p-3 md:mx-6 xl:mx-8">
       <Clock className="h-5 w-5 shrink-0 text-accent" strokeWidth={1.75} />
@@ -61,7 +63,9 @@ function UpgradeNudgeInner() {
   });
   const [open, setOpen] = useState(show);
   const enabled = useFeatures().upgradePrompt;
-  if (!open || !enabled) return null;
+  const freeLaunch = useFreeLaunch();
+  const policyLoaded = useSession((s) => s.policyLoaded);
+  if (!open || !enabled || freeLaunch || !policyLoaded) return null;
   const dismiss = () => {
     safe(() => localStorage.setItem(SNOOZE_KEY, String(Date.now() + 7 * DAY)), undefined);
     setOpen(false);
@@ -96,7 +100,8 @@ function StageEndingBannerInner() {
   const key = due ? `fit_me_stage_banner_${due.key}` : '';
   const [hidden, setHidden] = useState(() => !!key && safe(() => localStorage.getItem(key) === '1', false));
   const freeLaunch = useFreeLaunch();
-  if (freeLaunch || !due || hidden || subscription !== 'free' || info.endsAtMs === null) return null;
+  const policyLoaded = useSession((s) => s.policyLoaded);
+  if (freeLaunch || !policyLoaded || !due || hidden || subscription !== 'free' || info.endsAtMs === null) return null;
   const when = new Intl.DateTimeFormat(i18n.language, { day: 'numeric', month: 'long' }).format(new Date(info.endsAtMs));
   return (
     <div role="status" id="stage-ending" className="card-enter mx-4 mt-3 flex items-center gap-3 rounded-card border border-card-border bg-accent-subtle p-3 md:mx-6 xl:mx-8">
