@@ -36,7 +36,7 @@ export function WebsiteLayout({ children, metaKey, path, noindex = false }: Prop
 
   return (
     <MotionRoot>
-      <div className="flex min-h-dvh flex-col overflow-x-clip bg-canvas text-ink antialiased selection:bg-brand selection:text-white">
+      <div className="flex min-h-dvh flex-col overflow-x-clip bg-canvas text-ink antialiased selection:bg-primary selection:text-on-primary">
         <a href="#main" className="sr-only z-[60] rounded-full bg-primary px-4 py-2 text-on-primary focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
           {t('site.skip')}
         </a>

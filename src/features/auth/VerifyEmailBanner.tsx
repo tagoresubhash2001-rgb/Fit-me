@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { MailCheck, X } from 'lucide-react';
 import { Button, IconButton } from '../../components/ui';
-import { useSession } from '../../data/session';
+import { useFreeLaunch, useSession } from '../../data/session';
 import { authErrorKey, lastVerificationSentAt, refreshVerification, sendVerificationEmail } from '../../data/auth';
 import { cooldownLeftSec, needsEmailVerification } from '../../domain/verification';
 import { reportError } from '../../lib/errors';
@@ -37,7 +37,8 @@ function VerifyEmailBannerInner() {
   const lastAuto = useRef(0);
   const [done, setDone] = useState(false);
 
-  const show = needsEmailVerification(user, accessPending);
+  const freeLaunch = useFreeLaunch();
+  const show = needsEmailVerification(user, accessPending) && !freeLaunch;
   const wait = cooldownLeftSec(sentAt, now);
 
   useEffect(() => {

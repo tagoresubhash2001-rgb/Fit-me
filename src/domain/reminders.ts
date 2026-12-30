@@ -237,14 +237,14 @@ export function planReminders(s: ReminderSettings, ctx: PlanContext): PlannedRem
       if (workouts.length) for (const w of workouts) add('workout', date, w.timeMinutes!, { title: 'reminders.n.workoutTitle', body: 'reminders.n.plannedBody', params: { name: w.title }, route: '/workouts', extra: { scheduleId: w.id } }, w.id);
       else if (s.workout.days.includes(wd)) add('workout', date, s.workout.time, { title: 'reminders.n.workoutTitle', body: 'reminders.n.workoutBody', route: '/workouts' });
     }
-    if (s.sleep.on) add('sleep', date, ctx.sleepStartMinutes - clamp(s.sleep.minutesBefore, 0, 180), { title: 'reminders.n.sleepTitle', body: 'reminders.n.sleepBody', route: '/health/sleep' });
-    if (s.weighIn.on && wd === s.weighIn.weekday) add('weighIn', date, s.weighIn.time, { title: 'reminders.n.weighInTitle', body: 'reminders.n.weighInBody', route: '/health/weight' });
+    if (s.sleep.on) add('sleep', date, ctx.sleepStartMinutes - clamp(s.sleep.minutesBefore, 0, 180), { title: 'reminders.n.sleepTitle', body: 'reminders.n.sleepBody', route: '/sleep' });
+    if (s.weighIn.on && wd === s.weighIn.weekday) add('weighIn', date, s.weighIn.time, { title: 'reminders.n.weighInTitle', body: 'reminders.n.weighInBody', route: '/weight' });
     if (s.planner.on)
       for (const p of ctx.planned)
         if (p.date === date && p.status === 'planned' && p.timeMinutes !== null && p.kind !== 'workout')
           add('planner', date, p.timeMinutes - clamp(s.planner.leadMin, 0, 120), { title: 'reminders.n.plannerTitle', body: 'reminders.n.plannedBody', params: { name: p.title }, route: '/planner', actions: 'planner', extra: { scheduleId: p.id } }, p.id);
     if (s.walk.on && !(date === today && ctx.stepGoal && (ctx.stepsToday ?? 0) >= ctx.stepGoal))
-      add('walk', date, s.walk.time, { title: 'reminders.n.walkTitle', body: 'reminders.n.walkBody', route: '/health/steps' });
+      add('walk', date, s.walk.time, { title: 'reminders.n.walkTitle', body: 'reminders.n.walkBody', route: '/steps' });
     if (s.yoga.on && s.yoga.days.includes(wd)) add('yoga', date, s.yoga.time, { title: 'reminders.n.yogaTitle', body: 'reminders.n.yogaBody', route: '/yoga' });
     if (s.glucose.on) for (const gm of s.glucose.times.slice(0, 6)) add('glucose', date, gm, { title: 'reminders.n.glucoseTitle', body: 'reminders.n.glucoseBody', route: '/glucose' }, `g${gm}`);
     if (s.medication.on && ctx.medications?.length) {

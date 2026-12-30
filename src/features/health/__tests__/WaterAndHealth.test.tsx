@@ -34,6 +34,7 @@ vi.mock('../../../data/healthSync', () => ({
   connectHealth: vi.fn(),
   healthAvailable: async () => false,
   healthAppName: () => 'healthConnect',
+  healthStatus: async () => ({ availability: 'web', connected: false, granted: [], denied: [], lastSyncAt: null }),
   isHealthConnected: async () => false,
 }));
 vi.mock('../../../data/wearables', () => ({ syncAll: vi.fn() }));
@@ -80,18 +81,21 @@ describe('Water Screen & Health Overview', () => {
     resolveCreate?.('w-new');
   });
 
-  it('opens Health Overview by default without placing water entry in Health tabs', () => {
+  it('renders focused Health Overview without Water/Weight/Steps/Progress tabs and prioritizes Calories Burned', () => {
     render(
       <MemoryRouter initialEntries={['/health']}>
         <Routes>
           <Route path="/health" element={<HealthScreen />} />
-          <Route path="/health/:tab" element={<HealthScreen />} />
         </Routes>
       </MemoryRouter>,
     );
-    expect(screen.getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.queryByRole('tab', { name: 'Water' })).toBeNull();
+    for (const tabLabel of ['Water', 'Weight', 'Steps', 'Progress']) {
+      expect(screen.queryByRole('tab', { name: tabLabel })).toBeNull();
+    }
+    expect(document.getElementById('calories-burned-card')).toBeInTheDocument();
     expect(document.getElementById('heart-rate-card')).toBeInTheDocument();
+    expect(document.getElementById('stress-card')).toBeInTheDocument();
+    expect(document.getElementById('sleep-overview-card')).toBeInTheDocument();
     expect(document.getElementById('health-metrics')).toBeInTheDocument();
   });
 });

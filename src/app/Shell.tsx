@@ -24,7 +24,7 @@ import {
 import { Avatar, Sheet, Skeleton, SlidingPill, cn, BrandLogo } from '../components/ui';
 import { prefetchRoute, prefetchWhenIdle, type RouteKey } from './routes';
 import { RouteErrorBoundary } from './RouteErrorBoundary';
-import { useSession } from '../data/session';
+import { useFreeLaunch, useSession } from '../data/session';
 import { GuestSignOutDialog, requestSignOut } from '../features/auth/GuestSignOut';
 import { useOnline, useToday } from '../lib/hooks';
 import { useIsDesktop } from '../lib/breakpoints';
@@ -76,6 +76,16 @@ export function Shell() {
   useEffect(() => {
     prefetchWhenIdle();
   }, []);
+  useEffect(() => {
+    if (location.hash) {
+      const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+      if (el) {
+        requestAnimationFrame(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+        return;
+      }
+    }
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  }, [location.pathname, location.hash]);
   // Travel: when the phone's time zone changes, "today" and new entries follow it (past days keep their date).
   useEffect(() => {
     syncTimezone();
@@ -259,6 +269,9 @@ function Sidebar() {
   const { pathname, hash } = useLocation();
   const list = useRef<HTMLUListElement>(null);
   const plan = useSession((s) => s.plan);
+  const policyLoaded = useSession((s) => s.policyLoaded);
+  const freeLaunch = useFreeLaunch();
+  const showUpgrade = plan !== 'pro' && !freeLaunch && policyLoaded;
   const collapsed = useUi((s) => s.sidebarCollapsed);
   const toggle = useUi((s) => s.toggleSidebar);
   const item = (active: boolean, pill = false) =>
@@ -301,7 +314,7 @@ function Sidebar() {
             </NavLink>
           </li>
         ))}
-        {plan !== 'pro' && (
+        {showUpgrade && (
           <li>
             <NavLink to="/plans" id="side-upgrade" data-plan-ui data-tip={collapsed ? t('plans.upgrade') : undefined} data-tip-side="end" className={cn(item(false), 'bg-accent-subtle font-semibold text-accent hover:bg-accent-subtle')}>
               <CircleArrowUp className="h-5 w-5 shrink-0" strokeWidth={1.75} />
@@ -337,6 +350,9 @@ function TopBar() {
   const navigate = useNavigate();
   const location = useLocation();
   const plan = useSession((s) => s.plan);
+  const policyLoaded = useSession((s) => s.policyLoaded);
+  const freeLaunch = useFreeLaunch();
+  const showUpgrade = plan !== 'pro' && !freeLaunch && policyLoaded;
   const profile = useSession((s) => s.profile);
   const theme = useThemeStore((s) => s.theme);
   const setTheme = useThemeStore((s) => s.setTheme);
@@ -400,7 +416,7 @@ function TopBar() {
           >
             <ThemeIcon className="h-5 w-5" strokeWidth={1.75} />
           </button>
-          {plan !== 'pro' && (
+          {showUpgrade && (
             <button
               id="header-upgrade"
               data-plan-ui
@@ -424,6 +440,9 @@ function AvatarMenu({ initial, photoURL }: { initial: string; photoURL?: string 
   const { t } = useTranslation();
   const navigate = useNavigate();
   const plan = useSession((s) => s.plan);
+  const policyLoaded = useSession((s) => s.policyLoaded);
+  const freeLaunch = useFreeLaunch();
+  const showUpgrade = plan !== 'pro' && !freeLaunch && policyLoaded;
   const setShortcuts = useUi((s) => s.setShortcutsOpen);
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -466,7 +485,7 @@ function AvatarMenu({ initial, photoURL }: { initial: string; photoURL?: string 
             <SettingsIcon className="h-4 w-4" strokeWidth={1.75} />
             {t('nav.settings')}
           </button>
-          {plan !== 'pro' && (
+          {showUpgrade && (
             <button role="menuitem" type="button" data-plan-ui className={itemCls} onClick={() => go('/plans')}>
               <CircleArrowUp className="h-4 w-4 text-accent" strokeWidth={1.75} />
               {t('plans.upgrade')}

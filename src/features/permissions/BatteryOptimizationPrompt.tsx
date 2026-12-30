@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { LANGUAGE_CHOSEN_EVENT, languageChosen } from '../../lib/i18n';
+import { useSession } from '../../data/session';
 import { useTranslation } from 'react-i18next';
 import { registerPlugin } from '@capacitor/core';
 import { BatteryCharging, ExternalLink, X } from 'lucide-react';
@@ -36,7 +37,8 @@ export function batteryAdviceKey(manufacturer: string): 'xiaomi' | 'samsung' | '
 export function BatteryOptimizationPrompt() {
   const { t } = useTranslation();
   const [details, setDetails] = useState<DeviceDetails | null>(null);
-  // Never before the person has chosen a language: a tip in the wrong language must not cover the language screen.
+  const signedIn = useSession((s) => Boolean(s.user && s.profile));
+  // Only prompt after language selection AND sign-in + onboarding so launch/auth flows stay unobstructed.
   const [ready, setReady] = useState(languageChosen);
   useEffect(() => {
     if (ready) return;
@@ -45,7 +47,7 @@ export function BatteryOptimizationPrompt() {
     return () => window.removeEventListener(LANGUAGE_CHOSEN_EVENT, on);
   }, [ready]);
   useEffect(() => {
-    if (!ready || !isNative() || platform() !== 'android') return;
+    if (!ready || !signedIn || !isNative() || platform() !== 'android') return;
     try {
       if (localStorage.getItem(SEEN) === 'true') return;
     } catch {
@@ -55,7 +57,7 @@ export function BatteryOptimizationPrompt() {
       withTimeout(Native.batteryStatus(), 3500, 'battery_status').catch(() => ({ optimised: false })),
       withTimeout(Native.getDeviceDetails(), 3500, 'device_details').catch(() => ({ manufacturer: '', brand: '', model: '', sdkInt: 0 })),
     ]).then(([s, d]) => s.optimised && setDetails(d));
-  }, [ready]);
+  }, [ready, signedIn]);
   if (!details) return null;
   const dismiss = () => {
     try {

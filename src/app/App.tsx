@@ -18,6 +18,10 @@ const HomeScreen = lazy(routeLoaders.home);
 const FoodScreen = lazy(routeLoaders.food);
 const HealthScreen = lazy(routeLoaders.health);
 const WaterScreen = lazy(routeLoaders.water);
+const WeightScreen = lazy(routeLoaders.weight);
+const StepsScreen = lazy(routeLoaders.steps);
+const SleepScreen = lazy(routeLoaders.sleep);
+const ProgressScreen = lazy(routeLoaders.progress);
 const WorkoutsScreen = lazy(routeLoaders.workouts);
 const YogaScreen = lazy(routeLoaders.yoga);
 const BreathingScreen = lazy(routeLoaders.breathe);
@@ -196,8 +200,16 @@ function MemberGate() {
           <Route path="planner" element={<PlannerScreen />} />
           <Route path="health" element={<HealthScreen />} />
           <Route path="health/water" element={<Navigate to="/water" replace />} />
+          <Route path="health/weight" element={<Navigate to="/weight" replace />} />
+          <Route path="health/steps" element={<Navigate to="/steps" replace />} />
+          <Route path="health/sleep" element={<Navigate to="/sleep" replace />} />
+          <Route path="health/progress" element={<Navigate to="/progress" replace />} />
           <Route path="health/:tab" element={<HealthScreen />} />
           <Route path="water" element={<WaterScreen />} />
+          <Route path="weight" element={<WeightScreen />} />
+          <Route path="steps" element={<StepsScreen />} />
+          <Route path="sleep" element={<SleepScreen />} />
+          <Route path="progress" element={<ProgressScreen />} />
           <Route path="workouts" element={<WorkoutsScreen />} />
           <Route path="yoga" element={<YogaScreen />} />
           <Route path="breathe" element={<BreathingScreen />} />

@@ -6,19 +6,21 @@
     <title>FitMe – For a Healthier Life.</title>
     <meta name="description" content="FitMe – For a Healthier Life. Food with macros, water, sleep, steps, weight and workouts on phone, tablet and desktop, in 10 languages." />
     <meta name="application-name" content="FitMe" />
-    <meta name="theme-color" content="#1FA45B" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#111613" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#1FA45B" />
     <meta name="color-scheme" content="light dark" />
+    <script>(function(){try{var t=localStorage.getItem('fit_me_theme');var d=t==='dark'||(t==='system'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',!!d);document.documentElement.style.colorScheme=d?'dark':'light';var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',d?'#000000':'#1FA45B');}catch(e){}})();</script>
     <link rel="canonical" href="https://fit-me1.web.app/" />
     <link rel="preconnect" href="https://apis.google.com" />
     <link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin />
     <style>
       /* Splash shown until the app mounts (React replaces #root's content). Static, no data. */
-      .boot { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: #f5f7f5; color: #11181c; font-family: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; text-align: center; padding: 24px; }
+      .boot { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: #f5f7f5; color: #111613; font-family: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; text-align: center; padding: 24px; }
       .boot img { width: 72px; height: 72px; }
-      .boot b { font-size: 34px; line-height: 1.2; font-weight: 600; color: #11181c; }
-      .boot p { margin: 0; max-width: 28rem; font-size: 16px; line-height: 1.5; color: #5b6471; }
-      @media (prefers-color-scheme: dark) { .boot { background: #111613; color: #f2f5f3; } .boot b { color: #f2f5f3; } .boot p { color: #9aa89e; } }
+      .boot b { font-size: 34px; line-height: 1.2; font-weight: 600; color: #111613; }
+      .boot p { margin: 0; max-width: 28rem; font-size: 16px; line-height: 1.5; color: #5b616b; }
+      html.dark .boot { background: #000000; color: #ffffff; }
+      html.dark .boot b { color: #ffffff; }
+      html.dark .boot p { color: #a3a3a3; }
       @media (prefers-reduced-motion: no-preference) { .boot img { animation: boot 1.2s ease-in-out infinite alternate; } @keyframes boot { to { opacity: 0.6; } } }
     </style>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

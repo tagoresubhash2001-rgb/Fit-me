@@ -1,18 +1,19 @@
 import { SITE_ORIGIN } from '../website/meta';
 import { isNative } from '../../lib/platform';
-import React, { useState } from 'react';
-import { YourData } from './YourData';
+import React, { useEffect, useState } from 'react';
+import { doc, onSnapshot } from 'firebase/firestore';
 import { PROFILE_ITEMS, profileStatus } from '../../domain/profileStatus';
 import { useTranslation } from 'react-i18next';
-import { Download, FileSpreadsheet, LogOut, Trash2, User, ShieldCheck } from 'lucide-react';
+import { Download, Eye, FileSpreadsheet, Lock, LogOut, Palette, ShieldCheck, Trash2, User } from 'lucide-react';
 import { ConnectedDevices } from './ConnectedDevices';
 import { SupportCards } from './SupportCards';
 import { ProfilePhoto } from './ProfilePhoto';
-import { PermissionsSettings } from '../permissions/PermissionsSettings';
 import { AccessStageCard } from '../plans/PlanPrompts';
 import { useFeatures } from '../../data/appConfig';
+import { openSystemSettings } from '../../data/permissions';
 import { Badge, Button, Card, CardHeader, Choice, Input, ProgressBar, Select, Sheet, Tabs, cn, toast } from '../../components/ui';
-import { useSession } from '../../data/session';
+import { db } from '../../lib/firebase';
+import { useFreeLaunch, useSession } from '../../data/session';
 import { ReminderSettingsCard } from './ReminderSettings';
 import { CareTeamCard } from './CareTeamCard';
 import { VerifyEmailBanner } from '../auth/VerifyEmailBanner';
@@ -44,6 +45,8 @@ export default function SettingsScreen() {
   useSession((s) => s.authRev); // a guest account that becomes a real one changes the same user object
   const profile = useSession((s) => s.profile)!;
   const plan = useSession((s) => s.plan);
+  const policyLoaded = useSession((s) => s.policyLoaded);
+  const freeLaunch = useFreeLaunch();
   const navigate = useNavigate();
   const features = useFeatures();
   const { hash } = useLocation();
@@ -57,6 +60,21 @@ export default function SettingsScreen() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirmText, setConfirmText] = useState('');
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [sharedCare, setSharedCare] = useState(false);
+
+  useEffect(() => {
+    if (!user?.uid) return;
+    return onSnapshot(
+      doc(db(), `users/${user.uid}/settings/careConsent`),
+      (s) =>
+        setSharedCare(
+          Object.values((s.data() ?? {}) as Record<string, { allowed?: boolean } | unknown>).some(
+            (v) => !!v && typeof v === 'object' && (v as { allowed?: boolean }).allowed === true,
+          ),
+        ),
+      () => setSharedCare(false),
+    );
+  }, [user?.uid]);
 
   const download = (blob: Blob, ext: string) => {
     const url = URL.createObjectURL(blob);
@@ -96,23 +114,24 @@ export default function SettingsScreen() {
   };
 
   const sections = [
-    ['profile', t('nav.profile')],
+    ['account', t('settings.account')],
+    ['profile', t('settings.profile')],
     ['preferences', t('settings.preferences')],
-    ['devices', t('devices.title')],
-    ['permissions', t('permissions.title')],
     ['reminders', t('settings.notifications')],
-    ['your-data', t('yourData.title')],
     ['privacy', t('settings.privacy')],
-    ['about', t('settings.about')],
+    ...(features.deviceSync ? ([['devices', t('devices.sectionTitle')]] as const) : []),
+    ['help-entry', t('help.title')],
+    ['theme', t('settings.theme')],
   ] as const;
-  // Deep links such as /settings#profile from the sidebar and avatar menu.
+
   React.useEffect(() => {
     if (!hash) return;
     document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start', behavior: 'smooth' });
   }, [hash]);
+
   return (
     <div className="xl:grid xl:grid-cols-[minmax(180px,240px)_minmax(0,1fr)] xl:items-start xl:gap-8">
-      {/* Desktop: section menu */}
+      {/* Desktop: clean customer section menu */}
       <nav aria-label={t('settings.title')} className="sticky top-24 hidden flex-col gap-1 xl:flex">
         <h1 className="mb-3 text-display text-ink">{t('settings.title')}</h1>
         {sections.map(([id, label]) => (
@@ -131,66 +150,85 @@ export default function SettingsScreen() {
       <div className="stagger flex max-w-3xl flex-col gap-4 scroll-mt-24">
         <h1 className="text-display text-ink xl:hidden">{t('settings.title')}</h1>
 
-        <Card id="profile" className="flex scroll-mt-24 items-center gap-3">
-          <ProfilePhoto />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-body font-semibold text-ink">{profile.name || t('settings.guestName')}</p>
-            <p className="truncate text-small text-muted">
-              {isGuestUser(user) ? t('settings.guestAccount') : t('settings.signedInAs', { who: user.email ?? user.phoneNumber ?? '' })}
-            </p>
-            {isGuestUser(user) && (
-              <p id="settings-contact-email" className="truncate text-caption text-muted">
-                {profile.contactEmail ? `${t('settings.contactEmail')}: ${profile.contactEmail}` : t('settings.contactEmailNone')}
+        {/* 1. Account */}
+        <Card id="account" className="flex scroll-mt-24 flex-col gap-3">
+          <CardHeader title={t('settings.account')} icon={<User className="h-5 w-5" strokeWidth={1.75} />} />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-body font-semibold text-ink">
+                {isGuestUser(user) ? t('settings.guestAccount') : t('settings.signedInAs', { who: user.email ?? user.phoneNumber ?? '' })}
               </p>
-            )}
-            <div className="mt-1 flex flex-wrap items-center gap-2">
-              <Badge tone={plan === 'free' ? 'neutral' : 'primary'}>{t('plans.currentPlan', { plan: t(`plans.${plan}`) })}</Badge>
-              {plan !== 'pro' && (
-                <Button id="settings-upgrade" size="sm" onClick={() => navigate('/plans')}>
-                  {t('plans.upgrade')}
-                </Button>
+              {isGuestUser(user) && (
+                <p id="settings-contact-email" className="truncate text-caption text-muted">
+                  {profile.contactEmail ? `${t('settings.contactEmail')}: ${profile.contactEmail}` : t('settings.contactEmailNone')}
+                </p>
               )}
-              {plan !== 'free' && (
-                <Button id="settings-manage-plan" size="sm" variant="secondary" onClick={() => navigate('/plans')}>
-                  {t('plans.manage')}
-                </Button>
+              {!freeLaunch && policyLoaded && (
+                <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                  <Badge tone={plan === 'free' ? 'neutral' : 'primary'}>{t('plans.currentPlan', { plan: t(`plans.${plan}`) })}</Badge>
+                  {plan !== 'pro' && (
+                    <Button id="settings-upgrade" size="sm" onClick={() => navigate('/plans')}>
+                      {t('plans.upgrade')}
+                    </Button>
+                  )}
+                  {plan !== 'free' && (
+                    <Button id="settings-manage-plan" size="sm" variant="secondary" onClick={() => navigate('/plans')}>
+                      {t('plans.manage')}
+                    </Button>
+                  )}
+                </div>
               )}
-              <Button size="sm" variant="secondary" icon={<User className="h-4 w-4" strokeWidth={1.75} />} onClick={() => setEditing(true)}>
-                {t('settings.editProfile')}
-              </Button>
             </div>
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={<LogOut className="h-4 w-4 rtl:-scale-x-100" strokeWidth={1.75} />}
+              onClick={() => requestSignOut()}
+            >
+              {t('settings.signOut')}
+            </Button>
           </div>
+          <VerifyEmailBanner />
+          {isGuestUser(user) && <GuestCreateAccount />}
+          {!isGuestUser(user) && !hasPhone(user) && <LinkNumberCard />}
+          <AccessStageCard />
         </Card>
 
-        {status.missing.length > 0 && (
-          <Card id="profile-status" tone="subtle" className="flex flex-col gap-2">
-            <div className="flex items-baseline justify-between gap-2">
-              <p className="text-body font-semibold text-ink">{t('profileStatus.title', { percent: status.percent })}</p>
-              <span className="text-caption text-muted tabular-nums">{t('profileStatus.count', { done: PROFILE_ITEMS.length - status.missing.length, total: PROFILE_ITEMS.length })}</span>
+        {/* 2. Profile */}
+        <Card id="profile" className="flex scroll-mt-24 flex-col gap-3">
+          <div className="flex items-center gap-3">
+            <ProfilePhoto />
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-title text-ink">{profile.name || t('settings.guestName')}</p>
+              <p className="text-small text-muted">{t('settings.profile')}</p>
             </div>
-            <ProgressBar value={status.percent} max={100} label={t('profileStatus.title', { percent: status.percent })} />
-            <p className="text-small text-muted">{t(status.personalTargets ? 'profileStatus.bodyPersonal' : 'profileStatus.bodyGeneral')}</p>
-            <p className="text-small text-ink">
-              {t('profileStatus.missing')} {status.missing.map((k) => t(`profileStatus.item.${k}`)).join(', ')}
-            </p>
-            <div>
-              <Button id="profile-complete" size="sm" onClick={() => setEditing(true)}>
-                {t('profileStatus.action')}
-              </Button>
+            <Button size="sm" variant="secondary" icon={<User className="h-4 w-4" strokeWidth={1.75} />} onClick={() => setEditing(true)}>
+              {t('settings.editProfile')}
+            </Button>
+          </div>
+          {status.missing.length > 0 && (
+            <div id="profile-status" className="flex flex-col gap-2 rounded-input bg-raised p-3">
+              <div className="flex items-baseline justify-between gap-2">
+                <p className="text-body font-semibold text-ink">{t('profileStatus.title', { percent: status.percent })}</p>
+                <span className="text-caption text-muted tabular-nums">
+                  {t('profileStatus.count', { done: PROFILE_ITEMS.length - status.missing.length, total: PROFILE_ITEMS.length })}
+                </span>
+              </div>
+              <ProgressBar value={status.percent} max={100} label={t('profileStatus.title', { percent: status.percent })} />
+              <p className="text-small text-muted">{t(status.personalTargets ? 'profileStatus.bodyPersonal' : 'profileStatus.bodyGeneral')}</p>
+              <p className="text-small text-ink">
+                {t('profileStatus.missing')} {status.missing.map((k) => t(`profileStatus.item.${k}`)).join(', ')}
+              </p>
+              <div>
+                <Button id="profile-complete" size="sm" onClick={() => setEditing(true)}>
+                  {t('profileStatus.action')}
+                </Button>
+              </div>
             </div>
-          </Card>
-        )}
+          )}
+        </Card>
 
-        <VerifyEmailBanner />
-        {isGuestUser(user) && <GuestCreateAccount />}
-        {!isGuestUser(user) && !hasPhone(user) && <LinkNumberCard />}
-
-        <AccessStageCard />
-
-        {features.deviceSync && <ConnectedDevices />}
-
-        <PermissionsSettings />
-
+        {/* 3. Preferences */}
         <Card id="preferences" className="flex scroll-mt-24 flex-col gap-4">
           <CardHeader title={t('settings.preferences')} />
           <LanguagePicker onChange={(l) => void updateProfileFields({ language: l })} />
@@ -235,18 +273,6 @@ export default function SettingsScreen() {
               </Select>
             </div>
           </fieldset>
-          <div className="flex flex-col gap-1.5">
-            <span className="text-small font-medium text-ink">{t('settings.theme')}</span>
-            <Tabs<VisualTheme>
-              value={theme}
-              onChange={setTheme}
-              items={[
-                { id: 'light', label: t('settings.themeLight') },
-                { id: 'dark', label: t('settings.themeDark') },
-                { id: 'system', label: t('settings.themeSystem') },
-              ]}
-            />
-          </div>
           <CountryField
             value={profile.country}
             onChange={(c) => {
@@ -277,14 +303,31 @@ export default function SettingsScreen() {
           <StepTargetField profile={profile} />
         </Card>
 
+        {/* 4. Notifications */}
         {features.reminders && <ReminderSettingsCard />}
 
-        <CareTeamCard />
-
-        <YourData />
-
+        {/* 5. Privacy and Data */}
         <Card id="privacy" className="flex scroll-mt-24 flex-col gap-3">
           <CardHeader title={t('settings.privacy')} icon={<ShieldCheck className="h-5 w-5" strokeWidth={1.75} />} />
+          <p className="text-small text-ink">{t('settings.privacyIntro')}</p>
+          <div className="flex flex-col gap-2 rounded-input bg-raised p-3">
+            <p className="flex items-start gap-2 text-small text-ink">
+              <Lock className="mt-0.5 h-4 w-4 shrink-0 text-primary-text" strokeWidth={1.75} aria-hidden />
+              <span>{t('yourData.onlyYou')}</span>
+            </p>
+            <p id="your-data-sharing" className="flex items-start gap-2 text-small text-ink">
+              <Eye className="mt-0.5 h-4 w-4 shrink-0 text-primary-text" strokeWidth={1.75} aria-hidden />
+              <span>{sharedCare ? t('yourData.sharedOn') : t('yourData.sharedOff')}</span>
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-input border border-line p-3">
+            <p className="min-w-0 flex-1 text-small text-muted">{t('settings.accessHint')}</p>
+            {isNative() && (
+              <Button id="manage-app-access" size="sm" variant="secondary" onClick={() => void openSystemSettings()}>
+                {t('settings.accessManage')}
+              </Button>
+            )}
+          </div>
           <p className="text-small text-muted">{t('settings.exportHint')}</p>
           <div className="grid gap-2 sm:grid-cols-2">
             <Button
@@ -310,21 +353,13 @@ export default function SettingsScreen() {
               {exporting === 'csv' ? t('settings.exporting') : t('settings.exportCsv')}
             </Button>
           </div>
-          <div id="leaving" className="rounded-2xl border border-card-border p-3">
-            <p className="text-body font-semibold text-ink">{t('settings.leaving.title')}</p>
-            <ol className="mt-2 flex list-decimal flex-col gap-1.5 ps-5 text-small text-ink">
-              <li>{t('settings.leaving.export')}</li>
-              <li>
-                <a href="#devices" className="font-semibold text-primary-text hover:underline">{t('settings.leaving.devices')}</a>
-              </li>
-              <li>
-                <a href="#permissions" className="font-semibold text-primary-text hover:underline">{t('settings.leaving.permissions')}</a>
-              </li>
-              <li>{t('settings.leaving.subscription')}</li>
-              <li>{t('settings.leaving.delete')}</li>
-            </ol>
-            {isGuestUser(user) && <p id="guest-lifecycle" className="mt-2 text-caption text-muted">{t('settings.leaving.guest')}</p>}
-          </div>
+          <a
+            href={isNative() ? `${SITE_ORIGIN}/privacy` : '/privacy'}
+            {...(isNative() ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+            className="inline-flex min-h-11 items-center text-small font-semibold text-primary-text hover:underline"
+          >
+            {t('settings.privacyPage')}
+          </a>
           <Button
             variant="destructive"
             icon={<Trash2 className="h-[18px] w-[18px]" strokeWidth={1.75} />}
@@ -333,15 +368,13 @@ export default function SettingsScreen() {
             {t('settings.deleteAccount')}
           </Button>
         </Card>
+        <CareTeamCard />
 
-        <Button
-          variant="secondary"
-          icon={<LogOut className="h-[18px] w-[18px] rtl:-scale-x-100" strokeWidth={1.75} />}
-          onClick={() => requestSignOut()}
-        >
-          {t('settings.signOut')}
-        </Button>
+        {/* 6. Connected Health Data */}
+        {features.deviceSync && <ConnectedDevices />}
 
+        {/* 7. Help and Support */}
+        <SupportCards />
         {features.testimonials && (
           <Card id="stories-entry" className="flex items-center gap-3">
             <div className="min-w-0 flex-1">
@@ -354,18 +387,24 @@ export default function SettingsScreen() {
           </Card>
         )}
 
-        <SupportCards />
+        {/* 8. Theme — positioned toward the bottom of Settings */}
+        <Card id="theme" className="flex scroll-mt-24 flex-col gap-3">
+          <CardHeader title={t('settings.theme')} subtitle={t('settings.themeBody')} icon={<Palette className="h-5 w-5" strokeWidth={1.75} />} />
+          <Tabs<VisualTheme>
+            ariaLabel={t('settings.theme')}
+            value={theme}
+            onChange={setTheme}
+            items={[
+              { id: 'light', label: t('settings.themeLight') },
+              { id: 'dark', label: t('settings.themeDark') },
+              { id: 'system', label: t('settings.themeSystemLabel') },
+            ]}
+          />
+        </Card>
 
         <Card id="about" tone="subtle" className="scroll-mt-24">
           <p className="text-small text-ink">{t('common.disclaimer')}</p>
           <p className="mt-2 text-caption text-muted">{t('settings.version', { v: import.meta.env.VITE_APP_VERSION ?? '0.1.0' })}</p>
-          <a
-            href={isNative() ? `${SITE_ORIGIN}/privacy` : '/privacy'}
-            {...(isNative() ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-            className="mt-2 inline-flex min-h-11 items-center text-small font-semibold text-primary-text hover:underline"
-          >
-            {t('settings.privacyPage')}
-          </a>
         </Card>
 
         <Sheet

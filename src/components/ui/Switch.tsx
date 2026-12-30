@@ -42,7 +42,10 @@ export function Switch({
       >
         <span
           aria-hidden
-          className={cn('h-6 w-6 rounded-full bg-surface shadow-card transition-transform duration-150 motion-reduce:transition-none', checked ? 'translate-x-6 rtl:-translate-x-6' : 'translate-x-0')}
+          className={cn(
+            'h-6 w-6 rounded-full shadow-card transition-transform duration-150 motion-reduce:transition-none',
+            checked ? 'translate-x-6 bg-on-primary rtl:-translate-x-6' : 'translate-x-0 bg-white dark:bg-ink/90',
+          )}
         />
       </button>
     </div>

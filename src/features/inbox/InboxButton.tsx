@@ -20,12 +20,12 @@ function categoryRoute(category?: string): string | null {
     case 'food':
       return '/food';
     case 'sleep':
-      return '/health/sleep';
+      return '/sleep';
     case 'weighIn':
-      return '/health/weight';
+      return '/weight';
     case 'walk':
     case 'steps':
-      return '/health/steps';
+      return '/steps';
     case 'workout':
       return '/workouts';
     case 'yoga':

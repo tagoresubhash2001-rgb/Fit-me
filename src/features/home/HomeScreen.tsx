@@ -351,7 +351,7 @@ export default function HomeScreen() {
                 ? `${t('common.of')} ${n(stepTarget)} · ${t(miles ? 'steps.miKcalEst' : 'steps.kmKcalEst', { km: n(miles ? kmToMi(stepInfo.km) : stepInfo.km, 1), kcal: n(stepInfo.kcal) })}`
                 : t('home.noSteps')
             }
-            onPress={() => navigateWithTransition(() => navigate('/health/steps'))}
+            onPress={() => navigateWithTransition(() => navigate('/steps'))}
             vt="tile-steps"
           >
             {stepCount > 0 && <ProgressBar value={stepCount} max={stepTarget} label={t('home.stepsCard')} />}
@@ -378,7 +378,7 @@ export default function HomeScreen() {
           title={t('home.sleepCard')}
           value={lastSleep ? `${n(lastSleep.durationMin / 60, 1)} ${t('common.h')}` : undefined}
           sub={lastSleep ? undefined : t('home.noSleep')}
-          onPress={() => navigateWithTransition(() => navigate('/health/sleep'))}
+          onPress={() => navigateWithTransition(() => navigate('/sleep'))}
           vt="tile-sleep"
         />
 
@@ -388,7 +388,7 @@ export default function HomeScreen() {
           title={t('heart.title')}
           value={heart ? `${n(heart.bpm)} ${t('heart.bpm')}` : undefined}
           sub={heart ? heart.when : t('home.noHeart')}
-          onPress={() => navigateWithTransition(() => navigate('/health/heart'))}
+          onPress={() => navigateWithTransition(() => navigate('/health#heart-rate-card'))}
         />
 
         <StatCard
@@ -397,7 +397,7 @@ export default function HomeScreen() {
           title={t('stress.title')}
           value={stress ? `${n(stress.score)} · ${t(`stress.level.${stress.level}`)}` : undefined}
           sub={stress ? t(stress.kind === 'measured' ? 'provenance.measured' : 'provenance.estimated') : t('home.noStress')}
-          onPress={() => navigateWithTransition(() => navigate(stress ? '/health/heart' : '/breathe'))}
+          onPress={() => navigateWithTransition(() => navigate(stress ? '/health#stress-card' : '/breathe'))}
         />
 
         <StatCard
@@ -405,7 +405,7 @@ export default function HomeScreen() {
           title={t('home.weightCard')}
           value={latestWeight ? wt(latestWeight.kg) : undefined}
           sub={latestWeight ? (profile.targetWeightKg != null ? `${t('weight.target')}: ${wt(profile.targetWeightKg)}` : undefined) : t('home.noWeight')}
-          onPress={() => navigateWithTransition(() => navigate('/health/weight'))}
+          onPress={() => navigateWithTransition(() => navigate('/weight'))}
           vt="tile-weight"
         />
 
@@ -416,7 +416,7 @@ export default function HomeScreen() {
           title={t('home.progressCard')}
           value={foodStreak ? t('progress.streak', { count: foodStreak }) : undefined}
           sub={foodStreak ? t('progress.streakFood') : t('progress.keepGoing')}
-          onPress={() => navigateWithTransition(() => navigate('/health/progress'))}
+          onPress={() => navigateWithTransition(() => navigate('/progress'))}
         />
       </div>
 
@@ -500,7 +500,7 @@ function WeightTrendCard({ rows, className }: { rows: WeightLog[]; className?: s
   const latest = sorted.at(-1);
   const first = sorted[0];
   return (
-    <Card onPress={() => navigate('/health/weight')} pressLabel={t('home.weightTrend')} className={cn('min-w-0 flex-col gap-2', className)}>
+    <Card onPress={() => navigate('/weight')} pressLabel={t('home.weightTrend')} className={cn('min-w-0 flex-col gap-2', className)}>
       <div className="flex items-baseline justify-between gap-2">
         <h2 className="text-title text-ink">{t('home.weightTrend')}</h2>
         {latest && <span className="text-title text-ink tabular-nums">{wt(latest.kg)}</span>}

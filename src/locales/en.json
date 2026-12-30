@@ -350,8 +350,8 @@
     "burnedIncluded": "Your calorie target already includes your daily activity, so burned calories are not added on top.",
     "ringEaten": "Food: {{eaten}} of {{target}} kcal eaten",
     "ringBurned": "Activity: {{burned}} of {{goal}} kcal burned",
-    "activeGoal": "Inner ring: {{goal}} kcal of exercise a day, from your activity level",
-    "activeGoalDevice": "Inner ring: {{goal}} kcal of activity a day, measured by your watch",
+    "activeGoal": "Outer ring: {{goal}} kcal of exercise a day, from your activity level",
+    "activeGoalDevice": "Outer ring: {{goal}} kcal of activity a day, measured by your watch",
     "openFoodActivity": "Open food and activity"
   },
   "food": {
@@ -515,7 +515,8 @@
     "toGoal": "{{amount}} to go",
     "editEntry": "Edit weight entry",
     "emptyHint": "Log your weight to start your trend.",
-    "measureRange": "30–250 cm"
+    "measureRange": "30–250 cm",
+    "subtitle": "Weight trend, body measurements and daily check-ins."
   },
   "sleep": {
     "title": "Sleep",
@@ -582,7 +583,8 @@
     "byHourNone": "Steps by hour come from Health Connect or Apple Health in the phone app.",
     "peak": "Most active hour: {{hour}}",
     "kmKcalEst": "≈ {{km}} km · {{kcal}} kcal (estimated)",
-    "miKcalEst": "≈ {{km}} mi · {{kcal}} kcal (estimated)"
+    "miKcalEst": "≈ {{km}} mi · {{kcal}} kcal (estimated)",
+    "subtitle": "Daily step goal, trends and connected sources."
   },
   "health": {
     "title": "Health",
@@ -603,7 +605,27 @@
       "365": "1 year"
     },
     "webNotice": "Automatic steps and heart rate come from the FitMe mobile app. Your phone data shows here once it syncs, and you can still add entries by hand.",
-    "webNoticeLink": "Get the app"
+    "webNoticeLink": "Get the app",
+    "burned": {
+      "title": "Calories burned",
+      "today": "Burned today",
+      "target": "Daily burn target: {{target}} kcal",
+      "progress": "{{pct}}% of target",
+      "sourceLabel": "Source",
+      "sourceNone": "No burn source recorded today",
+      "sourceWorkouts": "Logged workouts",
+      "deviceActive": "Active burn",
+      "workoutEst": "Workout estimate",
+      "totalDay": "Total day expenditure",
+      "lastUpdated": "Last updated {{when}}",
+      "unavailableTitle": "No calories burned recorded today",
+      "unavailableBody": "Connect health data or log a workout to track your calories burned.",
+      "connectAction": "Connected health data",
+      "logWorkout": "Log workout"
+    },
+    "sleepSummary": {
+      "openDetails": "View sleep log"
+    }
   },
   "progress": {
     "title": "Progress",
@@ -627,7 +649,8 @@
       "consistency_30": "30 days of logging",
       "meals_week": "A full week of meal logging",
       "sleep_routine": "7 nights of 7+ hours sleep"
-    }
+    },
+    "subtitle": "Your streaks, earned badges and printable reports."
   },
   "workouts": {
     "title": "Workouts",
@@ -961,7 +984,12 @@
         "yogaRoutines": "yoga routines"
       }
     },
-    "timezoneUpdated": "Time zone updated to {{tz}}. Past days stay as they were."
+    "timezoneUpdated": "Time zone updated to {{tz}}. Past days stay as they were.",
+    "themeBody": "Choose how FitMe looks across every screen.",
+    "themeSystemLabel": "System Default",
+    "privacyIntro": "FitMe keeps only the health and nutrition information you log or choose to connect. Your data is never sold.",
+    "accessManage": "Manage app access",
+    "accessHint": "Camera, location, notifications and health permissions are requested only when you use those features."
   },
   "units": {
     "metric": "Metric",
@@ -1262,7 +1290,10 @@
       "2": "In that app, turn on sharing with {{app}}.",
       "3": "In {{app}}, check that FitMe is allowed to read the data you want.",
       "4": "Come back here and tap Sync now."
-    }
+    },
+    "sectionTitle": "Connected Health Data",
+    "needsAttention": "Connection needs attention",
+    "attentionHint": "Some health access is off or the latest sync needs attention."
   },
   "access": {
     "title": "Your free access",
