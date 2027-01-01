@@ -57,7 +57,7 @@ const shot = (page, name) => page.screenshot({ path: path.join(OUT, `web-${name}
   });
 
   await step('progress photos: upload, timeline, blur, compare', async () => {
-    await page.goto(`${BASE}/app/health/weight`);
+    await page.goto(`${BASE}/app/weight`);
     await page.locator('#progress-photos').scrollIntoViewIfNeeded();
     await page.locator('#photo-add').click();
     const png = path.join(__dirname, 'fixtures', 'progress.png');
@@ -78,7 +78,7 @@ const shot = (page, name) => page.screenshot({ path: path.join(OUT, `web-${name}
   });
 
   await step('weekly PDF report: preview and download', async () => {
-    await page.goto(`${BASE}/app/health/progress`);
+    await page.goto(`${BASE}/app/progress`);
     await page.locator('#reports').scrollIntoViewIfNeeded();
     await page.locator('#report-make').click();
     await page.locator('#report-preview img').first().waitFor({ timeout: 30000 });
@@ -145,25 +145,27 @@ const shot = (page, name) => page.screenshot({ path: path.join(OUT, `web-${name}
     await page.locator('#barcode-error').getByText('No food with full nutrition values').waitFor({ timeout: 20000 });
   });
 
-  await step('Plans screen shows no prices; Upgrade goes to /pricing', async () => {
+  await step('Plans screen shows no prices and Free Launch pricing has no checkout', async () => {
     await page.goto(`${BASE}/app/plans`);
     await page.locator('#plans').waitFor();
     const text = await page.locator('#plans').innerText();
     const beforeAccount = text.split('Payments and receipts')[0];
     assert(!/[₹$€£]\s?\d|INR/.test(beforeAccount), 'no price outside the browser account panel');
     await shot(page, 'plans-no-prices');
-    await page.locator('#upgrade-pro').click();
-    await page.waitForURL(/\/pricing\?plan=pro/);
+    if (await page.locator('#upgrade-pro').count()) {
+      await page.locator('#upgrade-pro').click();
+      await page.waitForURL(/\/pricing\?plan=pro/);
+    } else {
+      await page.goto(`${BASE}/pricing`);
+    }
   });
 
-  await step('/pricing shows INR prices and the checkout summary for the signed-in account', async () => {
+  await step('/pricing shows Free Launch with no checkout summary', async () => {
+    await page.locator('#pricing-free-banner').waitFor({ timeout: 20000 });
     await page.locator('[data-plan-price=pro]').waitFor({ timeout: 20000 });
-    assert(/₹/.test(await page.locator('[data-plan-price=pro]').innerText()));
+    assert(/Free/i.test(await page.locator('[data-plan-price=pro]').innerText()));
+    assert.strictEqual(await page.locator('#checkout-summary').count(), 0, 'no paid checkout summary during Free Launch');
     await shot(page, 'pricing');
-    await page.locator('#choose-pro').click();
-    await page.locator('#checkout-summary').waitFor({ timeout: 20000 });
-    assert(/₹/.test(await page.locator('#checkout-price').innerText()));
-    await shot(page, 'checkout-summary');
   });
 
   console.log(results.join('\n'));

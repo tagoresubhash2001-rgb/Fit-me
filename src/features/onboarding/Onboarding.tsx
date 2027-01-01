@@ -36,6 +36,8 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export default function Onboarding() {
   const { t } = useTranslation();
   const user = useSession((s) => s.user);
+  const authRev = useSession((s) => s.authRev);
+  const nameEdited = React.useRef(false);
   const device = useMemo(() => detectDeviceLocale(), []);
   const todayIso = useMemo(() => localDate(Date.now(), device.timezone), [device.timezone]);
   const initialUnits = defaultUnitPrefs(device.country);
@@ -79,6 +81,12 @@ export default function Onboarding() {
     email: '',
   });
   const up = (patch: Partial<typeof f>) => setF((s) => ({ ...s, ...patch }));
+
+  useEffect(() => {
+    if (!nameEdited.current && !f.name && user?.displayName) {
+      setF((s) => (s.name ? s : { ...s, name: user.displayName ?? '' }));
+    }
+  }, [user?.displayName, authRev, f.name]);
 
   const dobIso = dobToIso(f.dob);
   const age = dobIso && !dobError(f.dob, todayIso) ? ageOn(dobIso, todayIso) : null;
@@ -308,7 +316,16 @@ export default function Onboarding() {
 
             {id === 'about' && (
               <>
-                <Input label={t('onboarding.name')} autoComplete="given-name" value={f.name} error={err('name')} onChange={(e) => up({ name: e.target.value })} />
+                <Input
+                  label={t('onboarding.name')}
+                  autoComplete="given-name"
+                  value={f.name}
+                  error={err('name')}
+                  onChange={(e) => {
+                    nameEdited.current = true;
+                    up({ name: e.target.value });
+                  }}
+                />
                 <DobPicker value={f.dob} onChange={(dob) => up({ dob })} todayIso={todayIso} showError={showErrors} />
                 <div className="flex flex-col gap-2">
                   <span className="text-small font-medium text-ink">{t('onboarding.sex')}</span>

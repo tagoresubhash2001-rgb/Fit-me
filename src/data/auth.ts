@@ -371,7 +371,10 @@ export const signInWithEmail = (email: string, password: string) =>
 
 export async function signUpWithEmail(email: string, password: string, name?: string) {
   const cred = await createUserWithEmailAndPassword(auth(), email.trim(), password);
-  if (name) await updateProfile(cred.user, { displayName: name });
+  if (name) {
+    await updateProfile(cred.user, { displayName: name });
+    bumpAuth();
+  }
   // The free Pro week starts once the email is verified. A failed send never blocks sign-up: the banner can resend.
   void sendVerificationEmail().catch((e) => reportError(e, 'auth.verifyEmail.send'));
   return cred;
@@ -470,12 +473,30 @@ export interface PhoneVerification {
   cancel: () => void;
 }
 
+let phoneAttempt = 0;
+let activePhoneReject: ((e: unknown) => void) | null = null;
+
+/**
+ * Cancels any in-flight native or web phone OTP request (e.g. user tapped Cancel or Back).
+ * Bumps phoneAttempt so late callbacks are ignored and rejects any pending attempt immediately.
+ */
+export function cancelPhoneSignIn() {
+  phoneAttempt++;
+  const rej = activePhoneReject;
+  activePhoneReject = null;
+  rej?.(cancelled());
+}
+
 /** Sends an SMS code. On web, an invisible reCAPTCHA is attached to `recaptchaContainerId` with bounded timeout and error recovery. */
 export async function startPhoneSignIn(
   phoneE164: string,
   recaptchaContainerId: string,
   opts: { link?: boolean } = {},
 ): Promise<PhoneVerification> {
+  const attempt = ++phoneAttempt;
+  const stillCurrent = () => {
+    if (attempt !== phoneAttempt) throw cancelled();
+  };
   // Link instead of signing in (same UID and data): a guest creating an account, or a Google / email account adding
   // a verified mobile number. An account that already has a number is refused.
   const linkTo = opts.link ? auth().currentUser : null;
@@ -494,52 +515,80 @@ export async function startPhoneSignIn(
 
   if (isNative()) {
     const { FA } = await nativeAuth();
+    stillCurrent();
     let codeSentSub: { remove(): Promise<void> } | null = null;
     let failedSub: { remove(): Promise<void> } | null = null;
     let completedSub: { remove(): Promise<void> } | null = null;
     let rejectPending: ((e: unknown) => void) | null = null;
+    let settled = false;
+    const trackSub = (p: Promise<{ remove(): Promise<void> }>, assign: (h: { remove(): Promise<void> }) => void) => {
+      void p.then((h) => {
+        if (settled || attempt !== phoneAttempt) void h.remove();
+        else assign(h);
+      });
+    };
     try {
       const verificationId = await withTimeout(
         new Promise<string>((resolve, reject) => {
           rejectPending = reject;
-          void FA.addListener('phoneCodeSent', (e) => resolve(e.verificationId)).then((h) => {
-            codeSentSub = h;
-          });
-          void FA.addListener('phoneVerificationFailed', (e) =>
-            reject(Object.assign(new Error(e.message), { code: e.code ?? 'auth/phone-failed' })),
-          ).then((h) => {
-            failedSub = h;
-          });
+          activePhoneReject = reject;
+          trackSub(
+            FA.addListener('phoneCodeSent', (e) => {
+              if (attempt !== phoneAttempt) reject(cancelled());
+              else resolve(e.verificationId);
+            }),
+            (h) => {
+              codeSentSub = h;
+            },
+          );
+          trackSub(
+            FA.addListener('phoneVerificationFailed', (e) =>
+              reject(Object.assign(new Error(e.message), { code: e.code ?? 'auth/phone-failed' })),
+            ),
+            (h) => {
+              failedSub = h;
+            },
+          );
           // Instant verification (Play services checks the number without an SMS) gives no code, and with
           // skipNativeAuth no usable credential either: send the code the web way instead (below).
-          void FA.addListener('phoneVerificationCompleted', (e) => {
-            if (!e.verificationCode) reject(Object.assign(new Error('auth/phone-auto-verified'), { code: 'auth/phone-auto-verified' }));
-          }).then((h) => {
-            completedSub = h;
-          });
+          trackSub(
+            FA.addListener('phoneVerificationCompleted', (e) => {
+              if (attempt !== phoneAttempt) reject(cancelled());
+              else if (!e.verificationCode) reject(Object.assign(new Error('auth/phone-auto-verified'), { code: 'auth/phone-auto-verified' }));
+            }),
+            (h) => {
+              completedSub = h;
+            },
+          );
           FA.signInWithPhoneNumber({ phoneNumber: cleanPhone, skipNativeAuth: true }).catch(reject);
         }),
         45000,
         'auth_phone_start',
       );
+      stillCurrent();
       return {
         confirm: (code) => {
           const cred = PhoneAuthProvider.credential(verificationId, code);
           return afterLink(linkTo ? linkWithCredential(linkTo, cred) : signInWithCredential(auth(), cred));
         },
-        cancel: () => rejectPending?.(Object.assign(new Error('auth/cancelled'), { code: 'auth/cancelled' })),
+        cancel: () => {
+          cancelPhoneSignIn();
+          rejectPending?.(cancelled());
+        },
       };
     } catch (e) {
-      if ((e as { code?: string })?.code !== 'auth/phone-auto-verified') throw e;
-      return webPhoneStart(cleanPhone, recaptchaContainerId, linkTo, afterLink);
+      if ((e as { code?: string })?.code !== 'auth/phone-auto-verified' || attempt !== phoneAttempt) throw e;
+      return webPhoneStart(cleanPhone, recaptchaContainerId, linkTo, afterLink, stillCurrent);
     } finally {
+      settled = true;
+      if (activePhoneReject === rejectPending) activePhoneReject = null;
       void codeSentSub?.remove();
       void failedSub?.remove();
       void completedSub?.remove();
     }
   }
 
-  return webPhoneStart(cleanPhone, recaptchaContainerId, linkTo, afterLink);
+  return webPhoneStart(cleanPhone, recaptchaContainerId, linkTo, afterLink, stillCurrent);
 }
 
 /** Web phone sign-in with an invisible reCAPTCHA (also Android's fallback after instant verification). */
@@ -548,6 +597,7 @@ async function webPhoneStart(
   recaptchaContainerId: string,
   linkTo: User | null,
   afterLink: <T>(p: Promise<T>) => Promise<T>,
+  stillCurrent: () => void,
 ): Promise<PhoneVerification> {
   // Each attempt gets its own box inside the container, so a late or cancelled attempt that cleans up after itself
   // never removes the widget of a newer one (December 2026).
@@ -563,6 +613,7 @@ async function webPhoneStart(
   const widgetFailed = new Promise<never>((_, reject) => {
     rejectWidget = reject;
   });
+  activePhoneReject = rejectWidget;
 
   const verifier = new RecaptchaVerifier(auth(), own ?? recaptchaContainerId, {
     size: 'invisible',
@@ -570,6 +621,7 @@ async function webPhoneStart(
     'error-callback': () => rejectWidget(Object.assign(new Error('auth/captcha-check-failed'), { code: 'auth/captcha-check-failed' })),
   });
   const clearVerifier = () => {
+    if (activePhoneReject === rejectWidget) activePhoneReject = null;
     try {
       verifier.clear();
     } catch {
@@ -581,6 +633,7 @@ async function webPhoneStart(
 
   try {
     await withTimeout(verifier.render(), 15000, 'recaptcha_render');
+    stillCurrent();
     const result: ConfirmationResult = await withTimeout(
       Promise.race([
         linkTo ? linkWithPhoneNumber(linkTo, cleanPhone, verifier) : signInWithPhoneNumber(auth(), cleanPhone, verifier),
@@ -589,6 +642,8 @@ async function webPhoneStart(
       60000,
       'phone_send_code',
     );
+    stillCurrent();
+    if (activePhoneReject === rejectWidget) activePhoneReject = null;
     return {
       confirm: async (code) => {
         try {

@@ -36,6 +36,7 @@ vi.mock('../../../data/auth', async () => {
         calls.push('send');
         phoneSend.resolve = resolve;
       }),
+    cancelPhoneSignIn: () => calls.push('cancel-phone'),
     consumeRedirectError: () => null,
   };
 });
@@ -137,6 +138,7 @@ describe('Sign-in screen: Cancel while the code is being sent', () => {
     await new Promise((r) => setTimeout(r, 0));
     expect(screen.queryByLabelText('6-digit code')).toBeNull();
     expect(cancelled).toBe(true);
+    expect(calls).toContain('cancel-phone');
   });
 
   it('without Cancel the code step opens', async () => {

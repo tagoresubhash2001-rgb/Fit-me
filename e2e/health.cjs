@@ -42,7 +42,7 @@ fs.mkdirSync(OUT, { recursive: true });
   await page.locator('#home-general-targets').waitFor({ timeout: 30000 });
 
   await step('steps: a manual entry is counted once and labelled Manual', async () => {
-    await page.goto(`${BASE}/app/health/steps`);
+    await page.goto(`${BASE}/app/steps`);
     const trends = page.locator('#step-trends');
     await trends.waitFor({ timeout: 20000 });
     await page.getByRole('textbox', { name: 'Steps', exact: true }).fill('9000');
@@ -57,7 +57,7 @@ fs.mkdirSync(OUT, { recursive: true });
   });
 
   await step('metrics: device values are never invented', async () => {
-    await page.goto(`${BASE}/app/health/heart`);
+    await page.goto(`${BASE}/app/health`);
     const card = page.locator('#health-metrics');
     await card.scrollIntoViewIfNeeded();
     for (const k of ['restingHr', 'hrvMs', 'spo2', 'respRate', 'activeMin', 'bodyFatPct', 'bloodPressure'])
@@ -65,15 +65,13 @@ fs.mkdirSync(OUT, { recursive: true });
     await shot('metrics');
   });
 
-  await step('devices: watch list is honest about hardware checks', async () => {
+  await step('devices: connected health status is honest on web', async () => {
     await page.goto(`${BASE}/app/settings#devices`);
-    const list = page.locator('#supported-watches');
-    await list.waitFor({ timeout: 20000 });
-    await list.locator('summary').first().click();
-    for (const b of ['samsung', 'fitbit', 'garmin', 'apple', 'oura', 'noise'])
-      assert.match(await list.locator(`[data-brand="${b}"]`).textContent(), /Awaiting hardware check/, b);
-    assert.match(await list.locator('[data-brand="noise"]').textContent(), /Not confirmed yet/);
-    await list.scrollIntoViewIfNeeded();
+    const devices = page.locator('#devices');
+    await devices.waitFor({ timeout: 20000 });
+    await page.locator('#devices-web').waitFor({ timeout: 10000 });
+    assert.strictEqual(await page.locator('#supported-watches').count(), 0, 'unverified watch catalogue should not be shown');
+    await devices.scrollIntoViewIfNeeded();
     await shot('watches');
   });
 

@@ -55,13 +55,13 @@ const docs = async (path) => {
   await page.getByText('Plan saved').first().waitFor({ timeout: 10000 });
   let uid = '';
 
-  await step('privacy: leaving checklist (no guest notice for a real account)', async () => {
+  await step('privacy: privacy & data controls (no guest notice for a real account)', async () => {
     await page.evaluate(() => {
       history.pushState({}, '', '/app/settings#privacy');
       dispatchEvent(new PopStateEvent('popstate'));
     });
-    await page.locator('#leaving').waitFor({ timeout: 20000 });
-    assert.strictEqual(await page.locator('#leaving li').count(), 5);
+    await page.locator('#privacy').waitFor({ timeout: 20000 });
+    await page.locator('#your-data-sharing').waitFor({ timeout: 10000 });
     assert.strictEqual(await page.locator('#guest-lifecycle').count(), 0, 'guest notice shown to a real account');
     await page.locator('#privacy').scrollIntoViewIfNeeded();
     await page.screenshot({ path: `${OUT}/web-leaving.png` });

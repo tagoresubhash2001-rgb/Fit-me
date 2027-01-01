@@ -1,13 +1,2 @@
-New: choose your language first, a notification list behind the bell, FitMe Points for healthy routines, activity ring on the calorie card, and Your data in Settings. Better: many more screens in Telugu, Tamil, Hindi, Kannada and Malayalam, and the phone's Back button closes open panels.
-New: say or type your whole meal to log it, recent and favourite foods, copy a meal or a day, and a Heart screen. Better: food search in English, Telugu, Tamil and Hindi, and exact amounts. Fixed: Health Connect now brings your newest heart rate, blood oxygen, heart rate variability and sleep stages. To add blood pressure and height, allow them again in Settings > Connected devices.
-Fixes: calories left now matches on Home and Food, health sync tells you if anything will retry, phone sign-in Cancel works and more phones can sign in by SMS, time zone follows your phone when you travel, safer targets for under-18s and for protein.
-New: choose your country code when signing in with your mobile number (India +91 is ready), and just type your 10-digit number. Clearer messages when an SMS code cannot be sent.
-New: sign in with your mobile number right on the first screen, or add a number to your account in Settings. New heart rate tile with your latest reading, a stress card (estimated from your watch) with a breathing exercise, a daily report, and calories burned from your watch. Fixed: Health Connect sync no longer gets stuck, and food saving errors are shown.
-Fixed: Continue with Google now opens Google sign-in on Android. Also fixed: phone-number sign-in, signing out, and the Health Connect step check could get stuck.
-Fixed: tapping Continue with Google no longer freezes the sign-in screen. Get started, email and phone always work, and Google opens the account picker if the quick sign-in sheet does not answer.
-New: verify your email right in the app to start your free Pro week, with a resend button. Guests can now create an account from Settings and keep all their data.
-Free Pro week starts once your email or phone is verified; safety replies in your language; more reliable reminders and coupons.
-Google sign-in is now available directly on the first sign-in screen.
-Enabled Google sign-in on web and Android with bounded recovery if the provider stalls.
-Fixed: Google sign-in and phone verification recover when a request stalls.
-Improved: phone step counting, Health Connect sync, account continuity, and APK update notices.
+New: focused Health Overview, independent Water, Weight, Steps, Sleep and Progress screens, OLED Dark Theme across the website and app, and simplified customer-friendly Settings.
+Fixed: pre-paint theme initialization under strict CSP, Google and Phone OTP cancellation recovery, and all current FitMe features unlocked free for every user.

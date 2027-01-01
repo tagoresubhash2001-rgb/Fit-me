@@ -52,13 +52,14 @@ const VIEWPORTS = (process.env.WIDTHS || '1440,1024,768,390,360').split(',').map
     await page.locator('#slot-breakfast').getByText('Idli').first().waitFor();
 
     // Water
-    await page.goto(`${BASE}/app/health/water`);
-    await page.locator('#web-device-notice').waitFor();
+    await page.goto(`${BASE}/app/water`);
     await page.getByRole('group', { name: 'Quick amounts' }).getByRole('button', { name: /^250 ml/ }).click();
     await page.getByText(/250 ml/).first().waitFor();
 
-    // Health: steps tab shows the web notice and lets you add steps by hand
-    await page.goto(`${BASE}/app/health/steps`);
+    // Steps screen lets you view and add steps by hand; Health overview shows the web device notice
+    await page.goto(`${BASE}/app/steps`);
+    await page.locator('#step-trends').waitFor();
+    await page.goto(`${BASE}/app/health`);
     await page.locator('#web-device-notice').waitFor();
 
     // Persistence: reload home and see the food

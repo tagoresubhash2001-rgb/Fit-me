@@ -14,6 +14,7 @@ import {
   signUpWithEmail,
   resetPassword,
   startPhoneSignIn,
+  cancelPhoneSignIn,
   consumeRedirectError,
   authErrorKey,
   type PhoneVerification,
@@ -105,8 +106,16 @@ export default function SignInScreen() {
     generation.current++;
     setBusy(null);
   };
+  const stopPhone = (showCancelledError = false) => {
+    cancelPhoneSignIn();
+    generation.current++;
+    setBusy(null);
+    document.getElementById('recaptcha-container')?.replaceChildren();
+    if (showCancelledError) setError(t('auth.errors.cancelled'));
+  };
   const run = async (key: string, fn: () => Promise<unknown>) => {
     if (busy === 'google' && key !== 'google') cancelGoogleSignIn();
+    if (busy === 'phone' && key !== 'phone') cancelPhoneSignIn();
     const mine = ++generation.current;
     setBusy(key);
     setError(null);
@@ -214,6 +223,7 @@ export default function SignInScreen() {
                 label={t('common.back')}
                 onClick={() => {
                   if (busy === 'google') stopGoogle();
+                  else if (busy === 'phone') stopPhone(false);
                   else if (busy) {
                     generation.current++; // a phone code still being sent is ignored
                     setBusy(null);
@@ -392,16 +402,7 @@ export default function SignInScreen() {
                 </div>
               )}
               {busy === 'phone' && !verification && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    generation.current++; // the send still running is ignored when it finishes
-                    setBusy(null);
-                    setError(t('auth.errors.cancelled'));
-                    document.getElementById('recaptcha-container')?.replaceChildren();
-                  }}
-                >
+                <Button id="auth-phone-cancel" variant="ghost" size="sm" onClick={() => stopPhone(true)}>
                   {t('auth.cancel')}
                 </Button>
               )}
