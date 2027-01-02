@@ -18,7 +18,7 @@ android {
         applicationId "com.sindulis.fitmeai"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 2136
+        versionCode 2137
         versionName "2.14.1"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {

@@ -68,38 +68,45 @@ export function BatteryOptimizationPrompt() {
     setDetails(null);
   };
   return (
-    <div role="dialog" aria-labelledby="battery-title" className="glass glass-strong fixed inset-x-4 bottom-24 z-[55] mx-auto max-w-lg rounded-card border p-5 shadow-float">
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary-subtle text-primary-text">
-            <BatteryCharging className="h-5 w-5" strokeWidth={1.75} aria-hidden />
-          </span>
-          <div>
-            <h2 id="battery-title" className="text-body font-semibold text-ink">
-              {t('battery.title')}
-            </h2>
-            {details.brand && <p className="text-caption text-muted">{t('battery.forBrand', { brand: details.brand })}</p>}
+    <div
+      className="fixed inset-0 z-[55] flex items-end justify-center bg-ink/45 p-4 pb-24"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) dismiss();
+      }}
+    >
+      <div role="dialog" aria-modal="true" aria-labelledby="battery-title" className="glass glass-strong w-full max-w-lg rounded-card border p-5 shadow-float">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary-subtle text-primary-text">
+              <BatteryCharging className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+            </span>
+            <div>
+              <h2 id="battery-title" className="text-body font-semibold text-ink">
+                {t('battery.title')}
+              </h2>
+              {details.brand && <p className="text-caption text-muted">{t('battery.forBrand', { brand: details.brand })}</p>}
+            </div>
           </div>
+          <IconButton label={t('common.close')} onClick={dismiss}>
+            <X className="h-4 w-4" strokeWidth={1.75} />
+          </IconButton>
         </div>
-        <IconButton label={t('common.close')} onClick={dismiss}>
-          <X className="h-4 w-4" strokeWidth={1.75} />
-        </IconButton>
-      </div>
-      <p className="mt-3 text-small text-muted">{t(`battery.advice.${batteryAdviceKey(details.manufacturer)}`)}</p>
-      <div className="mt-4 flex justify-end gap-2">
-        <Button variant="ghost" size="sm" onClick={dismiss}>
-          {t('battery.later')}
-        </Button>
-        <Button
-          size="sm"
-          icon={<ExternalLink className="h-4 w-4" />}
-          onClick={() => {
-            void Native.openManufacturerBatterySettings().catch(() => Native.openBatterySettings().catch(() => undefined));
-            dismiss();
-          }}
-        >
-          {t('battery.open')}
-        </Button>
+        <p className="mt-3 text-small text-muted">{t(`battery.advice.${batteryAdviceKey(details.manufacturer)}`)}</p>
+        <div className="mt-4 flex justify-end gap-2">
+          <Button variant="ghost" size="sm" onClick={dismiss}>
+            {t('battery.later')}
+          </Button>
+          <Button
+            size="sm"
+            icon={<ExternalLink className="h-4 w-4" />}
+            onClick={() => {
+              void Native.openManufacturerBatterySettings().catch(() => Native.openBatterySettings().catch(() => undefined));
+              dismiss();
+            }}
+          >
+            {t('battery.open')}
+          </Button>
+        </div>
       </div>
     </div>
   );

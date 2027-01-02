@@ -32,6 +32,12 @@ $UI tap "Sign in"
 MSG="signs in with email and opens Home (profile from Firestore)"; check waitfor "kcal left" 60
 shotp 10-home
 
+# Dismiss the one-time battery guide dialog on Home if Android reports battery optimization active, so cards below remain clickable.
+for i in 1 2 3 4; do
+  $UI has "Keep step counting accurate" && { $UI tap "Later"; sleep 1; break; }
+  sleep 1
+done
+
 # Notification permission: Android 13+ asks after FitMe's explanation; older Android allows it already.
 granted() { adb shell dumpsys package $PKG | grep -q 'android.permission.POST_NOTIFICATIONS: granted=true'; }
 if [ "$API" -ge 33 ]; then
